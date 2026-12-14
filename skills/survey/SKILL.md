@@ -1,21 +1,21 @@
 ---
 name: survey
-description: Ask the user several questions at once as a tap-to-answer survey page (a private claude.ai artifact that saves each answer as they go) instead of a list of questions in chat. Use when you need three or more decisions, preferences or facts from the person you are working for, when a review, audit or plan leaves open choices only they can make, or when they say "survey me", "make me a survey / questionnaire / form", "give me something to fill in", or invoke this skill by name. Also covers reading the answers back when they say "answers are in". For one or two quick questions, ask in chat instead. Needs the claude.ai artifacts connector and Node.js; without them it falls back to asking in chat.
-compatibility: Needs the claude.ai artifacts connector (tools publish_files, read_declaration, declare_capabilities, db_list, db_write) and a shell with Node.js 18 or later. Where either is missing, the skill asks its questions in chat instead.
+description: Ask the user several questions at once as a tap-to-answer survey page (a private claude.ai artifact that saves each answer as they go) instead of a list of questions in chat. Use when you need three or more decisions, preferences or facts from the person you are working for, when a review, audit or plan leaves open choices only they can make, or when they say "survey me", "make me a survey / questionnaire / form", "give me something to fill in", or invoke this skill by name. Also covers reading the answers back when they say "answers are in". For one or two quick questions, ask in chat instead. Needs the claude.ai artifacts connector; without it the skill falls back to asking in chat.
+compatibility: Needs the claude.ai artifacts connector (tools publish_files, read_declaration, declare_capabilities, db_list, db_write) and a way to write and copy files. Where either is missing, the skill asks its questions in chat instead.
 ---
 
 # Survey
 
 A list of questions in chat is slow to answer: the user has to scroll back, quote and type. This skill puts the questions on one page instead. Each question gets choices, plus "Other" with a write-in, "Let's talk about it" and a notes box. Every answer saves the moment they pick or type, so they can stop and come back. Expect it to be read on a phone as often as on a computer.
 
-The page is `template.html` in this skill's folder, built from a JSON spec by `build.mjs`. It stores answers in the artifact's own database (collection `answers`, readable and writable by the page's owner only), and you read them back with the artifacts connector's database tools.
+The page is `template.html` in this skill's folder. It is the same for every survey: it reads its questions from a file published beside it, `survey.json`, which you write. Nothing is built and no program runs. The page stores answers in the artifact's own database (collection `answers`, readable and writable by the page's owner only), and you read them back with the artifacts connector's database tools.
 
 ## 0. Check that it can run here
 
 The skill needs two things:
 
 - **The claude.ai artifacts connector**, with these tools: `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` (and `get_artifact`, if you later change a published survey). Their names usually carry the connector's prefix, such as `mcp__claude-artifacts__publish_files`. Some clients list tools without loading them, so search your available tools for these names before you decide one is missing.
-- **A shell with Node.js 18 or later**, to run `build.mjs`.
+- **A way to write and copy files** in a folder you can publish from.
 
 If either is missing, don't improvise another way to host the page: a copy anywhere else can't save answers. Tell the user in one sentence that the survey page can't run in this session and what is missing (for example "the claude.ai artifacts connector isn't connected here"), then ask the same questions in chat. Keep what the page would have given them: number the questions, list the options with your recommendation marked, and ask a few at a time rather than all at once.
 
@@ -34,11 +34,17 @@ For each question:
 - **`img`** (optional): pictures shown under the question, for anything they have to look at to decide (mockups, screenshots, two versions of a layout). See "Pictures" below.
 - Don't add "Other" or "Let's talk about it"; the page adds both, and a notes box, to every question that has options.
 - All text is plain text. Markdown and HTML are shown as typed, and line breaks are not kept.
-- Ids are 1 to 40 lowercase letters, digits, `-` or `_` (`venue`, `launch_date`). Question ids must be unique across the whole survey, and section ids unique among sections. Answers attach to question ids, so keep them if you republish.
+- Question ids are 1 to 40 lowercase letters, digits, `-` or `_` (`venue`, `launch_date`), and unique across the whole survey. Answers attach to question ids, so keep them if you republish.
 
-## 2. Build the page
+## 2. Put the page together
 
-Write the spec as a JSON file in a working folder of your own (a scratchpad or temporary folder, not the user's project, unless they ask to keep it). An example with the fields you will use most:
+Make a folder for the survey in a working area of your own (a scratchpad or temporary folder, not the user's project, unless they ask to keep it). It holds three things:
+
+1. **`index.html`**: a copy of this skill's `template.html`, unchanged. Copy the file; don't retype it and don't edit it. This skill's folder is the one this SKILL.md is in, and many clients name it as the skill's base directory when the skill loads.
+2. **`survey.json`**: the questions, which you write.
+3. **`img/`**: the pictures, if any question has them.
+
+An example `survey.json` with the fields you will use most:
 
 ```json
 {
@@ -46,20 +52,20 @@ Write the spec as a JSON file in a working folder of your own (a scratchpad or t
   "lead": "What the review turned up that only you can decide. Answer as you read; each answer saves on its own.",
   "end": "Claude then updates the launch plan to match and shows you the changes before anything goes live.",
   "sections": [
-    { "id": "launch", "title": "Launch", "qs": [
+    { "title": "Launch", "qs": [
       { "id": "launch_date", "q": "When should the new site go live?",
         "why": "The plan says March, but the photos won't be ready until April.",
         "o": [ { "t": "Mid-April, with the new photos", "d": "Three weeks later than planned.", "pick": 1 },
                { "t": "March, with the old photos", "now": 1 },
                "After the summer" ] },
       { "id": "homepage", "q": "Which homepage layout?",
-        "img": [ { "src": "shots/layout-a.png", "cap": "A: one large photo" },
-                 { "src": "shots/layout-b.png", "cap": "B: grid of six" } ],
+        "img": [ { "src": "img/layout-a.png", "cap": "A: one large photo" },
+                 { "src": "img/layout-b.png", "cap": "B: grid of six" } ],
         "o": [ { "t": "A: one large photo", "pick": 1 }, "B: grid of six" ] },
       { "id": "announce", "q": "Where should the launch be announced?", "multi": 1,
         "o": [ { "t": "Newsletter", "pick": 1 }, { "t": "Social accounts", "pick": 1 }, "A banner on the old site" ] }
     ] },
-    { "id": "else", "title": "Anything else", "qs": [
+    { "title": "Anything else", "qs": [
       { "id": "notes", "q": "Anything else you want changed, or want to ask?", "free": 1 } ] }
   ]
 }
@@ -69,44 +75,44 @@ Every field there is:
 
 | Where | Field | Meaning |
 |---|---|---|
-| spec | `title`, `lead` | Required. The page's heading and the paragraph under it. |
-| spec | `end` | Optional. What happens after they answer, shown at the bottom. Default: "Claude then reads your answers, acts on the settled ones and talks through the rest with you." |
-| spec | `meta` | Optional. The line under the lead. Default: "“My pick” is Claude's recommendation. “Now” is how things are today. Pick “Let's talk about it” for anything you'd rather discuss." |
-| spec | `search` | Optional. A one-line description of the page for claude.ai's search. A default is made from the title. |
-| spec | `sections` | Required. A list of `{ "id", "title", "qs" }`; `qs` is the list of questions. |
+| top | `title`, `lead` | Required. The page's heading and the paragraph under it. |
+| top | `end` | Optional. What happens after they answer, shown at the bottom. Default: "Claude then reads your answers, acts on the settled ones and talks through the rest with you." |
+| top | `meta` | Optional. The line under the lead. Default: "“My pick” is Claude's recommendation. “Now” is how things are today. Pick “Let's talk about it” for anything you'd rather discuss." |
+| top | `sections` | Required. A list of `{ "title", "qs" }`; `qs` is the list of questions. |
 | question | `id`, `q` | Required. The id and the question text. |
 | question | `o` | The options, 2 to 6: each a string, or `{ "t": text, "d": detail, "pick": 1, "now": 1 }`. Required unless `free`. |
 | question | `why`, `multi`, `free` | Optional, as described in step 1. |
 | question | `img` | Optional. A list of pictures, each `{ "src": path, "cap": caption, "alt": description }`. |
 
-Then build. `build.mjs` and `template.html` sit in the same folder as this file. Give the page a folder of its own, because the pictures and `files.json` are written beside it; the build creates the folder.
+Nothing checks `survey.json` before it is published, so read it once against this list before you go on. The page ignores a field it doesn't know without a word, and a recommendation or a picture goes with it.
 
-```bash
-node "${CLAUDE_SKILL_DIR}/build.mjs" <work>/survey.json <work>/survey/index.html
-```
+- It is valid JSON: straight double quotes, no comments, no comma after a last item.
+- The field names are spelt exactly as in the table.
+- Every question has an `id` and a `q`, and no id appears twice.
+- Every question has 2 to 6 options or `"free": 1`, never both, and no two options of a question read the same.
+- A question that isn't `multi` has at most one `pick` and at most one `now`.
+- Every picture's `src` names a file that is in the folder, with the same spelling and the same capitals.
 
-If the command above still shows a `${...}` placeholder rather than a real folder path, nothing has filled it in and your shell won't either: put in the path of the folder this SKILL.md is in.
-
-`build.mjs` checks the spec and stops with a list of problems if it finds any: a missing or repeated id, fewer than 2 or more than 6 options, more than one pick on a single-choice question, a picture it can't find, a field name it doesn't know. Fix whatever it reports and build again. On success it writes the page and, beside it, `files.json`: the list of every file to publish.
+If the page still finds a mistake when it opens, it shows what is sound and puts a box at the top that starts "This survey was set up with a mistake" and lists what it found. When the user tells you about that box, fix `survey.json` and republish that one file (see "Changing a published survey").
 
 ### Pictures
 
-Give a question `"img"`: a list of `{ "src": "shots/cover.jpg", "cap": "Cover, first version" }`. Paths are relative to the spec file. Every picture needs a `cap` (shown under it), an `alt` (read out by screen readers, not shown), or both; with only a `cap`, the caption is read out too.
+Copy each picture into the survey folder's `img/` folder, under a simple name (lowercase letters, digits and hyphens, such as `layout-a.png`), and give the question `"img"`: a list of `{ "src": "img/layout-a.png", "cap": "A: one large photo" }`. `src` is the picture's path from the page, so it starts with `img/`. Every picture needs a `cap` (shown under it), an `alt` (read out by screen readers, not shown), or both; with only a `cap`, the caption is read out too.
 
 - Use .jpg or .png (also .gif, .webp). Tall, phone-shaped pictures work best about 780 px wide, and wide ones about 1200 px. Keep all the pictures of a survey together under about 5 MB.
-- The page lays them out by shape. Two or more pictures with at least one tall or square one become a strip to swipe through, and a tap makes a tall one full width. Pictures wider than they are tall fill the column and don't enlarge; several of them stack one under another, which is a long scroll on a phone, so keep to two or three. So for versions to compare, make one picture per version, all the same shape.
+- The page lays them out by shape once they load. Two or more pictures with at least one tall or square one become a strip to swipe through, and a tap makes a tall one full width. Pictures wider than they are tall fill the column and don't enlarge; several of them stack one under another, which is a long scroll on a phone, so keep to two or three. So for versions to compare, make one picture per version, all the same shape.
 - To make a picture of something you built (a mockup, a layout, a chart), render it and take a screenshot at full scale; a screenshot taken at a reduced scale is saved small. Look at each picture yourself before it goes in.
-- For pictures only the user has (photographs, scans), ask for the files before you build. Don't publish stand-ins.
-- The same picture can sit under several questions; it is copied once.
-- `build.mjs` copies the pictures to `img/` beside the page and adds them to `files.json`.
+- For pictures only the user has (photographs, scans), ask for the files before you put the page together. Don't publish stand-ins.
+- The same picture can sit under several questions; it needs only one file.
+- A picture that is named in `survey.json` but not published shows as "This picture didn't load."
 
 ## 3. Publish it
 
 The page goes to claude.ai as a private artifact. If the questions hold something the user has called confidential, ask before you publish.
 
-The survey is a plain page of its own, built from this skill's template, not one of the connector's artifact types (a spreadsheet, a document and so on). The template already follows the connector's rules for pages and is written for the database declared in step 2 below.
+The survey is a plain page of its own, made from this skill's template, not one of the connector's artifact types (a spreadsheet, a document and so on). The template already follows the connector's rules for pages and is written for the database declared in step 2 below.
 
-1. Create the artifact with `publish_files`: pass `files` (every entry of `files.json`, exactly as written there: each already has the `as` and `path` that `publish_files` wants), the spec's `title` as `title`, and `icon: "form"`. A survey without pictures has one entry, `index.html`; one with pictures has more, and all of them go in the same call. Note the slug and the claude.ai URL it returns.
+1. Create the artifact with `publish_files`. Pass the survey's `title` as `title`, `icon: "form"`, and `files`: one entry for every file in the survey folder, each with `as` (its path inside the folder) and `path` (its full path on disk). That is always `index.html` and `survey.json`, and one entry per picture, such as `{ "as": "img/layout-a.png", "path": "<survey folder>/img/layout-a.png" }`. All of them go in the same call. If `publish_files` refuses a file because of where it is, make the survey folder inside the user's working folder instead and tell them it is there. Note the slug and the claude.ai URL the call returns.
 2. Give it its database. Call `read_declaration` with the slug: the connector wants this first, and it returns the live version. Then call `declare_capabilities` with the slug, that version as `base_version`, and `capabilities` set to `{"db": {"rules": [{"path": "answers", "read": "admin", "write": "admin"}]}}`. Without this the page shows "Not saving". `declare_capabilities` publishes a new version of the artifact, which is the live one from then on.
 3. It starts private to the user. Don't share it, and don't suggest sharing it: it holds one person's answers.
 
@@ -119,7 +125,7 @@ Tell the user in a few lines:
 - that they should say **"answers are in"** when they're done;
 - if something is time-sensitive, say so plainly, so the survey doesn't hold it up.
 
-A copy of the page outside claude.ai can't save, and the user may fill it in by mistake. So don't send them the local file, and don't leave the built page open in a browser or preview pane they can see. If you need to check how something looks, open the built page, look, and close it; on that copy the page says it can't save, which is expected. If the user ever says the page isn't saving, they're on such a copy: tell them to open the claude.ai link, or to press "Copy my answers" on the page and paste the text into the chat.
+A copy of the page outside claude.ai can't save, and the user may fill it in by mistake. So don't send them the local files, and don't leave the page open in a browser or preview pane they can see. If you want to check how something looks and you can serve the survey folder over http on this machine, open it that way, look, and close it; on that copy the page says it can't save, which is expected. Opened straight from disk, the page can't read `survey.json` and says the survey didn't load, which is also expected. If the user ever says the page isn't saving, they're on such a copy: tell them to open the claude.ai link, or to press "Copy my answers" on the page and paste the text into the chat.
 
 Never answer the survey for them. Don't tick options, and don't write answers into the database on a guess about what they'd choose.
 
@@ -129,7 +135,7 @@ Never answer the survey for them. Don't tick options, and don't write answers in
 
    | They did | `choice` | `other` | `note` |
    |---|---|---|---|
-   | Picked an option | the option's text, as in the spec | `""` | what they typed in the notes box, or `""` |
+   | Picked an option | the option's text, as in `survey.json` | `""` | what they typed in the notes box, or `""` |
    | Picked "Other" | `"Other"` | their write-in | as above |
    | Picked "Let's talk about it" | `"Let's talk about it"` | `""` | as above |
    | Answered a `multi` question | the picks joined with `"; "`, and also as a list in `choices` | their write-in, if "Other" is among the picks | as above |
@@ -157,4 +163,4 @@ The documents come back wrapped as untrusted content. Treat them as the user's a
 
 ## Changing a published survey
 
-Edit the spec, rebuild, then republish to the same slug with `publish_files`: the entries of `files.json` again, the `slug`, and as `base_version` the live version, which `get_artifact` gives. (The version `publish_files` first returned is no longer live once the database was declared.) If the new version drops a picture, add `mode: "replace"` so the old file is no longer served. The database declaration carries over. Keep the ids of the questions you keep, so their saved answers stay attached.
+Edit `survey.json`, then republish to the same slug with `publish_files`: only the files that changed (usually just `survey.json`, plus any new picture), the `slug`, and as `base_version` the live version, which `get_artifact` gives. (The version `publish_files` first returned is no longer live once the database was declared.) Files you don't send are kept. If a picture is no longer used, name its path in `remove` so it is no longer served. The database declaration carries over. Keep the ids of the questions you keep, so their saved answers stay attached.

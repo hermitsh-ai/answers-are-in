@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>__TITLE__</title>
-<meta name="claude:search" content="__SEARCH__">
+<title>Survey</title>
+<meta name="claude:search" content="A short questionnaire. Each question has choices to tap, a write-in and a notes box, and every answer saves as you go. Also called a survey or a decision form.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <style>
@@ -47,6 +47,7 @@ textarea:focus,input[type=text]:focus{outline:0;border-bottom-width:2px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .warn{border:2px solid var(--ink);padding:.8rem 1rem;margin:1rem 0}
 .warn p{margin:0 0 .5rem}
+.warn ul{margin:0;padding-left:1.2rem}
 button{font:500 1rem/1 "Newsreader",Georgia,serif;color:var(--bg);background:var(--ink);border:1px solid var(--ink);padding:.75rem 1.1rem;cursor:pointer;min-height:44px}
 .end{margin-top:4rem;border:1px solid var(--ink);padding:1.25rem}
 @media (prefers-reduced-motion:no-preference){.prog i{transition:width .3s}}
@@ -54,39 +55,127 @@ button{font:500 1rem/1 "Newsreader",Georgia,serif;color:var(--bg);background:var
 </head>
 <body>
 <main>
-<div class="bar"><span id="count">0 answered</span><span id="state">Loading…</span></div>
+<div class="bar"><span id="count"></span><span id="state">Loading…</span></div>
 <div class="prog"><i id="progbar"></i></div>
-<h1>__TITLE__</h1>
-<p class="lead">__LEAD__</p>
-<p class="meta">__META__</p>
+<h1 id="title"></h1>
+<p class="lead" id="lead"></p>
+<p class="meta" id="meta"></p>
+<div id="broken" class="warn" hidden>
+<p><strong>This survey was set up with a mistake, so part of it may be missing.</strong> Tell Claude what it says here:</p>
+<ul id="problems"></ul>
+</div>
 <div id="nosave" class="warn" hidden>
 <p><strong>Answers can't be saved on this copy.</strong> Open it from the claude.ai link instead. If you've already answered here, press the button and paste the text into the chat with Claude.</p>
 <button type="button" id="copy">Copy my answers</button> <span id="copied" class="meta"></span>
 </div>
 <div id="form"></div>
-<div class="end">
+<div class="end" id="endbox" hidden>
 <p style="margin:0 0 .5rem">When you're done, tell Claude “answers are in”.</p>
-<p class="meta">__END__</p>
+<p class="meta" id="end"></p>
 </div>
 </main>
 <script>
 {
+// This page is the same for every survey. The questions come from survey.json, a file published beside it.
 const T = "Let's talk about it";
-const S = __SECTIONS__;
-const all = S.flatMap(s => s.qs);
-const choice = all.filter(q => !q.free);
+const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+const text = v => typeof v === "string" && v.trim() !== "";
+const ID = /^[a-z0-9_-]{1,40}$/;
+
+// Reads the spec into the sections the page can show, and lists what is wrong with it. Whatever is sound is still shown.
+function check(spec) {
+  const problems = [], sections = [];
+  if (!isObj(spec)) return {problems: ["survey.json must be an object with title, lead and sections"], sections};
+  if (!text(spec.title)) problems.push("title is missing");
+  if (!text(spec.lead)) problems.push("lead is missing");
+  const list = Array.isArray(spec.sections) ? spec.sections : [];
+  if (!list.length) problems.push("sections is missing: give a list of sections, each with id, title and qs");
+  const ids = new Set(), sectionIds = new Set();
+  list.forEach((s, si) => {
+    if (!isObj(s)) { problems.push(`section ${si + 1} must be an object with id, title and qs`); return; }
+    // A section's id only names its heading, so a missing or repeated one is replaced rather than reported.
+    const sid = ID.test(s.id ?? "") && !sectionIds.has(s.id) ? s.id : `section-${si + 1}`;
+    const sName = `section ${sid}`;
+    sectionIds.add(sid);
+    if (!text(s.title)) problems.push(`${sName} has no title`);
+    const qs = [];
+    (Array.isArray(s.qs) ? s.qs : []).forEach((q, qi) => {
+      if (!isObj(q)) { problems.push(`${sName}, question ${qi + 1} must be an object with id and q`); return; }
+      const qName = `question ${ID.test(q.id ?? "") ? q.id : `${qi + 1} in ${sName}`}`;
+      if (!ID.test(q.id ?? "")) { problems.push(`${qName}: its id must be 1 to 40 lowercase letters, digits, - or _`); return; }
+      if (ids.has(q.id)) { problems.push(`question id "${q.id}" is used twice; the second one is not shown`); return; }
+      if (!text(q.q)) { problems.push(`${qName} has no text: give "q"`); return; }
+      ids.add(q.id);
+      const out = {id: q.id, q: q.q, why: text(q.why) ? q.why : "", free: !!q.free, multi: !q.free && !!q.multi, o: [], img: []};
+      for (const p of q.img === undefined ? [] : Array.isArray(q.img) ? q.img : [q.img]) {
+        const pic = typeof p === "string" ? {src: p} : isObj(p) ? p : {};
+        // Only files published with the page can load here, so a picture is a path beside the page, never a web address.
+        if (!text(pic.src) || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(pic.src)) { problems.push(`${qName}: each picture needs "src", the path of a file published with the page (for example img/cover.png)`); continue; }
+        out.img.push({src: pic.src, cap: text(pic.cap) ? pic.cap : "", alt: text(pic.alt) ? pic.alt : ""});
+      }
+      if (!out.free) {
+        const seen = new Set();
+        for (const x of Array.isArray(q.o) ? q.o : []) {
+          const o = typeof x === "string" ? {t: x} : isObj(x) ? x : {};
+          if (!text(o.t)) { problems.push(`${qName} has an empty option: each option is text, or an object with "t"`); continue; }
+          if (o.t === "Other" || o.t === T || seen.has(o.t)) continue;
+          seen.add(o.t);
+          out.o.push({t: o.t, d: text(o.d) ? o.d : "", pick: !!o.pick, now: !!o.now});
+        }
+        if (out.o.length < 2) problems.push(`${qName} needs at least 2 options in "o"; for a write-in question with no options, give "free": 1`);
+      }
+      qs.push(out);
+    });
+    if (!qs.length) problems.push(`${sName} has no questions to show`);
+    else sections.push({id: sid, title: text(s.title) ? s.title : "", qs});
+  });
+  return {problems, sections};
+}
+
+function showProblems(list) {
+  $("problems").innerHTML = list.map(p => `<li>${esc(p)}</li>`).join("");
+  $("broken").hidden = !list.length;
+}
+
 // Pictures for a question. Tall ones sit in a strip to swipe through and grow when tapped; wide ones fill the column.
-const pics = q => {
-  const im = q.img || [];
-  if (!im.length) return "";
-  const tall = im.filter(p => !(p.w > p.h)).length;
-  const strip = im.length > 1 && tall > 0;
-  return `<div class="shots${strip ? "" : " stack"}"${strip ? ` tabindex="0" role="group" aria-label="Pictures for this question. Arrow keys move between them."` : ""}>${im.map(p => `<figure${p.w > p.h ? ` class="wide"` : ""}><img src="${esc(p.src)}" alt="${esc(p.alt || p.cap || "")}" loading="lazy"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ""}>${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ""}</figure>`).join("")}</div>
-${strip ? `<div class="shotnav"><button type="button" data-shot="-1" aria-label="Previous picture">&larr;</button><button type="button" data-shot="1" aria-label="Next picture">&rarr;</button><span>${im.length} pictures. Swipe, or tap one to make it bigger.</span></div>` : tall ? `<div class="shotnav"><span>Tap the picture to make it bigger.</span></div>` : `<div class="shotnav"></div>`}`;
-};
-const opts = q => [...q.o.map(o => typeof o === "string" ? {t:o} : o), {t:"Other", other:1}, {t:T}];
-document.getElementById("form").innerHTML = S.map(s => `<h2 id="${esc(s.id)}">${esc(s.title)}</h2>` + s.qs.map(q => `
+// A picture's shape is only known once it has loaded, so the layout is settled again after each one arrives.
+const pics = q => q.img.length ? `<div class="shots${q.img.length > 1 ? "" : " stack"}">${q.img.map(p => `<figure><img src="${esc(p.src)}" alt="${esc(p.alt || p.cap)}">${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ""}</figure>`).join("")}</div><div class="shotnav"></div>` : "";
+function shape(box) {
+  const figs = [...box.querySelectorAll("figure")];
+  let tall = 0, shown = 0;
+  for (const f of figs) {
+    const i = f.querySelector("img");
+    const wide = i.naturalWidth > i.naturalHeight;
+    f.classList.toggle("wide", wide);
+    if (wide) f.classList.remove("big"); else tall++;
+    if (!wide && i.naturalWidth > 0) shown++;
+  }
+  // A picture that hasn't arrived yet counts as tall, so a row of them starts as a strip.
+  const strip = figs.length > 1 && tall > 0;
+  box.classList.toggle("stack", !strip);
+  if (strip) { box.tabIndex = 0; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Pictures for this question. Arrow keys move between them."); }
+  else { box.removeAttribute("tabindex"); box.removeAttribute("role"); box.removeAttribute("aria-label"); }
+  const nav = box.nextElementSibling, kind = strip ? "strip" : shown ? "one" : "none";
+  if (nav.dataset.kind === kind) return;
+  nav.dataset.kind = kind;
+  nav.innerHTML = kind === "strip" ? `<button type="button" data-shot="-1" aria-label="Previous picture">&larr;</button><button type="button" data-shot="1" aria-label="Next picture">&rarr;</button><span>${figs.length} pictures. Swipe, or tap one to make it bigger.</span>` : kind === "one" ? `<span>Tap the picture to make it bigger.</span>` : "";
+}
+
+function run(spec, S) {
+  const all = S.flatMap(s => s.qs);
+  const choice = all.filter(q => !q.free);
+  document.title = text(spec.title) ? spec.title : "Survey";
+  $("title").textContent = text(spec.title) ? spec.title : "Survey";
+  $("lead").textContent = text(spec.lead) ? spec.lead : "";
+  $("meta").textContent = text(spec.meta) ? spec.meta : "“My pick” is Claude's recommendation. “Now” is how things are today. Pick “Let's talk about it” for anything you'd rather discuss.";
+  $("end").textContent = text(spec.end) ? spec.end : "Claude then reads your answers, acts on the settled ones and talks through the rest with you.";
+  $("endbox").hidden = false;
+
+  const opts = q => [...q.o, {t: "Other"}, {t: T}];
+  const form = $("form");
+  form.innerHTML = S.map(s => `<h2 id="s-${esc(s.id)}">${esc(s.title)}</h2>` + s.qs.map(q => `
 <fieldset class="q" id="q-${esc(q.id)}">
 <legend><h3>${esc(q.q)}</h3></legend>
 ${q.why ? `<p class="why">${esc(q.why)}</p>` : ""}
@@ -98,95 +187,129 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
 <div class="saved" data-saved="${esc(q.id)}" aria-live="polite"></div>
 </fieldset>`).join("")).join("");
 
-const step = (strip, dir) => { const f = strip.querySelector("figure"); if (f) strip.scrollBy({left: dir * (f.getBoundingClientRect().width + 12), behavior: "smooth"}); };
-document.getElementById("form").addEventListener("click", e => {
-  const img = e.target.closest(".shots img");
-  if (img) { const f = img.closest("figure"); if (f.classList.contains("wide")) return; f.classList.toggle("big"); f.scrollIntoView({block: "nearest", inline: "start"}); return; }
-  const b = e.target.closest("[data-shot]");
-  if (b) step(b.closest(".shotnav").previousElementSibling, Number(b.dataset.shot));
-});
-document.getElementById("form").addEventListener("keydown", e => {
-  if (!e.target.classList?.contains("shots") || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
-  e.preventDefault(); step(e.target, e.key === "ArrowRight" ? 1 : -1);
-});
+  for (const box of form.querySelectorAll(".shots")) {
+    for (const i of box.querySelectorAll("img")) {
+      i.addEventListener("load", () => shape(box));
+      i.addEventListener("error", () => { const f = i.closest("figure"); if (!f.querySelector(".lost")) f.insertAdjacentHTML("beforeend", `<figcaption class="lost">This picture didn't load.</figcaption>`); shape(box); });
+    }
+    shape(box);
+  }
+  const step = (strip, dir) => { const f = strip.querySelector("figure"); if (f) strip.scrollBy({left: dir * (f.getBoundingClientRect().width + 12), behavior: "smooth"}); };
+  form.addEventListener("click", e => {
+    const img = e.target.closest(".shots img");
+    if (img) { const f = img.closest("figure"); if (f.classList.contains("wide")) return; f.classList.toggle("big"); f.scrollIntoView({block: "nearest", inline: "start"}); return; }
+    const b = e.target.closest("[data-shot]");
+    if (b) step(b.closest(".shotnav").previousElementSibling, Number(b.dataset.shot));
+  });
+  form.addEventListener("keydown", e => {
+    if (!e.target.classList?.contains("shots") || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    e.preventDefault(); step(e.target, e.key === "ArrowRight" ? 1 : -1);
+  });
 
-const state = {};
-let db = null;
-const setState = t => document.getElementById("state").textContent = t;
-// A multi-choice question keeps a list; the saved "choice" is the list joined with "; ".
-const picked = id => { const c = state[id]?.choices; return c ? c.length > 0 : !!state[id]?.choice; };
-const tally = () => {
-  const n = choice.filter(q => picked(q.id)).length;
-  document.getElementById("count").textContent = `${n} of ${choice.length} answered`;
-  document.getElementById("progbar").style.width = (choice.length ? n / choice.length * 100 : 0) + "%";
-};
-const hasOther = id => state[id]?.choices ? state[id].choices.includes("Other") : state[id]?.choice === "Other";
-const showOther = id => { const box = document.querySelector(`#q-${CSS.escape(id)} .other`); if (box) box.hidden = !hasOther(id); };
-const timers = {}, busy = {}, again = {};
-async function save(id) {
-  const mark = document.querySelector(`[data-saved="${CSS.escape(id)}"]`);
-  if (!db) { mark.textContent = "Not saved: use “Copy my answers” above."; return; }
-  if (busy[id]) { again[id] = true; return; }
-  busy[id] = true;
-  const q = all.find(x => x.id === id);
-  const s = state[id] || {};
-  const doc = {question: q.q, choice: s.choices ? s.choices.join("; ") : (s.choice || ""), other: s.other || "", note: s.note || "", at: Date.now()};
-  if (s.choices) doc.choices = s.choices;
-  try {
-    await db.doc("answers/" + id).set(doc);
-    mark.textContent = "Saved";
-  } catch (e) { mark.textContent = "Not saved. Try again in a moment."; }
-  busy[id] = false;
-  if (again[id]) { again[id] = false; save(id); }
+  const state = {};
+  let db = null;
+  const setState = t => $("state").textContent = t;
+  // A multi-choice question keeps a list; the saved "choice" is the list joined with "; ".
+  const picked = id => { const c = state[id]?.choices; return c ? c.length > 0 : !!state[id]?.choice; };
+  const tally = () => {
+    const n = choice.filter(q => picked(q.id)).length;
+    $("count").textContent = `${n} of ${choice.length} answered`;
+    $("progbar").style.width = (choice.length ? n / choice.length * 100 : 0) + "%";
+  };
+  const hasOther = id => state[id]?.choices ? state[id].choices.includes("Other") : state[id]?.choice === "Other";
+  const showOther = id => { const box = document.querySelector(`#q-${CSS.escape(id)} .other`); if (box) box.hidden = !hasOther(id); };
+  const timers = {}, busy = {}, again = {};
+  async function save(id) {
+    const mark = document.querySelector(`[data-saved="${CSS.escape(id)}"]`);
+    if (!db) { mark.textContent = "Not saved: use “Copy my answers” above."; return; }
+    if (busy[id]) { again[id] = true; return; }
+    busy[id] = true;
+    const q = all.find(x => x.id === id);
+    const s = state[id] || {};
+    const doc = {question: q.q, choice: s.choices ? s.choices.join("; ") : (s.choice || ""), other: s.other || "", note: s.note || "", at: Date.now()};
+    if (s.choices) doc.choices = s.choices;
+    try {
+      await db.doc("answers/" + id).set(doc);
+      mark.textContent = "Saved";
+    } catch (e) { mark.textContent = "Not saved. Try again in a moment."; }
+    busy[id] = false;
+    if (again[id]) { again[id] = false; save(id); }
+  }
+  const later = (id, ms) => { clearTimeout(timers[id]); timers[id] = setTimeout(() => save(id), ms); };
+  form.addEventListener("change", e => {
+    const r = e.target;
+    if (r.type !== "radio" && r.type !== "checkbox") return;
+    const s = (state[r.name] ||= {});
+    if (r.type === "checkbox") s.choices = [...document.querySelectorAll(`input[name="${CSS.escape(r.name)}"]:checked`)].map(x => x.value);
+    else s.choice = r.value;
+    showOther(r.name); tally(); later(r.name, 50);
+    if (r.value === "Other" && r.checked) document.querySelector(`[data-other="${CSS.escape(r.name)}"]`).focus();
+  });
+  form.addEventListener("input", e => {
+    const t = e.target, id = t.dataset.other || t.dataset.note;
+    if (!id) return;
+    (state[id] ||= {})[t.dataset.other ? "other" : "note"] = t.value;
+    document.querySelector(`[data-saved="${CSS.escape(id)}"]`).textContent = "…";
+    later(id, 700);
+  });
+  $("copy").addEventListener("click", async () => {
+    const out = all.map(q => {
+      const s = state[q.id] || {};
+      const parts = [s.choices ? s.choices.join("; ") : s.choice, s.other, s.note].filter(Boolean);
+      return `${q.q}\n  ${parts.length ? parts.join(" | ") : "(no answer)"}`;
+    }).join("\n\n");
+    try { await navigator.clipboard.writeText(out); $("copied").textContent = "Copied."; }
+    catch (e) { $("copied").textContent = "Couldn't copy; select the text below."; const ta = document.createElement("textarea"); ta.rows = 12; ta.value = out; $("nosave").appendChild(ta); ta.select(); }
+  });
+  function fill(id, d) {
+    const q = all.find(x => x.id === id);
+    state[id] = q?.multi ? {choices: Array.isArray(d.choices) ? d.choices : [], other: d.other || "", note: d.note || ""} : {choice: d.choice || "", other: d.other || "", note: d.note || ""};
+    for (const box of document.querySelectorAll(`input[name="${CSS.escape(id)}"]`)) box.checked = q?.multi ? state[id].choices.includes(box.value) : box.value === d.choice;
+    const o = document.querySelector(`[data-other="${CSS.escape(id)}"]`); if (o && document.activeElement !== o) o.value = d.other || "";
+    const n = document.querySelector(`[data-note="${CSS.escape(id)}"]`); if (n && document.activeElement !== n) n.value = d.note || "";
+    showOther(id);
+  }
+  const noSave = () => { setState("Not saving"); $("nosave").hidden = false; };
+  const wait = setTimeout(() => { if (!db) noSave(); }, 10000);
+  (async () => {
+    try { db = (typeof claude !== "undefined" && claude.use) ? await claude.use("db") : null; } catch (e) { db = null; }
+    if (!db) { clearTimeout(wait); noSave(); return; }
+    try {
+      const snap = await db.collection("answers").get();
+      clearTimeout(wait);
+      snap.docs.forEach(d => { if (all.some(q => q.id === d.id)) fill(d.id, d.data()); });
+      $("nosave").hidden = true;
+      tally(); setState("Saves as you go");
+    } catch (e) { clearTimeout(wait); setState("Couldn't load saved answers"); }
+  })();
+  tally();
 }
-const later = (id, ms) => { clearTimeout(timers[id]); timers[id] = setTimeout(() => save(id), ms); };
-const form = document.getElementById("form");
-form.addEventListener("change", e => {
-  const r = e.target;
-  if (r.type !== "radio" && r.type !== "checkbox") return;
-  const s = (state[r.name] ||= {});
-  if (r.type === "checkbox") s.choices = [...document.querySelectorAll(`input[name="${CSS.escape(r.name)}"]:checked`)].map(x => x.value);
-  else s.choice = r.value;
-  showOther(r.name); tally(); later(r.name, 50);
-  if (r.value === "Other" && r.checked) document.querySelector(`[data-other="${CSS.escape(r.name)}"]`).focus();
-});
-form.addEventListener("input", e => {
-  const t = e.target, id = t.dataset.other || t.dataset.note;
-  if (!id) return;
-  (state[id] ||= {})[t.dataset.other ? "other" : "note"] = t.value;
-  document.querySelector(`[data-saved="${CSS.escape(id)}"]`).textContent = "…";
-  later(id, 700);
-});
-document.getElementById("copy").addEventListener("click", async () => {
-  const text = all.map(q => {
-    const s = state[q.id] || {};
-    const parts = [s.choices ? s.choices.join("; ") : s.choice, s.other, s.note].filter(Boolean);
-    return `${q.q}\n  ${parts.length ? parts.join(" | ") : "(no answer)"}`;
-  }).join("\n\n");
-  try { await navigator.clipboard.writeText(text); document.getElementById("copied").textContent = "Copied."; }
-  catch (e) { document.getElementById("copied").textContent = "Couldn't copy; select the text below."; const ta = document.createElement("textarea"); ta.rows = 12; ta.value = text; document.getElementById("nosave").appendChild(ta); ta.select(); }
-});
-function fill(id, d) {
-  const q = all.find(x => x.id === id);
-  state[id] = q?.multi ? {choices: Array.isArray(d.choices) ? d.choices : [], other: d.other || "", note: d.note || ""} : {choice: d.choice || "", other: d.other || "", note: d.note || ""};
-  for (const box of document.querySelectorAll(`input[name="${CSS.escape(id)}"]`)) box.checked = q?.multi ? state[id].choices.includes(box.value) : box.value === d.choice;
-  const o = document.querySelector(`[data-other="${CSS.escape(id)}"]`); if (o && document.activeElement !== o) o.value = d.other || "";
-  const n = document.querySelector(`[data-note="${CSS.escape(id)}"]`); if (n && document.activeElement !== n) n.value = d.note || "";
-  showOther(id);
-}
-const noSave = () => { setState("Not saving"); document.getElementById("nosave").hidden = false; };
-const wait = setTimeout(() => { if (!db) noSave(); }, 10000);
+
 (async () => {
-  try { db = (typeof claude !== "undefined" && claude.use) ? await claude.use("db") : null; } catch (e) { db = null; }
-  if (!db) { clearTimeout(wait); noSave(); return; }
+  let raw;
   try {
-    const snap = await db.collection("answers").get();
-    clearTimeout(wait);
-    snap.docs.forEach(d => { if (all.some(q => q.id === d.id)) fill(d.id, d.data()); });
-    tally(); setState("Saves as you go");
-  } catch (e) { clearTimeout(wait); setState("Couldn't load saved answers"); }
+    const r = await fetch("survey.json", {cache: "no-store"});
+    if (!r.ok) throw new Error(String(r.status));
+    raw = await r.text();
+  } catch (e) {
+    $("title").textContent = "This survey didn't load";
+    $("state").textContent = "";
+    showProblems(["the questions file, survey.json, is missing from this page or could not be read"]);
+    return;
+  }
+  let spec;
+  try { spec = JSON.parse(raw); }
+  catch (e) {
+    $("title").textContent = "This survey didn't load";
+    $("state").textContent = "";
+    showProblems([`survey.json is not valid JSON: ${e.message}`]);
+    return;
+  }
+  const {problems, sections} = check(spec);
+  showProblems(problems);
+  if (!sections.length) { $("title").textContent = text(spec?.title) ? spec.title : "This survey didn't load"; $("state").textContent = ""; return; }
+  run(spec, sections);
 })();
-tally();
 }
 </script>
 </body>
