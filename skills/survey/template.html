@@ -91,10 +91,10 @@ function check(spec) {
   if (!text(spec.title)) problems.push("title is missing");
   if (!text(spec.lead)) problems.push("lead is missing");
   const list = Array.isArray(spec.sections) ? spec.sections : [];
-  if (!list.length) problems.push("sections is missing: give a list of sections, each with id, title and qs");
+  if (!list.length) problems.push("sections is missing: give a list of sections, each with title and qs");
   const ids = new Set(), sectionIds = new Set();
   list.forEach((s, si) => {
-    if (!isObj(s)) { problems.push(`section ${si + 1} must be an object with id, title and qs`); return; }
+    if (!isObj(s)) { problems.push(`section ${si + 1} must be an object with title and qs`); return; }
     // A section's id only names its heading, so a missing or repeated one is replaced rather than reported.
     const sid = ID.test(s.id ?? "") && !sectionIds.has(s.id) ? s.id : `section-${si + 1}`;
     const sName = `section ${sid}`;

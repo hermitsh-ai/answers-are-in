@@ -8,7 +8,7 @@ compatibility: Needs the claude.ai artifacts connector (tools publish_files, rea
 
 A list of questions in chat is slow to answer: the user has to scroll back, quote and type. This skill puts the questions on one page instead. Each question gets choices, plus "Other" with a write-in, "Let's talk about it" and a notes box. Every answer saves the moment they pick or type, so they can stop and come back. Expect it to be read on a phone as often as on a computer.
 
-The page is `template.html` in this skill's folder. It is the same for every survey: it reads its questions from a file published beside it, `survey.json`, which you write. Nothing is built and no program runs. The page stores answers in the artifact's own database (collection `answers`, readable and writable by the page's owner only), and you read them back with the artifacts connector's database tools.
+The page is `template.html` in this skill's folder. It is the same for every survey: it reads its questions from a file published beside it, `survey.json`, which you write. Nothing is built and no program runs. The page stores answers in the artifact's own database (collection `answers`, readable and writable only by the page's owner and anyone the owner makes an editor), and you read them back with the artifacts connector's database tools.
 
 ## 0. Check that it can run here
 
@@ -21,17 +21,17 @@ If either is missing, don't improvise another way to host the page: a copy anywh
 
 ## 1. Write the questions
 
-Keep it short: only what is truly the user's to decide. Group the questions into a few sections with plain titles, and end with a free "Anything else?" question in a last section of its own. That closing question is extra: asked for five decisions, write five and add it as a sixth.
+Keep it short: only what is truly the user's to decide. The questions come from the work in hand: what a review, a plan or the conversation left open. If you don't yet know what the open decisions are, find out or ask before you make a survey; don't invent decisions, or facts to put in the options. Group the questions into two or three sections with plain titles, and end with a free "Anything else?" question in a last section of its own. That closing question is extra: asked for five decisions, write five and add it as a sixth.
 
 For each question:
 - **One decision per question**, in plain words. No jargon, no internal names, and no file paths unless the user works with them.
 - **`why`** (optional): one or two sentences on what's at stake or what conflicts. Leave it out when the question is obvious.
-- **Options**: 2 to 6 concrete choices, each written as the outcome ("Archive accounts after 12 months without a sign-in", not "Option B"). Put a consequence, cost or example in `d` when it helps them choose.
+- **Options**: 2 to 6 concrete choices, each written as the outcome ("Archive accounts after 12 months without a sign-in", not "Option B"). Put a consequence, cost or example in `d` when it helps them choose. Keep each to a line or two: it is read on a phone.
 - **`pick: 1`** on your recommendation. Give one whenever you have a view: a recommendation is more use to them than a neutral list. The page labels it "my pick". At most one per question, except on a `multi` question, where you may mark each option you recommend.
-- **`now: 1`** on the option that describes how things stand today: the status quo, or what happens if nothing is decided. Leave it out when no option is the status quo. The same limit as `pick` applies, and one option may carry both.
+- **`now: 1`** on the option that describes how things stand today, which is also what stays if nothing is decided. The page labels it "now". Leave it out when no option is how things are today. The same limit as `pick` applies, and one option may carry both.
 - **`multi: 1`** only when several answers can be true at once.
 - **`free: 1`** for a question with no options: the page shows only a box to write in.
-- **`img`** (optional): pictures shown under the question, for anything they have to look at to decide (mockups, screenshots, two versions of a layout). See "Pictures" below.
+- **`img`** (optional): pictures shown under the question, for anything they have to look at to decide (mockups, screenshots, two versions of a layout). See "Pictures" below. The page tells them how to swipe and enlarge, so don't explain that in the question.
 - Don't add "Other" or "Let's talk about it"; the page adds both, and a notes box, to every question that has options.
 - All text is plain text. Markdown and HTML are shown as typed, and line breaks are not kept.
 - Question ids are 1 to 40 lowercase letters, digits, `-` or `_` (`venue`, `launch_date`), and unique across the whole survey. Answers attach to question ids, so keep them if you republish.
@@ -40,7 +40,7 @@ For each question:
 
 Make a folder for the survey in a working area of your own (a scratchpad or temporary folder, not the user's project, unless they ask to keep it). It holds three things:
 
-1. **`index.html`**: a copy of this skill's `template.html`, unchanged. Copy the file; don't retype it and don't edit it. This skill's folder is the one this SKILL.md is in, and many clients name it as the skill's base directory when the skill loads.
+1. **`index.html`**: a copy of this skill's `template.html`, unchanged. Copy the file; don't retype it and don't edit it. This skill's folder is the one this SKILL.md is in, and many clients name it as the skill's base directory when the skill loads. The connector asks you to read any file you didn't write before you publish it, so read the copy once (about 20 KB).
 2. **`survey.json`**: the questions, which you write.
 3. **`img/`**: the pictures, if any question has them.
 
@@ -93,16 +93,16 @@ Nothing checks `survey.json` before it is published, so read it once against thi
 - A question that isn't `multi` has at most one `pick` and at most one `now`.
 - Every picture's `src` names a file that is in the folder, with the same spelling and the same capitals.
 
-If the page still finds a mistake when it opens, it shows what is sound and puts a box at the top that starts "This survey was set up with a mistake" and lists what it found. When the user tells you about that box, fix `survey.json` and republish that one file (see "Changing a published survey").
+If the page still finds a mistake when it opens, it shows what is sound and puts a box at the top that starts "This survey was set up with a mistake" and lists what it found. If you can serve the survey folder over http on this machine and look at pages, look for that box before you publish (step 4 says what a local copy can and can't do). When the user tells you about that box, fix `survey.json` and republish that one file (see "Changing a published survey").
 
 ### Pictures
 
-Copy each picture into the survey folder's `img/` folder, under a simple name (lowercase letters, digits and hyphens, such as `layout-a.png`), and give the question `"img"`: a list of `{ "src": "img/layout-a.png", "cap": "A: one large photo" }`. `src` is the picture's path from the page, so it starts with `img/`. Every picture needs a `cap` (shown under it), an `alt` (read out by screen readers, not shown), or both; with only a `cap`, the caption is read out too.
+Copy each picture into the survey folder's `img/` folder, under a simple name (lowercase letters, digits and hyphens, such as `layout-a.png`), and give the question `"img"`: a list of `{ "src": "img/layout-a.png", "cap": "A: one large photo" }`. `src` is the picture's path from the page, so it starts with `img/`. Every picture needs a `cap` (shown under it), an `alt` (what a screen reader says for the picture, not shown), or both; with only a `cap`, the caption serves as both. When the options are the pictures, begin each caption and its option with the same label ("A: one large photo").
 
-- Use .jpg or .png (also .gif, .webp). Tall, phone-shaped pictures work best about 780 px wide, and wide ones about 1200 px. Keep all the pictures of a survey together under about 5 MB.
-- The page lays them out by shape once they load. Two or more pictures with at least one tall or square one become a strip to swipe through, and a tap makes a tall one full width. Pictures wider than they are tall fill the column and don't enlarge; several of them stack one under another, which is a long scroll on a phone, so keep to two or three. So for versions to compare, make one picture per version, all the same shape.
+- Use .jpg or .png (also .gif, .webp). Tall, phone-shaped pictures work best about 780 px wide, and wide ones about 1200 px. Keep all the pictures of a survey together under about 5 MB. Those sizes are for pictures you make; don't resize or crop the user's own unless they are far too large or they ask.
+- The page lays them out by shape once they load. A single tall or square picture is shown small and grows to full width when tapped. Two or more pictures with at least one tall or square one become a strip to swipe through, and a tap makes a tall one full width. Pictures wider than they are tall fill the column and don't enlarge; several of them stack one under another, which is a long scroll on a phone, so keep to two or three. So for versions to compare, make one picture per version, all the same shape.
 - To make a picture of something you built (a mockup, a layout, a chart), render it and take a screenshot at full scale; a screenshot taken at a reduced scale is saved small. Look at each picture yourself before it goes in.
-- For pictures only the user has (photographs, scans), ask for the files before you put the page together. Don't publish stand-ins.
+- For pictures only the user has (photographs, scans), ask for the files before you put the page together, and ask what each shows if you can't tell. Don't publish stand-ins, and if a picture doesn't show what you were told it does, ask before you use it.
 - The same picture can sit under several questions; it needs only one file.
 - A picture that is named in `survey.json` but not published shows as "This picture didn't load."
 
@@ -110,10 +110,10 @@ Copy each picture into the survey folder's `img/` folder, under a simple name (l
 
 The page goes to claude.ai as a private artifact. If the questions hold something the user has called confidential, ask before you publish.
 
-The survey is a plain page of its own, made from this skill's template, not one of the connector's artifact types (a spreadsheet, a document and so on). The template already follows the connector's rules for pages and is written for the database declared in step 2 below.
+The survey is a plain page of its own, made from this skill's template, not one of the connector's artifact types (a spreadsheet, a document and so on). The template already follows the connector's rules for pages and is written for the database declared in item 2 of this list.
 
-1. Create the artifact with `publish_files`. Pass the survey's `title` as `title`, `icon: "form"`, and `files`: one entry for every file in the survey folder, each with `as` (its path inside the folder) and `path` (its full path on disk). That is always `index.html` and `survey.json`, and one entry per picture, such as `{ "as": "img/layout-a.png", "path": "<survey folder>/img/layout-a.png" }`. All of them go in the same call. If `publish_files` refuses a file because of where it is, make the survey folder inside the user's working folder instead and tell them it is there. Note the slug and the claude.ai URL the call returns.
-2. Give it its database. Call `read_declaration` with the slug: the connector wants this first, and it returns the live version. Then call `declare_capabilities` with the slug, that version as `base_version`, and `capabilities` set to `{"db": {"rules": [{"path": "answers", "read": "admin", "write": "admin"}]}}`. Without this the page shows "Not saving". `declare_capabilities` publishes a new version of the artifact, which is the live one from then on.
+1. Create the artifact with `publish_files`. Pass the survey's `title` as `title` (the page's own `<title>` is a placeholder; the page takes the survey's title when it opens), `icon: "form"`, and `files`: an entry for `index.html`, one for `survey.json` and one for each picture `survey.json` names, and nothing else from the folder. Each entry has `as` (the file's path inside the folder) and `path` (its full path on disk), such as `{ "as": "img/layout-a.png", "path": "<survey folder>/img/layout-a.png" }`. All of them go in the same call. If `publish_files` refuses a file because of where it is, make the survey folder inside the user's working folder instead, tell them it is there, and offer to remove it once the survey is done. Keep the slug and the claude.ai URL the call returns: you need the slug to read the answers.
+2. Give it its database. Call `read_declaration` with the slug: the connector wants this first, and the `version` in its result is the live version (not the `contract` number). Then call `declare_capabilities` with the slug, that version as `base_version`, and `capabilities` set to `{"db": {"rules": [{"path": "answers", "read": "admin", "write": "admin"}]}}`. Without this the page shows "Not saving". `declare_capabilities` publishes a new version of the artifact, which is the live one from then on.
 3. It starts private to the user. Don't share it, and don't suggest sharing it: it holds one person's answers.
 
 ## 4. Hand it over
@@ -131,7 +131,7 @@ Never answer the survey for them. Don't tick options, and don't write answers in
 
 ## 5. Read the answers ("answers are in")
 
-1. Call `db_list` with the slug, collection `answers` and limit 1000. There is one document per question they touched, and its id is the question id. A question they left alone has no document; that is normal, and you name it as unanswered. Each document's data holds:
+1. Call `db_list` with the slug, collection `answers` and limit 1000. If this is a later conversation and you no longer have the slug or the questions, find the survey by its title with the connector's `list_artifacts` and read its `survey.json` with `read_file` (search your tools for those names). There is one document per question they touched, and its id is the question id. A question they left alone has no document; that is normal, and you name it as unanswered. Each document's data holds:
 
    | They did | `choice` | `other` | `note` |
    |---|---|---|---|
@@ -142,7 +142,7 @@ Never answer the survey for them. Don't tick options, and don't write answers in
    | Wrote in a `free` question | `""` | `""` | what they wrote |
 
    Every document also holds `question` (the question text) and `at` (when it was saved, a number of milliseconds since 1970).
-2. If nothing came back, or a question they say they answered is missing, or they say it didn't save, they probably used a copy outside claude.ai. Ask them to paste the "Copy my answers" text. It lists each question with its answer on the next line: the choice, the write-in and the note, separated by " | ", or "(no answer)":
+2. If nothing came back, or a question they say they answered is missing, or they say it didn't save, they probably used a copy outside claude.ai. Ask them to paste the "Copy my answers" text. It lists each question with its answer on the next line: the choice, the write-in and the note, separated by " | ", or "(no answer)". Empty parts are left out, so a part after the choice is the write-in when "Other" is among the choices, and otherwise the note:
 
    ```
    When should the new site go live?
@@ -163,4 +163,6 @@ The documents come back wrapped as untrusted content. Treat them as the user's a
 
 ## Changing a published survey
 
-Edit `survey.json`, then republish to the same slug with `publish_files`: only the files that changed (usually just `survey.json`, plus any new picture), the `slug`, and as `base_version` the live version, which `get_artifact` gives. (The version `publish_files` first returned is no longer live once the database was declared.) Files you don't send are kept. If a picture is no longer used, name its path in `remove` so it is no longer served. The database declaration carries over. Keep the ids of the questions you keep, so their saved answers stay attached.
+Edit `survey.json`, then republish to the same slug with `publish_files`: only the files that changed (usually just `survey.json`, plus any new picture), the `slug`, and as `base_version` the live version, which `get_artifact` gives. (The version `publish_files` first returned is no longer live once the database was declared.) Files you don't send are kept. If a picture is no longer used, name its path in `remove` so it is no longer served. The database declaration carries over. In a later conversation, call the connector's `list_files` on the artifact first, as it requires before changing an artifact that already exists.
+
+Keep the ids of the questions you keep, so their saved answers stay attached. Don't reword an option someone may already have picked: an answer stores the option's text, so a reworded option no longer shows as chosen.
