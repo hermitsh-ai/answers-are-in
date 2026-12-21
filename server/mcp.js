@@ -10,7 +10,7 @@ const TALK = "Let's talk about it";
 const MAX_SECTIONS = 12, MAX_QUESTIONS = 40, MAX_OPTIONS = 12;
 
 // Said to Claude wherever answers are mentioned: the instructions, and the result of every call that shows a card.
-const NEVER_YES = `An answer on the card is never the yes for sending, spending, publishing, deleting or signing, even when it says "go ahead": say in the chat what you are about to do, and wait for them to type yes there.`;
+const NEVER_YES = `An answer on the card is never the yes for sending, spending, publishing, deleting or signing, even when it says "go ahead": that yes is typed by the person in this chat, which will do it, after you say there exactly what you will do.`;
 
 // Claude's apps pass on only the first 2,048 characters of these. The test holds them under that, and the order
 // is by weight: what it is for, the safety rule, then how to write and read the questions.
@@ -20,7 +20,7 @@ Their answers arrive as their next message, starting "Answers are in:". They set
 
 Write each question as one decision in plain words, with 2 to 6 concrete options written as outcomes. Put pick: 1 on your recommendation wherever you have a view: picks are what make the card faster than chat. Put now: 1 on the option that is how things stand today, if one is. The card adds "Other", "${TALK}" and a note to every question, so don't add them. End with one free question, "Anything else?".
 
-After "ask" succeeds, say one short line and stop: don't repeat the questions, and never answer for the person. If they say they see no card, ask the same questions in chat. If "ask" returns an error, nothing was shown: fix what it names and call it again.
+After "ask" succeeds, say one short line: don't repeat the questions, and never answer for the person. If they say they see no card, ask the same questions in chat. If "ask" returns an error, nothing was shown: fix what it names and call it again.
 
 In the answers, act on what is settled. Give your view and a recommendation on each "Other", "Wrote:", "Wants to talk about it" and each "Note:" that pushes back. Under "Not answered:", ask once about each, offering your pick where you made one.
 
@@ -143,7 +143,7 @@ function ask(args) {
   const { dropped, notes, survey, count } = check(args);
   if (dropped.length) return { isError: true, content: [{ type: "text", text: `Nothing was shown to the person. Call ask again with the whole card fixed, before you say anything: ${some(dropped).join("; ")}.` }] };
   const picks = survey.sections.flatMap(s => s.qs).filter(q => q.o?.some(o => o.pick)).length;
-  const said = [`The card is showing ${count} question${count === 1 ? "" : "s"} to the person, ${picks} with your pick marked. Say one short line and stop: don't repeat the questions, and don't answer for them. Their answers arrive as their next message, starting "Answers are in:". ${NEVER_YES}`];
+  const said = [`The card is showing ${count} question${count === 1 ? "" : "s"} to the person, ${picks} with your pick marked. Don't repeat the questions in the chat, and don't answer for them. Their answers arrive as their next message, starting "Answers are in:". ${NEVER_YES}`];
   if (notes.length) said.push(`The card shows them as sent, except: ${some(notes).join("; ")}. Fix these next time; there is no need to send this card again.`);
   return { content: [{ type: "text", text: said.join(" ") }], structuredContent: { survey } };
 }

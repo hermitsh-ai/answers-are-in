@@ -43,7 +43,11 @@ assert.match(good.content[0].text, /showing 2 questions/);
 assert.match(good.content[0].text, /added by the card/);
 assert.match(good.content[0].text, /1 with your pick marked/);
 // The safety rule rides on every result that shows a card, not only in the instructions a client may cut
-assert.match(good.content[0].text, /never the yes for sending/);
+assert.match(good.content[0].text, /never the yes for sending, spending, publishing, deleting or signing/);
+assert.match(good.content[0].text, /typed by the person in this chat/);
+// Nothing in a result tells Claude to stop, which would clash with asking for that yes
+assert.doesNotMatch(good.content[0].text, /\bstop\b/i);
+assert.doesNotMatch(init.result.instructions, /\bstop\b/i);
 // What the card did with a rule it could bend is said, by question and id
 const bent = await ask({ sections: [{ title: "S", qs: [
   { id: "long", q: "x".repeat(450), o: [{ t: "a", pick: 1 }, { t: "b", pick: 1 }, { t: "c", now: 1 }, { t: "d", now: 1 }] },
