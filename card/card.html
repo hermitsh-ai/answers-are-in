@@ -30,6 +30,9 @@
   --rule: rgba(255, 255, 255, 0.14); --fill: rgba(255, 255, 255, 0.07); --red: #dc8279; --wash: rgba(201, 102, 94, 0.12);
 }
 * { box-sizing: border-box; min-width: 0; }
+/* Room for whatever the chat app draws over the card's edges, and a ceiling when it gives one. */
+#app { padding: var(--safe-top, 0px) var(--safe-right, 0px) 0 var(--safe-left, 0px); }
+html[data-mode="inline"] #app { max-height: var(--max-h, none); overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--safe-bottom, 0px); }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--paper); color: var(--text); font-family: var(--serif); -webkit-font-smoothing: antialiased; overflow-x: clip; overflow-wrap: anywhere; }
 button, input, textarea { font: inherit; color: inherit; }
@@ -37,31 +40,31 @@ button { cursor: pointer; background: none; border: 0; padding: 0; text-align: l
 button:disabled { cursor: default; opacity: 0.4; }
 :focus-visible { outline: 1.5px solid var(--red); outline-offset: 2px; }
 [hidden] { display: none !important; }
-.label { font: 500 0.6875rem/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.label { font: 500 0.75rem/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 
 /* Header: the mark, where you are, full screen */
 .bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.625rem 0.5rem 0.5rem 1rem; }
 .brand { flex: none; display: inline-flex; align-items: center; gap: 0.4375rem; margin-right: auto; font-weight: 600; font-size: 0.9375rem; white-space: nowrap; }
 .brand svg { width: 1.375rem; height: 1.375rem; flex: none; color: var(--text); }
-.count { font: 500 0.6875rem/1 var(--mono); letter-spacing: 0.06em; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.count { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.06em; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 21rem) { .count i { display: none; } }
 .count i { font-style: normal; }
-.icon-btn { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; color: var(--secondary); }
+.icon-btn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; color: var(--secondary); }
 .icon-btn svg { width: 1.0625rem; height: 1.0625rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* One tick per question: filled once answered, red under the one in view */
 .ticks { display: flex; gap: 3px; padding: 0 1rem; align-items: center; }
-.ticks .rev { flex: none; height: auto; margin-left: 0.5rem; padding: 0.25rem 0; font: 500 0.625rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--secondary); }
+.ticks .rev { flex: none; height: 2.75rem; margin-left: 0.5rem; padding: 0 0.125rem; font: 500 0.75rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--secondary); }
 .ticks .rev::before { display: none; }
 .ticks .rev.here { color: var(--red); }
 .ticks .rev.here::after { display: none; }
 .meter { flex: 1; height: 3px; background: var(--tick); }
 .meter i { display: block; height: 100%; background: var(--text); }
-.ticks button { flex: 1; height: 1.125rem; position: relative; }
-.ticks button::before { content: ""; position: absolute; left: 0; right: 0; top: 0.4375rem; height: 3px; background: var(--tick); }
+.ticks button { flex: 1; height: 2.75rem; position: relative; }
+.ticks button::before { content: ""; position: absolute; left: 0; right: 0; top: 1.25rem; height: 3px; background: var(--tick); }
 .ticks button.done::before { background: var(--text); }
 .ticks button.talk::before { background: var(--red); }
-.ticks button.here::after { content: ""; position: absolute; left: 0; right: 0; top: 0.8125rem; height: 1.5px; background: var(--red); }
+.ticks button.here::after { content: ""; position: absolute; left: 0; right: 0; top: 1.625rem; height: 1.5px; background: var(--red); }
 
 .pane { padding: 0.5rem 1rem 0.25rem; }
 .where { display: flex; gap: 0.5rem; align-items: baseline; margin: 0.25rem 0 0.375rem; }
@@ -82,23 +85,24 @@ h2:focus { outline: 0; }
 .opt[aria-checked="true"] .ring::after { content: ""; width: 0.3125rem; height: 0.5625rem; margin-top: -2px; border: solid var(--paper); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .opt .t { flex: 1; font-size: 1.03125rem; line-height: 1.35; overflow-wrap: anywhere; }
 .opt small { display: block; color: var(--muted); font-size: 0.875rem; margin-top: 0.125rem; }
-.tag { display: inline-block; font: 500 0.65625rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 0.1875rem 0.3125rem; margin-left: 0.4375rem; border: 1px solid var(--rule); color: var(--muted); vertical-align: 0.125rem; white-space: nowrap; }
+.tag { display: inline-block; font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 0.1875rem 0.3125rem; margin-left: 0.4375rem; border: 1px solid var(--rule); color: var(--muted); vertical-align: 0.125rem; white-space: nowrap; }
 .tag.pick { border-color: var(--red); color: var(--red); }
 .opt.aside .t { color: var(--secondary); font-style: italic; font-size: 0.96875rem; }
-.pair { display: flex; }
-.pair .opt { flex: 1; }
+.pair { display: flex; flex-wrap: wrap; }
+.pair .opt { flex: 1 1 9rem; }
 .pair .opt + .opt { border-left: 0.5px solid var(--rule); }
 input[type="text"], textarea { display: block; width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--secondary); border-radius: 0; padding: 0.5rem 0.125rem; font-size: 1rem; line-height: 1.4; resize: none; }
 input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(--red); }
 ::placeholder { color: var(--muted); opacity: 1; }
 .write { margin: 0.5rem 0 0; }
-.link { color: var(--secondary); font-size: 0.875rem; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; padding: 0.5rem 0; }
+.link { color: var(--secondary); font-size: 0.875rem; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; padding: 0.5rem 0; min-height: 2.75rem; }
+.hint { margin: 0.25rem 0 0; font-size: 0.84375rem; color: var(--muted); }
 .link:hover { color: var(--text); }
 
 /* Foot: back, a shortcut, next */
-.foot { display: flex; align-items: center; gap: 0.5rem; padding: 0.375rem 1rem 0.875rem; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.375rem 1rem 0.875rem; }
 .foot .grow { flex: 1; }
-.btn { font: 500 0.6875rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; text-align: center; padding: 0 1rem; min-height: 2.5rem; border: 1px solid var(--text); color: var(--text); white-space: nowrap; }
+.btn { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; text-align: center; padding: 0 1rem; min-height: 2.75rem; border: 1px solid var(--text); color: var(--text); white-space: nowrap; }
 .btn.primary { background: var(--text); color: var(--paper); }
 .btn.quiet { border-color: var(--rule); color: var(--secondary); }
 .btn.wide { display: block; width: 100%; min-height: 2.875rem; }
@@ -118,7 +122,7 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 .sent .rowb { cursor: default; }
 .sent .rowb:hover { background: none; }
 .copybox { margin-top: 0.5rem; font: 0.75rem/1.4 var(--mono); border: 1px solid var(--rule); padding: 0.5rem; height: 11rem; }
-.rowb .who { font: 500 0.625rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-left: 0.375rem; white-space: nowrap; }
+.rowb .who { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-left: 0.375rem; white-space: nowrap; }
 .warn { margin: 0.5rem 1rem 0; padding: 0.5rem 0.75rem; border-left: 2px solid var(--red); background: var(--wash); font-size: 0.875rem; }
 .warn ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }
 .wait { padding: 1.25rem 1rem 1.5rem; color: var(--muted); font-style: italic; }
@@ -173,7 +177,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (!m || m.jsonrpc !== "2.0") return;
     if (typeof m.method === "string") {
       try { if (Object.hasOwn(listeners, m.method)) listeners[m.method](m.params || {}); } catch (err) {}
-      if (m.id != null) post({ id: m.id, result: {} });
+      if (m.id != null) post(m.method === "ping" || m.method === "ui/resource-teardown" ? { id: m.id, result: {} } : { id: m.id, error: { code: -32601, message: "Method not found" } });
       return;
     }
     const w = waiting.get(m.id);
@@ -191,13 +195,15 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     step: 0,                          // which question is in view; all.length is the review
     fromReview: false,                // came to this question from the review, so go back there once it is answered
     mode: "inline", host: {}, canFull: false,
+    guard: 0,                         // taps on options are ignored until this time: a question has only just appeared
     sent: false, sending: false, said: "", copyText: ""
   };
 
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
   // One line of plain text: what the card shows is exactly what it later sends in the person's name.
-  const one = v => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]+/g, " ").replace(/\s+/g, " ").trim() : "";
+  const UNSEEN = /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\p{Zl}\p{Zp}\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\u{e0100}-\u{e01ef}]+/gu;
+  const one = v => typeof v === "string" ? v.normalize("NFKC").replace(UNSEEN, " ").replace(/\s+/g, " ").trim() : "";
   const ID = /^[a-z0-9_-]{1,40}$/;
   const okId = v => typeof v === "string" && ID.test(v) && !["__proto__", "constructor", "prototype"].includes(v);
 
@@ -256,6 +262,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       else if (!q.free) { if (!a.choice && a.choices?.length === 1) a.choice = a.choices[0]; a.choices = undefined; if (a.choice && !has(a.choice)) a.choice = ""; }
     }
     if (!first) { S.sent = false; S.said = ""; S.copyText = ""; S.fromReview = false; S.step = Math.min(S.step, Math.max(0, S.all.length - 1)); }
+    else recall();
     render();
   }
 
@@ -270,7 +277,10 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   };
   const isTalk = q => { const a = ans(q.id); return q.multi ? (a.choices || []).includes(TALK) : a.choice === TALK; };
   const chosen = (q, t) => { const a = ans(q.id); return q.multi ? (a.choices || []).includes(t) : a.choice === t; };
-  const nDone = () => S.all.filter(answered).length;
+  // What is counted: the questions with options. A box to write in is extra, unless boxes are all there is.
+  const counted = () => { const c = S.all.filter(q => !q.free); return c.length ? c : S.all; };
+  const nDone = () => counted().filter(answered).length;
+  const any = () => S.all.some(answered);
   const picksLeft = () => S.all.filter(q => !q.free && !answered(q) && q.o.some(o => o.pick));
   const title = () => S.spec?.title || "Your answers";
 
@@ -281,20 +291,29 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     const list = q.multi ? (a.choices || []) : (a.choice ? [a.choice] : []);
     return list.filter(c => c !== OTHER || filled(a.other)).map(c => c === OTHER ? `Other: ${one(a.other)}` : c).join("; ");
   }
-  // Typed text keeps its line breaks, each line set in under its question so none can pass for a line of the list.
-  const under = v => v.trim().split(/\n+/).map(one).filter(Boolean).join("\n   ");
+  // Typed text keeps its line breaks, each later line set in and barred so none can pass for a line of the list.
+  const under = v => v.trim().split(/\n+/).map(one).filter(Boolean).join("\n   | ");
+  const MAX_MESSAGE = 7500;       // chat apps refuse a message much longer than this
 
-  function message() {
-    const lines = [`Answers are in: ${S.spec?.title || "your questions"}`, ""];
+  // The message that carries the answers into the chat. Each question is named by its number and id, with its words
+  // quoted as data; each answer line says what kind of answer it is. `lean` leaves the questions' words out, for a
+  // survey too long to send whole: the id is enough for Claude, which wrote them.
+  function message(lean = false) {
+    const lines = [`Answers are in: ${JSON.stringify(S.spec?.title || "your questions")}`, ""];
     const none = [];
     S.all.forEach((q, i) => {
       const a = ans(q.id), note = !q.free && filled(a.note) ? `   Note: ${under(a.note)}` : "";
-      if (!answered(q)) { none.push(`${i + 1}. ${q.q}`); if (note) none.push(note); return; }
-      lines.push(`${i + 1}. ${q.q}`, `   ${q.free ? under(a.note) : words(q)}${S.picked[q.id] ? " (Claude's pick)" : ""}`);
+      const head = `${i + 1}. [${q.id}]${lean ? "" : " " + JSON.stringify(q.q)}`;
+      if (!answered(q)) { if (!q.free || note) { none.push(head); if (note) none.push(note); } return; }
+      lines.push(head);
+      if (q.free) lines.push(`   Wrote: ${under(a.note)}`);
+      else if (isTalk(q)) lines.push("   Wants to talk about it");
+      else lines.push(`   ${S.picked[q.id] ? "Accepted Claude's pick" : "Chose"}: ${words(q)}`);
       if (note) lines.push(note);
     });
     if (none.length) lines.push("", "Not answered:", ...none);
-    return lines.join("\n");
+    const out = lines.join("\n");
+    return !lean && out.length > MAX_MESSAGE ? message(true) : out;
   }
 
   // ── drawing ──
@@ -302,9 +321,9 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const I_FULL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>';
   const I_SMALL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>';
 
-  const countText = () => S.sent ? "Sent" : `${nDone()} of ${S.all.length}<i> answered</i>`;
-  const sendLabel = () => { const d = nDone(), n = S.all.length; return S.sending ? "Sending…" : d < n ? `Send ${d} of ${n} answers` : "Send answers"; };
-  const nextLabel = q => S.fromReview ? "Back to review" : S.step === S.all.length - 1 ? "Review" : answered(q) ? "Next" : "Skip";
+  const countText = () => S.sent ? "Handed over" : `${nDone()} of ${counted().length}<i> answered</i>`;
+  const sendLabel = () => { const d = nDone(), n = counted().length; return S.sending ? "Sending…" : d < n ? `Send ${d} of ${n} answers` : "Send answers"; };
+  const nextLabel = q => S.fromReview ? "Back to check" : S.step === S.all.length - 1 ? "Check and send" : answered(q) ? "Next" : "Skip";
   const tickClass = (q, i) => `${answered(q) ? (isTalk(q) ? "done talk" : "done") : ""} ${i === S.step ? "here" : ""}`;
 
   function bar() {
@@ -314,22 +333,22 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   }
 
   function ticks() {
-    const n = S.all.length, rev = `<button class="rev ${S.step >= n ? "here" : ""}" data-act="go" data-step="${n}" ${S.step >= n ? 'aria-current="step"' : ""}>Review</button>`;
+    const n = S.all.length, rev = `<button class="rev ${S.step >= n ? "here" : ""}" data-act="go" data-step="${n}" ${S.step >= n ? 'aria-current="step"' : ""}>Check</button>`;
     if (n > MANY) return `<div class="ticks"><div class="meter" role="img" aria-label="${nDone()} of ${n} answered"><i style="width:${(nDone() / n * 100).toFixed(1)}%"></i></div>${rev}</div>`;
     return `<div class="ticks" role="group" aria-label="Questions">${S.all.map((q, i) => `<button ${i === S.step ? 'aria-current="step"' : ""} aria-label="Question ${i + 1}${answered(q) ? ", answered" : ""}" class="${tickClass(q, i)}" data-tick="${i}" data-act="go" data-step="${i}"></button>`).join("")}${rev}</div>`;
   }
 
   function optRow(q, o, cls = "") {
     const on = chosen(q, o.t);
-    return `<button class="opt ${cls}" role="${q.multi ? "checkbox" : "radio"}" aria-checked="${on}" data-q="${esc(q.id)}" data-opt="${esc(o.t)}"><span class="ring"></span><span class="t">${esc(o.t)}${o.pick ? ' <span class="tag pick">my pick</span>' : ""}${o.now ? ' <span class="tag">now</span>' : ""}${o.d ? ` <small>${esc(o.d)}</small>` : ""}</span></button>`;
+    return `<button class="opt ${cls}" role="${q.multi ? "checkbox" : "radio"}" aria-checked="${on}" data-q="${esc(q.id)}" data-opt="${esc(o.t)}"><span class="ring"></span><span class="t">${esc(o.t)}${o.pick ? ` <span class="tag pick">Claude's pick</span>` : ""}${o.now ? ' <span class="tag">as it is now</span>' : ""}${o.d ? ` <small>${esc(o.d)}</small>` : ""}</span></button>`;
   }
 
   function fields(q) {
     const a = ans(q.id);
-    if (q.free) return `<div class="write"><textarea rows="3" data-note="${esc(q.id)}" aria-label="${esc(q.q)}" placeholder="Write anything">${esc(a.note || "")}</textarea></div>`;
-    const other = chosen(q, OTHER) ? `<div class="write"><input type="text" data-other="${esc(q.id)}" aria-label="Your own answer" placeholder="Your own answer" value="${esc(a.other || "")}"></div>` : "";
+    if (q.free) return `<div class="write"><textarea rows="3" maxlength="1500" data-note="${esc(q.id)}" aria-label="${esc(q.q)}" placeholder="Write anything">${esc(a.note || "")}</textarea></div>`;
+    const other = chosen(q, OTHER) ? `<div class="write"><input type="text" maxlength="200" data-other="${esc(q.id)}" aria-label="Your own answer" placeholder="Your own answer" value="${esc(a.other || "")}">${filled(a.other) ? "" : '<p class="hint" data-hint>Type your answer here to count it.</p>'}</div>` : "";
     const note = S.noteOpen[q.id] || filled(a.note)
-      ? `<div class="write"><textarea rows="1" data-note="${esc(q.id)}" aria-label="A note for Claude" placeholder="A note for Claude (optional)">${esc(a.note || "")}</textarea></div>`
+      ? `<div class="write"><textarea rows="1" maxlength="600" data-note="${esc(q.id)}" aria-label="A note for Claude" placeholder="A note for Claude (optional)">${esc(a.note || "")}</textarea></div>`
       : `<button class="link" data-act="note" data-q="${esc(q.id)}">Add a note</button>`;
     return `<div class="opts ${q.multi ? "multi" : ""}" role="${q.multi ? "group" : "radiogroup"}" aria-label="${esc(q.q)}">
       ${q.o.map(o => optRow(q, o)).join("")}
@@ -338,7 +357,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   }
 
   function question(q, i) {
-    return `<div class="where"><span class="label">${esc(q.section)}</span><span class="label">${i + 1} / ${S.all.length}</span></div>
+    return `<div class="where"><span class="label">${S.mode === "fullscreen" ? "" : esc(q.section)}</span><span class="label">${i + 1} / ${S.all.length}</span></div>
       <h2 tabindex="-1" id="h-${esc(q.id)}">${esc(q.q)}</h2>
       ${q.why ? `<p class="why">${esc(q.why)}</p>` : ""}
       ${q.multi ? '<p class="many label">Pick as many as apply</p>' : ""}
@@ -358,7 +377,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const picksLink = () => { const left = picksLeft().length; return left ? `<button class="link" data-act="picks">Go with Claude's pick for the ${left === 1 ? "one" : left} not answered</button>` : ""; };
 
   function sendBlock() {
-    return `<button class="btn primary wide" data-act="send" ${nDone() && !S.sending ? "" : "disabled"}>${sendLabel()}</button>
+    return `<button class="btn primary wide" data-act="send" ${any() && !S.sending ? "" : "disabled"}>${sendLabel()}</button>
       <p class="after">Your answers go into this chat as your message. ${endLine()}</p>
       <p class="said" aria-live="polite">${esc(S.said)}</p>
       ${S.copyText ? `<button class="btn" data-act="copy">Copy my answers</button><textarea class="copybox" readonly aria-label="Your answers, to copy">${esc(S.copyText)}</textarea>` : ""}`;
@@ -376,7 +395,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (!S.spec) { app.innerHTML = '<p class="wait">Loading the questions…</p>'; return sized(); }
     if (!S.all.length) { app.innerHTML = bar() + `<div class="warn"><b>There are no questions to show.</b> Tell Claude:<ul>${S.problems.slice(0, 8).map(p => `<li>${esc(p)}</li>`).join("")}</ul></div><p class="wait"></p>`; return sized(); }
     if (S.sent) {
-      app.innerHTML = bar() + `<div class="pane sent"><div class="where"><span class="label">Sent to Claude</span></div><h2 tabindex="-1">${esc(title())}</h2>${rows(false)}<button class="link" data-act="reopen">Change an answer and send again</button></div>`;
+      app.innerHTML = bar() + `<div class="pane sent"><div class="where"><span class="label">Handed to the chat</span></div><h2 tabindex="-1">${esc(title())}</h2><p class="after">Your answers went to the chat. If they are waiting in your message box, or the chat asks first, send or allow them there.</p>${rows(false)}<button class="link" data-act="reopen">Change an answer and send again</button></div>`;
       return after(moved);
     }
     const n = S.all.length;
@@ -398,7 +417,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       <div class="foot">
         <button class="btn quiet" data-act="go" data-step="${S.step - 1}" ${S.step ? "" : "disabled"}>Back</button>
         <span class="grow"></span>
-        ${picksLeft().length && !S.fromReview ? `<button class="link" data-act="picks">Use Claude's picks</button>` : ""}
+        ${picksLeft().length && !S.fromReview ? `<button class="link" data-act="picks">Use Claude's picks for the rest</button>` : ""}
         <button class="btn ${answered(q) ? "primary" : ""}" data-act="next">${nextLabel(q)}</button>
       </div>`;
     after(moved);
@@ -418,7 +437,9 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     const i = S.all.indexOf(q), t = app.querySelector(`[data-tick="${i}"]`); if (t) t.className = tickClass(q, i);
     const m = app.querySelector(".meter i"); if (m) m.style.width = (nDone() / S.all.length * 100).toFixed(1) + "%";
     const nx = app.querySelector('[data-act="next"]'); if (nx && S.all[S.step] === q) { nx.textContent = nextLabel(q); nx.classList.toggle("primary", answered(q)); }
-    const sb = app.querySelector('[data-act="send"]'); if (sb) { sb.textContent = sendLabel(); sb.disabled = !nDone() || S.sending; }
+    const sb = app.querySelector('[data-act="send"]'); if (sb) { sb.textContent = sendLabel(); sb.disabled = !any() || S.sending; }
+    const hint = app.querySelector("[data-hint]"); if (hint && filled(ans(q.id).other)) hint.remove();
+    keep();
     stale();
   }
   // Answers changed, so text offered for copying is out of date: take it away.
@@ -445,12 +466,36 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
 
   function keepFocus(sel) { const el = sel && app.querySelector(sel); if (el) { el.focus(); if (el.setSelectionRange) { const n = el.value.length; el.setSelectionRange(n, n); } } }
 
+  // What has been answered is kept in this browser, where it allows, so a card the chat app rebuilds comes back as it
+  // was left. It is kept under the tool call's id, or under the questions themselves; it goes nowhere else.
+  const keyOf = () => { let h = 0; const k = String(S.host.toolInfo?.id ?? S.key); for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return "answers-are-in:" + (h >>> 0).toString(36); };
+  function keep() { try { localStorage.setItem(keyOf(), JSON.stringify({ a: S.answers, p: S.picked, s: S.sent, at: Date.now() })); } catch (e) {} }
+  function recall() {
+    try {
+      const d = JSON.parse(localStorage.getItem(keyOf()) || "null");
+      if (!isObj(d) || !isObj(d.a)) return;
+      for (const q of S.all) {
+        const a = d.a[q.id];
+        if (!isObj(a) || S.answers[q.id]) continue;
+        const has = t => t === OTHER || t === TALK || q.o.some(o => o.t === t);
+        const out = { note: typeof a.note === "string" ? a.note.slice(0, 1500) : "", other: typeof a.other === "string" ? a.other.slice(0, 200) : "" };
+        if (q.multi) out.choices = (Array.isArray(a.choices) ? a.choices : []).filter(t => typeof t === "string" && has(t));
+        else if (!q.free && typeof a.choice === "string" && has(a.choice)) out.choice = a.choice;
+        S.answers[q.id] = out;
+        if (isObj(d.p) && d.p[q.id] === true) S.picked[q.id] = true;
+      }
+      if (d.s === true && any()) S.sent = true;
+    } catch (e) {}
+  }
+
   // ── doing ──
   let hop = null;
-  const step = to => { clearTimeout(hop); S.step = Math.max(0, Math.min(S.all.length, to)); if (S.step >= S.all.length) S.fromReview = false; render(); };
+  const step = to => { clearTimeout(hop); S.guard = Date.now() + 350; S.step = Math.max(0, Math.min(S.all.length, to)); if (S.step >= S.all.length) S.fromReview = false; render(); };
   const onward = () => step(S.fromReview ? S.all.length : S.step + 1);
 
   function choose(q, t) {
+    // A tap that lands just as a question appears was meant for the one before it.
+    if (Date.now() < S.guard && S.mode === "inline") return;
     const a = (S.answers[q.id] ||= {});
     clearTimeout(hop);
     delete S.picked[q.id];
@@ -461,10 +506,10 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       if (t === TALK && set.has(TALK)) { set.clear(); set.add(TALK); } else if (t !== TALK) set.delete(TALK);
       a.choices = [...q.o.map(o => o.t), OTHER, TALK].filter(x => set.has(x));
     } else {
-      a.choice = a.choice === t ? "" : t;
+      a.choice = t;        // a second tap on the same answer keeps it
     }
     S.said = ""; S.copyText = "";
-    render();
+    render(); keep();
     if (t === OTHER && chosen(q, OTHER)) return keepFocus(`[data-other="${CSS.escape(q.id)}"]`);
     keepFocus(`[data-q="${CSS.escape(q.id)}"][data-opt="${CSS.escape(t)}"]`);
     // One tap answers a single-choice question, so move on by itself, unless a note is being written.
@@ -480,27 +525,27 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     }
     S.said = ""; S.copyText = ""; S.fromReview = false;
     if (S.mode === "inline") S.step = S.all.length;
-    render();
+    render(); keep();
   }
 
   async function send() {
-    if (S.sending || !nDone()) return;
+    if (S.sending || !any()) return;
     clearTimeout(hop);
     const body = message(), asked = S.key;
     S.sending = true; S.said = ""; S.copyText = ""; render();
     try {
-      const r = await request("ui/message", { role: "user", content: [{ type: "text", text: body }] });
+      const r = await request("ui/message", { role: "user", content: [{ type: "text", text: body }] }, 60000);
       if (r?.isError) throw new Error("refused");
       // "Sent" is only true of what went. New questions, or an answer changed while it was on its way, stay open.
       if (S.key === asked && message() === body) S.sent = true;
       else if (S.key === asked) { S.said = "You changed an answer while the first ones were on their way. Send again to send it."; if (S.mode === "inline") S.step = S.all.length; }
     } catch (e) {
-      S.said = "The chat app wouldn't send that. Copy the text below and paste it into the chat.";
+      S.said = "The chat app didn't confirm that it took your answers. If they aren't in the chat, copy the text below and paste it in.";
       S.copyText = body;
       if (S.mode === "inline") S.step = S.all.length;     // wherever they went meanwhile, show it where the Send button is
     }
     S.sending = false;
-    render();
+    render(); keep();
     if (S.copyText) { const t = app.querySelector(".copybox"); t?.focus(); t?.select(); }
     else if (document.hasFocus()) app.querySelector("h2")?.focus({ preventScroll: S.mode !== "inline" });
   }
@@ -519,7 +564,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     clearTimeout(hop);
     S.mode = mode === "fullscreen" ? "fullscreen" : "inline";
     S.fromReview = false;
-    root.style.setProperty("--card-h", `${S.host.containerDimensions?.height ?? innerHeight}px`);
+    root.style.setProperty("--card-h", `${innerHeight}px`);
     lastH = 0;
     render();
     if (S.mode === "fullscreen" && S.step > 0 && S.step < S.all.length) document.getElementById("b-" + S.all[S.step].id)?.scrollIntoView({ block: "start" });
@@ -527,13 +572,15 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   function applyHost(ctx) {
     S.host = { ...S.host, ...ctx };
     if (S.host.theme === "light" || S.host.theme === "dark") root.dataset.theme = S.host.theme;
-    const b = S.host.safeAreaInsets?.bottom;
-    if (typeof b === "number") root.style.setProperty("--safe-bottom", `${b}px`);
+    for (const side of ["top", "right", "bottom", "left"]) { const v = S.host.safeAreaInsets?.[side]; if (typeof v === "number" && v >= 0) root.style.setProperty(`--safe-${side}`, `${v}px`); }
+    const cap = S.host.containerDimensions?.maxHeight;
+    if (typeof cap === "number" && cap > 200) root.style.setProperty("--max-h", `${cap}px`); else root.style.removeProperty("--max-h");
     if (Array.isArray(S.host.availableDisplayModes)) S.canFull = S.host.availableDisplayModes.includes("fullscreen");
     if (S.host.displayMode && S.host.displayMode !== S.mode) applyMode(S.host.displayMode);
     else { const c = app.querySelector(".icon-btn"); if (!!c !== S.canFull && !app.contains(document.activeElement)) render(); }
   }
-  addEventListener("resize", () => S.mode === "fullscreen" && root.style.setProperty("--card-h", `${S.host.containerDimensions?.height ?? innerHeight}px`));
+  addEventListener("resize", () => S.mode === "fullscreen" && root.style.setProperty("--card-h", `${innerHeight}px`));
+  addEventListener("keydown", e => { if (e.key === "Escape" && S.mode === "fullscreen" && !e.target.matches?.("input, textarea")) setMode("inline"); });
 
   app.addEventListener("click", e => {
     const o = e.target.closest("[data-opt]");
@@ -548,7 +595,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     else if (act === "picks") usePicks();
     else if (act === "send") send();
     else if (act === "copy") copy();
-    else if (act === "reopen") { S.sent = false; S.step = S.all.length; render(); app.querySelector("h2")?.focus(); }
+    else if (act === "reopen") { S.sent = false; S.step = S.all.length; render(); keep(); app.querySelector("h2")?.focus(); }
     else if (act === "full") setMode("fullscreen");
     else if (act === "inline") setMode("inline");
   });
@@ -575,8 +622,9 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (r.isError) return lost("The questions didn't come through. Ask Claude to try again.");
     if (isObj(r.structuredContent?.survey)) load(r.structuredContent.survey);
   });
+  on("ui/notifications/tool-cancelled", () => lost("The questions were cancelled before they arrived. Ask Claude to try again."));
   on("ui/notifications/host-context-changed", applyHost);
-  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.2.0" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 8000)
+  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.3.0" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
     .then(init => {
       applyHost(init?.hostContext || {});
       notify("ui/notifications/initialized");

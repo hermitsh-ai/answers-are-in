@@ -4,10 +4,10 @@
   "name": "answers-are-in",
   "main": "server/index.js",
   "compatibility_date": "2026-11-01",
-  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.svg", "**/preview-data.js"], "fallthrough": false }],
-  // Its public address. The workers.dev address stays on for testing.
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.svg", "**/*.txt", "**/preview-data.js"], "fallthrough": false }],
+  // Its public address. The workers.dev address is off, so there is one address with one policy.
   "routes": [{ "pattern": "answers.hermitsh.ai", "custom_domain": true }],
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": false }
 }

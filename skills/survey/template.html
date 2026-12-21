@@ -169,7 +169,7 @@ function run(spec, S) {
   document.title = text(spec.title) ? spec.title : "Survey";
   $("title").textContent = text(spec.title) ? spec.title : "Survey";
   $("lead").textContent = text(spec.lead) ? spec.lead : "";
-  $("meta").textContent = text(spec.meta) ? spec.meta : "“My pick” is Claude's recommendation. “Now” is how things are today. Pick “Let's talk about it” for anything you'd rather discuss.";
+  $("meta").textContent = text(spec.meta) ? spec.meta : "“Claude's pick” is its recommendation. “As it is now” is how things are today. Pick “Let's talk about it” for anything you'd rather discuss.";
   $("end").textContent = text(spec.end) ? spec.end : "Claude then reads your answers, acts on the settled ones and talks through the rest with you.";
   $("endbox").hidden = false;
 
@@ -181,7 +181,7 @@ function run(spec, S) {
 ${q.why ? `<p class="why">${esc(q.why)}</p>` : ""}
 ${pics(q)}
 ${q.multi ? `<p class="many">Pick as many as apply.</p>` : ""}
-${q.free ? "" : opts(q).map(o => `<label class="opt"><input type="${q.multi ? "checkbox" : "radio"}" name="${esc(q.id)}" value="${esc(o.t)}"><span>${esc(o.t)}${o.pick ? '<span class="tag pick">my pick</span>' : ""}${o.now ? '<span class="tag">now</span>' : ""}${o.d ? `<small>${esc(o.d)}</small>` : ""}</span></label>`).join("")}
+${q.free ? "" : opts(q).map(o => `<label class="opt"><input type="${q.multi ? "checkbox" : "radio"}" name="${esc(q.id)}" value="${esc(o.t)}"><span>${esc(o.t)}${o.pick ? `<span class="tag pick">Claude's pick</span>` : ""}${o.now ? '<span class="tag">as it is now</span>' : ""}${o.d ? `<small>${esc(o.d)}</small>` : ""}</span></label>`).join("")}
 ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(q.id)}" aria-label="Your answer" placeholder="Your answer"></div>`}
 <div class="note"><label for="n-${esc(q.id)}">${q.free ? "Write anything" : "Notes (optional)"}</label><textarea id="n-${esc(q.id)}" data-note="${esc(q.id)}" rows="${q.free ? 4 : 1}"></textarea></div>
 <div class="saved" data-saved="${esc(q.id)}" aria-live="polite"></div>
@@ -228,7 +228,8 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     busy[id] = true;
     const q = all.find(x => x.id === id);
     const s = state[id] || {};
-    const doc = {question: q.q, choice: s.choices ? s.choices.join("; ") : (s.choice || ""), other: s.other || "", note: s.note || "", at: Date.now()};
+    // A write-in only counts while "Other" is chosen: one typed earlier and then left behind is not sent.
+    const doc = {question: q.q, choice: s.choices ? s.choices.join("; ") : (s.choice || ""), other: hasOther(id) ? (s.other || "") : "", note: s.note || "", at: Date.now()};
     if (s.choices) doc.choices = s.choices;
     try {
       await db.doc("answers/" + id).set(doc);
@@ -257,7 +258,7 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
   $("copy").addEventListener("click", async () => {
     const out = all.map(q => {
       const s = state[q.id] || {};
-      const parts = [s.choices ? s.choices.join("; ") : s.choice, s.other, s.note].filter(Boolean);
+      const parts = [s.choices ? s.choices.join("; ") : s.choice, hasOther(q.id) ? s.other : "", s.note].filter(Boolean);
       return `${q.q}\n  ${parts.length ? parts.join(" | ") : "(no answer)"}`;
     }).join("\n\n");
     try { await navigator.clipboard.writeText(out); $("copied").textContent = "Copied."; }
