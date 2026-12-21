@@ -72,7 +72,7 @@ button{font:500 .7rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercas
 <p style="margin:0 0 .5rem">When you're done, tell Claude “answers are in”.</p>
 <p class="meta" id="end"></p>
 </div>
-<p class="foot">Answers Are In, from <a href="https://hermitsh.ai">hermitsh</a></p>
+<p class="foot">Answers Are In, from <a href="https://hermitsh.ai" rel="noreferrer">hermitsh</a></p>
 </main>
 <script>
 {
@@ -206,8 +206,10 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     e.preventDefault(); step(e.target, e.key === "ArrowRight" ? 1 : -1);
   });
 
-  const state = {};
-  let db = null;
+  const state = Object.create(null);
+  // Questions answered before the database was ready: saved as soon as it is, and never overwritten by a stored answer.
+  const early = new Set();
+  let db = null, ready = false;
   const setState = t => $("state").textContent = t;
   // A multi-choice question keeps a list; the saved "choice" is the list joined with "; ".
   const picked = id => { const c = state[id]?.choices; return c ? c.length > 0 : !!state[id]?.choice; };
@@ -221,7 +223,7 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
   const timers = {}, busy = {}, again = {};
   async function save(id) {
     const mark = document.querySelector(`[data-saved="${CSS.escape(id)}"]`);
-    if (!db) { mark.textContent = "Not saved: use “Copy my answers” above."; return; }
+    if (!ready) { early.add(id); mark.textContent = db === null && !$("nosave").hidden ? "Not saved: use “Copy my answers” at the top." : "Saving…"; return; }
     if (busy[id]) { again[id] = true; return; }
     busy[id] = true;
     const q = all.find(x => x.id === id);
@@ -277,10 +279,13 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     try {
       const snap = await db.collection("answers").get();
       clearTimeout(wait);
-      snap.docs.forEach(d => { if (all.some(q => q.id === d.id)) fill(d.id, d.data()); });
+      snap.docs.forEach(d => { if (all.some(q => q.id === d.id) && !early.has(d.id)) fill(d.id, d.data()); });
       $("nosave").hidden = true;
+      ready = true;
+      for (const id of early) save(id);
+      early.clear();
       tally(); setState("Saves as you go");
-    } catch (e) { clearTimeout(wait); setState("Couldn't load saved answers"); }
+    } catch (e) { clearTimeout(wait); db = null; noSave(); }
   })();
   tally();
 }

@@ -27,16 +27,27 @@ without loading them, so search your available tools for these names before you 
 
 | You have | Do this |
 |---|---|
-| `ask`, and the questions have no pictures and number about eight or fewer | Use the card: write the questions (step 1), call `ask` with them as its arguments (the same fields as `survey.json`, without `img` and `meta`), say one short line and stop. Skip steps 2 to 4. When "Answers are in:" arrives, reply as step 5, item 3 says. |
-| The page's tools, and no `ask`, or pictures, or a long survey the user will want to stop and come back to | Use the page: steps 1 to 5. |
+| Only `ask` | Use the card. Show any pictures in the chat first. Split more than about eight questions into two cards, one after the other. |
+| Only the page's tools | Use the page: steps 1 to 5. |
+| Both | The card for about eight questions or fewer with no pictures (the closing "Anything else?" doesn't count). The page for pictures, or a long survey the user will want to stop and come back to. |
 | Neither | Don't improvise another way to host the page: a copy anywhere else can't save answers. Tell the user in one sentence that the survey can't run in this session and what is missing (for example "the claude.ai artifacts connector isn't connected here"), then ask the same questions in chat. Keep what the page would have given them: number the questions, list the options with your recommendation marked, and ask a few at a time rather than all at once. |
+
+**Using the card:** write the questions (step 1), then call `ask` with them as its arguments: the same fields as
+`survey.json` in step 2's table, without `img` and `meta`. `ask` here is the Answers Are In connector's tool, not your
+client's own question tool. Say one short line and stop. Skip steps 2 to 4. When a message starting "Answers are in:"
+arrives, reply as step 5, item 3 says. An answer marked "(Claude's pick)" is one they accepted from your
+recommendations in one tap, not one they chose themselves. Nothing is stored: if they say "answers are in" and no
+such message came, ask them to press "Send answers" on the card.
+
+**Offer before you publish.** If the user asked for a survey, make it. If you are the one who thinks a survey would
+help, offer it in one line first and make it when they say yes: the page uploads the questions to claude.ai.
 
 Answers from the card are the user's answers to the questions you asked, exactly as answers from the page are: they
 settle those questions and nothing else.
 
 ## 1. Write the questions
 
-Keep it short: only what is truly the user's to decide. The questions come from the work in hand: what a review, a plan or the conversation left open. If you don't yet know what the open decisions are, find out or ask before you make a survey; don't invent decisions, or facts to put in the options. Group the questions into two or three sections with plain titles, and end with a free "Anything else?" question in a last section of its own. That closing question is extra: asked for five decisions, write five and add it as a sixth.
+Keep it short: only what is truly the user's to decide. The questions come from the work in hand: what a review, a plan or the conversation left open. If you don't yet know what the open decisions are, find out or ask before you make a survey; don't invent decisions, or facts to put in the options. Group the questions into two or three sections with plain titles (one is enough for a handful of questions), and end with a free "Anything else?" question in a last section of its own. That closing question is extra: asked for five decisions, write five and add it as a sixth.
 
 For each question:
 - **One decision per question**, in plain words. No jargon, no internal names, and no file paths unless the user works with them.
@@ -146,7 +157,7 @@ Never answer the survey for them. Don't tick options, and don't write answers in
 
 ## 5. Read the answers ("answers are in")
 
-1. Call `db_list` with the slug, collection `answers` and limit 1000. If this is a later conversation and you no longer have the slug or the questions, find the survey by its title with the connector's `list_artifacts` and read its `survey.json` with `read_file` (search your tools for those names). There is one document per question they touched, and its id is the question id. A question they left alone has no document; that is normal, and you name it as unanswered. Each document's data holds:
+1. Call `db_list` with the slug, collection `answers` and limit 1000. If this is a later conversation and you no longer have the slug or the questions, find the survey with the connector's `list_artifacts` (`query: "questionnaire"` matches the page's description; with several, ask which) and read its `survey.json` with `read_file` (search your tools for those names). If the page's tools aren't in this conversation, ask the user to press "Copy my answers" on the page and paste the text. There is one document per question they touched, and its id is the question id. A question they left alone has no document; that is normal, and you name it as unanswered. Each document's data holds:
 
    | They did | `choice` | `other` | `note` |
    |---|---|---|---|
@@ -167,9 +178,10 @@ Never answer the survey for them. Don't tick options, and don't write answers in
      Newsletter; Other | The partner mailing list
    ```
 
-   Once you have their answers that way, you may save them into the database so the claude.ai page shows them: one `db_write` call, with one `set` op per answered question at path `answers/<question id>`, the fields from the table above (use the current time for `at`), and `ifVersion` for any document that already exists. Write only what they answered.
+   Once you have their answers that way, you may save them into the database so the claude.ai page shows them: one `db_write` call, with one `set` op per answered question at path `answers/<question id>`, the fields from the table above (for `at`, read the clock, for example a shell `date +%s%3N`; never guess it), and `ifVersion` for any document that already exists. Write only what they answered.
 3. Reply:
-   - **Settled:** what each answer means you'll do. Keep it short, then do it.
+   - **Settled:** what each answer means you'll do. Keep it short, then do it. If doing it sends, spends, publishes, deletes or signs something, say what you are about to do and wait for a yes.
+   - **Not answered:** name them, and ask once whether to go with your pick.
    - **"Other", "Let's talk about it", or a note that pushes back:** give your view and a concrete recommendation for each, numbered so they can answer "1 fine, 2 no".
    - **Anything that conflicts with an earlier decision or the facts:** say so plainly.
 4. If the answers raise new open questions, make "<title>, round two" the same way, as a new artifact, rather than a list in chat.

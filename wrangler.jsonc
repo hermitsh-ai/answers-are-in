@@ -1,9 +1,11 @@
 // The Answers Are In connector: a Worker with no storage, no secrets and no bindings.
+// Logs and preview addresses are off, so the "keeps nothing" claim is pinned here as well as in the code.
 {
   "name": "answers-are-in",
   "main": "server/index.js",
   "compatibility_date": "2026-11-01",
-  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.svg", "**/preview-data.js"], "fallthrough": false }],
   "workers_dev": true,
+  "preview_urls": false,
   "observability": { "enabled": false }
 }
