@@ -1,0 +1,108 @@
+// The plumbing every hermitsh card connector shares: MCP over HTTP (JSON-RPC 2.0, one JSON answer per POST),
+// one tool, one card, and a few static pages. No sessions, no storage, no logs. This file is the same in
+// each connector's repository; what differs is in mcp.js.
+
+const CARD_MIME = "text/html;profile=mcp-app";
+const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
+const HEADERS = { "access-control-allow-origin": "*", "x-content-type-options": "nosniff", "cache-control": "no-store" };
+
+export const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+/** One line of plain text: control characters, line breaks and direction marks become spaces. What the person
+ *  sees on the card is then exactly what the card later sends into the chat in their name. */
+export const one = v => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]+/g, " ").replace(/\s+/g, " ").trim() : "";
+export const text = v => one(v) !== "";
+export const cut = (v, n) => one(v).slice(0, n);
+/** An id that is safe as a key anywhere: a string that fits the pattern and isn't a name every object has. */
+export const safeId = (v, pattern) => typeof v === "string" && pattern.test(v) && !["__proto__", "constructor", "prototype"].includes(v);
+/** The first few problems, and how many more there were. */
+export const some = (list, n = 12) => list.length > n ? [...list.slice(0, n), `and ${list.length - n} more`] : list;
+
+const ok = (id, result) => ({ jsonrpc: "2.0", id, result });
+const fail = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...HEADERS, "content-type": "application/json" } });
+const plain = (body, status, extra = {}) => new Response(body, { status, headers: { ...HEADERS, "content-type": "text/plain; charset=utf-8", ...extra } });
+const page = (body, type) => new Response(body, { headers: { "content-type": type, "x-content-type-options": "nosniff", "cache-control": "public, max-age=300", "referrer-policy": "no-referrer" } });
+
+/** One JSON-RPC message in, its answer out (or null for a notification). */
+export function answer(msg, s) {
+  if (!isObj(msg) || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") return fail(null, -32600, "Not a JSON-RPC request.");
+  if (msg.id === undefined) return null;
+  if (typeof msg.id !== "string" && typeof msg.id !== "number") return fail(null, -32600, "A request's id must be a string or a number.");
+  const p = isObj(msg.params) ? msg.params : {};
+  switch (msg.method) {
+    case "initialize":
+      return ok(msg.id, {
+        protocolVersion: PROTOCOLS.includes(p.protocolVersion) ? p.protocolVersion : PROTOCOLS[0],
+        capabilities: { tools: {}, resources: {} },
+        serverInfo: s.info,
+        instructions: s.instructions
+      });
+    case "ping":
+      return ok(msg.id, {});
+    case "tools/list":
+      return ok(msg.id, { tools: [s.tool] });
+    case "tools/call":
+      if (p.name !== s.tool.name) return fail(msg.id, -32602, `There is no tool named ${cut(p.name, 60) || "that"}.`);
+      return ok(msg.id, s.call(p.arguments));
+    case "resources/list":
+      return ok(msg.id, { resources: [{ uri: s.cardUri, name: s.cardName, mimeType: CARD_MIME }] });
+    case "resources/templates/list":
+      return ok(msg.id, { resourceTemplates: [] });
+    case "resources/read":
+      if (typeof p.uri !== "string" || !p.uri.startsWith(s.uriPrefix)) return fail(msg.id, -32002, "There is no such resource.");
+      return ok(msg.id, { contents: [{ uri: p.uri, mimeType: CARD_MIME, text: s.assets.card, _meta: { ui: { prefersBorder: true } } }] });
+    case "prompts/list":
+      return ok(msg.id, { prompts: [] });
+    default:
+      return fail(msg.id, -32601, `Method not found: ${cut(msg.method, 60)}`);
+  }
+}
+
+/** Reads a request's body up to a limit, whatever its content-length says. Null when it is larger. */
+async function read(request, max) {
+  if (Number(request.headers.get("content-length") || 0) > max) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (n > max) { try { await reader.cancel(); } catch {} return null; }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n);
+  let at = 0;
+  for (const part of parts) { all.set(part, at); at += part.length; }
+  return new TextDecoder().decode(all);
+}
+
+/** The connector's whole surface: /mcp, and the pages that introduce it. */
+export async function serve(request, s) {
+  try {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    if (path.replace(/\/+$/, "") !== "/mcp") {
+      if (request.method !== "GET" && request.method !== "HEAD") return plain("Not found", 404);
+      const a = s.assets;
+      if (path === "/" && a.landing) return page(a.landing.replaceAll("{{ORIGIN}}", url.origin), "text/html; charset=utf-8");
+      if (path === "/preview" && a.preview) return page(a.preview, "text/html; charset=utf-8");
+      if (path === "/card.html") return page(a.card, "text/html; charset=utf-8");
+      if (path === "/preview-data.js" && a.previewData) return page(a.previewData, "text/javascript; charset=utf-8");
+      if (path === "/logo.svg" && a.logo) return page(a.logo, "image/svg+xml");
+      return plain("Not found", 404);
+    }
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...HEADERS, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "*", "access-control-max-age": "86400" } });
+    if (request.method !== "POST") return plain("Send MCP requests with POST.", 405, { allow: "POST, OPTIONS" });
+    const raw = await read(request, s.maxBytes);
+    if (raw === null) return json(fail(null, -32600, "That is too large."), 413);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json(fail(null, -32700, "That isn't JSON."), 400); }
+    if (Array.isArray(body)) return json(fail(null, -32600, "Batches are not supported. Send one request at a time."), 400);
+    const out = answer(body, s);
+    return out ? json(out) : new Response(null, { status: 202, headers: HEADERS });
+  } catch {
+    return json(fail(null, -32603, "Internal error."), 500);
+  }
+}

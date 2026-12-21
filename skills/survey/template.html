@@ -5,20 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Survey</title>
 <meta name="claude:search" content="A short questionnaire. Each question has choices to tap, a write-in and a notes box, and every answer saves as you go. Also called a survey or a decision form.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--soft:light-dark(rgba(0,0,0,.62),rgba(255,255,255,.62));--line:light-dark(rgba(0,0,0,.16),rgba(255,255,255,.22))}
+:root{color-scheme:light dark;--bg:light-dark(#f5f2eb,#171719);--ink:light-dark(#141414,#ebe8e0);--soft:light-dark(rgba(20,20,20,.64),rgba(235,232,224,.62));--line:light-dark(rgba(20,20,20,.16),rgba(235,232,224,.2));--red:light-dark(#8c2e26,#c9665e);--serif:ui-serif,"New York",Charter,"Iowan Old Style",Georgia,"Times New Roman",serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Newsreader",Georgia,serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--serif);overflow-x:clip;overflow-wrap:anywhere}
 main{max-width:40rem;margin:0 auto;padding:2rem 1.25rem 6rem}
 h1{font-weight:400;font-size:clamp(2rem,7vw,2.8rem);line-height:1.08;margin:1.5rem 0 .75rem;letter-spacing:-.01em}
 .lead{font-size:1.15rem;margin:0 0 1rem}
 .meta{color:var(--soft);font-size:.95rem;margin:0}
-.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--ink);padding:.6rem 0;display:flex;justify-content:space-between;gap:1rem;font-size:.95rem}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--ink);padding:.7rem 0;display:flex;justify-content:space-between;gap:1rem;font:500 .7rem/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .prog{height:3px;background:var(--line);margin-top:.4rem}.prog i{display:block;height:100%;background:var(--ink);width:0}
-h2{font-weight:500;font-size:1.6rem;margin:3.5rem 0 .25rem;padding-top:1rem;border-top:3px solid var(--ink)}
+h2{font:500 .78rem/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin:3.5rem 0 .25rem;padding-top:.8rem;border-top:2px solid var(--ink)}
 .q{margin:2.25rem 0 0;border:0;padding:0;margin-inline:0}
 .q h3{font-weight:500;font-size:1.2rem;line-height:1.3;margin:0}
 .q .why{color:var(--soft);font-size:1rem;margin:.35rem 0 .75rem}
@@ -36,10 +34,10 @@ h2{font-weight:500;font-size:1.6rem;margin:3.5rem 0 .25rem;padding-top:1rem;bord
 .opt:has(input:checked){border-color:var(--ink);background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08));position:relative}
 .opt input{width:1.15rem;height:1.15rem;margin:.15rem 0 0;flex:none;accent-color:var(--ink)}
 .opt small{display:block;color:var(--soft);font-size:.92rem;margin-top:.2rem}
-.tag{font-size:.78rem;border:1px solid var(--ink);padding:0 .35rem;margin-left:.35rem;white-space:nowrap}
-.tag.pick{background:var(--ink);color:var(--bg)}
-textarea,input[type=text]{width:100%;font:16px/1.4 "Newsreader",Georgia,serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:.45rem 0;resize:vertical}
-textarea:focus,input[type=text]:focus{outline:0;border-bottom-width:2px}
+.tag{font:500 .62rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);color:var(--soft);padding:.2rem .35rem;margin-left:.4rem;white-space:nowrap;vertical-align:.15em}
+.tag.pick{border-color:var(--red);color:var(--red)}
+textarea,input[type=text]{width:100%;font:16px/1.4 var(--serif);color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:.45rem 0;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:0;border-bottom-color:var(--red)}
 .other{margin:.5rem 0 0 2rem}
 .note{margin-top:.6rem}
 .note label{font-size:.9rem;color:var(--soft)}
@@ -48,8 +46,9 @@ textarea:focus,input[type=text]:focus{outline:0;border-bottom-width:2px}
 .warn{border:2px solid var(--ink);padding:.8rem 1rem;margin:1rem 0}
 .warn p{margin:0 0 .5rem}
 .warn ul{margin:0;padding-left:1.2rem}
-button{font:500 1rem/1 "Newsreader",Georgia,serif;color:var(--bg);background:var(--ink);border:1px solid var(--ink);padding:.75rem 1.1rem;cursor:pointer;min-height:44px}
+button{font:500 .7rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--bg);background:var(--ink);border:1px solid var(--ink);padding:.75rem 1.1rem;cursor:pointer;min-height:44px}
 .end{margin-top:4rem;border:1px solid var(--ink);padding:1.25rem}
+.foot{margin:2.5rem 0 0;font:.68rem/1.3 var(--mono);letter-spacing:.05em;color:var(--soft)}.foot a{color:inherit}
 @media (prefers-reduced-motion:no-preference){.prog i{transition:width .3s}}
 </style>
 </head>
@@ -73,6 +72,7 @@ button{font:500 1rem/1 "Newsreader",Georgia,serif;color:var(--bg);background:var
 <p style="margin:0 0 .5rem">When you're done, tell Claude “answers are in”.</p>
 <p class="meta" id="end"></p>
 </div>
+<p class="foot">Answers Are In, from <a href="https://hermitsh.ai" rel="noreferrer">hermitsh</a></p>
 </main>
 <script>
 {
@@ -206,8 +206,10 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     e.preventDefault(); step(e.target, e.key === "ArrowRight" ? 1 : -1);
   });
 
-  const state = {};
-  let db = null;
+  const state = Object.create(null);
+  // Questions answered before the database was ready: saved as soon as it is, and never overwritten by a stored answer.
+  const early = new Set();
+  let db = null, ready = false;
   const setState = t => $("state").textContent = t;
   // A multi-choice question keeps a list; the saved "choice" is the list joined with "; ".
   const picked = id => { const c = state[id]?.choices; return c ? c.length > 0 : !!state[id]?.choice; };
@@ -221,7 +223,7 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
   const timers = {}, busy = {}, again = {};
   async function save(id) {
     const mark = document.querySelector(`[data-saved="${CSS.escape(id)}"]`);
-    if (!db) { mark.textContent = "Not saved: use “Copy my answers” above."; return; }
+    if (!ready) { early.add(id); mark.textContent = db === null && !$("nosave").hidden ? "Not saved: use “Copy my answers” at the top." : "Saving…"; return; }
     if (busy[id]) { again[id] = true; return; }
     busy[id] = true;
     const q = all.find(x => x.id === id);
@@ -269,7 +271,7 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     const n = document.querySelector(`[data-note="${CSS.escape(id)}"]`); if (n && document.activeElement !== n) n.value = d.note || "";
     showOther(id);
   }
-  const noSave = () => { setState("Not saving"); $("nosave").hidden = false; };
+  const noSave = () => { setState("Not saving"); $("nosave").hidden = false; for (const id of early) { const m = document.querySelector(`[data-saved="${CSS.escape(id)}"]`); if (m) m.textContent = "Not saved: use “Copy my answers” at the top."; } };
   const wait = setTimeout(() => { if (!db) noSave(); }, 10000);
   (async () => {
     try { db = (typeof claude !== "undefined" && claude.use) ? await claude.use("db") : null; } catch (e) { db = null; }
@@ -277,10 +279,23 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     try {
       const snap = await db.collection("answers").get();
       clearTimeout(wait);
-      snap.docs.forEach(d => { if (all.some(q => q.id === d.id)) fill(d.id, d.data()); });
+      snap.docs.forEach(d => {
+        if (!all.some(q => q.id === d.id)) return;
+        if (!early.has(d.id)) return fill(d.id, d.data());
+        // Answered here before the stored answer arrived: their new choice stands, and a stored note or write-in
+        // they haven't typed over is kept beside it.
+        const s = state[d.id], old = d.data();
+        for (const k of ["note", "other"]) if (!s[k] && typeof old[k] === "string" && old[k]) {
+          s[k] = old[k];
+          const box = document.querySelector(`[data-${k}="${CSS.escape(d.id)}"]`); if (box) box.value = old[k];
+        }
+      });
       $("nosave").hidden = true;
+      ready = true;
+      for (const id of early) save(id);
+      early.clear();
       tally(); setState("Saves as you go");
-    } catch (e) { clearTimeout(wait); setState("Couldn't load saved answers"); }
+    } catch (e) { clearTimeout(wait); db = null; noSave(); }
   })();
   tally();
 }
