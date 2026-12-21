@@ -17,6 +17,9 @@
   // that shares the table.
   "triggers": { "crons": ["23 4 * * *"] },
   "observability": { "enabled": false },
+  // Counts of how far people get (preview, add, start, initialize, card): a step name and a time, nothing about the
+  // person. Analytics Engine keeps them three months; the dataset is made on the first write.
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "answers_are_in_steps" }],
   // At most 50 ms of CPU a request. The largest card the connector accepts takes about 5 ms; a request that keeps
   // running past this ends with Cloudflare's error 1102. It applies only on the Workers Paid plan, where the default
   // is 30 seconds; Workers Free already stops every request at 10 ms.

@@ -126,6 +126,22 @@ async function read(request, max) {
   return new TextDecoder().decode(all);
 }
 
+// ── counts: how many people get how far, with nothing about who they are ──
+// Each count is the name of a step and a time, written to Workers Analytics Engine, which keeps it three months.
+// No address, no browser, no text from a request. Without the EVENTS binding (tests, local runs) nothing is written.
+export const STEPS = ["preview", "add", "start", "initialize", "card"];
+export function count(env, step) {
+  if (!STEPS.includes(step)) return;
+  try { env?.EVENTS?.writeDataPoint({ blobs: [step], doubles: [1], indexes: [step] }); } catch {}
+}
+
+/** Claude's "add custom connector" dialog with this connector's name and address filled in. */
+export const addLink = (title, origin) => `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent(title)}&connectorUrl=${encodeURIComponent(origin + "/mcp")}`;
+/** A new Claude chat with the first message typed. Not documented by Anthropic, so the pages always show the text too. */
+export const startLink = prompt => `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
+const html = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const away = to => new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" } });
+
 /** The connector's whole surface: /mcp, and the pages that introduce it. */
 export async function serve(request, s, env) {
   try {
@@ -136,15 +152,18 @@ export async function serve(request, s, env) {
       if (request.method !== "GET" && request.method !== "HEAD") return plain("Not found", 404);
       if (path === "/feedback" && s.assets.feedback) return new Response(s.assets.feedback.replaceAll("{{SITEKEY}}", env?.FEEDBACK_SITEKEY || ""), { headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store", "referrer-policy": "no-referrer", "content-security-policy": FEEDBACK_CSP } });
       const a = s.assets;
-      if (path === "/" && a.landing) return page(a.landing.replaceAll("{{ORIGIN}}", url.origin), "text/html; charset=utf-8");
-      if (path === "/preview" && a.preview) return page(a.preview, "text/html; charset=utf-8");
+      if (path === "/" && a.landing) return page(a.landing.replaceAll("{{ORIGIN}}", url.origin).replaceAll("{{ADD_LINK}}", html(addLink(s.info.title, url.origin))).replaceAll("{{FIRST_PROMPT}}", html(s.firstPrompt || "")), "text/html; charset=utf-8");
+      // The two buttons go through here so each press is counted, then on to Claude.
+      if (path === "/add") { if (request.method === "GET") count(env, "add"); return away(addLink(s.info.title, url.origin)); }
+      if (path === "/start" && s.firstPrompt) { if (request.method === "GET") count(env, "start"); return away(startLink(s.firstPrompt)); }
+      if (path === "/preview" && a.preview) { if (request.method === "GET") count(env, "preview"); return page(a.preview, "text/html; charset=utf-8"); }
       if (path === "/privacy" && a.privacy) return page(a.privacy, "text/html; charset=utf-8");
       if (path === "/card.html") return page(a.card, "text/html; charset=utf-8");
       if (path === "/preview-data.js" && a.previewData) return page(a.previewData, "text/javascript; charset=utf-8");
       if (path === "/logo.svg" && a.logo) return page(a.logo, "image/svg+xml");
       // For crawlers and for assistants reading about the tool before they use it.
       if (path === "/llms.txt" && a.llms) return page(a.llms.replaceAll("{{ORIGIN}}", url.origin), "text/plain; charset=utf-8");
-      if (path === "/robots.txt") return page(`User-agent: *\nAllow: /\nDisallow: /mcp\n\nSitemap: ${url.origin}/sitemap.xml\n`, "text/plain; charset=utf-8");
+      if (path === "/robots.txt") return page(`User-agent: *\nAllow: /\nDisallow: /mcp\nDisallow: /add\nDisallow: /start\n\nSitemap: ${url.origin}/sitemap.xml\n`, "text/plain; charset=utf-8");
       if (path === "/sitemap.xml") return page(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url.origin}/</loc></url>\n  <url><loc>${url.origin}/preview</loc></url>\n  <url><loc>${url.origin}/privacy</loc></url>\n</urlset>\n`, "application/xml; charset=utf-8");
       return plain("Not found", 404);
     }
@@ -156,6 +175,8 @@ export async function serve(request, s, env) {
     try { body = JSON.parse(raw); } catch { return json(fail(null, -32700, "That isn't JSON."), 400); }
     if (Array.isArray(body)) return json(fail(null, -32600, "Batches are not supported. Send one request at a time."), 400);
     const out = answer(body, s);
+    if (body?.method === "initialize" && out?.result) count(env, "initialize");
+    if (body?.method === "tools/call" && out?.result && !out.result.isError) count(env, "card");
     return out ? json(out) : new Response(null, { status: 202, headers: HEADERS });
   } catch {
     return json(fail(null, -32603, "Something went wrong on this server, not in your request. Send the same request once more."), 500);

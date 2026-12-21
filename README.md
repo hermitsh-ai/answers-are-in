@@ -10,13 +10,13 @@ Try it without adding anything: [answers.hermitsh.ai/preview](https://answers.he
 
 ## Add it to Claude
 
-You add it once, from a computer. After that it works in the Claude phone app too.
+**[Add to Claude](https://answers.hermitsh.ai/add)** opens Claude's add dialog with the name and address filled in. Tap Add, then Connect if it is shown. It opens Claude in the browser you are using, so check it is signed in to the Claude account you want. There is no sign-in here and nothing to pay.
 
-1. On claude.ai or in the Claude desktop app, open Settings, then Connectors.
-2. Choose Add, then Add custom connector. Give it any name and paste `https://answers.hermitsh.ai/mcp`.
-3. Confirm. There is no sign-in and nothing to pay.
+Do it in a browser at claude.ai, on a phone too, or in the Claude desktop app; the Claude phone app can't add a custom connector. After that it works in the phone app as well.
 
-On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, an owner adds it. To have this and [Bridge](https://bridge.hermitsh.ai) through one connector, add `https://connect.hermitsh.ai/mcp` instead.
+By hand: on claude.ai or in the Claude desktop app, open Settings, then Connectors, choose Add, then Add custom connector, give it any name and paste `https://answers.hermitsh.ai/mcp`.
+
+On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, only an owner can add one. To have this and [Bridge](https://bridge.hermitsh.ai) through one connector, add `https://connect.hermitsh.ai/mcp` instead.
 
 ## Use
 
@@ -45,6 +45,7 @@ The card shows words only. For questions with pictures, see [the survey page](#t
 
 - **On the server: nothing.** The connector is a small Cloudflare Worker with no accounts. It holds each request in memory only long enough to answer it and writes no logs. What passes through it is what Claude sends: the questions, including anything Claude chooses to restate there. hermitsh, which runs it, can see how many requests arrive and when, but not what they held. Cloudflare records standard request details (time, address, status), not content.
 - **On the card:** it sends your answers into the chat and nowhere else; it makes no network request of its own. It keeps your answers in your own browser while you work, where the chat app allows it, so a card the chat redraws comes back as you left it; where the chat app does not allow it, a half-answered card starts again. That copy is dropped the next time a card opens after 30 days unused.
+- **Counts:** To see where newcomers stop, hermitsh counts five steps: opening the preview, pressing Add to Claude, pressing Open Claude with this message, Claude connecting, and a card being shown. Each count is the name of the step and the time, nothing else: no address, no browser, no question text. Workers Analytics Engine keeps the counts for three months.
 - **In full:** [answers.hermitsh.ai/privacy](https://answers.hermitsh.ai/privacy).
 - **The feedback form** at `/feedback` is the one thing that is kept: the kind, your words, an address if you give one, and the time, behind a human check. No IP address and no browser details. What you send is kept for up to a year, then deleted. A daily cron in this Worker deletes rows older than 365 days.
 

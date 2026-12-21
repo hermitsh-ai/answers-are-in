@@ -1,7 +1,7 @@
 // node server/test.mjs — speaks MCP to the connector without deploying it.
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { handle, CARD_URI } from "./mcp.js";
+import { handle, CARD_URI, FIRST_PROMPT } from "./mcp.js";
 import { prune, KEEP_FEEDBACK_MS } from "./rpc.js";
 
 const file = p => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -130,7 +130,7 @@ for (const p of ["/privacy", "/preview", "/card.html", "/preview-data.js", "/log
 assert.equal((await get("/preview/")).status, 404);
 // The privacy page says how long each thing is kept, and every page that describes keeping links to it
 const privacyPage = await (await get("/privacy")).text();
-for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
+for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "Cloudflare keeps the counts for three months", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
 assert.ok(home.includes("href=\"/privacy\""), "the landing page links to /privacy");
 // The browser copy goes only when a card next opens, so no page may promise more
 assert.ok(home.includes("dropped the next time a card opens after 30 days unused"));
@@ -166,4 +166,29 @@ assert.equal(pruned[0].sql, "DELETE FROM feedback WHERE at < ?");
 assert.equal(pruned[0].v[0], at - KEEP_FEEDBACK_MS);
 assert.equal(await prune({}, at), 0, "no database, nothing to do");
 for (const p of ["site/feedback.html", "site/landing.html"]) assert.ok(file("../" + p).includes("What you send is kept for up to a year, then deleted."), p + " says how long feedback is kept");
+// The first connection: one button to Claude's add dialog, one to a first message, each press counted
+const steps = [];
+const countEnv = { EVENTS: { writeDataPoint: p => steps.push(p) } };
+const go = (p, init) => handle(new Request("https://x.test" + p, init), assets, countEnv);
+const added = await go("/add");
+assert.equal(added.status, 302);
+assert.equal(added.headers.get("location"), "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Answers%20Are%20In&connectorUrl=https%3A%2F%2Fx.test%2Fmcp");
+const started = await go("/start");
+assert.equal(started.status, 302);
+assert.equal(started.headers.get("location"), "https://claude.ai/new?q=" + encodeURIComponent(FIRST_PROMPT));
+await go("/preview");
+const mcp = body => go("/mcp", { method: "POST", body: JSON.stringify(body) });
+await mcp({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
+await mcp({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+await mcp({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "ask", arguments: { title: "T", sections: [{ title: "S", qs: [{ id: "a", q: "A?", o: ["x", "y"] }] }] } } });
+await mcp({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "ask", arguments: { title: "T", sections: [] } } });
+await go("/add", { method: "HEAD" });
+assert.deepEqual(steps.map(p => p.blobs[0]), ["add", "start", "preview", "initialize", "card"], "one count per step; failed calls and HEAD are not counted");
+for (const p of steps) assert.deepEqual(Object.keys(p).sort(), ["blobs", "doubles", "indexes"]), assert.equal(p.blobs.length, 1, "a count holds the step name and nothing else");
+const front = await (await go("/")).text();
+for (const bit of ["href=\"/add\"", "href=\"/start\"", "Always allow", "class=\"small only-phone\"", "signed in to the Claude account you want", "only an owner can add one", "https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp", FIRST_PROMPT.replace("'", "&#39;")]) assert.ok(front.includes(bit), bit);
+assert.ok(!front.includes("{{"), "every placeholder is filled");
+assert.equal((front.match(/class="btn primary"/g) || []).length, 1, "one main button");
+const robots = await (await go("/robots.txt")).text();
+assert.match(robots, /Disallow: \/add\nDisallow: \/start/);
 console.log("ok: the connector answers as it should");

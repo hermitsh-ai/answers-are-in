@@ -7,6 +7,8 @@ import { isObj, one, text, cut, safeId, some, serve } from "./rpc.js";
 export const CARD_VERSION = "0.4.0";
 export const CARD_URI = `ui://answers-are-in/card-${CARD_VERSION}.html`;
 const TALK = "Let's talk about it";
+// The first message the pages suggest. It asks for a plan first, so the first card carries real picks.
+export const FIRST_PROMPT = "Plan a birthday dinner for ten next Saturday, about 40 a head. Draft it with your recommendations, then survey me on what's mine to decide.";
 const MAX_SECTIONS = 12, MAX_QUESTIONS = 40, MAX_OPTIONS = 12;
 
 // Said to Claude wherever answers are mentioned: the instructions, and the result of every call that shows a card.
@@ -158,5 +160,6 @@ export const handle = (request, assets, env) => serve(request, {
   cardUri: CARD_URI,
   uriPrefix: "ui://answers-are-in/",
   cardName: "Answers Are In card",
+  firstPrompt: FIRST_PROMPT,
   maxBytes: 200000
 }, env);
