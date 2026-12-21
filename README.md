@@ -81,7 +81,8 @@ Claude chooses to restate there. The card itself sends your answers into the cha
 request of its own. Cloudflare, which runs the Worker, records standard request details (time, address, status) but
 not content.
 
-Because nothing is kept, a card you leave half answered starts again if the chat reloads; the page is the better
+The card keeps your answers in your own browser while you work, where the chat app allows it, so a card the chat
+redraws comes back as you left it; where the chat app does not allow it, a half-answered card starts again. The page is the better
 choice for a long survey, and the only choice for questions with pictures. With both the plugin and the connector,
 Claude uses the card for short sets of questions and the page for long ones or ones with pictures.
 
