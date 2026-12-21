@@ -156,6 +156,7 @@ A question can carry pictures:
 - The questions, their options and any pictures are part of the page, so they are uploaded to claude.ai when Claude publishes it. Tell Claude if something should stay out of a published page.
 - Claude reads the answers in your own session, when you say "answers are in".
 - The plugin's author receives nothing from the page: no answers, no usage figures, no requests.
+- The hosted connector's feedback form (`/feedback`) is the one thing that is kept: the kind, the words, an address if one is given, and the time, behind a human check.
 - The card's connector is separate, and what it sees is set out under "The card in the chat". Whoever runs a connector can see how many requests it gets, but not what they held.
 
 ## If something goes wrong

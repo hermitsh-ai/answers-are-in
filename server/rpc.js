@@ -13,6 +13,8 @@ export const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 // marks, unassigned and private-use characters, lone surrogates, variation selectors, and the blank letters that draw
 // as empty space.
 const UNSEEN = /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\p{Zl}\p{Zp}\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\u{e0100}-\u{e01ef}]+/gu;
+// The same, keeping line breaks: for words a person typed in a box.
+const UNSEEN_KEEP_LINES = /[\p{Cf}\p{Cs}\p{Co}\p{Cn}\u0000-\u0009\u000b\u000c\u000e-\u001f\u007f-\u009f\u034f\u115f\u1160\u2800\u3164\ufe00-\ufe0f\uffa0]+/gu;
 export const one = v => typeof v === "string" ? v.normalize("NFKC").replace(UNSEEN, " ").replace(/\s+/g, " ").trim() : "";
 export const text = v => one(v) !== "";
 export const cut = (v, n) => one(v).slice(0, n);
@@ -66,6 +68,35 @@ export function answer(msg, s) {
   }
 }
 
+// ── feedback: the one thing here that is kept ──
+// A page with a short form, a human check, and a table to put what people send in. The connector itself still
+// keeps nothing: this is only what someone chooses to type into the form.
+const KINDS = ["broke", "confusing", "idea", "liked"];
+const FEEDBACK_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'unsafe-inline'; img-src 'self' data:; frame-src https://challenges.cloudflare.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+
+async function feedback(request, s, env) {
+  if (!env?.FEEDBACK || !env?.TURNSTILE_SECRET) return json({ ok: false, error: "Feedback isn't set up here." }, 503);
+  const raw = await read(request, 8000);
+  if (raw === null) return json({ ok: false, error: "That is too long." }, 413);
+  let b;
+  try { b = JSON.parse(raw); } catch { return json({ ok: false, error: "That didn't arrive in one piece. Try again." }, 400); }
+  const words = typeof b?.text === "string" ? b.text.replace(UNSEEN_KEEP_LINES, " ").trim().slice(0, 2000) : "";
+  const kind = KINDS.includes(b?.kind) ? b.kind : "";
+  const contact = cut(b?.contact, 120);
+  if (!kind) return json({ ok: false, error: "Choose what kind of feedback it is." }, 400);
+  if (words.length < 3) return json({ ok: false, error: "Write a few words first." }, 400);
+  if (typeof b?.token !== "string" || !b.token || b.token.length > 4000) return json({ ok: false, error: "Tick the box that shows you're a person." }, 400);
+  let human = false;
+  try {
+    const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: b.token }) });
+    human = (await check.json())?.success === true;
+  } catch {}
+  if (!human) return json({ ok: false, error: "The check that you're a person didn't pass. Try it again." }, 403);
+  try { await env.FEEDBACK.prepare("INSERT INTO feedback (app, kind, text, contact, at) VALUES (?, ?, ?, ?, ?)").bind(s.info.name, kind, words, contact, Date.now()).run(); }
+  catch { return json({ ok: false, error: "That couldn't be saved just now. Try again in a minute." }, 500); }
+  return json({ ok: true });
+}
+
 /** Reads a request's body up to a limit, whatever its content-length says. Null when it is larger. */
 async function read(request, max) {
   if (Number(request.headers.get("content-length") || 0) > max) return null;
@@ -87,12 +118,14 @@ async function read(request, max) {
 }
 
 /** The connector's whole surface: /mcp, and the pages that introduce it. */
-export async function serve(request, s) {
+export async function serve(request, s, env) {
   try {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path.replace(/\/+$/, "") !== "/mcp") {
+      if (path === "/feedback" && request.method === "POST") return feedback(request, s, env);
       if (request.method !== "GET" && request.method !== "HEAD") return plain("Not found", 404);
+      if (path === "/feedback" && s.assets.feedback) return new Response(s.assets.feedback.replaceAll("{{SITEKEY}}", env?.FEEDBACK_SITEKEY || ""), { headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store", "referrer-policy": "no-referrer", "content-security-policy": FEEDBACK_CSP } });
       const a = s.assets;
       if (path === "/" && a.landing) return page(a.landing.replaceAll("{{ORIGIN}}", url.origin), "text/html; charset=utf-8");
       if (path === "/preview" && a.preview) return page(a.preview, "text/html; charset=utf-8");

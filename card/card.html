@@ -395,7 +395,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (!S.spec) { app.innerHTML = '<p class="wait">Loading the questions…</p>'; return sized(); }
     if (!S.all.length) { app.innerHTML = bar() + `<div class="warn"><b>There are no questions to show.</b> Tell Claude:<ul>${S.problems.slice(0, 8).map(p => `<li>${esc(p)}</li>`).join("")}</ul></div><p class="wait"></p>`; return sized(); }
     if (S.sent) {
-      app.innerHTML = bar() + `<div class="pane sent"><div class="where"><span class="label">Handed to the chat</span></div><h2 tabindex="-1">${esc(title())}</h2><p class="after">Your answers went to the chat. If they are waiting in your message box, or the chat asks first, send or allow them there.</p>${rows(false)}<button class="link" data-act="reopen">Change an answer and send again</button></div>`;
+      app.innerHTML = bar() + `<div class="pane sent"><div class="where"><span class="label">Handed to the chat</span></div><h2 tabindex="-1">${esc(title())}</h2><p class="after">Your answers went to the chat. If they are waiting in your message box, or the chat asks first, send or allow them there.</p>${rows(false)}<button class="link" data-act="reopen">Change an answer and send again</button> <button class="link" data-act="feedback">Tell us how this card worked</button></div>`;
       return after(moved);
     }
     const n = S.all.length;
@@ -595,6 +595,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     else if (act === "picks") usePicks();
     else if (act === "send") send();
     else if (act === "copy") copy();
+    else if (act === "feedback") request("ui/open-link", { url: "https://answers.hermitsh.ai/feedback" }, 120000).catch(() => {});
     else if (act === "reopen") { S.sent = false; S.step = S.all.length; render(); keep(); app.querySelector("h2")?.focus(); }
     else if (act === "full") setMode("fullscreen");
     else if (act === "inline") setMode("inline");

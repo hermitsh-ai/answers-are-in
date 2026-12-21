@@ -136,7 +136,7 @@ function ask(args) {
 }
 
 /** The connector's endpoint. `assets` holds the card's page and the pages that introduce it, as text. */
-export const handle = (request, assets) => serve(request, {
+export const handle = (request, assets, env) => serve(request, {
   assets,
   info: { name: "answers-are-in", title: "Answers Are In", version: CARD_VERSION, websiteUrl: "https://hermitsh.ai" },
   instructions: INSTRUCTIONS,
@@ -146,4 +146,4 @@ export const handle = (request, assets) => serve(request, {
   uriPrefix: "ui://answers-are-in/",
   cardName: "Answers Are In card",
   maxBytes: 200000
-});
+}, env);
