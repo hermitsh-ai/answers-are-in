@@ -16,7 +16,7 @@ Do it in a browser at claude.ai, on a phone too, or in the Claude desktop app; t
 
 By hand: on claude.ai or in the Claude desktop app, open Settings, then Connectors, choose Add, then Add custom connector, give it any name and paste `https://answers.hermitsh.ai/mcp`.
 
-On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, only an owner can add one. To have this and [Bridge](https://bridge.hermitsh.ai) through one connector, add `https://connect.hermitsh.ai/mcp` instead.
+On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, only an owner can add one. Using [Bridge](https://bridge.hermitsh.ai) too, or on the free plan? [Add both as one connector](https://connect.hermitsh.ai/add) instead of this one: it carries Answers Are In and Bridge together.
 
 ## Use
 

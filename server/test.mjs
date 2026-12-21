@@ -189,6 +189,10 @@ const front = await (await go("/")).text();
 for (const bit of ["href=\"/add\"", "href=\"/start\"", "Always allow", "class=\"small only-phone\"", "signed in to the Claude account you want", "only an owner can add one", "https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp", FIRST_PROMPT.replace("'", "&#39;")]) assert.ok(front.includes(bit), bit);
 assert.ok(!front.includes("{{"), "every placeholder is filled");
 assert.equal((front.match(/class="btn primary"/g) || []).length, 1, "one main button");
+// The combined connector is offered as a quiet line, never a second button
+assert.ok(front.includes("<a href=\"https://connect.hermitsh.ai/add\">Add both as one connector</a>"));
+assert.ok(!front.includes("connect.hermitsh.ai/mcp"), "the old by-hand address for the combined connector is gone from the page");
+assert.ok(privacyPage.includes("counts its own two steps the same way: pressing its add link, and Claude connecting."));
 const robots = await (await go("/robots.txt")).text();
 assert.match(robots, /Disallow: \/add\nDisallow: \/start/);
 console.log("ok: the connector answers as it should");
