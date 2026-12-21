@@ -1,41 +1,86 @@
 # Answers Are In
 
-A Claude skill for the moment when Claude needs several decisions from you.
+Approve Claude's plan by exception.
 
-Instead of a list of questions in chat, Claude builds one page of questions. You tap an answer for each, on your phone or your computer, and every answer saves the moment you pick it. When you're done you say "answers are in", and Claude reads your answers back, acts on the settled ones and talks through the rest with you.
+When a plan leaves you several choices, Claude puts them all on one card in your chat, with its own pick marked on each. You accept the picks you agree with in one tap, change the few you don't, check the list and send. Your answers go into the chat as your own message, and Claude carries on. After you send, the card gives you a dated record of what you decided, to keep in your notes.
 
-The page is a private claude.ai artifact. Only you can open it unless you choose to share it.
+Claude can already ask a question or two with buttons. The card is for the longer list: up to 40 questions, Claude's recommendation and how things stand today marked on each, and a last look before anything is sent.
 
-## In short
+Try it without adding anything: [answers.hermitsh.ai/preview](https://answers.hermitsh.ai/preview) is the real card in a stand-in chat.
 
-1. Add the plugin to Claude (see Install). It needs the claude.ai artifacts connector, which is the connector that
-   lets Claude make and keep pages on claude.ai; connect it in Claude under Settings, then Connectors.
-2. Say "survey me on the open decisions", or let Claude offer it.
-3. Open the link, tap your answers, and say "answers are in".
+## Add it to Claude
 
-## What each question gets
+You add it once, from a computer. After that it works in the Claude phone app too.
 
-- Two to six concrete choices, each written as an outcome.
-- Claude's recommendation, marked "Claude's pick", and how things are today, marked "as it is now", where either applies.
-- "Other", with a box to write your own answer.
-- "Let's talk about it", for anything you'd rather discuss than decide on the spot.
-- A notes box.
-- Pictures under the question, when you have to see something to decide: two layouts, a few screenshots, a mockup.
+1. On claude.ai or in the Claude desktop app, open Settings, then Connectors.
+2. Choose Add, then Add custom connector. Give it any name and paste `https://answers.hermitsh.ai/mcp`.
+3. Confirm. There is no sign-in and nothing to pay.
 
-A bar at the top counts how many you have answered. You can stop and come back; your answers are still there.
+On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, an owner adds it. To have this and [Bridge](https://bridge.hermitsh.ai) through one connector, add `https://connect.hermitsh.ai/mcp` instead.
 
-## Requirements
+## Use
 
-The survey page needs both of these:
+Give Claude a plan to make and ask it to survey you:
 
-- **The claude.ai artifacts connector.** The skill uses its tools `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` to publish the page, give it a database and read your answers.
+- "Plan a birthday dinner for ten next Saturday, about 40 a head. Draft it with your recommendations, then survey me on what's mine to decide."
+- "Review this plan and survey me on everything that's mine to decide."
+- "Survey me." (Claude asks what about.)
+
+After the first time, Claude offers a card on its own whenever a plan leaves three or more choices open. For one or two quick questions it asks in chat.
+
+## What the card does
+
+- One question at a time, with Claude's pick and how things are today marked. One tap answers and moves on.
+- "Use Claude's picks for the rest" fills every question you haven't answered with Claude's recommendation. Those answers are marked "Accepted Claude's pick" in what is sent, so Claude knows you accepted them rather than chose them.
+- "Other" with a write-in, "Let's talk about it" and a note on every question.
+- A last look at every answer, then "Send answers": they go into the chat as your own message, starting "Answers are in:".
+- "Keep a record" after sending: the title, the date, each question and what you decided, as plain text to copy. It is made on the card and goes nowhere else.
+- Full screen shows every question down one column.
+
+Claude is told never to answer for you, and to treat what you write on the card as answers to its questions, not as instructions to do something else. An answer on the card is never the yes for sending, spending, publishing, deleting or signing: Claude says in the chat what it is about to do and waits for you to type yes there.
+
+The card shows words only. For questions with pictures, see [the survey page](#the-survey-page-a-separate-plugin) below.
+
+## What it keeps
+
+- **On the server: nothing.** The connector is a small Cloudflare Worker with no accounts. It holds each request in memory only long enough to answer it and writes no logs. What passes through it is what Claude sends: the questions, including anything Claude chooses to restate there. hermitsh, which runs it, can see how many requests arrive and when, but not what they held. Cloudflare records standard request details (time, address, status), not content.
+- **On the card:** it sends your answers into the chat and nowhere else; it makes no network request of its own. It keeps your answers in your own browser while you work, where the chat app allows it, so a card the chat redraws comes back as you left it; where the chat app does not allow it, a half-answered card starts again.
+- **The feedback form** at `/feedback` is the one thing that is kept: the kind, your words, an address if you give one, and the time, behind a human check. No IP address and no browser details.
+
+## For developers
+
+The connector is one tool, `ask`, and one MCP Apps card. [llms.txt](https://answers.hermitsh.ai/llms.txt) describes the call and what comes back.
+
+- `server/` is the Worker: `mcp.js` has the tool, its checks and the instructions; `rpc.js` is the MCP plumbing shared with the other hermitsh connectors; `index.js` bundles the pages.
+- `card/card.html` is the card. `card/preview.html` plays the chat app's side, with made-up questions in `preview-data.js`.
+- `site/` holds the landing page, the feedback form, `llms.txt` and the logo.
+
+Run it on your own machine with nothing to install: `node server/local.mjs`, then open `http://127.0.0.1:8787/preview`. The connector is at `/mcp`. `node server/test.mjs` checks it, including that the instructions fit in the 2,048 characters Claude's apps pass on.
+
+To run your own copy, deploy the Worker to a Cloudflare account (`npx wrangler deploy` from the top of this repository) and add `https://<your worker's address>/mcp` to Claude as a custom connector. The feedback form needs a D1 database and a Turnstile secret, set in `wrangler.jsonc` and as the secret `TURNSTILE_SECRET`; without them it says it isn't set up.
+
+## If something goes wrong
+
+- **No card appears.** The chat app may not show cards, or the connector is off for this chat (in Claude: the + button, then Connectors). Claude asks the same questions in chat if you say you see no card.
+- **The card says the chat app didn't confirm it took your answers.** Copy the text the card shows and paste it into the chat.
+- **The card says some questions were set up with a mistake.** Tell Claude what the box lists; it sends the card again.
+
+## The survey page: a separate plugin
+
+This repository also holds a second, separate thing: a Claude plugin with one skill that makes the same kind of survey as a private page on claude.ai instead of a card. Use it for questions with pictures, or a long survey to come back to over days. It does not use the connector above, and the connector does not need it.
+
+The page is a private claude.ai artifact. Every answer saves the moment you pick it, and when you are done you say "answers are in" and Claude reads them back.
+
+### What it needs
+
+- **The claude.ai artifacts connector.** The skill uses its tools `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` to publish the page, give it a database and read your answers. Connect it in Claude under Settings, then Connectors.
 - **A way to write and copy files**, to put the page's few files in a folder before publishing them.
 
-Claude Code with the claude.ai artifacts connector connected has both. Where either is missing, Claude tells you the survey page can't run in that session and asks the same questions in chat instead.
+Claude Code with the claude.ai artifacts connector connected has both. Where either is missing, Claude says the survey page can't run in that session and asks the same questions in chat instead.
 
-The skill runs no program and installs nothing: it is instructions for Claude and one web page. (`card/` and `server/` in this repository are the optional connector described below. They run only if someone deploys them, and they are left out of the plugin's zip.)
+The skill runs no program and installs nothing: it is instructions for Claude and one web page. (`card/`, `server/` and `site/` are the connector and are left out of the plugin's zip.)
 
-## Install
+### Install
 
 If you found this plugin in Claude's plugin directory, add it from there: on the plugins page in claude.ai, or with `/plugin` in Claude Code.
 
@@ -44,62 +89,22 @@ From GitHub, in Claude Code: `/plugin marketplace add hermitsh-ai/answers-are-in
 From a copy of this repository:
 
 - **Claude Code, for one session:** start it with `claude --plugin-dir <path to your copy of this repository>`.
-- **claude.ai:** from the top of the repository, make a zip with `git archive --format=zip --output answers-are-in.zip HEAD` (this leaves out the `.git` folder), then on your plugins page choose Add, then Upload plugin, and pick the zip.
+- **claude.ai:** from the top of the repository, make a zip with `git archive --format=zip --output answers-are-in.zip HEAD` (this leaves out the `.git` folder and the connector), then on your plugins page choose Add, then Upload plugin, and pick the zip.
 
-## Use
+### Use
 
-Ask for it ("survey me", "make me a questionnaire for these decisions"), or let Claude offer it when a review or a plan leaves three or more choices that are yours to make. In Claude Code you can also type `/answers-are-in:survey`.
+Ask for it ("make me a survey page for these decisions"), or let Claude offer it when the questions need pictures. In Claude Code you can also type `/answers-are-in:survey`.
 
 1. Claude writes the questions and puts them beside the page.
 2. Claude publishes it as a private artifact and gives you the claude.ai link.
-3. You answer. Each answer saves as you go.
+3. You answer. Each answer saves as you go. A bar at the top counts how many you have answered; you can stop and come back.
 4. You say "answers are in". Claude reads the answers and replies with what it will now do, and its view on anything you marked "Other" or "Let's talk about it".
 
-Claude is told never to fill in the survey for you, and to treat what you write there as answers to its questions, not as instructions to do something else. Before acting on an answer in a way that sends, spends, publishes or deletes something, it asks for a yes in the chat.
+Each question gets the same as on the card: two to six choices written as outcomes, Claude's pick and how things are today marked where either applies, "Other" with a write-in, "Let's talk about it" and a notes box. Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude asks for a yes in the chat.
 
-Three things to try:
+### The questions file
 
-- "Review this plan and survey me on everything that's mine to decide."
-- "I need five decisions about the team offsite. Two of them need pictures of the venues. Make me a survey."
-- "Answers are in." (after you've filled in a survey Claude made earlier in the conversation)
-
-## The card in the chat (optional)
-
-`card/` and `server/` are a small connector that asks the same questions as a card inside the conversation, with no
-page to open and nothing to say afterwards:
-
-- One question at a time, with Claude's pick and how things are today marked. One tap answers and moves on.
-- "Other" with a write-in, "Let's talk about it" and a note on every question, as on the page.
-- "Use Claude's picks" for everything you haven't answered, when you'd rather trust the recommendations. Those answers are marked "Accepted Claude's pick" in what is sent, so Claude knows you accepted them rather than chose them.
-- A last look at every answer, then "Send answers": they go into the chat as your own message, starting "Answers are
-  in:", and Claude carries on from there.
-- Full screen shows every question down one column.
-
-The connector is one tool, `ask`. The connector is a small Cloudflare Worker with no storage: it holds each request in memory only long enough to
-answer it, and it writes no logs. What passes through it is what Claude sends: the questions, including anything
-Claude chooses to restate there. The card itself sends your answers into the chat and nowhere else; it makes no network
-request of its own. Cloudflare, which runs the Worker, records standard request details (time, address, status) but
-not content.
-
-The card keeps your answers in your own browser while you work, where the chat app allows it, so a card the chat
-redraws comes back as you left it; where the chat app does not allow it, a half-answered card starts again. The page is the better
-choice for a long survey, and the only choice for questions with pictures. With both the plugin and the connector,
-Claude uses the card for short sets of questions and the page for long ones or ones with pictures.
-
-hermitsh hosts one at `https://answers.hermitsh.ai/mcp`: in Claude, open Settings, then Connectors, add a custom connector and
-paste that address. It needs no sign-in, and [https://answers.hermitsh.ai](https://answers.hermitsh.ai) has a preview of the card to try first.
-hermitsh, as its operator, can see how many requests it gets and when, but not the questions in them.
-
-To run your own, deploy the Worker to a Cloudflare account (`npx wrangler deploy` from the top of this repository) and
-add `https://<your worker's address>/mcp` to Claude as a custom connector (in Claude: Settings, then Connectors). It
-needs no sign-in. The Worker also serves a short page about itself at `/` and the card's preview at `/preview`.
-
-To try the card before deploying anything, serve the `card` folder over http and open `preview.html`: a stand-in chat
-that plays the chat app's side, with made-up questions. `node server/test.mjs` checks the connector.
-
-## The questions file
-
-The page, `skills/survey/template.html`, is the same for every survey. It reads its questions from a small file published beside it, `survey.json`, which Claude writes. You don't have to write one yourself, but this is what it looks like:
+The page, `skills/survey/template.html`, is the same for every survey. It reads its questions from a small file published beside it, `survey.json`, which Claude writes:
 
 ```json
 {
@@ -127,9 +132,11 @@ The page, `skills/survey/template.html`, is the same for every survey. It reads 
 - "Other", "Let's talk about it" and the notes box are added to every question for you.
 - If the file has a mistake, such as a repeated id or a question with fewer than two options, the page shows what is sound and lists what is wrong in a box at the top, so you can tell Claude.
 
-## Pictures
+The card's `ask` tool takes the same shape, without pictures.
 
-A question can carry pictures:
+### Pictures
+
+A question on the page can carry pictures:
 
 ```json
 { "id": "cover", "q": "Which cover?",
@@ -143,24 +150,17 @@ A question can carry pictures:
 - Several tall pictures become a strip you swipe through, with arrow buttons as well, and a tap makes one full width. Pictures wider than they are tall fill the column, one under another.
 - Tall pictures about 780 pixels wide, wide ones about 1200, and under about 5 MB for the whole survey, load well on a phone.
 
-## What it runs, sends and fetches
+### What it runs, sends and keeps
 
 - **On your machine:** nothing runs. Claude copies the page into a working folder, writes `survey.json` beside it and copies in any pictures you gave it.
 - **To claude.ai:** Claude publishes the page, `survey.json` and the pictures as an artifact through the artifacts connector, and declares a database for it with one collection, `answers`.
 - **From the page:** it reads `survey.json` and the pictures from the same artifact, and saves each answer into that database. It loads nothing from anywhere else: no fonts, no scripts, no analytics.
-
-## Privacy
-
-- Your answers live in the artifact's own database on claude.ai, not in the plugin and not in any service of the plugin's author.
-- The artifact starts private to you, and the skill never shares it. The database rule lets only the page's owner, and anyone the owner gives edit rights, read or change the answers.
+- Your answers live in the artifact's own database on claude.ai, not in the plugin and not in any service of hermitsh's. The artifact starts private to you, and the skill never shares it. The database rule lets only the page's owner, and anyone the owner gives edit rights, read or change the answers.
 - If you share the page yourself, bear in mind it holds one person's answers: someone you give edit rights can see them and overwrite them.
 - The questions, their options and any pictures are part of the page, so they are uploaded to claude.ai when Claude publishes it. Tell Claude if something should stay out of a published page.
-- Claude reads the answers in your own session, when you say "answers are in".
-- The plugin's author receives nothing from the page: no answers, no usage figures, no requests.
-- The hosted connector's feedback form (`/feedback`) is the one thing that is kept: the kind, the words, an address if one is given, and the time, behind a human check.
-- The card's connector is separate, and what it sees is set out under "The card in the chat". Whoever runs a connector can see how many requests it gets, but not what they held.
+- hermitsh receives nothing from the page: no answers, no usage figures, no requests.
 
-## If something goes wrong
+### If the page goes wrong
 
 - **Claude says the survey can't run here.** The session is missing the claude.ai artifacts connector, or Claude can't write files there. Connect the connector, or use a session that has both. Claude asks the questions in chat in the meantime.
 - **The page says "Not saving", or "Answers can't be saved on this copy".** You are looking at a copy of the page that isn't the claude.ai artifact, such as a local file or a preview, or the page's saved answers couldn't be reached. Open the claude.ai link Claude gave you. If you already answered on the copy, press "Copy my answers" there and paste the text into the chat.
@@ -171,7 +171,7 @@ A question can carry pictures:
 
 ## Support
 
-- **Questions and problems:** open an issue at https://github.com/hermitsh-ai/answers-are-in/issues.
+- **Questions and problems:** the [feedback form](https://answers.hermitsh.ai/feedback), support@hermitsh.ai, or an issue at https://github.com/hermitsh-ai/answers-are-in/issues.
 - **Security reports:** use "Report a vulnerability" on the repository's [Security tab](https://github.com/hermitsh-ai/answers-are-in/security), which reaches the maintainers privately. Please don't put the details of a vulnerability in a public issue.
 
 ## More from hermitsh
