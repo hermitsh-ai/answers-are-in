@@ -121,6 +121,8 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 .sent h2 { font-size: 1.1875rem; }
 .sent .rowb { cursor: default; }
 .sent .rowb:hover { background: none; }
+.keep { margin: 0.875rem 0 0.75rem; }
+.keep .after { margin-bottom: 0.5rem; }
 .copybox { margin-top: 0.5rem; font: 0.75rem/1.4 var(--mono); border: 1px solid var(--rule); padding: 0.5rem; height: 11rem; }
 .rowb .who { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-left: 0.375rem; white-space: nowrap; }
 .warn { margin: 0.5rem 1rem 0; padding: 0.5rem 0.75rem; border-left: 2px solid var(--red); background: var(--wash); font-size: 0.875rem; }
@@ -196,7 +198,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     fromReview: false,                // came to this question from the review, so go back there once it is answered
     mode: "inline", host: {}, canFull: false,
     guard: 0,                         // taps on options are ignored until this time: a question has only just appeared
-    sent: false, sending: false, said: "", copyText: ""
+    sent: false, sending: false, said: "", copyText: "",
+    sentAt: 0, record: false          // when the answers went, and whether the record to keep is open
   };
 
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -261,7 +264,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       if (q.multi) { a.choices = (a.choices || (a.choice ? [a.choice] : [])).filter(has); a.choice = ""; }
       else if (!q.free) { if (!a.choice && a.choices?.length === 1) a.choice = a.choices[0]; a.choices = undefined; if (a.choice && !has(a.choice)) a.choice = ""; }
     }
-    if (!first) { S.sent = false; S.said = ""; S.copyText = ""; S.fromReview = false; S.step = Math.min(S.step, Math.max(0, S.all.length - 1)); }
+    if (!first) { S.sent = false; S.record = false; S.sentAt = 0; S.said = ""; S.copyText = ""; S.fromReview = false; S.step = Math.min(S.step, Math.max(0, S.all.length - 1)); }
     else recall();
     render();
   }
@@ -293,6 +296,26 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   }
   // Typed text keeps its line breaks, each later line set in and barred so none can pass for a line of the list.
   const under = v => v.trim().split(/\n+/).map(one).filter(Boolean).join("\n   | ");
+  // A record of what was decided, dated, to keep in the person's own notes. It is made here and goes nowhere: no
+  // server keeps it, and Claude doesn't see it unless they paste it.
+  function record() {
+    const when = new Date(S.sentAt || Date.now());
+    let date;
+    try { date = when.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { date = when.toISOString().slice(0, 10); }
+    const lines = [title(), `Decided ${date}`, ""], open = [];
+    const indent = v => v.trim().split(/\n+/).map(one).filter(Boolean).map(l => "  " + l).join("\n");
+    for (const q of S.all) {
+      const a = ans(q.id);
+      if (!answered(q)) { if (!q.free) open.push("  " + q.q); continue; }
+      lines.push(q.q);
+      if (q.free) lines.push(indent(a.note));
+      else if (isTalk(q)) lines.push("  To talk about");
+      else lines.push(`  ${words(q)}${S.picked[q.id] ? " (Claude's pick)" : ""}`);
+      if (!q.free && filled(a.note)) lines.push("  Note: " + indent(a.note).trim());
+    }
+    if (open.length) lines.push("", "Still open:", ...open);
+    return lines.join("\n");
+  }
   const MAX_MESSAGE = 7500;       // chat apps refuse a message much longer than this
 
   // The message that carries the answers into the chat. Each question is named by its number and id, with its words
@@ -395,7 +418,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (!S.spec) { app.innerHTML = '<p class="wait">Loading the questions…</p>'; return sized(); }
     if (!S.all.length) { app.innerHTML = bar() + `<div class="warn"><b>There are no questions to show.</b> Tell Claude:<ul>${S.problems.slice(0, 8).map(p => `<li>${esc(p)}</li>`).join("")}</ul></div><p class="wait"></p>`; return sized(); }
     if (S.sent) {
-      app.innerHTML = bar() + `<div class="pane sent"><div class="where"><span class="label">Handed to the chat</span></div><h2 tabindex="-1">${esc(title())}</h2><p class="after">Your answers went to the chat. If they are waiting in your message box, or the chat asks first, send or allow them there.</p>${rows(false)}<button class="link" data-act="reopen">Change an answer and send again</button> <button class="link" data-act="feedback">Tell us how this card worked</button></div>`;
+      app.innerHTML = bar() + `<div class="pane sent"><div class="where"><span class="label">Handed to the chat</span></div><h2 tabindex="-1">${esc(title())}</h2><p class="after">Your answers went to the chat. If they are waiting in your message box, or the chat asks first, send or allow them there.</p>${rows(false)}<div class="keep">${S.record ? `<p class="after">What you decided, dated, to keep in your notes. It is made on this card and goes nowhere else.</p><button class="btn" data-act="copy-record">Copy the record</button><p class="said" aria-live="polite"></p><textarea class="copybox" readonly aria-label="A record of what you decided, to copy">${esc(record())}</textarea>` : `<button class="btn" data-act="record">Keep a record</button>`}</div><button class="link" data-act="reopen">Change an answer and send again</button> <button class="link" data-act="feedback">Say how this card worked</button></div>`;
       return after(moved);
     }
     const n = S.all.length;
@@ -469,7 +492,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // What has been answered is kept in this browser, where it allows, so a card the chat app rebuilds comes back as it
   // was left. It is kept under the tool call's id, or under the questions themselves; it goes nowhere else.
   const keyOf = () => { let h = 0; const k = String(S.host.toolInfo?.id ?? S.key); for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return "answers-are-in:" + (h >>> 0).toString(36); };
-  function keep() { try { localStorage.setItem(keyOf(), JSON.stringify({ a: S.answers, p: S.picked, s: S.sent, at: Date.now() })); } catch (e) {} }
+  function keep() { try { localStorage.setItem(keyOf(), JSON.stringify({ a: S.answers, p: S.picked, s: S.sent, t: S.sentAt, at: Date.now() })); } catch (e) {} }
   function recall() {
     try {
       const d = JSON.parse(localStorage.getItem(keyOf()) || "null");
@@ -484,7 +507,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
         S.answers[q.id] = out;
         if (isObj(d.p) && d.p[q.id] === true) S.picked[q.id] = true;
       }
-      if (d.s === true && any()) S.sent = true;
+      if (d.s === true && any()) { S.sent = true; if (typeof d.t === "number" && d.t > 0) S.sentAt = d.t; }
     } catch (e) {}
   }
 
@@ -537,7 +560,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       const r = await request("ui/message", { role: "user", content: [{ type: "text", text: body }] }, 60000);
       if (r?.isError) throw new Error("refused");
       // "Sent" is only true of what went. New questions, or an answer changed while it was on its way, stay open.
-      if (S.key === asked && message() === body) S.sent = true;
+      if (S.key === asked && message() === body) { S.sent = true; S.sentAt = Date.now(); S.record = false; }
       else if (S.key === asked) { S.said = "You changed an answer while the first ones were on their way. Send again to send it."; if (S.mode === "inline") S.step = S.all.length; }
     } catch (e) {
       S.said = "The chat app didn't confirm that it took your answers. If they aren't in the chat, copy the text below and paste it in.";
@@ -548,6 +571,12 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     render(); keep();
     if (S.copyText) { const t = app.querySelector(".copybox"); t?.focus(); t?.select(); }
     else if (document.hasFocus()) app.querySelector("h2")?.focus({ preventScroll: S.mode !== "inline" });
+  }
+
+  async function copyRecord() {
+    const t = app.querySelector(".copybox"), s = app.querySelector(".keep .said");
+    try { await navigator.clipboard.writeText(record()); if (s) s.textContent = "Copied."; }
+    catch (e) { t?.focus(); t?.select(); if (s) s.textContent = "Select the text and copy it."; }
   }
 
   async function copy() {
@@ -595,8 +624,10 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     else if (act === "picks") usePicks();
     else if (act === "send") send();
     else if (act === "copy") copy();
+    else if (act === "record") { S.record = true; render(); app.querySelector(".copybox")?.scrollIntoView({ block: "nearest" }); }
+    else if (act === "copy-record") copyRecord();
     else if (act === "feedback") request("ui/open-link", { url: "https://answers.hermitsh.ai/feedback" }, 120000).catch(() => {});
-    else if (act === "reopen") { S.sent = false; S.step = S.all.length; render(); keep(); app.querySelector("h2")?.focus(); }
+    else if (act === "reopen") { S.sent = false; S.record = false; S.step = S.all.length; render(); keep(); app.querySelector("h2")?.focus(); }
     else if (act === "full") setMode("fullscreen");
     else if (act === "inline") setMode("inline");
   });
@@ -625,7 +656,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   });
   on("ui/notifications/tool-cancelled", () => lost("The questions were cancelled before they arrived. Ask Claude to try again."));
   on("ui/notifications/host-context-changed", applyHost);
-  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.3.0" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
+  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.4.0" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
     .then(init => {
       applyHost(init?.hostContext || {});
       notify("ui/notifications/initialized");

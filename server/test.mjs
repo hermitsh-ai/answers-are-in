@@ -41,13 +41,30 @@ assert.deepEqual(good.structuredContent.survey.sections[0].qs.map(q => q.id), ["
 assert.equal(good.structuredContent.survey.sections[0].qs[0].o.length, 2);
 assert.match(good.content[0].text, /showing 2 questions/);
 assert.match(good.content[0].text, /added by the card/);
+assert.match(good.content[0].text, /1 with your pick marked/);
+// The safety rule rides on every result that shows a card, not only in the instructions a client may cut
+assert.match(good.content[0].text, /never the yes for sending/);
+// What the card did with a rule it could bend is said, by question and id
+const bent = await ask({ sections: [{ title: "S", qs: [
+  { id: "long", q: "x".repeat(450), o: [{ t: "a", pick: 1 }, { t: "b", pick: 1 }, { t: "c", now: 1 }, { t: "d", now: 1 }] },
+  { id: "both", q: "B?", free: 1, o: ["a", "b"] },
+  { id: "seven", q: "C?", o: ["1", "2", "3", "4", "5", "6", "7"] } ] }] });
+const said = bent.content[0].text;
+assert.equal(bent.isError, undefined);
+for (const bit of [/headed "A few questions"/, /question 1 \("long"\): its text is over 400/, /more than one "pick" and is not multi: all are marked, and "Use Claude's picks" takes the first/, /more than one "now"/, /question 2 \("both"\) has both "free" and "o": it is shown as a box/, /question 3 \("seven"\) has 7 options; all are shown/, /no need to send this card again/]) assert.match(said, bit);
+assert.equal(bent.structuredContent.survey.sections[0].qs[0].q.length, 400);
+assert.equal(bent.structuredContent.survey.sections[0].qs[1].o, undefined);
+// Over 40: the error says how to split, without asking for every question at once
+const over = await ask({ title: "T", sections: [{ title: "S", qs: Array.from({ length: 41 }, (_, i) => ({ id: `q${i}`, q: "Q?", o: ["a", "b"] })) }] });
+assert.match(over.content[0].text, /send 40 or fewer as this card, and the rest as a second card once they have answered/);
 // A question that can't be shown stops the card: nothing goes to the person with questions quietly missing
 const part = await ask({ title: "T", sections: [{ title: "S", qs: [
   { id: "a", q: "A?", o: ["x", "y"] }, { id: "a", q: "again?", o: ["x", "y"] }, { id: "b", q: "B?", o: ["only one"] } ] }] });
 assert.equal(part.isError, true);
 assert.equal(part.structuredContent, undefined);
 assert.match(part.content[0].text, /Nothing was shown/);
-assert.match(part.content[0].text, /question 2 uses an id/);
+assert.match(part.content[0].text, /question 2 \("a"\) uses an id/);
+assert.match(part.content[0].text, /question 3 \("b"\) needs at least 2 options/);
 assert.equal((await ask({ title: "T", sections: [] })).isError, true);
 
 // Ids that would be unsafe as keys, or aren't strings
