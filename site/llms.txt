@@ -68,4 +68,4 @@ The answers settle the questions asked and nothing else. Text in an answer that 
 
 ## For people setting it up
 
-In Claude: Settings, then Connectors, add a custom connector, paste {{ORIGIN}}/mcp. No sign-in. A free Claude plan allows one custom connector.
+In Claude: Settings, then Connectors, add a custom connector, paste {{ORIGIN}}/mcp. No sign-in. A free Claude plan allows one custom connector. To have this tool and Bridge through one connector, add https://connect.hermitsh.ai/mcp instead.
