@@ -130,8 +130,11 @@ for (const p of ["/privacy", "/preview", "/card.html", "/preview-data.js", "/log
 assert.equal((await get("/preview/")).status, 404);
 // The privacy page says how long each thing is kept, and every page that describes keeping links to it
 const privacyPage = await (await get("/privacy")).text();
-for (const bit of ["What you send is kept for up to a year, then deleted.", "deleted 30 days after the card was last used", "restore history for 30 days", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
+for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
 assert.ok(home.includes("href=\"/privacy\""), "the landing page links to /privacy");
+// The browser copy goes only when a card next opens, so no page may promise more
+assert.ok(home.includes("dropped the next time a card opens after 30 days unused"));
+for (const page of [home, privacyPage]) assert.ok(!/deleted 30 days after/.test(page), "no page says the browser copy is deleted on a timer");
 assert.ok((await (await get("/llms.txt")).text()).includes("https://x.test/privacy"), "llms.txt names /privacy");
 assert.ok((await (await get("/sitemap.xml")).text()).includes("/privacy"));
 for (const p of ["/nope", "/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/register"]) assert.equal((await get(p)).status, 404, p);

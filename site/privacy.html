@@ -50,7 +50,7 @@ footer p { margin: 0 0 .375rem; }
 <ul>
 <li>It stores nothing from your questions or answers. There are no accounts, no cookies and no logs.</li>
 <li>It cannot read your chats or your files. It sees only what Claude sends it in a call.</li>
-<li>Claude&rsquo;s requests come from Anthropic&rsquo;s servers, not from your device, so the connector does not see your IP address.</li>
+<li>When Claude&rsquo;s own apps call it, the request comes from Anthropic&rsquo;s servers, not from your device, so the connector does not see your IP address. A program on your own computer that calls it directly reaches it from your address, as it would any website.</li>
 </ul>
 
 <p class="label">Your answers</p>
@@ -58,7 +58,7 @@ footer p { margin: 0 0 .375rem; }
 <p>After you send, &ldquo;Keep a record&rdquo; makes a plain-text copy of what you decided, on the card, for you to copy. It goes nowhere else.</p>
 
 <p class="label">In your own browser</p>
-<p>Where the chat app allows it, the card keeps your answers in your browser&rsquo;s storage while you work, so a card the chat redraws comes back as you left it. That copy stays on your device. It is deleted 30 days after the card was last used, or sooner if you clear your browser&rsquo;s site data.</p>
+<p>Where the chat app allows it, the card keeps your answers in your browser&rsquo;s storage while you work, so a card the chat redraws comes back as you left it. That copy stays on your device. Once it has gone unused for 30 days, it is dropped the next time a card opens in that browser. Clearing your browser&rsquo;s site data removes it at once.</p>
 
 <p class="label">The feedback form</p>
 <p>The <a href="/feedback">feedback form</a> is the one place anything is kept. It stores what you choose to send:</p>
