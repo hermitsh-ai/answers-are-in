@@ -298,11 +298,14 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const under = v => v.trim().split(/\n+/).map(one).filter(Boolean).join("\n   | ");
   // A record of what was decided, dated, to keep in the person's own notes. It is made here and goes nowhere: no
   // server keeps it, and Claude doesn't see it unless they paste it.
+  // The date is when the answers were sent. With no time known, the record has no date rather than a wrong one.
   function record() {
-    const when = new Date(S.sentAt || Date.now());
-    let date;
-    try { date = when.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { date = when.toISOString().slice(0, 10); }
-    const lines = [title(), `Decided ${date}`, ""], open = [];
+    let date = "";
+    if (S.sentAt > 0) {
+      const when = new Date(S.sentAt);
+      try { date = when.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { date = when.toISOString().slice(0, 10); }
+    }
+    const lines = [title(), ...(date ? [`Decided ${date}`] : []), ""], open = [];
     const indent = v => v.trim().split(/\n+/).map(one).filter(Boolean).map(l => "  " + l).join("\n");
     for (const q of S.all) {
       const a = ans(q.id);
@@ -522,7 +525,13 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
         S.answers[q.id] = out;
         if (isObj(d.p) && d.p[q.id] === true) S.picked[q.id] = true;
       }
-      if (d.s === true && any()) { S.sent = true; if (typeof d.t === "number" && d.t > 0) S.sentAt = d.t; }
+      // When it was sent: the stored send time, or for a card sent before that was kept, the time it was last
+      // saved, which for a sent card is when it went. Nothing else moves that time, and the next save keeps it as t.
+      if (d.s === true && any()) {
+        S.sent = true;
+        if (typeof d.t === "number" && d.t > 0) S.sentAt = d.t;
+        else if (typeof d.at === "number" && d.at > 0) S.sentAt = d.at;
+      }
     } catch (e) {}
   }
 
