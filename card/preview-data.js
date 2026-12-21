@@ -31,6 +31,7 @@
     ],
     toolInput: survey,
     toolResult: { content: [{ type: "text", text: "The card is showing 6 questions." }], structuredContent: { survey } },
+    next: { href: "/#add", label: "That is all of it. Add it to Claude" },
     onMessage: text => {
       const talk = (text.match(/Wants to talk about it/g) || []).length;
       const none = /Not answered:/.test(text);

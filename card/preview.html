@@ -25,6 +25,7 @@ body.phone .chat { max-width: 24.5rem; }
 .msg.me { align-self: flex-end; max-width: 85%; background: var(--me); border-radius: 14px; padding: 0.5rem 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg.ai { color: var(--ink); }
 .msg.note { color: var(--soft); font-size: 0.8125rem; text-align: center; }
+.msg.next a { display: block; text-align: center; padding: 0.75rem 1rem; border-radius: 8px; background: var(--ink); color: var(--pane); text-decoration: none; font-weight: 600; }
 .frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--pane); }
 .frame iframe { display: block; width: 100%; height: 120px; border: 0; }
 .frame.full { position: fixed; inset: 0; z-index: 5; border-radius: 0; border: 0; }
@@ -57,6 +58,8 @@ body.phone .chat { max-width: 24.5rem; }
   const log = (dir, m) => { logEl.textContent += `${dir} ${m.method || (m.error ? "error" : "result")} ${JSON.stringify(m.params ?? m.result ?? m.error ?? {}).slice(0, 300)}\n`; };
   const send = m => { log("chat →", m); iframe.contentWindow.postMessage({ jsonrpc: "2.0", ...m }, "*"); };
   const add = (cls, text) => { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; chat.appendChild(d); d.scrollIntoView({ block: "nearest", behavior: "smooth" }); return d; };
+  // Where the demo leads once the card has been sent: one link, shown once per run.
+  const next = () => { if (!P.next || chat.querySelector(".next")) return; const d = add("next", ""); const a = document.createElement("a"); a.href = P.next.href; a.textContent = P.next.label; d.appendChild(a); d.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
   let call = 0;
   const context = () => ({ toolInfo: { id: "preview-" + call }, theme, displayMode: frame.classList.contains("full") ? "fullscreen" : "inline", availableDisplayModes: ["inline", "fullscreen"], containerDimensions: { height: innerHeight, width: iframe.clientWidth }, safeAreaInsets: { top: 0, right: 0, bottom: 0, left: 0 } });
 
@@ -100,7 +103,7 @@ body.phone .chat { max-width: 24.5rem; }
         if (frame.classList.contains("full")) { frame.classList.remove("full"); send({ method: "ui/notifications/host-context-changed", params: context() }); }
         add("me", text);
         reply({});
-        setTimeout(() => add("ai", P.onMessage ? P.onMessage(text) : "Claude would answer here."), 700);
+        setTimeout(() => { add("ai", P.onMessage ? P.onMessage(text) : "Claude would answer here."); next(); }, 700);
         break;
       }
       case "tools/call": {
