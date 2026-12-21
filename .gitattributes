@@ -3,3 +3,4 @@ card/ export-ignore
 site/ export-ignore
 wrangler.jsonc export-ignore
 .gitattributes export-ignore
+directory/ export-ignore

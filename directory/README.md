@@ -1,0 +1,122 @@
+# Submission pack: Claude's Connectors Directory
+
+Everything the developer portal (https://claude.ai/directory/manage) asks for, ready to paste. Checked against Anthropic's submission page (claude.com/docs/connectors/building/submission) on 22 December 2026. Submitting needs the owner's Claude account on a paid plan and the owner's own agreement to the acknowledgments, so this file prepares everything and submits nothing.
+
+`node directory/check.mjs` checks the lengths and the screenshots.
+
+## 1. Connection
+
+- **Server URL:** `https://answers.hermitsh.ai/mcp`
+- One URL for everyone: not "Users connect to different URLs", not "Multiple URLs".
+
+## 2. Tools
+
+Synced from the server. One tool:
+
+| Name | Title | Hint |
+| --- | --- | --- |
+| `ask` | Ask with a card | `readOnlyHint: true` (it shows a card and changes nothing) |
+
+## 3. Listing
+
+**Server name** (100 at most):
+
+```
+Answers Are In
+```
+
+**One-liner** (200 at most):
+
+```
+Approve Claude's plan by exception: several decisions on one card, Claude's pick marked on each. Accept the picks you agree with in one tap and change the rest.
+```
+
+**Description** (2,000 at most). Anthropic can't edit it after submission:
+
+```
+When a plan leaves you a dozen choices, Claude puts them all on one card in your chat instead of a list of questions to scroll back through. Each question shows Claude's recommendation and how things stand today. Accept the picks you agree with in one tap, change the few you don't, check every answer on one screen, and send. Your answers go into the chat as your own message, and Claude carries on from there.
+
+Each question also has "Other" with a write-in, "Let's talk about it" for anything you'd rather discuss, and a note. After you send, the card gives you a dated plain-text record of what you decided, to keep in your notes.
+
+Claude can already ask a question or two with buttons. Answers Are In is for the longer list: up to 40 questions on one card, Claude's picks marked, a last look before anything is sent. Claude uses it when a plan leaves three or more choices that are yours to make, or when you say "survey me".
+
+An answer on the card is never the go-ahead for sending, spending, publishing, deleting or signing: Claude says in the chat what it is about to do and waits for you to type yes there.
+
+No account and no sign-in. The connector stores nothing from your questions or answers and writes no logs; it holds each request only while it answers. The card can keep your answers in your own browser while you work, and drops them the next time a card opens after 30 days unused. The one thing kept is what you choose to send through the feedback form, for up to a year.
+
+Free. Made by hermitsh (Woods LLC). The source is open.
+```
+
+**Categories** (one to five): Productivity. The portal's list of values is not published; add a second only if the portal offers one that fits plainly, such as Communication.
+
+**Documentation URL:** `https://answers.hermitsh.ai` (setup, use, what it keeps; the full README is linked from it)
+
+**Privacy policy URL:** `https://answers.hermitsh.ai/privacy`
+
+**Support contact:** `support@hermitsh.ai`
+
+**Icon:** `.claude-plugin/icon.png`: PNG, 1024 by 1024, the Answers Are In mark on the paper background. The portal publishes no icon size or format rules.
+
+**URL slug** (permanent once published): `answers-are-in`
+
+**Allowed link URIs:** `https://answers.hermitsh.ai`. The card opens `https://answers.hermitsh.ai/feedback` from "Say how this card worked"; declared, it opens without a confirmation prompt.
+
+## 4. Use cases
+
+- **Primary use cases:** deciding several open choices in a plan at once (an event, a project, a purchase, a trip, a renovation); approving Claude's recommendations by exception; collecting preferences or facts that only the person can give.
+- **What users need before connecting:** nothing. No account, no sign-in, no payment. Any Claude plan that allows custom or directory connectors.
+- **Reads data, writes data, or both:** neither. It shows a card built from what Claude sends, and the person's answers go back into the chat.
+
+## 5. Company
+
+- **Company:** Woods LLC (hermitsh), https://hermitsh.ai
+- **Primary contact for review updates:** the owner's own address. Not filled in here.
+
+## 6. Authentication
+
+- **Authentication requirement:** none. The server needs no sign-in for any tool.
+
+## 7. Data handling
+
+- **API:** the developer's own (first-party). The connector calls no other service.
+- **Personal health data:** no. **Sponsored content:** no.
+
+## 8. Test and launch
+
+Confirm only after running it: every tool through the MCP Inspector or as a custom connector in Claude. Live since 21 December 2026 at the server URL above; `node server/test.mjs` covers the protocol, the tool, its errors and the pages.
+
+## 9. Compliance
+
+Seven acknowledgments: directory guidelines, first-party API usage, financial transactions, AI media generation, prompt injection, conversation data collection, public documentation. The owner reads and agrees to each in the portal. Notes for them:
+
+- It moves no money and generates no images, video or audio.
+- The tool description says what the tool does and does not tell Claude how to behave; behaviour guidance is in the server instructions and the tool result.
+- It collects no conversation data beyond what Claude puts in a call, and stores none of that.
+- Public documentation: the landing page, `/llms.txt`, `/privacy` and the README.
+
+## Screenshots
+
+Five PNGs in `directory/screenshots/`, each cropped to the card alone, no prompt in the image, at least 1,335 pixels wide. They are the real card in the stand-in chat at `/preview`, captured at twice the pixel density. Paired prompt for each:
+
+| File | Shows | Prompt |
+| --- | --- | --- |
+| `1-question.png` | The first question: Claude's pick and "as it is now" marked, Other, Let's talk about it, a note, Use Claude's picks for the rest | Go through the offsite plan and tell me what's still open. |
+| `2-dark-note.png` | Dark theme, the second question, with a note being written | Go through the offsite plan and tell me what's still open. |
+| `3-check.png` | Check and send: one answer chosen by hand, the rest Claude's picks in one tap | Go through the offsite plan and tell me what's still open. |
+| `4-record.png` | After sending: the dated record to keep | Go through the offsite plan and tell me what's still open. |
+| `5-fullscreen.png` | Full screen: every question down one column | Go through the offsite plan and tell me what's still open. |
+
+To make them again: run `node server/local.mjs 8791`, start Edge or Chrome headless with `--remote-debugging-port=9333`, and drive `/preview` through the same five states.
+
+## Three example prompts
+
+1. Plan a birthday dinner for ten next Saturday, about 40 a head. Draft it with your recommendations, then survey me on what's mine to decide.
+2. Review this plan and survey me on everything that's mine to decide.
+3. I'm relaunching my website next month. Go through what's still open and put the decisions to me with your picks.
+
+## Worth knowing before submitting
+
+- **Community listings still show the card.** The docs restrict two things to Verified listings: embedded websites (other sites in an iframe inside the card) and entry points (opening the app from Claude's Artifacts page). The card uses neither. No page says an ordinary inline card is blocked under Community; check it once the listing is live.
+- **`ui.domain` is not set.** The card loads nothing from other sites, so it doesn't need a fixed sandbox host. Without it, the host differs between conversations; the card keeps its answers per tool call, so nothing depends on it.
+- **Anthropic's design guidelines** suggest inline cards keep to "at most 2 actions" and "4-5 data points". A question on the card has more than that, which is the product. It matters for a Verified review, not for the automatic Community scan.
+- **A directory listing ends the Free plan problem.** Added from the directory, it doesn't use a Free plan's one custom connector, works from the phone apps, and Claude can offer it in a chat.
