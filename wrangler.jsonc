@@ -1,4 +1,4 @@
-// The Answers Are In connector: a Worker with no storage, no secrets and no bindings.
+// The Answers Are In connector: a Worker that keeps nothing of what passes through the connector.
 // Logs and preview addresses are off, so the "keeps nothing" claim is pinned here as well as in the code.
 {
   "name": "answers-are-in",
@@ -9,5 +9,9 @@
   "routes": [{ "pattern": "answers.hermitsh.ai", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
+  // The feedback form is the one thing that is kept: a table of what people choose to send, behind a human check.
+  // The check's secret is a Worker secret (TURNSTILE_SECRET), set outside this file.
+  "d1_databases": [{ "binding": "FEEDBACK", "database_name": "hermitsh-feedback", "database_id": "42b2273f-3fa1-42c0-8971-59de331456fd" }],
+  "vars": { "FEEDBACK_SITEKEY": "0x4AAAAAAG7MDYyyIAM21p4z" },
   "observability": { "enabled": false }
 }
