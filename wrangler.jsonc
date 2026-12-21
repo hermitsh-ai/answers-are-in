@@ -1,0 +1,9 @@
+// The Answers Are In connector: a Worker with no storage, no secrets and no bindings.
+{
+  "name": "answers-are-in",
+  "main": "server/index.js",
+  "compatibility_date": "2026-11-01",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "workers_dev": true,
+  "observability": { "enabled": false }
+}

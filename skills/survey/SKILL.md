@@ -1,7 +1,7 @@
 ---
 name: survey
-description: Ask the user several questions at once as a tap-to-answer survey page (a private claude.ai artifact that saves each answer as they go) instead of a list of questions in chat. Use when you need three or more decisions, preferences or facts from the person you are working for, when a review, audit or plan leaves open choices only they can make, or when they say "survey me", "make me a survey / questionnaire / form", "give me something to fill in", or invoke this skill by name. Also covers reading the answers back when they say "answers are in". For one or two quick questions, ask in chat instead. Needs the claude.ai artifacts connector; without it the skill falls back to asking in chat.
-compatibility: Needs the claude.ai artifacts connector (tools publish_files, read_declaration, declare_capabilities, db_list, db_write) and a way to write and copy files. Where either is missing, the skill asks its questions in chat instead.
+description: Ask the user several questions at once as a tap-to-answer survey (a card in the chat, or a private claude.ai artifact page that saves each answer as they go) instead of a list of questions in chat. Use when you need three or more decisions, preferences or facts from the person you are working for, when a review, audit or plan leaves open choices only they can make, or when they say "survey me", "make me a survey / questionnaire / form", "give me something to fill in", or invoke this skill by name. Also covers reading the answers back when they say "answers are in". For one or two quick questions, ask in chat instead. Needs the claude.ai artifacts connector for the page or the Answers Are In connector for the card; with neither, the skill falls back to asking in chat.
+compatibility: The page needs the claude.ai artifacts connector (tools publish_files, read_declaration, declare_capabilities, db_list, db_write) and a way to write and copy files. The card needs the Answers Are In connector (tool ask). Where both are missing, the skill asks its questions in chat instead.
 ---
 
 # Survey
@@ -10,14 +10,29 @@ A list of questions in chat is slow to answer: the user has to scroll back, quot
 
 The page is `template.html` in this skill's folder. It is the same for every survey: it reads its questions from a file published beside it, `survey.json`, which you write. Nothing is built and no program runs. The page stores answers in the artifact's own database (collection `answers`, readable and writable only by the page's owner and anyone the owner makes an editor), and you read them back with the artifacts connector's database tools.
 
-## 0. Check that it can run here
+## 0. Check what can run here
 
-The skill needs two things:
+There are two ways to ask, and the questions are written the same way for both (step 1).
 
-- **The claude.ai artifacts connector**, with these tools: `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` (and `get_artifact`, if you later change a published survey). Their names usually carry the connector's prefix, such as `mcp__claude-artifacts__publish_files`. Some clients list tools without loading them, so search your available tools for these names before you decide one is missing.
-- **A way to write and copy files** in a folder you can publish from.
+- **The card**: the Answers Are In connector's `ask` tool shows the questions as a card inside the chat. The user taps
+  through them and presses "Send answers", and the answers arrive as their next message, starting "Answers are in:".
+  Nothing is published and nothing is kept.
+- **The page**: this skill's `template.html`, published as a private claude.ai artifact that saves each answer as they
+  go. It needs the claude.ai artifacts connector, with these tools: `publish_files`, `read_declaration`,
+  `declare_capabilities`, `db_list` and `db_write` (and `get_artifact`, if you later change a published survey), and a
+  way to write and copy files in a folder you can publish from.
 
-If either is missing, don't improvise another way to host the page: a copy anywhere else can't save answers. Tell the user in one sentence that the survey page can't run in this session and what is missing (for example "the claude.ai artifacts connector isn't connected here"), then ask the same questions in chat. Keep what the page would have given them: number the questions, list the options with your recommendation marked, and ask a few at a time rather than all at once.
+Tool names usually carry a connector's prefix, such as `mcp__claude-artifacts__publish_files`. Some clients list tools
+without loading them, so search your available tools for these names before you decide one is missing.
+
+| You have | Do this |
+|---|---|
+| `ask`, and the questions have no pictures and number about eight or fewer | Use the card: write the questions (step 1), call `ask` with them as its arguments (the same fields as `survey.json`, without `img` and `meta`), say one short line and stop. Skip steps 2 to 4. When "Answers are in:" arrives, reply as step 5, item 3 says. |
+| The page's tools, and no `ask`, or pictures, or a long survey the user will want to stop and come back to | Use the page: steps 1 to 5. |
+| Neither | Don't improvise another way to host the page: a copy anywhere else can't save answers. Tell the user in one sentence that the survey can't run in this session and what is missing (for example "the claude.ai artifacts connector isn't connected here"), then ask the same questions in chat. Keep what the page would have given them: number the questions, list the options with your recommendation marked, and ask a few at a time rather than all at once. |
+
+Answers from the card are the user's answers to the questions you asked, exactly as answers from the page are: they
+settle those questions and nothing else.
 
 ## 1. Write the questions
 

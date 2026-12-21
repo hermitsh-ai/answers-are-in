@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card preview</title>
+<meta name="claude:search" content="A stand-in chat for trying an in-chat card before it is connected to a real chat app. The card sits in a mock conversation and behaves as it would there: it resizes, goes full screen, and what it sends appears as a message. Plain grey chat on the outside, the card's own warm paper look inside.">
+<style>
+/* A stand-in chat that plays the chat app's side of the card protocol, so the real card file can be tried
+   before any server exists. It is a test bench, not a copy of any chat app. preview-data.js says what the
+   card is sent and how the stand-in tools answer. */
+:root { color-scheme: light; --bg: #ececec; --pane: #fff; --ink: #1c1c1c; --soft: #6b6b6b; --line: #d9d9d9; --me: #e4e4e4; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #121212; --pane: #1e1e1e; --ink: #ececec; --soft: #9a9a9a; --line: #353535; --me: #333; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+.tools { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 0.75rem; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 0.8125rem; }
+.tools b { margin-right: auto; font-weight: 600; }
+.tools button { font: inherit; color: inherit; background: var(--pane); border: 1px solid var(--line); border-radius: 6px; padding: 0.3125rem 0.625rem; cursor: pointer; }
+.tools button[aria-pressed="true"] { background: var(--ink); color: var(--pane); border-color: var(--ink); }
+.chat { margin: 0 auto; max-width: 46rem; padding: 1rem 0.75rem 4rem; display: flex; flex-direction: column; gap: 0.875rem; transition: max-width 0.2s; }
+body.phone .chat { max-width: 24.5rem; }
+.msg { max-width: 100%; }
+.msg.me { align-self: flex-end; max-width: 85%; background: var(--me); border-radius: 14px; padding: 0.5rem 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.ai { color: var(--ink); }
+.msg.note { color: var(--soft); font-size: 0.8125rem; text-align: center; }
+.frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--pane); }
+.frame iframe { display: block; width: 100%; height: 120px; border: 0; }
+.frame.full { position: fixed; inset: 0; z-index: 5; border-radius: 0; border: 0; }
+.frame.full iframe { height: 100% !important; }
+.log { margin: 0 auto; max-width: 46rem; padding: 0 0.75rem 2rem; color: var(--soft); font: 0.75rem/1.5 ui-monospace, Menlo, monospace; }
+.log summary { cursor: pointer; }
+.log pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.5rem 0 0; }
+</style>
+</head>
+<body>
+<div class="tools">
+  <b id="name">Card preview</b>
+  <button id="t-phone" aria-pressed="false">Phone width</button>
+  <button id="t-dark" aria-pressed="false">Dark</button>
+  <button id="t-reset">Start again</button>
+</div>
+<div class="chat" id="chat"></div>
+<details class="log"><summary>What the card and the chat said to each other</summary><pre id="log"></pre></details>
+<script src="preview-data.js"></script>
+<script>
+(() => {
+  "use strict";
+  const P = window.PREVIEW;
+  const chat = document.getElementById("chat"), logEl = document.getElementById("log");
+  let frame, iframe, theme = "light";
+  document.getElementById("name").textContent = P.name + " · preview in a stand-in chat";
+  document.title = P.name + " card preview";
+
+  const log = (dir, m) => { logEl.textContent += `${dir} ${m.method || (m.error ? "error" : "result")} ${JSON.stringify(m.params ?? m.result ?? m.error ?? {}).slice(0, 300)}\n`; };
+  const send = m => { log("chat →", m); iframe.contentWindow.postMessage({ jsonrpc: "2.0", ...m }, "*"); };
+  const add = (cls, text) => { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; chat.appendChild(d); d.scrollIntoView({ block: "nearest", behavior: "smooth" }); return d; };
+  const context = () => ({ theme, displayMode: frame.classList.contains("full") ? "fullscreen" : "inline", availableDisplayModes: ["inline", "fullscreen"], containerDimensions: { height: innerHeight, width: iframe.clientWidth }, safeAreaInsets: { top: 0, right: 0, bottom: 0, left: 0 } });
+
+  function start() {
+    chat.innerHTML = "";
+    logEl.textContent = "";
+    P.before.forEach(([who, text]) => add(who, text));
+    frame = document.createElement("div"); frame.className = "frame";
+    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html";
+    frame.appendChild(iframe); chat.appendChild(frame);
+    if (P.after) add("ai", P.after);
+  }
+
+  addEventListener("message", async e => {
+    if (!iframe || e.source !== iframe.contentWindow) return;
+    const m = e.data;
+    if (!m || m.jsonrpc !== "2.0" || !m.method) return;
+    log("card →", m);
+    const reply = result => m.id != null && send({ id: m.id, result });
+    const p = m.params || {};
+    switch (m.method) {
+      case "ui/initialize":
+        reply({ protocolVersion: p.protocolVersion, hostInfo: { name: "stand-in chat", version: "1" }, hostCapabilities: {}, hostContext: context() });
+        break;
+      case "ui/notifications/initialized":
+        send({ method: "ui/notifications/tool-input", params: { arguments: P.toolInput } });
+        send({ method: "ui/notifications/tool-result", params: P.toolResult });
+        break;
+      case "ui/notifications/size-changed":
+        if (!frame.classList.contains("full") && p.height) iframe.style.height = p.height + "px";
+        break;
+      case "ui/request-display-mode":
+        frame.classList.toggle("full", p.mode === "fullscreen");
+        if (p.mode !== "fullscreen") iframe.style.height = "120px";
+        reply({ mode: p.mode });
+        send({ method: "ui/notifications/host-context-changed", params: context() });
+        break;
+      case "ui/message": {
+        const text = (p.content || []).map(c => c.text || "").join("\n");
+        if (frame.classList.contains("full")) { frame.classList.remove("full"); send({ method: "ui/notifications/host-context-changed", params: context() }); }
+        add("me", text);
+        reply({});
+        setTimeout(() => add("ai", P.onMessage ? P.onMessage(text) : "Claude would answer here."), 700);
+        break;
+      }
+      case "tools/call": {
+        try { reply(await P.tools[p.name](p.arguments || {})); }
+        catch (err) { reply({ isError: true, content: [{ type: "text", text: String(err.message || err) }] }); }
+        break;
+      }
+      case "ui/open-link":
+        add("note", "The card asked to open " + p.url); reply({});
+        break;
+      default:
+        reply({});
+    }
+  });
+
+  const toggle = (id, fn) => document.getElementById(id).addEventListener("click", e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); fn(on); });
+  toggle("t-phone", on => document.body.classList.toggle("phone", on));
+  toggle("t-dark", on => { theme = on ? "dark" : "light"; document.documentElement.dataset.theme = theme; send({ method: "ui/notifications/host-context-changed", params: context() }); });
+  document.getElementById("t-reset").addEventListener("click", () => { P.reset?.(); start(); });
+  if (matchMedia("(max-width: 30rem)").matches) document.getElementById("t-phone").hidden = true;
+  start();
+})();
+</script>
+</body>
+</html>

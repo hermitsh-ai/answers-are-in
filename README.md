@@ -19,7 +19,7 @@ A bar at the top counts how many you have answered. You can stop and come back; 
 
 ## Requirements
 
-The skill only works where Claude has both of these:
+The survey page needs both of these:
 
 - **The claude.ai artifacts connector.** The skill uses its tools `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` to publish the page, give it a database and read your answers.
 - **A way to write and copy files**, to put the page's few files in a folder before publishing them.
@@ -53,6 +53,30 @@ Three things to try:
 - "Review this plan and survey me on everything that's mine to decide."
 - "I need five decisions about the team offsite. Two of them need pictures of the venues. Make me a survey."
 - "Answers are in." (after you've filled in a survey Claude made earlier in the conversation)
+
+## The card in the chat (optional)
+
+`card/` and `server/` are a small connector that asks the same questions as a card inside the conversation, with no
+page to open and nothing to say afterwards:
+
+- One question at a time, with Claude's pick and how things are today marked. One tap answers and moves on.
+- "Other" with a write-in, "Let's talk about it" and a note on every question, as on the page.
+- "Use Claude's picks" for everything you haven't answered, when you'd rather trust the recommendations.
+- A last look at every answer, then "Send answers": they go into the chat as your own message, starting "Answers are
+  in:", and Claude carries on from there.
+- Full screen shows every question down one column.
+
+The connector is one tool, `ask`. **It keeps nothing**: no database, no accounts, no logs. Claude sends the questions,
+the card shows them, and your answers go from the card into the chat without ever reaching the connector. Because
+nothing is kept, a card you leave half answered starts again if the chat reloads; the page is the better choice for a
+long survey, and the only choice for questions with pictures.
+
+To run it, deploy the Worker to a Cloudflare account (`npx wrangler deploy` from the top of this repository) and add
+`https://<your worker's address>/mcp` to Claude as a custom connector. It needs no sign-in. With both the plugin and
+the connector, Claude uses the card for short sets of questions and the page for long ones or ones with pictures.
+
+To try the card before deploying anything, serve the `card` folder over http and open `preview.html`: a stand-in chat
+that plays the chat app's side, with made-up questions. `node server/test.mjs` checks the connector.
 
 ## The questions file
 
@@ -104,7 +128,7 @@ A question can carry pictures:
 
 - **On your machine:** nothing runs. Claude copies the page into a working folder, writes `survey.json` beside it and copies in any pictures you gave it.
 - **To claude.ai:** Claude publishes the page, `survey.json` and the pictures as an artifact through the artifacts connector, and declares a database for it with one collection, `answers`.
-- **From the page:** it reads `survey.json` and the pictures from the same artifact, saves each answer into that database, and loads its typeface, Newsreader, from Google Fonts, so your browser makes a request to Google when the page opens. The page has no analytics and contacts nothing else.
+- **From the page:** it reads `survey.json` and the pictures from the same artifact, and saves each answer into that database. It loads nothing from anywhere else: no fonts, no scripts, no analytics.
 
 ## Privacy
 
@@ -113,7 +137,7 @@ A question can carry pictures:
 - If you share the page yourself, bear in mind it holds one person's answers: someone you give edit rights can see them and overwrite them.
 - The questions, their options and any pictures are part of the page, so they are uploaded to claude.ai when Claude publishes it. Tell Claude if something should stay out of a published page.
 - Claude reads the answers in your own session, when you say "answers are in".
-- The page loads its typeface from Google Fonts. When the page opens, your browser asks Google for the font files, so Google sees that request (your IP address and browser details), as it would for any site that uses Google Fonts. That request does not carry the questions or your answers. Google describes what it does with these requests in its [Google Fonts privacy FAQ](https://developers.google.com/fonts/faq/privacy) and its [privacy policy](https://policies.google.com/privacy).
+- The connector for the card, if you run it, stores nothing and logs nothing.
 - The plugin's author receives nothing: no answers, no usage figures, no requests.
 
 ## If something goes wrong
@@ -129,6 +153,11 @@ A question can carry pictures:
 
 - **Questions and problems:** open an issue at https://github.com/hermitsh-ai/answers-are-in/issues.
 - **Security reports:** use "Report a vulnerability" on the repository's [Security tab](https://github.com/hermitsh-ai/answers-are-in/security), which reaches the maintainers privately. Please don't put the details of a vulnerability in a public issue.
+
+## More from hermitsh
+
+[Who's on what](https://github.com/hermitsh-ai/whos-on-what), a live status board Claude keeps for any project. And at
+[hermitsh.ai](https://hermitsh.ai): Mese, Quest and SHrimp, apps for humans and AI.
 
 ## Licence
 
