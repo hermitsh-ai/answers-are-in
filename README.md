@@ -16,7 +16,7 @@ The page is a private claude.ai artifact. Only you can open it unless you choose
 ## What each question gets
 
 - Two to six concrete choices, each written as an outcome.
-- Claude's recommendation, marked "my pick", and how things are today, marked "now", where either applies.
+- Claude's recommendation, marked "Claude's pick", and how things are today, marked "as it is now", where either applies.
 - "Other", with a box to write your own answer.
 - "Let's talk about it", for anything you'd rather discuss than decide on the spot.
 - A notes box.
@@ -70,7 +70,7 @@ page to open and nothing to say afterwards:
 
 - One question at a time, with Claude's pick and how things are today marked. One tap answers and moves on.
 - "Other" with a write-in, "Let's talk about it" and a note on every question, as on the page.
-- "Use Claude's picks" for everything you haven't answered, when you'd rather trust the recommendations. Those answers are marked "(Claude's pick)" in what is sent, so Claude knows you accepted them rather than chose them.
+- "Use Claude's picks" for everything you haven't answered, when you'd rather trust the recommendations. Those answers are marked "Accepted Claude's pick" in what is sent, so Claude knows you accepted them rather than chose them.
 - A last look at every answer, then "Send answers": they go into the chat as your own message, starting "Answers are
   in:", and Claude carries on from there.
 - Full screen shows every question down one column.

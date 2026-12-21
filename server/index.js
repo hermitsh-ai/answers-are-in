@@ -4,6 +4,7 @@ import preview from "../card/preview.html";
 import previewData from "../card/preview-data.js";
 import landing from "../site/landing.html";
 import logo from "../site/logo.svg";
+import llms from "../site/llms.txt";
 import { handle } from "./mcp.js";
 
-export default { fetch: request => handle(request, { card, preview, previewData, landing, logo }) };
+export default { fetch: request => handle(request, { card, preview, previewData, landing, logo, llms }) };

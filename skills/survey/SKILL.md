@@ -19,7 +19,7 @@ There are two ways to ask, and the questions are written the same way for both (
   Nothing is published and nothing is kept.
 - **The page**: this skill's `template.html`, published as a private claude.ai artifact that saves each answer as they
   go. It needs the claude.ai artifacts connector, with these tools: `publish_files`, `read_declaration`,
-  `declare_capabilities`, `db_list` and `db_write` (and `get_artifact`, if you later change a published survey), and a
+  `declare_capabilities`, `db_list` and `db_write` (and `get_artifact`, `list_artifacts`, `list_files` and `read_file`, to change a published survey or find one in a later conversation), and a
   way to write and copy files in a folder you can publish from.
 
 Tool names usually carry a connector's prefix, such as `mcp__claude-artifacts__publish_files`. Some clients list tools
@@ -35,8 +35,9 @@ without loading them, so search your available tools for these names before you 
 **Using the card:** write the questions (step 1), then call `ask` with them as its arguments: the same fields as
 `survey.json` in step 2's table, without `img` and `meta`. `ask` here is the Answers Are In connector's tool, not your
 client's own question tool. Say one short line and stop. Skip steps 2 to 4. When a message starting "Answers are in:"
-arrives, reply as step 5, item 3 says. An answer marked "(Claude's pick)" is one they accepted from your
-recommendations in one tap, not one they chose themselves. Nothing is stored: if they say "answers are in" and no
+arrives, reply as step 5, item 3 says. In that message each question is a numbered line with its id in square
+brackets, and under it "Chose:" for what they tapped, "Accepted Claude's pick:" for a recommendation of yours they
+took in one tap without choosing it themselves, "Wants to talk about it", "Wrote:" for free text and "Note:". Nothing is stored: if they say "answers are in" and no
 such message came, ask them to press "Send answers" on the card.
 
 **Offer before you publish.** If the user asked for a survey, make it. If you are the one who thinks a survey would
@@ -53,8 +54,8 @@ For each question:
 - **One decision per question**, in plain words. No jargon, no internal names, and no file paths unless the user works with them.
 - **`why`** (optional): one or two sentences on what's at stake or what conflicts. Leave it out when the question is obvious.
 - **Options**: 2 to 6 concrete choices, each written as the outcome ("Archive accounts after 12 months without a sign-in", not "Option B"). Put a consequence, cost or example in `d` when it helps them choose. Keep each to a line or two: it is read on a phone.
-- **`pick: 1`** on your recommendation. Give one whenever you have a view: a recommendation is more use to them than a neutral list. The page labels it "my pick". At most one per question, except on a `multi` question, where you may mark each option you recommend.
-- **`now: 1`** on the option that describes how things stand today, which is also what stays if nothing is decided. The page labels it "now". Leave it out when no option is how things are today. The same limit as `pick` applies, and one option may carry both.
+- **`pick: 1`** on your recommendation. Give one whenever you have a view: a recommendation is more use to them than a neutral list. The page and the card label it "Claude's pick". At most one per question, except on a `multi` question, where you may mark each option you recommend.
+- **`now: 1`** on the option that describes how things stand today, which is also what stays if nothing is decided. The page and the card label it "as it is now". Leave it out when no option is how things are today. The same limit as `pick` applies, and one option may carry both.
 - **`multi: 1`** only when several answers can be true at once.
 - **`free: 1`** for a question with no options: the page shows only a box to write in.
 - **`img`** (optional): pictures shown under the question, for anything they have to look at to decide (mockups, screenshots, two versions of a layout). See "Pictures" below. The page tells them how to swipe and enlarge, so don't explain that in the question.
@@ -103,7 +104,7 @@ Every field there is:
 |---|---|---|
 | top | `title`, `lead` | Required. The page's heading and the paragraph under it. |
 | top | `end` | Optional. What happens after they answer, shown at the bottom. Default: "Claude then reads your answers, acts on the settled ones and talks through the rest with you." |
-| top | `meta` | Optional. The line under the lead. Default: "“My pick” is Claude's recommendation. “Now” is how things are today. Pick “Let's talk about it” for anything you'd rather discuss." |
+| top | `meta` | Optional. The line under the lead. Default: "“Claude's pick” is its recommendation. “As it is now” is how things are today. Pick “Let's talk about it” for anything you'd rather discuss." |
 | top | `sections` | Required. A list of `{ "title", "qs" }`; `qs` is the list of questions. |
 | question | `id`, `q` | Required. The id and the question text. |
 | question | `o` | The options, 2 to 6: each a string, or `{ "t": text, "d": detail, "pick": 1, "now": 1 }`. Required unless `free`. |
@@ -138,13 +139,13 @@ The page goes to claude.ai as a private artifact. If the questions hold somethin
 
 The survey is a plain page of its own, made from this skill's template, not one of the connector's artifact types (a spreadsheet, a document and so on). The template already follows the connector's rules for pages and is written for the database declared in item 2 of this list.
 
-1. Create the artifact with `publish_files`. Pass the survey's `title` as `title` (the page's own `<title>` is a placeholder; the page takes the survey's title when it opens), `icon: "form"`, and `files`: an entry for `index.html`, one for `survey.json` and one for each picture `survey.json` names, and nothing else from the folder. Each entry has `as` (the file's path inside the folder) and `path` (its full path on disk), such as `{ "as": "img/layout-a.png", "path": "<survey folder>/img/layout-a.png" }`. All of them go in the same call. If `publish_files` refuses a file because of where it is, make the survey folder inside the user's working folder instead, tell them it is there, and offer to remove it once the survey is done. Keep the slug and the claude.ai URL the call returns: you need the slug to read the answers.
-2. Give it its database. Call `read_declaration` with the slug: the connector wants this first, and the `version` in its result is the live version (not the `contract` number). Then call `declare_capabilities` with the slug, that version as `base_version`, and `capabilities` set to `{"db": {"rules": [{"path": "answers", "read": "admin", "write": "admin"}]}}`. Without this the page shows "Not saving". `declare_capabilities` publishes a new version of the artifact, which is the live one from then on.
+1. Create the artifact with `publish_files`. Pass the survey's `title` as `title` (the page's own `<title>` is a placeholder; the page takes the survey's title when it opens), `icon: "form"`, and `files`: an entry for `index.html`, one for `survey.json` and one for each picture `survey.json` names, and nothing else from the folder. Each entry has `as` (the file's path inside the folder) and `path` (its full path on disk), such as `{ "as": "img/layout-a.png", "path": "<survey folder>/img/layout-a.png" }`. All of them go in the same call. If `publish_files` refuses a file because of where it is, make the survey folder inside the user's working folder instead, tell them it is there, and offer to remove it once the survey is done. Keep the slug and the claude.ai URL the call returns: you need the slug to read the answers. `publish_files` will warn that the page uses a database it hasn't declared. That is expected: the template comes with this skill, which the user chose to use, and the next item declares it.
+2. Give it its database. Call `read_declaration` with the slug: the connector wants this first, and the `version` in its result is the live version (not the `contract` number). Then call `declare_capabilities` with the slug, that version as `base_version`, and `capabilities` set to `{"db": {"rules": [{"path": "answers", "read": "admin", "write": "admin"}]}}`. Without this the page shows "Not saving". `declare_capabilities` publishes a new version of the artifact, which is the live one from then on. The connector will note that the page has no preview picture; leave that out of what you tell the user.
 3. It starts private to the user. Don't share it, and don't suggest sharing it: it holds one person's answers.
 
 ## 4. Hand it over
 
-Tell the user in a few lines:
+Tell the user in a few lines (say you made the page, not that you published it: it is private):
 - the claude.ai link;
 - how many decisions, in which sections, and which of them have pictures to look at (count the closing question separately: "five decisions, plus an anything-else box");
 - that answers save as they go, and they can stop and come back;
@@ -157,11 +158,11 @@ Never answer the survey for them. Don't tick options, and don't write answers in
 
 ## 5. Read the answers ("answers are in")
 
-1. Call `db_list` with the slug, collection `answers` and limit 1000. If this is a later conversation and you no longer have the slug or the questions, find the survey with the connector's `list_artifacts` (`query: "questionnaire"` matches the page's description; with several, ask which) and read its `survey.json` with `read_file` (search your tools for those names). If the page's tools aren't in this conversation, ask the user to press "Copy my answers" on the page and paste the text. There is one document per question they touched, and its id is the question id. A question they left alone has no document; that is normal, and you name it as unanswered. Each document's data holds:
+1. Call `db_list` with the slug, collection `answers` and limit 1000. If this is a later conversation and you no longer have the slug or the questions, find the survey with the connector's `list_artifacts`, searching for a word from its title (the search matches titles; if you don't know the title, call it with no query and look through the recent ones; with several, ask which) and read its `survey.json` with `read_file` (search your tools for those names). If the page's tools aren't in this conversation, ask the user to press "Copy my answers" on the page and paste the text. There is one document per question they touched, and its id is the question id. A question they left alone has no document; that is normal, and you name it as unanswered. Each document's data holds:
 
    | They did | `choice` | `other` | `note` |
    |---|---|---|---|
-   | Picked an option | the option's text, as in `survey.json` | `""` | what they typed in the notes box, or `""` |
+   | Picked an option | the option's text, as in `survey.json` | `""` (ignore `other` unless the choice is, or includes, "Other") | what they typed in the notes box, or `""` |
    | Picked "Other" | `"Other"` | their write-in | as above |
    | Picked "Let's talk about it" | `"Let's talk about it"` | `""` | as above |
    | Answered a `multi` question | the picks joined with `"; "`, and also as a list in `choices` | their write-in, if "Other" is among the picks | as above |
@@ -181,7 +182,7 @@ Never answer the survey for them. Don't tick options, and don't write answers in
    Once you have their answers that way, you may save them into the database so the claude.ai page shows them: one `db_write` call, with one `set` op per answered question at path `answers/<question id>`, the fields from the table above (for `at`, read the clock, for example a shell `date +%s%3N`; never guess it), and `ifVersion` for any document that already exists. Write only what they answered.
 3. Reply:
    - **Settled:** what each answer means you'll do. Keep it short, then do it. If doing it sends, spends, publishes, deletes or signs something, say what you are about to do and wait for a yes.
-   - **Not answered:** name them, and ask once whether to go with your pick.
+   - **Not answered:** name them (an empty closing "Anything else?" doesn't count), and ask once whether to go with your pick.
    - **"Other", "Let's talk about it", or a note that pushes back:** give your view and a concrete recommendation for each, numbered so they can answer "1 fine, 2 no".
    - **Anything that conflicts with an earlier decision or the facts:** say so plainly.
 4. If the answers raise new open questions, make "<title>, round two" the same way, as a new artifact, rather than a list in chat.

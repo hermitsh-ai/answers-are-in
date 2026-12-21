@@ -27,12 +27,12 @@
     name: "Answers Are In",
     before: [
       ["me", "Go through the offsite plan and tell me what's still open."],
-      ["ai", "I've been through it. Most of it is settled; five things are yours to decide, so I've put them on a card."]
+      ["ai", "I've been through it. Most of it is settled; five things are yours to decide, so I've put them on a card, with room for anything else."]
     ],
     toolInput: survey,
     toolResult: { content: [{ type: "text", text: "The card is showing 6 questions." }], structuredContent: { survey } },
     onMessage: text => {
-      const talk = (text.match(/Let's talk about it/g) || []).length;
+      const talk = (text.match(/Wants to talk about it/g) || []).length;
       const none = /Not answered:/.test(text);
       return "(Claude would now act on the settled answers" + (talk ? `, give its view on the ${talk === 1 ? "one" : talk} you want to talk about` : "") + (none ? ", and ask again about what you skipped" : "") + ".)";
     }

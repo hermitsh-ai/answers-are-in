@@ -3,13 +3,17 @@
 // each connector's repository; what differs is in mcp.js.
 
 const CARD_MIME = "text/html;profile=mcp-app";
-const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"];
+const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const HEADERS = { "access-control-allow-origin": "*", "x-content-type-options": "nosniff", "cache-control": "no-store" };
 
 export const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 /** One line of plain text: control characters, line breaks and direction marks become spaces. What the person
  *  sees on the card is then exactly what the card later sends into the chat in their name. */
-export const one = v => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]+/g, " ").replace(/\s+/g, " ").trim() : "";
+// Compatibility forms are folded together first; then everything invisible goes: controls, format and direction
+// marks, unassigned and private-use characters, lone surrogates, variation selectors, and the blank letters that draw
+// as empty space.
+const UNSEEN = /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\p{Zl}\p{Zp}\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\u{e0100}-\u{e01ef}]+/gu;
+export const one = v => typeof v === "string" ? v.normalize("NFKC").replace(UNSEEN, " ").replace(/\s+/g, " ").trim() : "";
 export const text = v => one(v) !== "";
 export const cut = (v, n) => one(v).slice(0, n);
 /** An id that is safe as a key anywhere: a string that fits the pattern and isn't a name every object has. */
@@ -17,6 +21,8 @@ export const safeId = (v, pattern) => typeof v === "string" && pattern.test(v) &
 /** The first few problems, and how many more there were. */
 export const some = (list, n = 12) => list.length > n ? [...list.slice(0, n), `and ${list.length - n} more`] : list;
 
+// How a chat app should frame the card: with a border, in the chat first, full screen on request.
+const UI = { prefersBorder: true, availableDisplayModes: ["inline", "fullscreen"], preferredDisplayMode: "inline" };
 const ok = (id, result) => ({ jsonrpc: "2.0", id, result });
 const fail = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...HEADERS, "content-type": "application/json" } });
@@ -29,7 +35,7 @@ const page = (body, type) => new Response(body, { headers: { "content-type": typ
 export function answer(msg, s) {
   if (!isObj(msg) || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") return fail(null, -32600, "Not a JSON-RPC request.");
   if (msg.id === undefined) return null;
-  if (typeof msg.id !== "string" && typeof msg.id !== "number") return fail(null, -32600, "A request's id must be a string or a number.");
+  if (!(typeof msg.id === "string" && msg.id.length <= 256) && !(typeof msg.id === "number" && Number.isFinite(msg.id))) return fail(null, -32600, "A request's id must be a short string or a number.");
   const p = isObj(msg.params) ? msg.params : {};
   switch (msg.method) {
     case "initialize":
@@ -47,12 +53,12 @@ export function answer(msg, s) {
       if (p.name !== s.tool.name) return fail(msg.id, -32602, `There is no tool named ${cut(p.name, 60) || "that"}.`);
       return ok(msg.id, s.call(p.arguments));
     case "resources/list":
-      return ok(msg.id, { resources: [{ uri: s.cardUri, name: s.cardName, mimeType: CARD_MIME }] });
+      return ok(msg.id, { resources: [{ uri: s.cardUri, name: s.cardName, mimeType: CARD_MIME, _meta: { ui: UI } }] });
     case "resources/templates/list":
       return ok(msg.id, { resourceTemplates: [] });
     case "resources/read":
       if (typeof p.uri !== "string" || !p.uri.startsWith(s.uriPrefix)) return fail(msg.id, -32002, "There is no such resource.");
-      return ok(msg.id, { contents: [{ uri: p.uri, mimeType: CARD_MIME, text: s.assets.card, _meta: { ui: { prefersBorder: true } } }] });
+      return ok(msg.id, { contents: [{ uri: p.uri, mimeType: CARD_MIME, text: s.assets.card, _meta: { ui: UI } }] });
     case "prompts/list":
       return ok(msg.id, { prompts: [] });
     default:
@@ -93,6 +99,10 @@ export async function serve(request, s) {
       if (path === "/card.html") return page(a.card, "text/html; charset=utf-8");
       if (path === "/preview-data.js" && a.previewData) return page(a.previewData, "text/javascript; charset=utf-8");
       if (path === "/logo.svg" && a.logo) return page(a.logo, "image/svg+xml");
+      // For crawlers and for assistants reading about the tool before they use it.
+      if (path === "/llms.txt" && a.llms) return page(a.llms.replaceAll("{{ORIGIN}}", url.origin), "text/plain; charset=utf-8");
+      if (path === "/robots.txt") return page(`User-agent: *\nAllow: /\nDisallow: /mcp\n\nSitemap: ${url.origin}/sitemap.xml\n`, "text/plain; charset=utf-8");
+      if (path === "/sitemap.xml") return page(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url.origin}/</loc></url>\n  <url><loc>${url.origin}/preview</loc></url>\n</urlset>\n`, "application/xml; charset=utf-8");
       return plain("Not found", 404);
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...HEADERS, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "*", "access-control-max-age": "86400" } });
