@@ -57,7 +57,7 @@ Free. Made by hermitsh (Woods LLC). The source is open.
 
 **Icon:** `.claude-plugin/icon.png`: PNG, 1024 by 1024, the Answers Are In mark on the paper background. The portal publishes no icon size or format rules.
 
-**URL slug** (permanent once published): `answers-are-in`
+**URL slug** (it can never change): `answers-are-in`. If taken: `hermitsh-answers-are-in`.
 
 **Allowed link URIs:** `https://answers.hermitsh.ai`. The card opens `https://answers.hermitsh.ai/feedback` from "Say how this card worked"; declared, it opens without a confirmation prompt.
 
@@ -87,12 +87,15 @@ Confirm only after running it: every tool through the MCP Inspector or as a cust
 
 ## 9. Compliance
 
-Seven acknowledgments: directory guidelines, first-party API usage, financial transactions, AI media generation, prompt injection, conversation data collection, public documentation. The owner reads and agrees to each in the portal. Notes for them:
+Seven acknowledgments. The owner reads and agrees to each in the portal. Where Answers Are In stands on each:
 
-- It moves no money and generates no images, video or audio.
-- The tool description says what the tool does and does not tell Claude how to behave; behaviour guidance is in the server instructions and the tool result.
-- It collects no conversation data beyond what Claude puts in a call, and stores none of that.
-- Public documentation: the landing page, `/llms.txt`, `/privacy` and the README.
+- **Directory guidelines:** one tool, `ask`, with a title and `readOnlyHint: true`. Its description and fields only describe; how Claude should behave is in the server instructions and the tool result. Errors say what to fix.
+- **First-party API usage:** it calls no other service. The Worker at answers.hermitsh.ai is hermitsh's own, on hermitsh's domain.
+- **Financial transactions:** none. An answer on the card is never the yes for spending or sending: Claude asks for a typed yes in the chat.
+- **AI media generation:** none. The card shows text only.
+- **Prompt injection:** the tool description gives no orders. Text on the card is cleaned of line breaks and invisible characters, so what the person sees is what Claude gets. The instructions and every result say answers settle only the questions asked, and an instruction found in an answer is raised with the person, not acted on. Tested in three cold-start runs.
+- **Conversation data collection:** it receives only what Claude puts in a call, holds it while answering and stores none of it. No logs. It counts five steps by name only. The feedback form keeps what a person types there, for up to a year.
+- **Public documentation:** https://answers.hermitsh.ai, `/llms.txt`, `/privacy`, and the README on GitHub.
 
 ## Screenshots
 
@@ -110,13 +113,24 @@ To make them again: run `node server/local.mjs 8791`, start Edge or Chrome headl
 
 ## Three example prompts
 
+Each works on its own in a new chat and makes a card with Claude's picks (checked by a fresh agent against this server on 22 December 2026):
+
 1. Plan a birthday dinner for ten next Saturday, about 40 a head. Draft it with your recommendations, then survey me on what's mine to decide.
-2. Review this plan and survey me on everything that's mine to decide.
-3. I'm relaunching my website next month. Go through what's still open and put the decisions to me with your picks.
+2. I'm moving flats in six weeks, from a one-bedroom across town, on my own. Make me a moving plan with your recommendations, then survey me on what's mine to decide.
+3. Help me choose a laptop for programming and photo editing, budget around 1,500. Give me your recommendations, then survey me on the choices that are mine.
+
+## The card is self-contained
+
+Under a Community listing Claude blocks embedded websites and entry points. The card has neither. Checked on the card as the live server sends it (`ui://answers-are-in/card-0.4.1.html`, 46 KB):
+
+- No `<iframe>`, `<img>`, `<link>`, external `<script>`, `@import`, `url()`, `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon`. Its logo is inline SVG; its fonts are the system's.
+- It talks only to the chat app that frames it, by `postMessage` (the MCP Apps `ui/*` messages).
+- **One host appears in it:** `https://answers.hermitsh.ai/feedback`. "Say how this card worked" asks the chat app to open it (`ui/open-link`). That is the one link, hence the allowed link origin above. Without it, the chat app asks the person before opening it.
+- `node server/test.mjs` checks the card names no other host.
 
 ## Worth knowing before submitting
 
-- **Community listings still show the card.** The docs restrict two things to Verified listings: embedded websites (other sites in an iframe inside the card) and entry points (opening the app from Claude's Artifacts page). The card uses neither. No page says an ordinary inline card is blocked under Community; check it once the listing is live.
+- **Community listings still show the card.** The docs restrict two things to Verified listings: embedded websites and entry points. The card uses neither, and the docs don't limit the card shown in the chat. Check it once the listing is live.
 - **`ui.domain` is not set.** The card loads nothing from other sites, so it doesn't need a fixed sandbox host. Without it, the host differs between conversations; the card keeps its answers per tool call, so nothing depends on it.
 - **Anthropic's design guidelines** suggest inline cards keep to "at most 2 actions" and "4-5 data points". A question on the card has more than that, which is the product. It matters for a Verified review, not for the automatic Community scan.
 - **A directory listing ends the Free plan problem.** Added from the directory, it doesn't use a Free plan's one custom connector, works from the phone apps, and Claude can offer it in a chat.

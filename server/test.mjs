@@ -18,6 +18,11 @@ assert.equal((await rpc("initialize", { protocolVersion: "1999-01-01" })).result
 assert.match(init.result.instructions, /Answers are in:/);
 // Claude's apps pass on only the first 2,048 characters of the instructions: all of them must fit, safety rule included.
 assert.ok(init.result.instructions.length <= 2048, `the instructions are ${init.result.instructions.length} characters`);
+// Behaviour lives in the instructions and the result; the tool and its fields only describe (directory review rule)
+assert.match(init.result.instructions, /wherever you have a view/);
+assert.match(init.result.instructions, /lead only in full screen/);
+const toolText = JSON.stringify((await rpc("tools/list")).result.tools[0]);
+for (const order of [/belongs in your chat/, /Give one whenever/, /Leave out when obvious/, /\byou must\b/i, /\balways call\b/i]) assert.doesNotMatch(toolText, order);
 assert.match(init.result.instructions.slice(0, 2048), /never the yes for sending/);
 const note = await post({ jsonrpc: "2.0", method: "notifications/initialized" });
 assert.equal(note.status, 202);
@@ -32,6 +37,11 @@ const page = await rpc("resources/read", { uri: CARD_URI });
 assert.equal(page.result.contents[0].mimeType, "text/html;profile=mcp-app");
 assert.ok(page.result.contents[0].text.startsWith("<!DOCTYPE html>"));
 assert.equal((await rpc("resources/read", { uri: "ui://other/card.html" })).error.code, -32002);
+// The card is self-contained (a Community listing blocks embedded sites): nothing loaded from anywhere, and the one
+// address it names is the feedback page, opened by the chat app.
+const cardHtml = page.result.contents[0].text;
+assert.deepEqual([...new Set(cardHtml.match(/[a-z][a-z0-9+.-]*:\/\/[^\s"'\x60)<>]+/gi) || [])], ["https://answers.hermitsh.ai/feedback"]);
+for (const load of ["<iframe", "<img", "<link", "<script src", "@import", "url(", "fetch(", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "import("]) assert.ok(!cardHtml.includes(load), "the card must not use " + load);
 
 // What it keeps and what it leaves out
 const good = await ask({ title: "T", sections: [{ title: "S", qs: [
