@@ -493,7 +493,22 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // was left. It is kept under the tool call's id, or under the questions themselves; it goes nowhere else.
   const keyOf = () => { let h = 0; const k = String(S.host.toolInfo?.id ?? S.key); for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return "answers-are-in:" + (h >>> 0).toString(36); };
   function keep() { try { localStorage.setItem(keyOf(), JSON.stringify({ a: S.answers, p: S.picked, s: S.sent, t: S.sentAt, at: Date.now() })); } catch (e) {} }
+  // Kept answers last 30 days from the last time a card was touched, then go: this card's and every other's.
+  const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
+  function sweep() {
+    try {
+      const now = Date.now();
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith("answers-are-in:")) continue;
+        let at = 0;
+        try { at = Number(JSON.parse(localStorage.getItem(k))?.at) || 0; } catch (e) {}
+        if (!(at > 0) || now - at > KEEP_MS) localStorage.removeItem(k);
+      }
+    } catch (e) {}
+  }
   function recall() {
+    sweep();
     try {
       const d = JSON.parse(localStorage.getItem(keyOf()) || "null");
       if (!isObj(d) || !isObj(d.a)) return;
