@@ -9,7 +9,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f5f2eb,#171719);--ink:light-dark(#141414,#ebe8e0);--soft:light-dark(rgba(20,20,20,.64),rgba(235,232,224,.62));--line:light-dark(rgba(20,20,20,.16),rgba(235,232,224,.2));--red:light-dark(#8c2e26,#c9665e);--serif:ui-serif,"New York",Charter,"Iowan Old Style",Georgia,"Times New Roman",serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--serif);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--serif);overflow-x:clip;overflow-wrap:anywhere}
 main{max-width:40rem;margin:0 auto;padding:2rem 1.25rem 6rem}
 h1{font-weight:400;font-size:clamp(2rem,7vw,2.8rem);line-height:1.08;margin:1.5rem 0 .75rem;letter-spacing:-.01em}
 .lead{font-size:1.15rem;margin:0 0 1rem}
@@ -271,7 +271,7 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     const n = document.querySelector(`[data-note="${CSS.escape(id)}"]`); if (n && document.activeElement !== n) n.value = d.note || "";
     showOther(id);
   }
-  const noSave = () => { setState("Not saving"); $("nosave").hidden = false; };
+  const noSave = () => { setState("Not saving"); $("nosave").hidden = false; for (const id of early) { const m = document.querySelector(`[data-saved="${CSS.escape(id)}"]`); if (m) m.textContent = "Not saved: use “Copy my answers” at the top."; } };
   const wait = setTimeout(() => { if (!db) noSave(); }, 10000);
   (async () => {
     try { db = (typeof claude !== "undefined" && claude.use) ? await claude.use("db") : null; } catch (e) { db = null; }
@@ -279,7 +279,17 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     try {
       const snap = await db.collection("answers").get();
       clearTimeout(wait);
-      snap.docs.forEach(d => { if (all.some(q => q.id === d.id) && !early.has(d.id)) fill(d.id, d.data()); });
+      snap.docs.forEach(d => {
+        if (!all.some(q => q.id === d.id)) return;
+        if (!early.has(d.id)) return fill(d.id, d.data());
+        // Answered here before the stored answer arrived: their new choice stands, and a stored note or write-in
+        // they haven't typed over is kept beside it.
+        const s = state[d.id], old = d.data();
+        for (const k of ["note", "other"]) if (!s[k] && typeof old[k] === "string" && old[k]) {
+          s[k] = old[k];
+          const box = document.querySelector(`[data-${k}="${CSS.escape(d.id)}"]`); if (box) box.value = old[k];
+        }
+      });
       $("nosave").hidden = true;
       ready = true;
       for (const id of early) save(id);

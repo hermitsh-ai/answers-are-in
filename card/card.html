@@ -65,7 +65,7 @@ button:disabled { cursor: default; opacity: 0.4; }
 
 .pane { padding: 0.5rem 1rem 0.25rem; }
 .where { display: flex; gap: 0.5rem; align-items: baseline; margin: 0.25rem 0 0.375rem; }
-.where .label + .label { margin-left: auto; white-space: nowrap; }
+.where .label + .label { flex: none; margin-left: auto; white-space: nowrap; }
 h2 { font: 400 1.3125rem/1.25 var(--serif); letter-spacing: -0.005em; margin: 0; }
 h2:focus { outline: 0; }
 .why { margin: 0.3125rem 0 0; color: var(--secondary); font-size: 0.9375rem; font-style: italic; }
@@ -251,8 +251,9 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       const q = S.all.find(x => x.id === id), a = S.answers[id];
       const has = t => t === OTHER || t === TALK || q.o.some(o => o.t === t);
       if (!q) { delete S.answers[id]; delete S.picked[id]; delete S.noteOpen[id]; continue; }
-      if (q.multi) { a.choices = (a.choices || []).filter(has); a.choice = ""; }
-      else if (!q.free) { a.choices = undefined; if (a.choice && !has(a.choice)) a.choice = ""; }
+      // A question that changed between one answer and several keeps what was chosen, where it is still on offer.
+      if (q.multi) { a.choices = (a.choices || (a.choice ? [a.choice] : [])).filter(has); a.choice = ""; }
+      else if (!q.free) { if (!a.choice && a.choices?.length === 1) a.choice = a.choices[0]; a.choices = undefined; if (a.choice && !has(a.choice)) a.choice = ""; }
     }
     if (!first) { S.sent = false; S.said = ""; S.copyText = ""; S.fromReview = false; S.step = Math.min(S.step, Math.max(0, S.all.length - 1)); }
     render();
@@ -485,12 +486,14 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   async function send() {
     if (S.sending || !nDone()) return;
     clearTimeout(hop);
-    const body = message();
+    const body = message(), asked = S.key;
     S.sending = true; S.said = ""; S.copyText = ""; render();
     try {
       const r = await request("ui/message", { role: "user", content: [{ type: "text", text: body }] });
       if (r?.isError) throw new Error("refused");
-      S.sent = true;
+      // "Sent" is only true of what went. New questions, or an answer changed while it was on its way, stay open.
+      if (S.key === asked && message() === body) S.sent = true;
+      else if (S.key === asked) { S.said = "You changed an answer while the first ones were on their way. Send again to send it."; if (S.mode === "inline") S.step = S.all.length; }
     } catch (e) {
       S.said = "The chat app wouldn't send that. Copy the text below and paste it into the chat.";
       S.copyText = body;
@@ -499,6 +502,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     S.sending = false;
     render();
     if (S.copyText) { const t = app.querySelector(".copybox"); t?.focus(); t?.select(); }
+    else if (document.hasFocus()) app.querySelector("h2")?.focus({ preventScroll: S.mode !== "inline" });
   }
 
   async function copy() {
@@ -544,7 +548,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     else if (act === "picks") usePicks();
     else if (act === "send") send();
     else if (act === "copy") copy();
-    else if (act === "reopen") { S.sent = false; S.step = S.all.length; render(); }
+    else if (act === "reopen") { S.sent = false; S.step = S.all.length; render(); app.querySelector("h2")?.focus(); }
     else if (act === "full") setMode("fullscreen");
     else if (act === "inline") setMode("inline");
   });
@@ -561,7 +565,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // A hand on a text box means they are still on this question: don't move on under them.
   app.addEventListener("focusin", e => { if (e.target.matches?.("input, textarea")) clearTimeout(hop); });
   app.addEventListener("keydown", e => {
-    if (e.key === "Enter" && e.target.matches?.("input[data-other]") && S.mode === "inline") { e.preventDefault(); onward(); }
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && e.target.matches?.("input[data-other]") && S.mode === "inline") { e.preventDefault(); onward(); }
   });
 
   // ── start ──

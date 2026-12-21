@@ -91,5 +91,6 @@ assert.equal((await handle(new Request("https://x.test/mcp/", { method: "POST", 
 const home = await (await get("/")).text();
 assert.ok(home.includes("https://x.test/mcp") && !home.includes("{{ORIGIN}}"));
 for (const p of ["/preview", "/card.html", "/preview-data.js", "/logo.svg"]) assert.equal((await get(p)).status, 200, p);
+assert.equal((await get("/preview/")).status, 404);
 for (const p of ["/nope", "/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/register"]) assert.equal((await get(p)).status, 404, p);
 console.log("ok: the connector answers as it should");

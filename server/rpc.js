@@ -82,8 +82,8 @@ async function read(request, max) {
 export async function serve(request, s) {
   try {
     const url = new URL(request.url);
-    const path = url.pathname.replace(/\/+$/, "") || "/";
-    if (path !== "/mcp") {
+    const path = url.pathname;
+    if (path.replace(/\/+$/, "") !== "/mcp") {
       if (request.method !== "GET" && request.method !== "HEAD") return plain("Not found", 404);
       const a = s.assets;
       if (path === "/" && a.landing) return page(a.landing.replaceAll("{{ORIGIN}}", url.origin), "text/html; charset=utf-8");
