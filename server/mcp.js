@@ -57,7 +57,8 @@ const ASK = {
     }
   },
   annotations: { title: "Ask with a card", readOnlyHint: true, openWorldHint: false },
-  _meta: { ui: { resourceUri: CARD_URI }, "ui/resourceUri": CARD_URI }
+  // The card, named three ways: the MCP Apps standard, its older flat form, and the name ChatGPT also reads.
+  _meta: { ui: { resourceUri: CARD_URI }, "ui/resourceUri": CARD_URI, "openai/outputTemplate": CARD_URI }
 };
 
 const ID = /^[a-z0-9_-]{1,40}$/;
