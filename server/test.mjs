@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { handle, CARD_URI } from "./mcp.js";
+import { prune, KEEP_FEEDBACK_MS } from "./rpc.js";
 
 const file = p => readFileSync(new URL(p, import.meta.url), "utf8");
 const assets = { feedback: file("../site/feedback.html"), llms: file("../site/llms.txt"), card: file("../card/card.html"), preview: file("../card/preview.html"), previewData: file("../card/preview-data.js"), landing: file("../site/landing.html"), logo: file("../site/logo.svg") };
@@ -145,4 +146,15 @@ const form = await handle(new Request("https://x.test/feedback"), assets, env);
 assert.ok((await form.text()).includes('data-sitekey="key"'));
 assert.match(form.headers.get("content-security-policy"), /challenges\.cloudflare\.com/);
 globalThis.fetch = realFetch;
+
+// Feedback older than a year is deleted by the daily cron, for every app that shares the table
+const pruned = [];
+const pruneEnv = { FEEDBACK: { prepare: sql => ({ bind: (...v) => ({ run: async () => { pruned.push({ sql, v }); return { meta: { changes: 3 } }; } }) }) } };
+const at = Date.UTC(2027, 11, 21, 4, 23);
+assert.equal(KEEP_FEEDBACK_MS, 365 * 24 * 60 * 60 * 1000);
+assert.equal(await prune(pruneEnv, at), 3);
+assert.equal(pruned[0].sql, "DELETE FROM feedback WHERE at < ?");
+assert.equal(pruned[0].v[0], at - KEEP_FEEDBACK_MS);
+assert.equal(await prune({}, at), 0, "no database, nothing to do");
+for (const p of ["site/feedback.html", "site/landing.html"]) assert.ok(file("../" + p).includes("What you send is kept for up to a year, then deleted."), p + " says how long feedback is kept");
 console.log("ok: the connector answers as it should");

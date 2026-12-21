@@ -97,6 +97,15 @@ async function feedback(request, s, env) {
   return json({ ok: true });
 }
 
+/** Feedback is kept for up to a year. A daily cron calls this; it clears the whole shared table, every app's rows,
+ *  so whichever Worker runs it first keeps the promise for all of them. Returns how many rows went. */
+export const KEEP_FEEDBACK_MS = 365 * 24 * 60 * 60 * 1000;
+export async function prune(env, now = Date.now()) {
+  if (!env?.FEEDBACK) return 0;
+  const r = await env.FEEDBACK.prepare("DELETE FROM feedback WHERE at < ?").bind(now - KEEP_FEEDBACK_MS).run();
+  return r?.meta?.changes ?? 0;
+}
+
 /** Reads a request's body up to a limit, whatever its content-length says. Null when it is larger. */
 async function read(request, max) {
   if (Number(request.headers.get("content-length") || 0) > max) return null;

@@ -1,4 +1,5 @@
 // The Worker: hands each request to mcp.js with the card's page and the pages that introduce it, bundled as text.
+// Once a day it also deletes feedback older than a year (rpc.js, prune).
 import card from "../card/card.html";
 import preview from "../card/preview.html";
 import previewData from "../card/preview-data.js";
@@ -7,5 +8,9 @@ import logo from "../site/logo.svg";
 import llms from "../site/llms.txt";
 import feedback from "../site/feedback.html";
 import { handle } from "./mcp.js";
+import { prune } from "./rpc.js";
 
-export default { fetch: (request, env) => handle(request, { card, preview, previewData, landing, logo, llms, feedback }, env) };
+export default {
+  fetch: (request, env) => handle(request, { card, preview, previewData, landing, logo, llms, feedback }, env),
+  scheduled: (controller, env, ctx) => ctx.waitUntil(prune(env, controller.scheduledTime))
+};

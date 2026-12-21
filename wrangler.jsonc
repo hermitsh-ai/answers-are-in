@@ -13,6 +13,9 @@
   // The check's secret is a Worker secret (TURNSTILE_SECRET), set outside this file.
   "d1_databases": [{ "binding": "FEEDBACK", "database_name": "hermitsh-feedback", "database_id": "42b2273f-3fa1-42c0-8971-59de331456fd" }],
   "vars": { "FEEDBACK_SITEKEY": "0x4AAAAAAG7MDYyyIAM21p4z" },
+  // Feedback is kept for up to a year: every day at 04:23 UTC, rows older than 365 days are deleted, for every app
+  // that shares the table.
+  "triggers": { "crons": ["23 4 * * *"] },
   "observability": { "enabled": false },
   // At most 50 ms of CPU a request. The largest card the connector accepts takes about 5 ms; a request that keeps
   // running past this ends with Cloudflare's error 1102. It applies only on the Workers Paid plan, where the default
