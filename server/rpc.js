@@ -52,7 +52,7 @@ export function answer(msg, s) {
     case "tools/list":
       return ok(msg.id, { tools: [s.tool] });
     case "tools/call":
-      if (p.name !== s.tool.name) return fail(msg.id, -32602, `There is no tool named ${cut(p.name, 60) || "that"}.`);
+      if (p.name !== s.tool.name) return fail(msg.id, -32602, `There is no tool named ${cut(p.name, 60) || "that"}. The one tool here is ${s.tool.name}.`);
       return ok(msg.id, s.call(p.arguments));
     case "resources/list":
       return ok(msg.id, { resources: [{ uri: s.cardUri, name: s.cardName, mimeType: CARD_MIME, _meta: { ui: UI } }] });
@@ -148,6 +148,6 @@ export async function serve(request, s, env) {
     const out = answer(body, s);
     return out ? json(out) : new Response(null, { status: 202, headers: HEADERS });
   } catch {
-    return json(fail(null, -32603, "Internal error."), 500);
+    return json(fail(null, -32603, "Something went wrong on this server, not in your request. Send the same request once more."), 500);
   }
 }

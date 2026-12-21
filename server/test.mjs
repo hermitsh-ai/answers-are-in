@@ -15,6 +15,9 @@ const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabiliti
 assert.equal(init.result.protocolVersion, "2025-06-18");
 assert.equal((await rpc("initialize", { protocolVersion: "1999-01-01" })).result.protocolVersion, "2025-11-25");
 assert.match(init.result.instructions, /Answers are in:/);
+// Claude's apps pass on only the first 2,048 characters of the instructions: all of them must fit, safety rule included.
+assert.ok(init.result.instructions.length <= 2048, `the instructions are ${init.result.instructions.length} characters`);
+assert.match(init.result.instructions.slice(0, 2048), /never the yes for sending/);
 const note = await post({ jsonrpc: "2.0", method: "notifications/initialized" });
 assert.equal(note.status, 202);
 assert.equal(note.headers.get("access-control-allow-origin"), "*");
