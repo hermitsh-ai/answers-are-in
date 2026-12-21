@@ -5,7 +5,7 @@ import { handle, CARD_URI } from "./mcp.js";
 import { prune, KEEP_FEEDBACK_MS } from "./rpc.js";
 
 const file = p => readFileSync(new URL(p, import.meta.url), "utf8");
-const assets = { feedback: file("../site/feedback.html"), llms: file("../site/llms.txt"), card: file("../card/card.html"), preview: file("../card/preview.html"), previewData: file("../card/preview-data.js"), landing: file("../site/landing.html"), logo: file("../site/logo.svg") };
+const assets = { privacy: file("../site/privacy.html"), feedback: file("../site/feedback.html"), llms: file("../site/llms.txt"), card: file("../card/card.html"), preview: file("../card/preview.html"), previewData: file("../card/preview-data.js"), landing: file("../site/landing.html"), logo: file("../site/logo.svg") };
 const post = body => handle(new Request("https://x.test/mcp", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }), assets);
 let id = 0;
 const rpc = async (method, params) => (await post({ jsonrpc: "2.0", id: ++id, method, params })).json();
@@ -126,8 +126,14 @@ assert.equal((await get("/mcp")).headers.get("access-control-allow-origin"), "*"
 assert.equal((await handle(new Request("https://x.test/mcp/", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }) }), assets)).status, 200);
 const home = await (await get("/")).text();
 assert.ok(home.includes("https://x.test/mcp") && !home.includes("{{ORIGIN}}"));
-for (const p of ["/preview", "/card.html", "/preview-data.js", "/logo.svg", "/llms.txt", "/robots.txt", "/sitemap.xml"]) assert.equal((await get(p)).status, 200, p);
+for (const p of ["/privacy", "/preview", "/card.html", "/preview-data.js", "/logo.svg", "/llms.txt", "/robots.txt", "/sitemap.xml"]) assert.equal((await get(p)).status, 200, p);
 assert.equal((await get("/preview/")).status, 404);
+// The privacy page says how long each thing is kept, and every page that describes keeping links to it
+const privacyPage = await (await get("/privacy")).text();
+for (const bit of ["What you send is kept for up to a year, then deleted.", "deleted 30 days after the card was last used", "restore history for 30 days", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
+assert.ok(home.includes("href=\"/privacy\""), "the landing page links to /privacy");
+assert.ok((await (await get("/llms.txt")).text()).includes("https://x.test/privacy"), "llms.txt names /privacy");
+assert.ok((await (await get("/sitemap.xml")).text()).includes("/privacy"));
 for (const p of ["/nope", "/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/register"]) assert.equal((await get(p)).status, 404, p);
 // Feedback: kept only when the human check passes
 const rows = [];

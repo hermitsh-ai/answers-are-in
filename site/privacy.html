@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: Answers Are In</title>
+<meta name="description" content="What Answers Are In sees, what it keeps, for how long, and who to write to.">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<style>
+:root { color-scheme: light dark; --paper: #f5f2eb; --text: #141414; --secondary: #4d4d4d; --muted: #666; --rule: rgba(0,0,0,.15); --red: #8c2e26;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", ui-serif, Georgia, serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #171719; --text: #ebe8e0; --secondary: #d1cfc7; --muted: #94918c; --rule: rgba(255,255,255,.14); --red: #c9665e; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--text); font: 18px/1.55 var(--serif); -webkit-font-smoothing: antialiased; }
+main { max-width: 40rem; margin: 0 auto; padding: 1rem 1.375rem 3rem; }
+header { display: flex; align-items: center; gap: .625rem; padding: .25rem 0 2.5rem; }
+header svg { width: 1.75rem; height: 1.75rem; border-radius: 6px; border: 1px solid var(--rule); }
+header span { font-size: 1.125rem; }
+h1 { font-weight: 400; font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 1rem; }
+.lead { font-size: 1.1875rem; margin: 0 0 1.75rem; }
+.label { font: 500 .75rem/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 3rem 0 .5rem; }
+.label.red { color: var(--red); }
+.btn { display: block; text-align: center; font: 500 .8125rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; padding: 1.0625rem 1rem; border: 1px solid var(--text); color: var(--text); margin-top: .75rem; }
+.btn.primary { background: var(--text); color: var(--paper); }
+ol { list-style: none; margin: 0; padding: 0; counter-reset: n; }
+ol li { counter-increment: n; position: relative; padding: 1rem 0 1rem 3rem; border-bottom: 1px solid var(--rule); }
+ol li::before { content: counter(n); position: absolute; left: 0; top: 1rem; width: 2rem; height: 2rem; border: 1px solid var(--red); border-radius: 50%; color: var(--red); font: 500 .8125rem/2rem var(--mono); text-align: center; }
+ol b { display: block; font-weight: 400; font-size: 1.1875rem; }
+ol span { color: var(--secondary); }
+code { font: .8125rem/1.4 var(--mono); overflow-wrap: anywhere; }
+.addr { display: flex; align-items: center; gap: .5rem; margin: .5rem 0 0; padding: .375rem .375rem .375rem .75rem; border: 1px solid var(--rule); color: var(--text); }
+.addr code { flex: 1; user-select: all; -webkit-user-select: all; }
+.addr button { font: 500 .75rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); background: var(--text); border: 0; min-height: 2.75rem; padding: 0 .875rem; cursor: pointer; }
+.small { font-size: .9375rem; color: var(--secondary); margin: 1rem 0 0; }
+p { margin: 0 0 1rem; }
+ul { margin: 0; padding-left: 1.2rem; } ul li { margin-bottom: .375rem; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--muted); }
+footer p { margin: 0 0 .375rem; }
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#f3efe6"/><g transform="translate(-6.0 0)"><rect x="98" y="118" width="64" height="64" rx="3" fill="#8a2b22" stroke="#8a2b22" stroke-width="22" stroke-linejoin="round"/><circle cx="130" cy="256" r="32" fill="#151515" stroke="#151515" stroke-width="22"/><circle cx="130" cy="362" r="32" fill="none" stroke="#151515" stroke-width="22"/><path d="M230 150H426" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 256H382" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 362H338" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/></g></svg><span>Answers Are In</span></header>
+<h1>Privacy</h1>
+<p class="lead">What Answers Are In sees, what it keeps, for how long, and who to write to. Last changed 21 December 2026.</p>
+
+<p class="label">The connector</p>
+<p>When Claude uses the card, it sends the connector the questions it wrote: titles, options, and any text Claude chose to put in them. The connector checks them, hands back the card, and forgets them. It holds each request in memory only while it answers, usually a few milliseconds.</p>
+<ul>
+<li>It stores nothing from your questions or answers. There are no accounts, no cookies and no logs.</li>
+<li>It cannot read your chats or your files. It sees only what Claude sends it in a call.</li>
+<li>Claude&rsquo;s requests come from Anthropic&rsquo;s servers, not from your device, so the connector does not see your IP address.</li>
+</ul>
+
+<p class="label">Your answers</p>
+<p>The card shows inside your chat app. When you press Send answers, the card hands your answers to the chat app as your own message. They never reach hermitsh. The card makes no network request of its own.</p>
+<p>After you send, &ldquo;Keep a record&rdquo; makes a plain-text copy of what you decided, on the card, for you to copy. It goes nowhere else.</p>
+
+<p class="label">In your own browser</p>
+<p>Where the chat app allows it, the card keeps your answers in your browser&rsquo;s storage while you work, so a card the chat redraws comes back as you left it. That copy stays on your device. It is deleted 30 days after the card was last used, or sooner if you clear your browser&rsquo;s site data.</p>
+
+<p class="label">The feedback form</p>
+<p>The <a href="/feedback">feedback form</a> is the one place anything is kept. It stores what you choose to send:</p>
+<ul>
+<li>the kind of feedback, your words, a reply address if you give one, and the time;</li>
+<li>which hermitsh app it is about, and whether hermitsh has read it.</li>
+</ul>
+<p>It does not store your IP address or anything about your browser. hermitsh reads it to fix and improve the apps, and to reply if you asked for an answer. It is not sold or shared.</p>
+<p>What you send is kept for up to a year, then deleted. A job runs every day to delete anything older than 365 days. The database keeps a restore history for 30 days, so a deleted message is gone for good 30 days after that.</p>
+<p>The form uses Cloudflare Turnstile to check you are a person. That check runs in your browser, and Cloudflare handles your IP address and browser details to do it, under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare&rsquo;s privacy policy</a>. It loads on the feedback form only.</p>
+
+<p class="label">Cloudflare</p>
+<p>Answers Are In runs on Cloudflare. Like any host, Cloudflare handles each request, including the address it came from, to deliver it and protect the site, under its own policy. It may also ask your browser to report failed connections to it. In Cloudflare&rsquo;s dashboard, hermitsh sees counts: how many requests arrived, how many failed, how much computing time they used. Not what they held.</p>
+<p>These pages use no cookies and no analytics, and load nothing from other sites. The feedback form is the one exception, for the check above.</p>
+
+<p class="label">Who runs it, and who to write to</p>
+<p>hermitsh, a small studio (Woods LLC). To ask about any of this, or to have something you sent through the feedback form deleted sooner, write to <a href="mailto:support@hermitsh.ai">support@hermitsh.ai</a>. There are no accounts, so say roughly when you sent it and what it said.</p>
+<p>Changes to this page are made in its <a href="https://github.com/hermitsh-ai/answers-are-in">source on GitHub</a>, where every past version can be read.</p>
+
+<footer>
+<p><a href="/">Answers Are In</a> · <a href="/feedback">Send feedback</a> · <a href="https://hermitsh.ai/">hermitsh.ai</a></p>
+<p>© 2026 Woods LLC</p>
+</footer>
+</main>
+</body>
+</html>

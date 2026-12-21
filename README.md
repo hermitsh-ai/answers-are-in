@@ -45,6 +45,7 @@ The card shows words only. For questions with pictures, see [the survey page](#t
 
 - **On the server: nothing.** The connector is a small Cloudflare Worker with no accounts. It holds each request in memory only long enough to answer it and writes no logs. What passes through it is what Claude sends: the questions, including anything Claude chooses to restate there. hermitsh, which runs it, can see how many requests arrive and when, but not what they held. Cloudflare records standard request details (time, address, status), not content.
 - **On the card:** it sends your answers into the chat and nowhere else; it makes no network request of its own. It keeps your answers in your own browser while you work, where the chat app allows it, so a card the chat redraws comes back as you left it; where the chat app does not allow it, a half-answered card starts again. That copy is deleted 30 days after the card was last used.
+- **In full:** [answers.hermitsh.ai/privacy](https://answers.hermitsh.ai/privacy).
 - **The feedback form** at `/feedback` is the one thing that is kept: the kind, your words, an address if you give one, and the time, behind a human check. No IP address and no browser details. What you send is kept for up to a year, then deleted. A daily cron in this Worker deletes rows older than 365 days.
 
 ## For developers

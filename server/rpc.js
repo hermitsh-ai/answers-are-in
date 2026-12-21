@@ -138,13 +138,14 @@ export async function serve(request, s, env) {
       const a = s.assets;
       if (path === "/" && a.landing) return page(a.landing.replaceAll("{{ORIGIN}}", url.origin), "text/html; charset=utf-8");
       if (path === "/preview" && a.preview) return page(a.preview, "text/html; charset=utf-8");
+      if (path === "/privacy" && a.privacy) return page(a.privacy, "text/html; charset=utf-8");
       if (path === "/card.html") return page(a.card, "text/html; charset=utf-8");
       if (path === "/preview-data.js" && a.previewData) return page(a.previewData, "text/javascript; charset=utf-8");
       if (path === "/logo.svg" && a.logo) return page(a.logo, "image/svg+xml");
       // For crawlers and for assistants reading about the tool before they use it.
       if (path === "/llms.txt" && a.llms) return page(a.llms.replaceAll("{{ORIGIN}}", url.origin), "text/plain; charset=utf-8");
       if (path === "/robots.txt") return page(`User-agent: *\nAllow: /\nDisallow: /mcp\n\nSitemap: ${url.origin}/sitemap.xml\n`, "text/plain; charset=utf-8");
-      if (path === "/sitemap.xml") return page(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url.origin}/</loc></url>\n  <url><loc>${url.origin}/preview</loc></url>\n</urlset>\n`, "application/xml; charset=utf-8");
+      if (path === "/sitemap.xml") return page(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url.origin}/</loc></url>\n  <url><loc>${url.origin}/preview</loc></url>\n  <url><loc>${url.origin}/privacy</loc></url>\n</urlset>\n`, "application/xml; charset=utf-8");
       return plain("Not found", 404);
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...HEADERS, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "*", "access-control-max-age": "86400" } });
