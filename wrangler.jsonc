@@ -5,6 +5,8 @@
   "main": "server/index.js",
   "compatibility_date": "2026-11-01",
   "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.svg", "**/preview-data.js"], "fallthrough": false }],
+  // Its public address. The workers.dev address stays on for testing.
+  "routes": [{ "pattern": "answers.hermitsh.ai", "custom_domain": true }],
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": false }

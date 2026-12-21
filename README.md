@@ -85,6 +85,10 @@ Because nothing is kept, a card you leave half answered starts again if the chat
 choice for a long survey, and the only choice for questions with pictures. With both the plugin and the connector,
 Claude uses the card for short sets of questions and the page for long ones or ones with pictures.
 
+hermitsh hosts one at `https://answers.hermitsh.ai/mcp`: in Claude, open Settings, then Connectors, add a custom connector and
+paste that address. It needs no sign-in, and [https://answers.hermitsh.ai](https://answers.hermitsh.ai) has a preview of the card to try first.
+hermitsh, as its operator, can see how many requests it gets and when, but not the questions in them.
+
 To run your own, deploy the Worker to a Cloudflare account (`npx wrangler deploy` from the top of this repository) and
 add `https://<your worker's address>/mcp` to Claude as a custom connector (in Claude: Settings, then Connectors). It
 needs no sign-in. The Worker also serves a short page about itself at `/` and the card's preview at `/preview`.
@@ -170,7 +174,7 @@ A question can carry pictures:
 
 ## More from hermitsh
 
-[Who's on what](https://github.com/hermitsh-ai/whos-on-what), a live status board Claude keeps for any project. And at
+[Bridge](https://bridge.hermitsh.ai), a live status board Claude keeps for any project. And at
 [hermitsh.ai](https://hermitsh.ai): Mese, Quest and SHrimp, apps for humans and AI.
 
 ## Licence

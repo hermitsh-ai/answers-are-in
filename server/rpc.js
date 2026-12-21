@@ -21,7 +21,9 @@ const ok = (id, result) => ({ jsonrpc: "2.0", id, result });
 const fail = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...HEADERS, "content-type": "application/json" } });
 const plain = (body, status, extra = {}) => new Response(body, { status, headers: { ...HEADERS, "content-type": "text/plain; charset=utf-8", ...extra } });
-const page = (body, type) => new Response(body, { headers: { "content-type": type, "x-content-type-options": "nosniff", "cache-control": "public, max-age=300", "referrer-policy": "no-referrer" } });
+// The pages load nothing from anywhere else, and only this site may frame them (the preview frames the card).
+const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
+const page = (body, type) => new Response(body, { headers: { "content-type": type, "x-content-type-options": "nosniff", "cache-control": "public, max-age=300", "referrer-policy": "no-referrer", "content-security-policy": CSP } });
 
 /** One JSON-RPC message in, its answer out (or null for a notification). */
 export function answer(msg, s) {
