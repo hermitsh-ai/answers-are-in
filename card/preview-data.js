@@ -16,8 +16,8 @@
       { title: "What happens there", qs: [
         { id: "extras", q: "Which extras should be booked?", multi: 1,
           o: [ { t: "A group dinner", pick: 1 }, { t: "A half-day walk", pick: 1 }, "An outside speaker" ] },
-        { id: "budget", q: "What is the ceiling per person?", why: "Last year came to 410.",
-          o: [ "350", { t: "450", pick: 1 }, "600" ] }
+        { id: "budget", q: "What is the ceiling per person?", why: "Last year came to $410.",
+          o: [ "$350", { t: "$450", pick: 1 }, "$600" ] }
       ] },
       { title: "Anything else", qs: [
         { id: "notes", q: "Anything else you want changed, or want to ask?", free: 1 } ] }
@@ -31,7 +31,7 @@
     venue: { "The lakeside lodge": "the lakeside lodge", "The farmhouse": "the farmhouse" },
     nights: { "One night": "one night", "Two nights": "two nights", "Three nights": "three nights" },
     extras: { "A group dinner": "a group dinner", "A half-day walk": "a half-day walk", "An outside speaker": "an outside speaker" },
-    budget: { "350": "350", "450": "450", "600": "600" }
+    budget: { "$350": "$350", "$450": "$450", "$600": "$600" }
   };
   const ASKED = ["month", "venue", "nights", "extras", "budget"];
   const WHAT = { month: "The month", venue: "The venue", nights: "How long", extras: "The extras", budget: "The ceiling per person" };
@@ -42,7 +42,7 @@
     venue: "The lakeside lodge sleeps 14, with one large room to work in. The farmhouse sleeps 20 in two rooms, a third cheaper, an hour further out.",
     nights: "Two nights is the plan as it stands.",
     extras: "A group dinner and a half-day walk are the suggestion.",
-    budget: "Last year came to 410."
+    budget: "Last year came to $410."
   };
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const and = list => list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1];

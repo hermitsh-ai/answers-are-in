@@ -634,7 +634,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.4.3.html") && card.includes('version: "0.4.3"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.4.4.html") && card.includes('version: "0.4.4"'), "the card's version moves");
   // The last screen, once the answers are handed over: each decision on one line, and a stamp for what the person decided, made by
   // the card from the answers alone. tools/last-screen.mjs checks it in a real browser.
   assert.ok(card.includes("<span class=\"label\">Handed to the chat</span>${stamp()}</div>"), "the stamp sits beside \"Handed to the chat\"");
@@ -691,15 +691,15 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   const LAST = "Nothing is booked until you say yes in the chat.";
   const reply = answers => { const out = P.onMessage(message(answers)); assert.ok(Array.isArray(out) && out.every(p => typeof p === "string" && p.trim()), "the reply is paragraphs"); return out; };
   // Two answers, word for word: Claude's picks throughout, and the main photo's (September kept, with a reason)
-  const picks = { month: { chose: "May", picked: 1 }, venue: { chose: "The lakeside lodge", picked: 1 }, nights: { chose: "Two nights", picked: 1 }, extras: { chose: "A group dinner; A half-day walk", picked: 1 }, budget: { chose: "450", picked: 1 } };
-  assert.deepEqual(reply(picks), ["The offsite: two nights in May at the lakeside lodge, with a group dinner and a half-day walk, at most 450 a head.", "Changed from the plan as it stood: May, not September.", LAST]);
-  assert.deepEqual(reply({ ...picks, month: { chose: "September" }, notes: { wrote: "Keep September: half the team is away in May." } }), ["The offsite: two nights in September at the lakeside lodge, with a group dinner and a half-day walk, at most 450 a head.", "You also wrote: “Keep September: half the team is away in May.”", LAST]);
+  const picks = { month: { chose: "May", picked: 1 }, venue: { chose: "The lakeside lodge", picked: 1 }, nights: { chose: "Two nights", picked: 1 }, extras: { chose: "A group dinner; A half-day walk", picked: 1 }, budget: { chose: "$450", picked: 1 } };
+  assert.deepEqual(reply(picks), ["The offsite: two nights in May at the lakeside lodge, with a group dinner and a half-day walk, at most $450 a head.", "Changed from the plan as it stood: May, not September.", LAST]);
+  assert.deepEqual(reply({ ...picks, month: { chose: "September" }, notes: { wrote: "Keep September: half the team is away in May." } }), ["The offsite: two nights in September at the lakeside lodge, with a group dinner and a half-day walk, at most $450 a head.", "You also wrote: “Keep September: half the team is away in May.”", LAST]);
   const TALK = { talk: 1 }, NONE = {};
   const MONTHS = ["May", "September", "November", "Other: early June"], VENUES = ["The lakeside lodge", "The farmhouse", "Other: my cousin's barn"];
-  const NIGHTS = ["One night", "Two nights", "Three nights", "Other: four nights"], BUDGETS = ["350", "450", "600", "Other: 500"];
+  const NIGHTS = ["One night", "Two nights", "Three nights", "Other: four nights"], BUDGETS = ["$350", "$450", "$600", "Other: $500"];
   const EXTRAS = ["A group dinner", "A half-day walk", "An outside speaker", "A group dinner; A half-day walk", "A group dinner; An outside speaker", "A half-day walk; An outside speaker", "A group dinner; A half-day walk; An outside speaker", "Other: a boat trip", "A group dinner; Other: a boat trip; with a band"];
   const ways = list => [...list.map(chose => ({ chose })), TALK, NONE];
-  const SAY = { "May": "May", "September": "September", "November": "November", "The lakeside lodge": "the lakeside lodge", "The farmhouse": "the farmhouse", "One night": "one night", "Two nights": "two nights", "Three nights": "three nights", "A group dinner": "a group dinner", "A half-day walk": "a half-day walk", "An outside speaker": "an outside speaker", "350": "at most 350 a head", "450": "at most 450 a head", "600": "at most 600 a head" };
+  const SAY = { "May": "May", "September": "September", "November": "November", "The lakeside lodge": "the lakeside lodge", "The farmhouse": "the farmhouse", "One night": "one night", "Two nights": "two nights", "Three nights": "three nights", "A group dinner": "a group dinner", "A half-day walk": "a half-day walk", "An outside speaker": "an outside speaker", "$350": "at most $350 a head", "$450": "at most $450 a head", "$600": "at most $600 a head" };
   let combinations = 0;
   for (const month of ways(MONTHS)) for (const venue of ways(VENUES)) for (const nights of ways(NIGHTS)) for (const extras of ways(EXTRAS)) for (const budget of ways(BUDGETS)) for (const notes of [NONE, { wrote: "Can we bring partners?" }]) {
     const answers = { month, venue, nights, extras, budget, notes };

@@ -52,7 +52,7 @@ Keep it short: only what is truly the user's to decide. The questions come from 
 For each question:
 - **One decision per question**, in plain words. No jargon, no internal names, and no file paths unless the user works with them.
 - **`why`** (optional): one or two sentences on what's at stake or what conflicts. Leave it out when the question is obvious.
-- **Options**: 2 to 6 concrete choices, each written as the outcome ("Archive accounts after 12 months without a sign-in", not "Option B"). Put a consequence, cost or example in `d` when it helps them choose. Keep each to a line or two: it is read on a phone.
+- **Options**: 2 to 6 concrete choices, each written as the outcome ("Archive accounts after 12 months without a sign-in", not "Option B"). Make it a whole answer, with its unit or currency ("3 weeks", not "3"): the card's last screen and the answers you read back show it without the others. Put a consequence, cost or example in `d` when it helps them choose. Keep each to a line or two: it is read on a phone.
 - **`pick: 1`** on your recommendation. Give one whenever you have a view: a recommendation is more use to them than a neutral list. The page and the card label it "Claude's pick". At most one per question, except on a `multi` question, where you may mark each option you recommend.
 - **`now: 1`** on the option that describes how things stand today, which is also what stays if nothing is decided. The page and the card label it "as it is now". Leave it out when no option is how things are today. The same limit as `pick` applies, and one option may carry both.
 - **`multi: 1`** only when several answers can be true at once.

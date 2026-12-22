@@ -13,6 +13,8 @@
 // - it asks the person to tell Claude "answers are in", but not where a board shows it and says so, since the board does that;
 // - an answer given in another tab, or on a board, shows here by itself, and a note added here afterwards keeps it; words not
 //   saved yet from here stay;
+// - the count is of the questions with options, as on the card: "Other" counts once something is written beside it, and boxes to
+//   write in count only when there is nothing else;
 // - a survey set up with an SVG, a web address, a picture with no words, or options half with pictures, says so and loads
 //   none of them.
 // With an out folder, it also writes pictures of the phone and computer views there. Exits 1 on any failure.
@@ -40,10 +42,11 @@ function png(w, h, [r, g, b]) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 }
 const dir = mkdtempSync(join(tmpdir(), "answers-survey-page-"));
-mkdirSync(join(dir, "good", "img"), { recursive: true }); mkdirSync(join(dir, "bad", "img"), { recursive: true });
+mkdirSync(join(dir, "good", "img"), { recursive: true }); mkdirSync(join(dir, "bad", "img"), { recursive: true }); mkdirSync(join(dir, "boxes"), { recursive: true });
 for (const [name, colour] of [["a", [200, 180, 160]], ["b", [160, 180, 200]], ["c", [180, 200, 160]]]) writeFileSync(join(dir, "good", "img", `mock-${name}.png`), png(390, 844, colour));
 const template = readFileSync(new URL("skills/survey/template.html", ROOT));
-writeFileSync(join(dir, "good", "index.html"), template); writeFileSync(join(dir, "bad", "index.html"), template);
+writeFileSync(join(dir, "good", "index.html"), template); writeFileSync(join(dir, "bad", "index.html"), template); writeFileSync(join(dir, "boxes", "index.html"), template);
+writeFileSync(join(dir, "boxes", "survey.json"), JSON.stringify({ title: "Two boxes", lead: "Facts only you have.", sections: [{ title: "Facts", qs: [{ id: "date", q: "Which date?", free: 1 }, { id: "place", q: "Which place?", free: 1 }] }] }));
 writeFileSync(join(dir, "good", "survey.json"), JSON.stringify({
   title: "The new homepage", lead: "Three layouts to choose between.",
   sections: [{ title: "Layout", qs: [
@@ -277,6 +280,19 @@ try {
   // A question's id may be any plain word
   await click('#q-constructor input[value="Marsh"]'); await sleep(300);
   ok((await sets("constructor")).pop()?.choice === "Marsh", 'a question called "constructor" saves like any other');
+
+  console.log("— what is counted");
+  const count = () => js(`document.getElementById("count").textContent`);
+  await load("/good/", 1280, 900, false);
+  await click('#q-colour input[value="Other"]');
+  ok(await count() === "0 of 3 answered", `"Other" with nothing beside it is not an answer (${await count()})`);
+  await js(`(() => { const t = document.querySelector('[data-other="colour"]'); t.value = "Green"; t.dispatchEvent(new Event("input", {bubbles: true})); })()`);
+  ok(await count() === "1 of 3 answered", `with something written, it is (${await count()})`);
+  await type("else", "No, thanks");
+  ok(await count() === "1 of 3 answered", "a box to write in is not counted beside questions with options");
+  await load("/boxes/", 1280, 900, false);
+  const none = await count(); await type("date", "3 May");
+  ok(none === "0 of 2 answered" && await count() === "1 of 2 answered", `where boxes are all there is, they are counted (${none}, then ${await count()})`);
 
   console.log("— set up wrong");
   asked.length = 0;

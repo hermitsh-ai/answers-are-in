@@ -3,7 +3,8 @@
 // width, light and dark, and sends: with Claude's picks for all; with one of its five decisions left to talk about; and with all
 // five left to talk about. Each question must read as one line of words, question then answer, and the stamp must say
 // "Decided" when all are, how many when some are, and be absent when none are; shown, legible and inside the card. Exits 1 on
-// any failure.
+// any failure. On the check screen before it, the count must be out of as many questions as its list holds, with the box to
+// write in under a line of its own, "In your words", and outside the count on every screen.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
@@ -64,6 +65,13 @@ try {
     }
     if (talk < 5) { await js(`(() => { const b = ${card}.querySelector('[data-act="picks"]'); b?.click(); return !!b; })()`); await sleep(700); }
     await js(`(() => { if (!${card}.querySelector('[data-act="send"]')) ${card}.querySelector(".ticks .rev")?.click(); return true; })()`); await sleep(500);
+    const check = await js(`(() => {
+      const d = ${card}, lists = [...d.querySelectorAll(".pane .rows")].map(r => r.querySelectorAll(".rowb").length);
+      return { count: d.querySelector(".count").textContent, lists, own: d.querySelector(".pane .own.label")?.textContent, last: [...d.querySelectorAll(".pane .rowb .a")].pop().textContent, ticks: d.querySelectorAll(".ticks [data-tick]:not(.own)").length, ownTicks: d.querySelectorAll(".ticks .own").length };
+    })()`);
+    const agree = /^\d of 5 answered$/.test(check.count) && check.lists.join() === "5,1" && check.own === "In your words" && check.last === "Left blank" && check.ticks === 5 && check.ownTicks === 1;
+    if (!agree) failed++;
+    console.log(`${agree ? "ok  " : "FAIL"}  ${dark ? "dark" : "light"}, ${what}: the check screen counts what it lists (${JSON.stringify(check)})`);
     await js(`${card}.querySelector('[data-act="send"]').click(); true`); await sleep(1200);
     const got = await js(`(() => {
       const d = ${card}, pane = d.querySelector(".pane.sent"); if (!pane) return { problem: "no last screen" };
