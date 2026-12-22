@@ -557,7 +557,9 @@ assert.equal(og.headers.get("content-security-policy"), "default-src 'none'");
 // The site, the repository and the link preview say one thing: the README's bold sentence. A pick is optional, so
 // nothing says it is marked "on each"
 const sayOne = await (await get("/")).text();
-assert.ok(sayOne.includes("<title>Answers Are In: Claude makes the plan. You only touch the choices you'd change.</title>"));
+// In search results, the title says what it is in words people search for (hermitsh's standard for search; passed by the wording check)
+assert.ok(sayOne.includes("<title>Answers Are In: make decisions with Claude on one card</title>"));
+assert.ok((await (await get("/preview")).text()).includes("<title>Try Answers Are In: a decision card for Claude</title>"), "the try-it page's search title");
 assert.ok(sayOne.includes("<meta property=\"og:title\" content=\"Answers Are In: Claude makes the plan. You only touch the choices you'd change.\">"));
 assert.ok(sayOne.includes("<h1>Claude makes the plan. You only touch the choices you&rsquo;d change.</h1>"));
 assert.ok((await (await get("/help")).text()).includes("with its own picks marked."));
