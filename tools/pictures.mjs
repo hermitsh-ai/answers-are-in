@@ -1,0 +1,327 @@
+// node tools/pictures.mjs — makes the README's pictures and the link-preview card from the real card, in /preview,
+// with the made-up questions in card/preview-data.js. Nothing here is a real person's answers.
+//
+// It runs the connector in this process and starts a headless Edge or Chrome, each on a free port, drives the stand-in
+// chat over the DevTools protocol, and writes, light and dark:
+//   docs/img/hero-*.png         the first question, before anything is touched, cut at the card's line below "September"
+//   docs/img/check-*.png        the check screen, September chosen by hand and Claude's picks for the rest, cut below the
+//                               third answer
+//   docs/img/walkthrough-*.gif  September chosen by hand on the first question, then on to sent, in 5.4 seconds, the
+//                               last frame held for 2, looping. It starts on the tap, not on the hero's picture, so a
+//                               reader whose GIFs are paused (GitHub follows the reduced-motion setting) sees something new
+// and docs/img/social.png, also site/og.png: the 1280 x 640 card for link previews.
+//
+// The card is 480 pixels wide on screen, as the README standard asks, so its words stay readable in a phone's 309-pixel
+// column; it is photographed at 1646 / 480 = 3.43 times, so it is sharp at the 823-pixel column on a laptop too. The
+// page behind the card is see-through, so its rounded corners sit on GitHub's own white or black. PNGs are cut to 256
+// colours, which keeps the card's text sharp at a fraction of the size, and the GIF is encoded here, so nothing needs
+// installing. Set BROWSER to the browser's path if Edge or Chrome is somewhere else.
+//
+// It leaves nothing running. The browser has its own profile folder, named answers-pictures-..., in the temp folder, and is
+// stopped with everything it started when the script ends, fails, or is stopped with Ctrl+C. A run killed outright can't
+// do that, so each run first stops any browser still using an answers-pictures- folder, and removes those folders.
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { deflateSync, inflateSync } from "node:zlib";
+
+const ROOT = new URL("../", import.meta.url);
+const OUT = new URL("docs/img/", ROOT);
+const PROFILE = "answers-pictures-";
+let PORT;
+const CARD = 480, DENSITY = 1646 / 480;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sleepNow = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+// ── PNG in and out, and 256 colours with see-through ──
+const CRC = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
+const crc32 = buf => { let c = -1; for (const b of buf) c = CRC[(c ^ b) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+function decodePNG(buf) {
+  let at = 8, width, height, type; const idat = [];
+  while (at < buf.length) {
+    const len = buf.readUInt32BE(at), kind = buf.toString("latin1", at + 4, at + 8), data = buf.subarray(at + 8, at + 8 + len);
+    if (kind === "IHDR") { width = data.readUInt32BE(0); height = data.readUInt32BE(4); type = data[9]; if (data[8] !== 8 || data[12]) throw new Error("only 8-bit, non-interlaced PNGs"); }
+    if (kind === "IDAT") idat.push(data);
+    at += 12 + len;
+  }
+  const bpp = type === 6 ? 4 : type === 2 ? 3 : 0;
+  if (!bpp) throw new Error("only RGB or RGBA PNGs");
+  const raw = inflateSync(Buffer.concat(idat)), stride = width * bpp, out = Buffer.alloc(width * height * 4);
+  let prev = Buffer.alloc(stride);
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (stride + 1)], line = Buffer.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? line[x - bpp] : 0, b = prev[x], c = x >= bpp ? prev[x - bpp] : 0;
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      line[x] = (line[x] + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]) & 255;
+    }
+    for (let x = 0; x < width; x++) { const s = x * bpp, d = (y * width + x) * 4; out[d] = line[s]; out[d + 1] = line[s + 1]; out[d + 2] = line[s + 2]; out[d + 3] = bpp === 4 ? line[s + 3] : 255; }
+    prev = line;
+  }
+  return { width, height, rgba: out };
+}
+const chunk = (kind, data) => { const head = Buffer.alloc(8); head.writeUInt32BE(data.length); head.write(kind, 4, "latin1"); const tail = Buffer.alloc(4); tail.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data]))); return Buffer.concat([head, data, tail]); };
+function encodePNG({ width, height }, indices, pal) {
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(width); ihdr.writeUInt32BE(height, 4); ihdr[8] = 8; ihdr[9] = 3;
+  const raw = Buffer.alloc((width + 1) * height);
+  for (let y = 0; y < height; y++) indices.copy(raw, y * (width + 1) + 1, y * width, (y + 1) * width);
+  const alpha = pal.map(c => c[3]); while (alpha.length && alpha[alpha.length - 1] === 255) alpha.pop();
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ihdr), chunk("PLTE", Buffer.from(pal.flatMap(c => c.slice(0, 3)))),
+    ...(alpha.length ? [chunk("tRNS", Buffer.from(alpha))] : []), chunk("IDAT", deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
+}
+// The most-used colours (counted in 5-bit buckets, with 8 steps of see-through, each bucket's mean taken), and every pixel
+// mapped to the nearest. A card is flat colour and anti-aliased text, so this keeps it sharp.
+function palette(images, size = 256, solidOnly = false) {
+  const sum = new Map();
+  for (const { rgba } of images) for (let i = 0; i < rgba.length; i += 4) {
+    if (solidOnly && rgba[i + 3] < 128) continue;
+    const a = solidOnly ? 255 : rgba[i + 3];
+    const k = (((rgba[i] >> 3) << 10) | ((rgba[i + 1] >> 3) << 5) | (rgba[i + 2] >> 3)) * 8 + (a >> 5);
+    const s = sum.get(k); if (s) { s[0] += rgba[i]; s[1] += rgba[i + 1]; s[2] += rgba[i + 2]; s[3] += a; s[4]++; } else sum.set(k, [rgba[i], rgba[i + 1], rgba[i + 2], a, 1]);
+  }
+  return [...sum.values()].sort((a, b) => b[4] - a[4]).slice(0, size).map(([r, g, b, a, n]) => [r, g, b, a].map(v => Math.round(v / n)));
+}
+function mapTo(pal, { rgba }, clear = -1) {
+  const out = Buffer.alloc(rgba.length / 4), seen = new Map();
+  for (let i = 0, p = 0; i < rgba.length; i += 4, p++) {
+    if (clear >= 0 && rgba[i + 3] < 128) { out[p] = clear; continue; }
+    const a = clear >= 0 ? 255 : rgba[i + 3], key = ((rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2]) * 256 + a;
+    let best = seen.get(key);
+    if (best === undefined) {
+      let d = Infinity;
+      pal.forEach(([r, g, b, pa], j) => { if (j >= clear && clear >= 0) return; const e = (r - rgba[i]) ** 2 + (g - rgba[i + 1]) ** 2 + (b - rgba[i + 2]) ** 2 + 2 * (pa - a) ** 2; if (e < d) { d = e; best = j; } });
+      seen.set(key, best);
+    }
+    out[p] = best;
+  }
+  return out;
+}
+const small = img => { const pal = palette([img]); return encodePNG(img, mapTo(pal, img), pal); };
+
+// ── GIF: one shared palette with a see-through colour, LZW, looping without end ──
+function lzw(indices) {
+  const out = [], CLEAR = 256, END = 257;
+  let bits = 9, next = 258, dict = new Map(), acc = 0, n = 0;
+  const put = code => { acc |= code << n; n += bits; while (n >= 8) { out.push(acc & 255); acc >>>= 8; n -= 8; } };
+  put(CLEAR);
+  let w = indices[0];
+  for (let i = 1; i < indices.length; i++) {
+    const k = indices[i], key = (w << 8) | k, hit = dict.get(key);
+    if (hit !== undefined) { w = hit; continue; }
+    put(w);
+    if (next < 4096) { dict.set(key, next++); if (next > (1 << bits) && bits < 12) bits++; }
+    else { put(CLEAR); dict = new Map(); next = 258; bits = 9; }
+    w = k;
+  }
+  put(w); put(END);
+  if (n > 0) out.push(acc & 255);
+  return Buffer.from(out);
+}
+function encodeGIF(frames) {
+  const width = frames[0].width, height = Math.max(...frames.map(f => f.height));
+  const pal = palette(frames, 255, true), clear = pal.length;
+  while (pal.length < 256) pal.push([0, 0, 0, 0]);
+  const head = Buffer.alloc(13); head.write("GIF89a", "latin1"); head.writeUInt16LE(width, 6); head.writeUInt16LE(height, 8); head[10] = 0xf7;
+  const parts = [head, Buffer.from(pal.flatMap(c => c.slice(0, 3))), Buffer.from([0x21, 0xff, 0x0b, ...Buffer.from("NETSCAPE2.0"), 3, 1, 0, 0, 0])];
+  for (const f of frames) {
+    const full = { width, height, rgba: Buffer.alloc(width * height * 4) }; f.rgba.copy(full.rgba);   // a shorter frame: see-through below
+    const gce = Buffer.from([0x21, 0xf9, 4, (2 << 2) | 1, 0, 0, clear, 0]); gce.writeUInt16LE(Math.round(f.ms / 10), 4);
+    const desc = Buffer.alloc(10); desc[0] = 0x2c; desc.writeUInt16LE(width, 5); desc.writeUInt16LE(height, 7);
+    const data = lzw(mapTo(pal, full, clear)), blocks = [];
+    for (let i = 0; i < data.length; i += 255) { const piece = data.subarray(i, i + 255); blocks.push(Buffer.from([piece.length]), piece); }
+    parts.push(gce, desc, Buffer.from([8]), ...blocks, Buffer.from([0]));
+  }
+  parts.push(Buffer.from([0x3b]));
+  return Buffer.concat(parts);
+}
+
+// ── the connector, in this process, on a free port ──
+async function connector() {
+  const { handle } = await import("../server/mcp.js");
+  const read = p => readFileSync(new URL(p, ROOT)), text = p => read(p).toString("utf8");
+  const server = createServer(async (req, res) => {
+    try {
+      const chunks = []; for await (const c of req) chunks.push(c);
+      const body = req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks);
+      const assets = { card: text("card/card.html"), preview: text("card/preview.html"), previewData: text("card/preview-data.js"), landing: text("site/landing.html"), logo: text("site/logo.svg"), og: read("site/og.png"), llms: text("site/llms.txt"), feedback: text("site/feedback.html"), privacy: text("site/privacy.html") };
+      const out = await handle(new Request(`http://127.0.0.1:${PORT}${req.url}`, { method: req.method, headers: req.headers, body }), assets, {});
+      res.writeHead(out.status, Object.fromEntries(out.headers)); res.end(Buffer.from(await out.arrayBuffer()));
+    } catch (e) { res.writeHead(500); res.end(String(e)); }
+  });
+  await new Promise((ok, fail) => server.once("error", fail).listen(0, "127.0.0.1", ok));
+  PORT = server.address().port;
+  return server;
+}
+
+// ── the browser ──
+// Every process whose command line names a profile folder starting with `folder` in the temp folder: only this script
+// makes folders named answers-pictures-, so nothing else is touched.
+function using(folder) {
+  const out = process.platform === "win32"
+    ? execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Get-CimInstance Win32_Process | ForEach-Object { [string]$_.ProcessId + ' ' + $_.CommandLine }"], { encoding: "utf8", maxBuffer: 64 << 20 })
+    : execFileSync("ps", ["-axo", "pid=,command="], { encoding: "utf8", maxBuffer: 64 << 20 });
+  // The browser writes the folder bare on its own command line and in quotes on its helpers'; Windows ignores case.
+  const fold = t => process.platform === "win32" ? t.toLowerCase() : t, path = fold(join(tmpdir(), folder));
+  const marks = ["--user-data-dir=" + path, "--user-data-dir=\"" + path];
+  return out.split(/\r?\n/).map(l => l.trim().match(/^(\d+) (.*)$/)).filter(m => m && marks.some(k => fold(m[2]).includes(k))).map(m => Number(m[1])).filter(pid => pid !== process.pid);
+}
+const kill = (pid, tree) => { try { if (process.platform === "win32") execFileSync("taskkill", ["/PID", String(pid), ...(tree ? ["/T"] : []), "/F"], { stdio: "ignore" }); else process.kill(tree ? -pid : pid, "SIGKILL"); } catch {} };
+const remove = folder => { for (let i = 0; i < 20; i++) { try { rmSync(folder, { recursive: true, force: true }); return; } catch { sleepNow(250); } } };
+
+// An earlier run's leftovers: its browsers, then its folders.
+function clearEarlier() {
+  const left = using(PROFILE);
+  for (const pid of left) kill(pid, true);
+  if (left.length) { sleepNow(500); console.log(`stopped ${left.length} browser processes left by an earlier run`); }
+  for (const name of readdirSync(tmpdir())) if (name.startsWith(PROFILE)) remove(join(tmpdir(), name));
+}
+
+// This run's browser, stopped by stop(): synchronous, so it also runs as the process exits.
+let running = null;
+function stop() {
+  if (!running) return;
+  const { proc, profile } = running; running = null;
+  if (proc.exitCode === null && proc.signalCode === null) kill(proc.pid, true);
+  for (const pid of using(basename(profile))) kill(pid, true);
+  remove(profile);
+}
+process.on("exit", stop);
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => { stop(); process.exit(130); });
+
+async function browser() {
+  const found = [process.env.BROWSER, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(p => p && existsSync(p));
+  if (!found) throw new Error("No Edge or Chrome found: set BROWSER to its path.");
+  const profile = mkdtempSync(join(tmpdir(), PROFILE));
+  // Port 0: the browser picks a free port and writes it in its profile folder, so a busy port can't send this script to
+  // some other browser. Its own process group elsewhere, so stopping it stops what it started.
+  const proc = spawn(found, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "about:blank"], { stdio: "ignore", detached: process.platform !== "win32" });
+  running = { proc, profile };
+  let devtools;
+  for (let i = 0; i < 150 && !devtools; i++) { try { devtools = Number(readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]) || undefined; } catch {} if (!devtools) await sleep(100); }
+  if (!devtools) throw new Error("The browser did not start.");
+  const target = await (await fetch(`http://127.0.0.1:${devtools}/json/new?about:blank`, { method: "PUT" })).json();
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((ok, fail) => { ws.addEventListener("open", ok, { once: true }); ws.addEventListener("error", fail, { once: true }); });
+  let id = 0; const waiting = new Map();
+  ws.addEventListener("message", e => { const m = JSON.parse(e.data); if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); } });
+  const cdp = (method, params = {}) => new Promise((res, rej) => { const i = ++id; waiting.set(i, m => m.error ? rej(new Error(method + ": " + m.error.message)) : res(m.result)); ws.send(JSON.stringify({ id: i, method, params })); });
+  // Asks the browser to close, waits up to five seconds, then stop() makes sure.
+  const close = async () => {
+    try { ws.close(); const v = await (await fetch(`http://127.0.0.1:${devtools}/json/version`)).json(); const b = new WebSocket(v.webSocketDebuggerUrl); await new Promise(r => b.addEventListener("open", r, { once: true })); b.send(JSON.stringify({ id: 1, method: "Browser.close" })); } catch {}
+    if (proc.exitCode === null && proc.signalCode === null) await Promise.race([new Promise(r => proc.once("exit", r)), sleep(5000)]);
+    stop();
+  };
+  return { cdp, close };
+}
+
+// In the page: every full-width line the card draws (the borders under its rows), as distances from the card's top edge,
+// and where a piece of text ends. Pictures are cut on those lines, never through a line of text.
+const IN_PAGE = `
+  window.cardLines = () => {
+    const f = document.querySelector(".frame"), top = f.getBoundingClientRect().top, ifr = f.querySelector("iframe"), ir = ifr.getBoundingClientRect(), d = ifr.contentDocument;
+    const out = [f.getBoundingClientRect().height];
+    for (const el of d.querySelectorAll("*")) {
+      const r = el.getBoundingClientRect(), cs = d.defaultView.getComputedStyle(el);
+      if (r.width < 0.8 * ir.width || cs.display === "none") continue;
+      if (parseFloat(cs.borderBottomWidth) > 0) out.push(ir.top - top + r.bottom);
+      if (parseFloat(cs.borderTopWidth) > 0) out.push(ir.top - top + r.top + parseFloat(cs.borderTopWidth));
+    }
+    return [...new Set(out.map(y => Math.round(y * 100) / 100))].sort((a, b) => a - b);
+  };
+  window.textEnd = text => {
+    const f = document.querySelector(".frame"), ifr = f.querySelector("iframe"), d = ifr.contentDocument, w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) if (n.data.trim() === text) { const r = d.createRange(); r.selectNodeContents(n); return ifr.getBoundingClientRect().top - f.getBoundingClientRect().top + r.getBoundingClientRect().bottom; }
+    throw new Error("no text " + text);
+  };
+  true`;
+
+async function main() {
+  mkdirSync(OUT, { recursive: true });
+  clearEarlier();
+  const made = [];
+  let server, close = async () => {};
+  try {
+    server = await connector();
+    const opened = await browser(), cdp = opened.cdp; close = opened.close;
+    await cdp("Page.enable"); await cdp("Network.enable"); await cdp("Network.setCacheDisabled", { cacheDisabled: true });
+    const js = async expr => { const r = await cdp("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
+    const card = `document.querySelector("iframe").contentDocument`;
+    const click = async (sel, wait = 700) => { await js(`(() => { const el = ${card}.querySelector(${JSON.stringify(sel)}); if (!el) throw new Error("no " + ${JSON.stringify(sel)}); el.click(); return true; })()`); await sleep(wait); };
+    const press = async (text, wait = 700) => { await js(`(() => { const el = [...${card}.querySelectorAll("button")].find(b => b.textContent.trim().toLowerCase() === ${JSON.stringify(text.toLowerCase())}); if (!el) throw new Error("no button " + ${JSON.stringify(text)}); el.click(); return true; })()`); await sleep(wait); };
+    const frame = () => js(`(() => { const r = document.querySelector(".frame").getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; })()`);
+    const lines = () => js("cardLines()");
+    const cutBelow = async text => { const end = await js(`textEnd(${JSON.stringify(text)})`); return (await lines()).find(y => y >= end); };
+    const cutAtMost = async h => (await lines()).filter(y => y <= h + 0.01).pop();
+    const shot = async height => { const f = await frame(); return decodePNG(Buffer.from((await cdp("Page.captureScreenshot", { format: "png", clip: { x: f.x, y: f.y, width: f.width, height: height ?? f.height, scale: 1 } })).data, "base64")); };
+    const save = (name, bytes) => { writeFileSync(new URL(name, OUT), bytes); made.push([name, bytes.length]); };
+
+    async function open(dark, density = DENSITY) {
+      await cdp("Emulation.setDeviceMetricsOverride", { width: CARD + 80, height: 1600, deviceScaleFactor: density, mobile: false });
+      await cdp("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
+      await cdp("Page.navigate", { url: `http://127.0.0.1:${PORT}/preview?pictures=${Date.now()}` });
+      await sleep(1500);
+      await js(IN_PAGE);
+      await js(`(() => { const s = document.createElement("style"); s.textContent = "html, body { background: transparent !important } .tools, .demo, .log { display: none !important } .chat { max-width: ${CARD}px !important; padding: 0 !important }"; document.head.append(s); return true; })()`);
+      if (dark) await js(`document.getElementById("t-dark").click(); true`);
+      await sleep(900);
+      const f = await frame(); if (Math.round(f.width) !== CARD) throw new Error(`the card is ${f.width} wide, not ${CARD}`);
+    }
+    // September chosen by hand: one tap answers and moves on; Back shows the tap's result.
+    const tapSeptember = async () => { await click('[data-opt="September"]', 1000); await press("Back"); };
+
+    for (const dark of [false, true]) {
+      const theme = dark ? "dark" : "light";
+      // The hero: the first question, before anything is touched. Then the check screen, for the still and the loop's height.
+      await open(dark);
+      const heroCut = await cutBelow("September");
+      save(`hero-${theme}.png`, small(await shot(heroCut)));
+      await tapSeptember(); await press("Next"); await click('[data-act="picks"]', 1000);
+      const checkCut = await cutBelow("Two nights");
+      save(`check-${theme}.png`, small(await shot(checkCut)));
+      // The loop: as tall as the check picture, every frame cut at the card's last line above that.
+      const frames = [], take = async ms => frames.push({ ...(await shot(await cutAtMost(checkCut))), ms });
+      await open(dark);
+      await tapSeptember(); await take(1200);
+      await press("Next"); await take(800);
+      await click('[data-act="picks"]', 1000); await take(1400);
+      await click('[data-act="send"]', 1500); await take(2000);
+      save(`walkthrough-${theme}.gif`, encodeGIF(frames));
+      console.log(`${theme}: hero cut ${heroCut.toFixed(1)}, check cut ${checkCut.toFixed(1)}, loop frames ${frames.map(f => f.height).join(", ")} px`);
+    }
+
+    // The link-preview card: the name, the README's first line, and the whole first question.
+    await open(false, 2);
+    const whole = (await cdp("Page.captureScreenshot", { format: "png", clip: { ...(await frame()), scale: 1 } })).data;
+    const logo = await (await fetch(`http://127.0.0.1:${PORT}/logo.svg`)).text();
+    await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 640, deviceScaleFactor: 1, mobile: false });
+    await cdp("Emulation.setDefaultBackgroundColorOverride", { color: { r: 245, g: 242, b: 235, a: 1 } });
+    await cdp("Page.navigate", { url: "about:blank" }); await sleep(300);
+    const { frameTree } = await cdp("Page.getFrameTree");
+    await cdp("Page.setDocumentContent", { frameId: frameTree.frame.id, html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+      html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; background: #f5f2eb; color: #141414; font-family: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif; }
+      .text { position: absolute; left: 80px; top: 0; bottom: 0; width: 560px; display: flex; flex-direction: column; justify-content: center; }
+      .mark svg { width: 56px; height: 56px; border-radius: 12px; border: 1px solid rgba(0,0,0,.15); margin-bottom: 34px; }
+      h1 { font-weight: 400; font-size: 60px; line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 24px; }
+      p { font-size: 32px; line-height: 1.3; margin: 0; }
+      .addr { margin-top: 34px; font: 500 18px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: #8c2e26; }
+      .card { position: absolute; right: 80px; top: 50%; transform: translateY(-50%); width: ${CARD}px; filter: drop-shadow(0 16px 36px rgba(0,0,0,.13)); }
+    </style></head><body>
+      <div class="text"><div class="mark">${logo.replace("<svg", '<svg aria-hidden="true"')}</div>
+        <h1>Answers Are In</h1><p>Claude makes the plan. You only touch the choices you&rsquo;d change.</p><div class="addr">answers.hermitsh.ai</div></div>
+      <img class="card" src="data:image/png;base64,${whole}" alt="">
+    </body></html>` });
+    await sleep(800);
+    // Kept in full colour: the soft shadow bands at 256 colours.
+    const social = Buffer.from((await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 1280, height: 640, scale: 1 } })).data, "base64");
+    save("social.png", social);
+    writeFileSync(new URL("site/og.png", ROOT), social); made.push(["../../site/og.png", social.length]);
+  } finally {
+    await close(); server?.close(); stop();
+    const left = using(PROFILE);
+    if (left.length) console.log(`${left.length} browser processes are still running from this script: ${left.join(", ")}`);
+  }
+  for (const [name, bytes] of made) console.log(`${name.padEnd(24)} ${(bytes / 1024).toFixed(0).padStart(5)} KB`);
+}
+await main();

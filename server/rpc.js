@@ -203,6 +203,8 @@ export async function serve(request, s, env) {
       if (path === "/card.html") return page(a.card, "text/html; charset=utf-8");
       if (path === "/preview-data.js" && a.previewData) return page(a.previewData, "text/javascript; charset=utf-8");
       if (path === "/logo.svg" && a.logo) return page(a.logo, "image/svg+xml");
+      // The picture link previews show (og:image), 1280 x 640: one fixed file, kept a day, with a closed content policy.
+      if (path === "/og.png" && a.og) return new Response(a.og, { headers: { "content-type": "image/png", "x-content-type-options": "nosniff", "cache-control": "public, max-age=86400", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'none'" } });
       // For crawlers and for assistants reading about the tool before they use it.
       if (path === "/llms.txt" && a.llms) return page(a.llms.replaceAll("{{ORIGIN}}", url.origin), "text/plain; charset=utf-8");
       if (path === "/robots.txt") return page(`User-agent: *\nAllow: /\nDisallow: /mcp\nDisallow: /add\nDisallow: /start\n\nSitemap: ${url.origin}/sitemap.xml\n`, "text/plain; charset=utf-8");

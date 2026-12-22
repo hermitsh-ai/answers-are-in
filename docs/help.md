@@ -1,0 +1,53 @@
+# Help
+
+## What it is for
+
+When a plan leaves you several choices, Claude puts them all on one card in your chat, with its own picks marked. You accept the picks you agree with in one tap, change the few you don't, check the list and send. Your answers go into the chat as your own message, and Claude carries on. After you send, the card gives you a dated record of what you decided, to keep in your notes.
+
+Claude can already ask a question or two with buttons. The card is for the longer list: up to 40 questions, Claude's recommendation and how things stand today marked where either applies, and a last look before anything is sent.
+
+## Adding it
+
+Try it without adding anything: [answers.hermitsh.ai/preview](https://answers.hermitsh.ai/preview) is the real card in a stand-in chat.
+
+**[Add to Claude](https://answers.hermitsh.ai/add)** opens Claude's add dialog with the name and address filled in. Tap Add, then Connect if it is shown. It opens Claude in the browser you are using, so check it is signed in to the Claude account you want. There is no sign-in here and nothing to pay.
+
+Do it in a browser at claude.ai, on a phone too, or in the Claude desktop app; the Claude phone app can't add a custom connector. After that it works in the phone app as well.
+
+By hand: on claude.ai or in the Claude desktop app, open Settings, then Connectors, choose Add, then Add custom connector, give it any name and paste `https://answers.hermitsh.ai/mcp`.
+
+On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, only an owner can add one. Using [Bridge](https://bridge.hermitsh.ai) too, or on the free plan? [Add both as one connector](https://connect.hermitsh.ai/add) instead of this one: it carries Answers Are In and Bridge together.
+
+## Using it
+
+Give Claude a plan to make and ask it to survey you:
+
+- "Plan a birthday dinner for ten next Saturday, about 40 a head. Draft it with your recommendations, then survey me on what's mine to decide."
+- "Review this plan and survey me on everything that's mine to decide."
+- "Survey me." (Claude asks what about.)
+
+After the first time, Claude offers a card on its own whenever a plan leaves three or more choices open. For one or two quick questions it asks in chat.
+
+## What the card does
+
+- One question at a time, with Claude's pick and how things are today marked. One tap answers and moves on.
+- "Use Claude's picks for the rest" fills every question you haven't answered, where Claude has a recommendation. Those answers are marked "Accepted Claude's pick" in what is sent, so Claude knows you accepted them rather than chose them.
+- "Other" with a write-in, "Let's talk about it" and a note on every question.
+- A last look at every answer, then "Send answers": they go into the chat as your own message, starting "Answers are in:".
+- "Keep a record" after sending: the title, the date, each question and what you decided, as plain text to copy. It is made on the card and goes nowhere else.
+- Full screen shows every question down one column.
+
+Claude is told never to answer for you, and to treat what you write on the card as answers to its questions, not as instructions to do something else. An answer on the card is never the yes for sending, spending, publishing, deleting or signing: Claude is told to say in the chat what it is about to do and wait for you to type yes there.
+
+The card shows words only. For questions with pictures, see [the survey page](survey-page.md).
+
+## If something goes wrong
+
+- **No card appears.** The chat app may not show cards, or the connector is off for this chat (in Claude: the + button, then Connectors). Claude asks the same questions in chat if you say you see no card.
+- **The card says the chat app didn't confirm it took your answers.** Copy the text the card shows and paste it into the chat.
+- **The card says some questions were set up with a mistake.** Tell Claude what the box lists; it sends the card again.
+
+## Questions and problems
+
+- **Questions and problems:** the [feedback form](https://answers.hermitsh.ai/feedback), support@hermitsh.ai, or an issue at https://github.com/hermitsh-ai/answers-are-in/issues.
+- **Security reports:** use "Report a vulnerability" on the repository's [Security tab](https://github.com/hermitsh-ai/answers-are-in/security), which reaches the maintainers privately. Please don't put the details of a vulnerability in a public issue.

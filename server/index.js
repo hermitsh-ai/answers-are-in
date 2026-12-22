@@ -5,6 +5,7 @@ import preview from "../card/preview.html";
 import previewData from "../card/preview-data.js";
 import landing from "../site/landing.html";
 import logo from "../site/logo.svg";
+import og from "../site/og.png";
 import llms from "../site/llms.txt";
 import feedback from "../site/feedback.html";
 import privacy from "../site/privacy.html";
@@ -12,6 +13,6 @@ import { handle } from "./mcp.js";
 import { prune } from "./rpc.js";
 
 export default {
-  fetch: (request, env) => handle(request, { card, preview, previewData, landing, logo, llms, feedback, privacy }, env),
+  fetch: (request, env) => handle(request, { card, preview, previewData, landing, logo, og, llms, feedback, privacy }, env),
   scheduled: (controller, env, ctx) => ctx.waitUntil(prune(env, controller.scheduledTime))
 };

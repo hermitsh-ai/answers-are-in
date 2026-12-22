@@ -1,0 +1,38 @@
+# Pictures
+
+Made by `node tools/pictures.mjs` from the real card in the stand-in chat at `/preview`, with the made-up offsite questions in `card/preview-data.js`. No real person's answers appear in any of them. Run the script again after a change to the card; it needs Edge or Chrome and nothing else. Run one at a time: two runs stop each other's browser.
+
+A rerun can change a picture's bytes when nothing in the card changed, and the tests then fail, because a published picture never changes under its name. Discard such a difference with `git checkout -- docs/img site/og.png`. If the card really changed, give each changed picture a new name and point the README at it.
+
+The card is 480 pixels wide on screen, so its words stay readable in a phone's 309-pixel column, and is photographed at 3.43 times that, 1646 pixels, so it is sharp in the 823-pixel column on a laptop. Show each picture at `width="100%"`, at its full address on raw.githubusercontent.com, never a relative one: GitHub's API hands the README's HTML to apps with picture addresses exactly as written, and a relative one shows nothing there. Those addresses are cached, so a picture already on main never changes: a changed picture gets a new name. The tests check both. The page behind the card is see-through, so the card's rounded corners sit on GitHub's own white or black.
+
+## Alt text
+
+**hero-light.png, hero-dark.png** (1646 by 1075): The card asks which month suits the team best. May is marked as Claude's pick, September as how it is now.
+
+**check-light.png, check-dark.png** (1646 by 1183): The last screen of the card lists each decision with its answer. One was chosen by hand; the others are marked as Claude's pick.
+
+**walkthrough-light.gif, walkthrough-dark.gif** (1646 by 1183, 4 frames, 5.4 seconds, the last held for 2, looping): The card in use: September is chosen by hand, Claude's picks fill in the rest, the last screen lists each answer, and the answers are sent to the chat.
+
+**social.png**, also `site/og.png` (1280 by 640): Answers Are In: Claude makes the plan. You only touch the choices you'd change. Beside it, a card with Claude's pick marked on a question.
+
+## Light and dark
+
+```html
+<p><picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/hero-dark.png">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/hero-light.png"
+    alt="…" width="100%">
+</picture></p>
+```
+
+## Why a GIF
+
+GitHub's documentation names GIF as the moving picture a README shows, and lets a reader stop it: by default it follows the computer's reduced-motion setting, and then shows the first frame. So the loop starts on a frame that is whole on its own and differs from the hero: September already chosen. A video plays only when uploaded through GitHub's own editor, not from a file in the repository.
+
+`check-*.png` is the still for wherever a loop can't go.
+
+## The social preview
+
+`site/og.png` is the landing page's `og:image`, served at `/og.png`. GitHub's own link preview for the repository is set by hand: Settings, General, Social preview, upload `docs/img/social.png`.

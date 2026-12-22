@@ -2,6 +2,7 @@
 # pages as they are on disk, and a deploy from a Windows checkout once served them with CR LF for an hour.
 * text=auto eol=lf
 *.png binary
+*.gif binary
 
 # Left out of the plugin zip (git archive): the connector and the directory pack.
 server/ export-ignore
@@ -10,3 +11,5 @@ site/ export-ignore
 wrangler.jsonc export-ignore
 .gitattributes export-ignore
 directory/ export-ignore
+docs/img/ export-ignore
+tools/ export-ignore

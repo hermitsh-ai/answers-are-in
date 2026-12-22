@@ -102,11 +102,14 @@ Seven acknowledgments. The owner reads and agrees to each in the portal. Where A
 
 ## To change at the first portal edit
 
-The description above is word for word what was submitted. Two changes are owed the first time the listing is edited in the portal (a material description change may mean a re-review):
+The description above is word for word what was submitted. These changes are owed the first time the listing is edited in the portal (a material description change may mean a re-review):
 
-- "writes no logs" becomes "writes no logs of its own; Cloudflare keeps a request log for about a month". Cloudflare shows hermitsh the IP address of every request for about a month (Security, 21 December; Counsel's wording, runbook legal/checks.md 05858c1).
+- "writes no logs" becomes "writes no logs of its own; Cloudflare keeps a request log for about a month". Cloudflare shows hermitsh the IP address of every request for about a month.
 - The kept sentence must name the counts as well as the feedback form. The text above already does. If the portal shows the older "The one thing kept is what you choose to send through the feedback form", replace it with Bridge's: "What is kept: a count of how many times each step happens, with nothing about who; and what you choose to send through the feedback form, for up to a year."
 - Add the age line at the end: "You need to be 18 or older, the same as for a Claude account."
+- "Claude says in the chat what it is about to do and waits for you to type yes there" becomes "Claude is told to say in the chat what it is about to do and wait for you to type yes there." The connector can only tell Claude to.
+- "Claude's pick marked on each" becomes "Claude's picks marked". A pick is optional.
+- In Compliance, the answer on financial transactions becomes: "None. An answer on the card isn't the yes for spending or sending; Claude is told to ask for a typed yes in the chat."
 
 ## Screenshots
 

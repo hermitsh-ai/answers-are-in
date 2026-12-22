@@ -1,11 +1,11 @@
 // node server/test.mjs — speaks MCP to the connector without deploying it.
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { handle, CARD_URI, FIRST_PROMPT } from "./mcp.js";
 import { prune, KEEP_FEEDBACK_MS } from "./rpc.js";
 
 const file = p => readFileSync(new URL(p, import.meta.url), "utf8");
-const assets = { privacy: file("../site/privacy.html"), feedback: file("../site/feedback.html"), llms: file("../site/llms.txt"), card: file("../card/card.html"), preview: file("../card/preview.html"), previewData: file("../card/preview-data.js"), landing: file("../site/landing.html"), logo: file("../site/logo.svg") };
+const assets = { og: readFileSync(new URL("../site/og.png", import.meta.url)), privacy: file("../site/privacy.html"), feedback: file("../site/feedback.html"), llms: file("../site/llms.txt"), card: file("../card/card.html"), preview: file("../card/preview.html"), previewData: file("../card/preview-data.js"), landing: file("../site/landing.html"), logo: file("../site/logo.svg") };
 const post = body => handle(new Request("https://x.test/mcp", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }), assets);
 let id = 0;
 const rpc = async (method, params) => (await post({ jsonrpc: "2.0", id: ++id, method, params })).json();
@@ -215,7 +215,7 @@ assert.deepEqual(steps.map(p => p.blobs), [["view", "www.google.com"], ["privacy
 assert.ok(!JSON.stringify(steps).includes("private"), "nothing from the referring address beyond its host");
 steps.length = 0;
 
-// Only a public site's full name is kept; anything else is "other" (Security's review of 3e4ee9e)
+// Only a public site's full name is kept; anything else is "other"
 const { cameFrom, isPerson } = await import("./rpc.js");
 const from = r => cameFrom(new Request("https://x.test/", { headers: r ? { referer: r } : {} }));
 for (const r of ["file://nas-of-alice/", "http://johns-macbook.local/", "http://jira.corp.internal/", "android-app://com.google.android.gm/", "foo://0x7f.0.0.1/", "http://0x7f.0.0.1/", "http://2130706433/", "http://[::1]/", "http://192.168.1.20/notes", "http://localhost:3000/", "http://intranet/", "http://printer.lan/", "http://nas.home/", "http://box.intranet/", "http://desk.private/", "http://x.test/", "http://1.0.0.127.in-addr.arpa/", "not a url"]) assert.equal(from(r), "other", r);
@@ -247,7 +247,7 @@ assert.ok(!front.includes("connect.hermitsh.ai/mcp"), "the old by-hand address f
 assert.ok(privacyPage.includes("counts its own two steps, pressing its add link and Claude connecting, by step name only."));
 const robots = await (await go("/robots.txt")).text();
 assert.match(robots, /Disallow: \/add\nDisallow: \/start/);
-// Counsel: every page says it is independent, none claims more, and feedback says Claude reads it
+// Every page says it is independent, none claims more, and feedback says Claude reads it
 const independent = "An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.";
 for (const p of ["/", "/privacy", "/feedback", "/preview"]) {
   const body = await (await get(p)).text();
@@ -268,7 +268,7 @@ for (const p of ["/", "/preview", "/privacy", "/feedback", "/card.html", "/previ
 }
 assert.ok(!(await rpc("resources/read", { uri: CARD_URI })).result.contents[0].text.includes("\r"), "the card as Claude gets it has a carriage return");
 for (const m of ["initialize", "tools/list"]) assert.ok(!JSON.stringify((await rpc(m, {})).result).includes("\\r"), m + " carries a carriage return");
-// Cloudflare shows hermitsh every request's address (Security, on 4d03a0a): no page may say only blocked ones, or that
+// Cloudflare shows hermitsh every request's address: no page may say only blocked ones, or that
 // there are no logs at all; the counts are the part that holds nothing about who
 for (const p of ["/", "/privacy", "/feedback", "/llms.txt"]) {
   const body = await (await get(p)).text();
@@ -280,18 +280,131 @@ assert.ok((await (await get("/")).text()).includes("hermitsh can see each reques
 assert.ok((await (await get("/feedback")).text()).includes("Your IP address and browser are not kept with it."));
 assert.ok((await (await get("/privacy")).text()).includes("There are no accounts and no cookies, and it writes no logs of its own."));
 assert.ok((await (await get("/privacy")).text()).includes("Your message is kept without your IP address or anything about your browser. Like every request, sending it shows in Cloudflare&rsquo;s log for about a month, as described below."));
-assert.ok(file("../README.md").includes("can see in Cloudflare's dashboard for about a month the requests it gets: the address asked for, the time, the IP address and country, the kind of browser and device, and whether it failed; never what they held. At claude.ai and in Claude's desktop and phone apps, that IP address is Anthropic's, not yours. In Claude Code, which runs on your own computer, it can be yours."));
-// Whose address it is depends on the Claude app (Counsel, 73ab69a); the feedback form is the one place words are kept,
+assert.ok(file("../docs/what-it-keeps.md").includes("can see in Cloudflare's dashboard for about a month the requests it gets: the address asked for, the time, the IP address and country, the kind of browser and device, and whether it failed; never what they held. At claude.ai and in Claude's desktop and phone apps, that IP address is Anthropic's, not yours. In Claude Code, which runs on your own computer, it can be yours."));
+// Whose address it is depends on the Claude app; the feedback form is the one place words are kept,
 // not the one thing (counts are kept too); the landing page's counts point to Cloudflare's log
 const privacyNow = await (await get("/privacy")).text();
 assert.ok(privacyNow.includes("The <a href=\"/feedback\">feedback form</a> is the one place anything you write is kept."));
-assert.ok(file("../README.md").includes("is the one place your words are kept"));
+assert.ok(file("../docs/what-it-keeps.md").includes("is the one place your words are kept"));
 assert.ok((await (await get("/")).text()).includes("a step name, the time and the full name of the site you came from. The counts hold nothing about who you are; Cloudflare&rsquo;s request log, above, does."));
 for (const p of ["/", "/privacy", "/feedback", "/llms.txt"]) {
   const body = await (await get(p)).text();
-  assert.doesNotMatch(body, /Claude(&rsquo;|')s own apps call|one place anything is kept|from, nothing about who/, p + " uses a sentence Counsel replaced");
+  assert.doesNotMatch(body, /Claude(&rsquo;|')s own apps call|one place anything is kept|from, nothing about who/, p + " uses a sentence that was corrected");
 }
-assert.doesNotMatch(file("../README.md"), /Claude's own apps call it|the one thing that is kept/);
+for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md")).map(f => "docs/" + f)]) {
+  assert.doesNotMatch(file("../" + f), /Claude's own apps call it|the one thing that is kept/, f + " uses a sentence that was corrected");
+}
+// The README is short, to hermitsh's standard for READMEs (about 300 words, pictures first), and its long text moved to
+// docs/ word for word. No sentence of the README as it was at 2b1fbe2 (listed in server/old-readme-sentences.json) may be lost:
+// each is still in README.md or a page in docs/, unless it is named here with what replaced it.
+{
+  const plain = md => md.replace(/<[^>]+>/g, " ").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\*\*|`/g, "").replace(/\s+/g, " ").trim();
+  const docs = readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md")).map(f => file("../docs/" + f));
+  const now = plain([file("../README.md"), ...docs].join("\n\n"));
+  const replaced = {
+    "Approve Claude's plan by exception.": "Claude makes the plan. You only touch the choices you'd change.",
+    "For questions with pictures, see the survey page below.": "For questions with pictures, see the survey page.",
+    "The terms for all hermitsh apps are at hermitsh.ai/terms.": "Terms. An independent app.",
+    "MIT.": "MIT, © 2026 Woods LLC.",
+    "See LICENSE.": "MIT, © 2026 Woods LLC.",
+    // Corrected in the move: a pick is optional, and Claude can only be told to ask for a yes
+    "When a plan leaves you several choices, Claude puts them all on one card in your chat, with its own pick marked on each.": "When a plan leaves you several choices, Claude puts them all on one card in your chat, with its own picks marked.",
+    "The card is for the longer list: up to 40 questions, Claude's recommendation and how things stand today marked on each, and a last look before anything is sent.": "The card is for the longer list: up to 40 questions, Claude's recommendation and how things stand today marked where either applies, and a last look before anything is sent.",
+    "An answer on the card is never the yes for sending, spending, publishing, deleting or signing: Claude says in the chat what it is about to do and waits for you to type yes there.": "An answer on the card is never the yes for sending, spending, publishing, deleting or signing: Claude is told to say in the chat what it is about to do and wait for you to type yes there.",
+    "Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude asks for a yes in the chat.": "Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude is told to ask for a yes in the chat.",
+    // Corrected in the move: the button fills only questions with a pick; on GitHub, "this site" and "here" mean GitHub
+    "\"Use Claude's picks for the rest\" fills every question you haven't answered with Claude's recommendation.": "\"Use Claude's picks for the rest\" fills every question you haven't answered, where Claude has a recommendation.",
+    "Counts: To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.": "Counts: To see where newcomers stop, hermitsh counts these steps: opening the main page of answers.hermitsh.ai, the card's preview, the privacy page or the feedback form there; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.",
+    "When you open a page or press a button here, it also counts the full name of the site the link came from, such as news.example.com; \"direct\" when there was none; and \"other\" when it is not a public site: a file on your computer, or a name that only works inside a private network.": "When you open a page or press a button there, it also counts the full name of the site the link came from, such as news.example.com; \"direct\" when there was none; and \"other\" when it is not a public site: a file on your computer, or a name that only works inside a private network.",
+    "Bridge, a live status board Claude keeps for any project.": null,             // the standard: no adverts for the other apps
+    "And at hermitsh.ai: Mese, Quest and SHrimp, apps for humans and AI.": null
+  };
+  const before = JSON.parse(file("old-readme-sentences.json")).sentences;
+  for (const k of Object.keys(replaced)) assert.ok(before.includes(k), "not a sentence of the old README: " + k);
+  for (const t of before) {
+    if (t in replaced) { if (replaced[t]) assert.ok(now.includes(replaced[t]), "what replaced it is gone: " + replaced[t]); continue; }
+    assert.ok(now.includes(t), "a sentence of the old README is in neither README.md nor docs/: " + t);
+  }
+  const readme = file("../README.md");
+  for (const page of ["docs/what-it-keeps.md", "docs/help.md", "docs/developers.md", "docs/survey-page.md"]) assert.ok(readme.includes("](" + page + ")"), "the README links " + page);
+  // Pictures at full addresses: GitHub's API hands the README's HTML to apps with the addresses as written, and a relative
+  // one shows nothing there. Each must still be a file in docs/img.
+  const RAW = "https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/";
+  const pictures = [...readme.matchAll(/\b(?:src|srcset)="([^"]+)"/g)].map(m => m[1]);
+  assert.ok(pictures.length >= 4, "the README's pictures");
+  for (const src of pictures) {
+    assert.ok(src.startsWith(RAW + "docs/img/"), "a picture at a relative or other address: " + src);
+    assert.ok(existsSync(new URL("../" + src.slice(RAW.length), import.meta.url)), src + " is not in the repository");
+  }
+  assert.doesNotMatch(readme, /!\[[^\]]*\]\((?!https:\/\/raw\.githubusercontent\.com\/)/, "a Markdown picture at a relative address");
+  assert.ok(readme.includes("(https://hermitsh.ai/terms)"), "the README links the terms");
+  // hermitsh's wording check: the privacy line, the yes line, and none of the promises it corrected
+  assert.ok(readme.includes("Nothing from your questions or answers is kept on the server. [What it does keep, and what hermitsh can see](docs/what-it-keeps.md)."));
+  assert.ok(readme.includes("An answer isn't a yes to spend, send or delete. Claude is told to ask you for that in the chat."));
+  assert.doesNotMatch([readme, ...docs].join("\n"), /marked on each|Claude asks for (that|a yes)|waits for you to type yes|no sign-in, free|fills in everything you haven't touched|this site's main page|press a button here/, "a promise that was corrected");
+  const words = plain(readme.replace(/<picture>[\s\S]*?<\/picture>/g, "")).split(" ").filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  assert.ok(words <= 300, `the README is ${words} words, over the standard's 300`);
+  assert.ok(file("../site/landing.html").includes("https://github.com/hermitsh-ai/answers-are-in/blob/main/docs/survey-page.md"), "the landing page links the survey page's new place");
+}
+// Those addresses are cached, so a picture already on main never changes: a changed picture gets a new name. Checked
+// against main and origin/main, where this is a git checkout that has them.
+{
+  const { execFileSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const repo = fileURLToPath(new URL("..", import.meta.url));
+  const git = (...a) => execFileSync("git", ["-C", repo, ...a], { stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+  const refs = ["main", "origin/main"].filter(r => { try { git("rev-parse", "--verify", "-q", r + "^{commit}"); return true; } catch { return false; } });
+  for (const name of readdirSync(new URL("../docs/img/", import.meta.url)).filter(f => /\.(png|gif|jpe?g|webp)$/.test(f))) {
+    const now = readFileSync(new URL("../docs/img/" + name, import.meta.url));
+    for (const ref of refs) {
+      let then; try { then = git("show", `${ref}:docs/img/${name}`); } catch { continue; }
+      assert.ok(then.equals(now), `docs/img/${name} is not what ${ref} holds under that name: give a changed picture a new name`);
+    }
+  }
+}
 // Every page with a footer links the shared terms (only once hermitsh.ai/terms is live)
 for (const p of ["/", "/privacy", "/feedback"]) assert.ok((await (await get(p)).text()).includes("<a href=\"https://hermitsh.ai/terms\">Terms</a>"), p + " links the terms");
+// The link-preview picture: served as a 1280 x 640 PNG and named by the landing page
+const og = await get("/og.png");
+assert.equal(og.status, 200);
+assert.equal(og.headers.get("content-type"), "image/png");
+const ogBytes = Buffer.from(await og.arrayBuffer());
+assert.equal(ogBytes.toString("latin1", 1, 4), "PNG");
+assert.deepEqual([ogBytes.readUInt32BE(16), ogBytes.readUInt32BE(20)], [1280, 640]);
+// The same route and headers as Bridge's (rpc.js is shared): a fixed file, kept a day, that can run nothing
+assert.equal(og.headers.get("x-content-type-options"), "nosniff");
+assert.equal(og.headers.get("cache-control"), "public, max-age=86400");
+assert.equal(og.headers.get("content-security-policy"), "default-src 'none'");
+// The site, the repository and the link preview say one thing: the README's bold sentence. A pick is optional, so
+// nothing says it is marked "on each"
+const sayOne = await (await get("/")).text();
+assert.ok(sayOne.includes("<title>Answers Are In: Claude makes the plan. You only touch the choices you'd change.</title>"));
+assert.ok(sayOne.includes("<meta property=\"og:title\" content=\"Answers Are In: Claude makes the plan. You only touch the choices you'd change.\">"));
+assert.ok(sayOne.includes("<h1>Claude makes the plan. You only touch the choices you&rsquo;d change.</h1>"));
+assert.ok(sayOne.includes("with its own picks marked."));
+assert.ok((await (await get("/llms.txt")).text()).includes("with its own recommendations marked."));
+// It needs a Claude account, so never "no account"; and only questions and answers are kept off the server
+assert.ok(sayOne.includes("Free, no new account, and nothing from your questions or answers is kept on the server."));
+assert.ok((await (await get("/llms.txt")).text()).includes("Free, with no account of its own, and the connector keeps nothing from the questions or answers."));
+// docs/what-it-keeps.md carries the privacy page's own sentences on the totals, how the log is read, when an IP address is
+// looked at, and who reads feedback. Word for word on both, so a change to one fails here until the
+// other follows. The rest of the page says the same things in the README's settled words, and names no "this site".
+{
+  const privacy = (await (await get("/privacy")).text()).replace(/<[^>]+>/g, " ").replaceAll("&rsquo;", "'").replace(/\s+/g, " ");
+  const keeps = file("../docs/what-it-keeps.md").replace(/\s+/g, " ");
+  for (const s of [
+    "For up to three months it can also see totals: how many requests failed and how much computing time they used.",
+    "hermitsh, with Claude's help, reads this log for counts and to find out why something failed.",
+    "It looks at an IP address only to deal with abuse that is happening, such as a flood of requests or repeated tries to break in.",
+    "hermitsh uses Claude, made by Anthropic, to read and answer feedback and to read the counts.",
+    "Leave out anything you wouldn't want Claude to see."
+  ]) {
+    assert.ok(privacy.includes(s), "the privacy page no longer says: " + s);
+    assert.ok(keeps.includes(s), "docs/what-it-keeps.md does not say: " + s);
+  }
+  assert.doesNotMatch(keeps, /this site|\bhere\b/, "docs/what-it-keeps.md says this site or here, which on GitHub means GitHub");
+}
+for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/feedback"]) assert.doesNotMatch(await (await get(p)).text(), /by exception|marked on each|\bno account\b(?! of its own)|nothing kept on the server/i, p + " says it the old way");
+const head = await (await get("/")).text();
+for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 console.log("ok: the connector answers as it should");
