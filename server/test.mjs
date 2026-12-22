@@ -265,15 +265,15 @@ assert.equal(steps.length, 0, "the help page and the pictures are not counted: t
 // Add to Claude, the preview and help, and nowhere else; never to Claude, never in a cookie or the browser's storage.
 {
   const TAGS = JSON.parse(file("tags.json"));
-  assert.equal(TAGS.length, 56, "the list holds 56 labels");
+  assert.equal(TAGS.length, 57, "the list holds 57 labels");
   assert.equal(new Set(TAGS).size, TAGS.length, "no label twice");
   for (const t of TAGS) assert.match(t, /^[a-z0-9-]{1,16}$/, "a label is lower-case letters, digits and hyphens, 16 at most: " + t);
-  for (const t of ["home", "github", "test", "bsky-answers", "awesome-ttrpg", "spare-5"]) assert.ok(TAGS.includes(t), "the list has " + t);
+  for (const t of ["home", "explore", "github", "test", "bsky-answers", "awesome-ttrpg", "spare-1", "spare-5"]) assert.ok(TAGS.includes(t), "the list has " + t);
   for (const t of ["none", "other", "awesome-dnd"]) assert.ok(!TAGS.includes(t), "the list has no " + t);
   const counted = async (p, init) => { steps.length = 0; await go(p, init); return steps.map(s => s.blobs); };
   for (const [p, step, tag] of [
     ["/?via=itch", "view", "itch"], ["/add?via=itch", "add", "itch"], ["/preview?via=bsky-answers", "preview", "bsky-answers"],
-    ["/start?via=itch", "start", "itch"], ["/privacy?via=github", "privacy", "github"], ["/feedback?via=github", "feedback", "github"],
+    ["/start?via=itch", "start", "itch"], ["/?via=explore", "view", "explore"], ["/preview?via=explore", "preview", "explore"], ["/privacy?via=github", "privacy", "github"], ["/feedback?via=github", "feedback", "github"],
     ["/?via=ITCH", "view", "itch"], ["/?via=Bsky-Answers", "view", "bsky-answers"], ["/?via=test", "view", "test"],
     ["/", "view", "none"], ["/add", "add", "none"], ["/preview", "preview", "none"], ["/?VIA=itch", "view", "none"],
     ["/?via=", "view", "other"], ["/?via=constructor", "view", "other"], ["/?via=__proto__", "view", "other"], ["/?via=toString", "view", "other"],
