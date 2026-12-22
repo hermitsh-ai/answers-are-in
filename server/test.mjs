@@ -560,6 +560,16 @@ const sayOne = await (await get("/")).text();
 // In search results, the title says what it is in words people search for (hermitsh's standard for search; passed by the wording check)
 assert.ok(sayOne.includes("<title>Answers Are In: make decisions with Claude on one card</title>"));
 assert.ok((await (await get("/preview")).text()).includes("<title>Try Answers Are In: a decision card for Claude</title>"), "the try-it page's search title");
+{
+  // Its description in search results, and the longer line for Claude's search, which says the reply is the page's, as the wording check passed them
+  const tryIt = await (await get("/preview")).text();
+  const D = "Try the card before you add it: five made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send.";
+  assert.ok(tryIt.includes(`<meta name="description" content="${D}">`), "the try-it page's description");
+  assert.ok(tryIt.includes(`<meta name="claude:search" content="${D} This is a demo: the page writes the reply, not Claude. Nothing you tap or type here is sent anywhere.">`), "the try-it page's line for Claude's search");
+  assert.doesNotMatch(tryIt, /mock conversation|Plain grey chat/, "the old line for developers");
+  // and it holds to that: neither the page nor its card sends anything over the network
+  for (const f of ["../card/preview.html", "../card/card.html", "../card/preview-data.js"]) assert.doesNotMatch(file(f), /\bfetch\(|sendBeacon|XMLHttpRequest|new WebSocket|new EventSource/, f + " sends something");
+}
 assert.ok(sayOne.includes("<meta property=\"og:title\" content=\"Answers Are In: Claude makes the plan. You only touch the choices you'd change.\">"));
 assert.ok(sayOne.includes("<h1>Claude makes the plan. You only touch the choices you&rsquo;d change.</h1>"));
 assert.ok((await (await get("/help")).text()).includes("with its own picks marked."));
