@@ -252,19 +252,20 @@ try {
 
   console.log("— on a board that says so");
   const TELL = "Tell Claude “answers are in”.", LATER = "When you're done, tell Claude “answers are in”.";
-  for (const [query, what, next, none, some, every] of [
-    ["?board", "it leaves telling Claude to the board", "When you're done, press “That's all”.", "Done. 0 of 3 answered.", "Done. 1 of 3 answered. Your answers are saved.", "Done. Your answers are saved."],
+  const NOTHING = "Nothing is answered yet.";
+  for (const [query, what, next, noted, some, every] of [
+    ["?board", "it leaves telling Claude to the board", "When you're done, press “That's all”.", "Done. 0 of 3 answered. Your notes are saved.", "Done. 1 of 3 answered. Your answers are saved.", "Done. Your answers are saved."],
     ["?other", "anything but true changes nothing", LATER, "Done. 0 of 3 answered. " + TELL, "Done. 1 of 3 answered. " + TELL, "Done. " + TELL],
     ["", "on its own, it says to tell Claude", LATER, "Done. 0 of 3 answered. " + TELL, "Done. 1 of 3 answered. " + TELL, "Done. " + TELL]]) {
     await load("/good/" + query, 1280, 900, false);
-    const said = [];
-    for (const pick of [[], ['#q-layout .tile label'], ['#q-colour input[value="Red"]', '#q-constructor input[value="Marsh"]']]) {
-      for (const sel of pick) await click(sel);
+    const said = [], told = [];
+    for (const pick of [[], null, ['#q-layout .tile label'], ['#q-colour input[value="Red"]', '#q-constructor input[value="Marsh"]']]) {
+      if (pick) for (const sel of pick) await click(sel); else await type("else", "One question first");
       await js(`document.getElementById("donemsg").textContent = ""`); await click("#done");
-      for (let i = 0; i < 30 && !(await js(`document.getElementById("donemsg").textContent.startsWith("Done")`)); i++) await sleep(100);
-      said.push(await js(`document.getElementById("donemsg").textContent`));
+      for (let i = 0; i < 30 && !(await js(`document.getElementById("donemsg").textContent.match(/^(Done|Nothing)/)`)); i++) await sleep(100);
+      said.push(await js(`document.getElementById("donemsg").textContent`)); told.push((await emitted()).split('{"answered":true}').length - 1);
     }
-    ok(await js(`document.getElementById("next").textContent`) === next && JSON.stringify(said) === JSON.stringify([none, some, every]), `${what}, with how many are answered while some are not (${said.join(" | ")})`);
+    ok(await js(`document.getElementById("next").textContent`) === next && JSON.stringify(said) === JSON.stringify([NOTHING, noted, some, every]) && told.join() === "0,1,2,3", `${what}, with how many are answered while some are not, and with nothing at all it hands in nothing (${said.join(" | ")})`);
   }
   ok(await js(`getComputedStyle(document.documentElement).scrollbarGutter`) === "stable", "the scroll bar's space is always kept, so the page has one height");
 
