@@ -31,6 +31,10 @@ If the loop is ever retaken, keep the sent screen's line "If they are waiting in
 </picture></p>
 ```
 
+## The site's copies
+
+The same run writes narrower copies for answers.hermitsh.ai into `site/img`, at most 1040 pixels wide, the most its page column needs: `hero-*.png`, `walkthrough-2-*.gif`, and `walkthrough-2-still-*.png`, a still of the loop's first frame. The page shows the still until the loop is on screen, keeps it for anyone who asked for less motion or less data, and has Pause under the loop. A rerun's byte differences there are discarded the same way: `git checkout -- site/img`.
+
 ## Why a GIF
 
 GitHub's documentation names GIF as the moving picture a README shows, and lets a reader stop it: by default it follows the computer's reduced-motion setting, and then shows the first frame. So the loop starts on a frame that is whole on its own and differs from the hero: September already chosen. A video plays only when uploaded through GitHub's own editor, not from a file in the repository.

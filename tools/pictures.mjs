@@ -12,6 +12,9 @@
 //                               a reader whose GIFs are paused (GitHub follows the reduced-motion setting) sees something
 //                               new. Every frame is the same height, closed with the card's own border, at a height that
 //                               cuts no text on any frame and shows the picks link whole.
+// and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): hero-*.png,
+// walkthrough-2-*.gif and walkthrough-2-still-*.png, a still of the loop's first frame for the page to show until the loop
+// is on screen, and to anyone who asked for less motion;
 // and docs/img/social.png, also site/og.png: the 1280 x 640 card for link previews. FRAMES_OUT, if set, names a folder outside
 // this repository for each frame of the light loop as a PNG, to check them one by one.
 //
@@ -47,6 +50,7 @@ const PROFILE = "answers-pictures-", RUN = "answers-pictures-run.json";
 let PORT;
 const CARD = 480, DENSITY = 1646 / 480;
 const LOOP = "walkthrough-2";
+const SITE = new URL("site/img/", ROOT), SITE_WIDTH = 1040;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sleepNow = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
@@ -313,6 +317,7 @@ async function main() {
     const cutBelow = async text => { const end = await js(`textEnd(${JSON.stringify(text)})`); return (await lines()).find(y => y >= end); };
     const shot = async height => { const f = await frame(); return decodePNG(Buffer.from((await cdp("Page.captureScreenshot", { format: "png", clip: { x: f.x, y: f.y, width: f.width, height: height ?? f.height, scale: 1 } })).data, "base64")); };
     const save = (name, bytes) => { writeFileSync(new URL(name, OUT), bytes); made.push([name, bytes.length]); };
+    const saveSite = (name, bytes) => { mkdirSync(SITE, { recursive: true }); writeFileSync(new URL(name, SITE), bytes); made.push(["../../site/img/" + name, bytes.length]); };
 
     async function open(dark, density = DENSITY) {
       await cdp("Emulation.setDeviceMetricsOverride", { width: CARD + 80, height: 1600, deviceScaleFactor: density, mobile: false });
@@ -359,14 +364,24 @@ async function main() {
       const clear = h => boxes.every(f => f.boxes.every(([a, b]) => h <= a - 3 || h >= b + 3));
       const loopCut = checkLines.find(h => h >= link + 4 && clear(h));
       if (!loopCut) throw new Error("No height for the loop cuts no text on every frame.");
-      const frames = [], take = async ms => frames.push({ ...(await closedShot(loopCut)), ms });
-      await open(dark);
-      await tapSeptember(); await take(1000);
-      await press("Next"); await take(700);
-      await pressedLook('[data-act="picks"]'); await take(900);
-      await click('[data-act="picks"]', 1000); await take(1400);
-      await click('[data-act="send"]', 1500); await take(2000);
+      const loopFrames = async density => {
+        const frames = [], take = async ms => frames.push({ ...(await closedShot(loopCut)), ms });
+        await open(dark, density);
+        await tapSeptember(); await take(1000);
+        await press("Next"); await take(700);
+        await pressedLook('[data-act="picks"]'); await take(900);
+        await click('[data-act="picks"]', 1000); await take(1400);
+        await click('[data-act="send"]', 1500); await take(2000);
+        return frames;
+      };
+      const frames = await loopFrames(DENSITY);
       save(`${LOOP}-${theme}.gif`, encodeGIF(frames));
+      // The site's copies: the same pictures photographed at 1040 pixels wide
+      await open(dark, SITE_WIDTH / CARD);
+      saveSite(`hero-${theme}.png`, small(await shot(heroCut)));
+      const siteFrames = await loopFrames(SITE_WIDTH / CARD);
+      saveSite(`${LOOP}-${theme}.gif`, encodeGIF(siteFrames));
+      saveSite(`${LOOP}-still-${theme}.png`, small(siteFrames[0]));
       if (!dark && process.env.FRAMES_OUT) {
         const dir = resolve(process.env.FRAMES_OUT);
         if (dir.toLowerCase().startsWith(resolve(fileURLToPath(ROOT)).toLowerCase())) throw new Error("FRAMES_OUT is for a folder outside this repository.");

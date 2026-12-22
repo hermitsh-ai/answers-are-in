@@ -146,7 +146,6 @@ const privacyPage = await (await get("/privacy")).text();
 for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "At claude.ai and in Claude&rsquo;s desktop and phone apps, the request comes from Anthropic&rsquo;s servers, not from your device, so the connector does not see your IP address. Claude Code and other programs on your own computer can reach it from your address, as they would any website.", "restore history for 30 days", "In Cloudflare&rsquo;s dashboard, for about a month, hermitsh can see the requests to this site: the address asked for, the time, the IP address and country each came from, the kind of browser and device, and whether it failed. Not what it held. When you use the connector at claude.ai or in Claude&rsquo;s desktop or phone apps, that IP address is Anthropic&rsquo;s, not yours. In Claude Code, which runs on your own computer, it can be yours. For up to three months it can also see totals: how many requests failed and how much computing time they used. The same goes for connect.hermitsh.ai.", "hermitsh, with Claude&rsquo;s help, reads this log for counts and to find out why something failed. It looks at an IP address only to deal with abuse that is happening, such as a flood of requests or repeated tries to break in.", "Cloudflare keeps the counts for three months", "You need to be 18 or older, the same as for a Claude account.", "To have something you sent deleted sooner, send another message through the <a href=\"/feedback\">form</a>. Say roughly when you sent it and what it said.", "the full name of the site the link came from", "&ldquo;other&rdquo; when it is not a public site: a file on your computer, or a name that only works inside a private network.", "programs that identify themselves are left out", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
 assert.ok(home.includes("href=\"/privacy\""), "the landing page links to /privacy");
 // The browser copy goes only when a card next opens, so no page may promise more
-assert.ok(home.includes("dropped the next time a card opens after 30 days unused"));
 for (const page of [home, privacyPage]) assert.ok(!/deleted 30 days after/.test(page), "no page says the browser copy is deleted on a timer");
 assert.ok((await (await get("/llms.txt")).text()).includes("https://x.test/privacy"), "llms.txt names /privacy");
 assert.ok((await (await get("/sitemap.xml")).text()).includes("/privacy"));
@@ -178,7 +177,7 @@ assert.equal(await prune(pruneEnv, at), 3);
 assert.equal(pruned[0].sql, "DELETE FROM feedback WHERE at < ?");
 assert.equal(pruned[0].v[0], at - KEEP_FEEDBACK_MS);
 assert.equal(await prune({}, at), 0, "no database, nothing to do");
-for (const p of ["site/feedback.html", "site/landing.html"]) assert.ok(file("../" + p).includes("What you send is kept for up to a year, then deleted."), p + " says how long feedback is kept");
+for (const p of ["site/feedback.html"]) assert.ok(file("../" + p).includes("What you send is kept for up to a year, then deleted."), p + " says how long feedback is kept");
 // The first connection: one button to Claude's add dialog, one to a first message, each press counted
 const steps = [];
 const countEnv = { EVENTS: { writeDataPoint: p => steps.push(p) } };
@@ -285,7 +284,6 @@ for (const p of ["/", "/privacy", "/feedback", "/llms.txt"]) {
   assert.doesNotMatch(body, /writes no logs\.|no cookies and no logs\.|the server keeps nothing/, p + " says there are no logs at all");
   assert.doesNotMatch(body, /31 days|counts only/, p + " uses an old time limit or says the log is read for counts only");
 }
-assert.ok((await (await get("/")).text()).includes("hermitsh can see each request in Cloudflare&rsquo;s dashboard for about a month, with the IP address it came from, but not what it held."));
 assert.ok((await (await get("/feedback")).text()).includes("Your IP address and browser are not kept with it."));
 assert.ok((await (await get("/privacy")).text()).includes("There are no accounts and no cookies, and it writes no logs of its own."));
 assert.ok((await (await get("/privacy")).text()).includes("Your message is kept without your IP address or anything about your browser. Like every request, sending it shows in Cloudflare&rsquo;s log for about a month, as described below."));
@@ -295,7 +293,6 @@ assert.ok(file("../docs/what-it-keeps.md").includes("can see in Cloudflare's das
 const privacyNow = await (await get("/privacy")).text();
 assert.ok(privacyNow.includes("The <a href=\"/feedback\">feedback form</a> is the one place anything you write is kept."));
 assert.ok(file("../docs/what-it-keeps.md").includes("is the one place your words are kept"));
-assert.ok((await (await get("/")).text()).includes("a step name, the time and the full name of the site you came from. The counts hold nothing about who you are; Cloudflare&rsquo;s request log, above, does."));
 for (const p of ["/", "/privacy", "/feedback", "/llms.txt"]) {
   const body = await (await get(p)).text();
   assert.doesNotMatch(body, /Claude(&rsquo;|')s own apps call|one place anything is kept|from, nothing about who/, p + " uses a sentence that was corrected");
@@ -358,7 +355,7 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
   assert.doesNotMatch([readme, ...docs].join("\n"), /marked on each|Claude asks for (that|a yes)|waits for you to type yes|no sign-in, free|fills in everything you haven't touched|this site's main page|press a button here/, "a promise that was corrected");
   const words = plain(readme.replace(/<picture>[\s\S]*?<\/picture>/g, "")).split(" ").filter(w => /[\p{L}\p{N}]/u.test(w)).length;
   assert.ok(words <= 300, `the README is ${words} words, over the standard's 300`);
-  assert.ok(file("../site/landing.html").includes("https://github.com/hermitsh-ai/answers-are-in/blob/main/docs/survey-page.md"), "the landing page links the survey page's new place");
+  assert.ok(file("../site/help.html").includes("https://github.com/hermitsh-ai/answers-are-in/blob/main/docs/survey-page.md"), "/help links the survey page's new place");
 }
 // Those addresses are cached, so a picture already on main never changes: a changed picture gets a new name. Checked
 // against main and origin/main, where this is a git checkout that has them.
@@ -368,11 +365,11 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
   const repo = fileURLToPath(new URL("..", import.meta.url));
   const git = (...a) => execFileSync("git", ["-C", repo, ...a], { stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
   const refs = ["main", "origin/main"].filter(r => { try { git("rev-parse", "--verify", "-q", r + "^{commit}"); return true; } catch { return false; } });
-  for (const name of readdirSync(new URL("../docs/img/", import.meta.url)).filter(f => /\.(png|gif|jpe?g|webp)$/.test(f))) {
-    const now = readFileSync(new URL("../docs/img/" + name, import.meta.url));
+  for (const dir of ["docs/img", "site/img"]) for (const name of readdirSync(new URL(`../${dir}/`, import.meta.url)).filter(f => /\.(png|gif|jpe?g|webp)$/.test(f))) {
+    const now = readFileSync(new URL(`../${dir}/${name}`, import.meta.url));
     for (const ref of refs) {
-      let then; try { then = git("show", `${ref}:docs/img/${name}`); } catch { continue; }
-      assert.ok(then.equals(now), `docs/img/${name} is not what ${ref} holds under that name: give a changed picture a new name`);
+      let then; try { then = git("show", `${ref}:${dir}/${name}`); } catch { continue; }
+      assert.ok(then.equals(now), `${dir}/${name} is not what ${ref} holds under that name: give a changed picture a new name`);
     }
   }
 }
@@ -395,7 +392,7 @@ const sayOne = await (await get("/")).text();
 assert.ok(sayOne.includes("<title>Answers Are In: Claude makes the plan. You only touch the choices you'd change.</title>"));
 assert.ok(sayOne.includes("<meta property=\"og:title\" content=\"Answers Are In: Claude makes the plan. You only touch the choices you'd change.\">"));
 assert.ok(sayOne.includes("<h1>Claude makes the plan. You only touch the choices you&rsquo;d change.</h1>"));
-assert.ok(sayOne.includes("with its own picks marked."));
+assert.ok((await (await get("/help")).text()).includes("with its own picks marked."));
 assert.ok((await (await get("/llms.txt")).text()).includes("with its own recommendations marked."));
 // It needs a Claude account, so never "no account"; and only questions and answers are kept off the server
 assert.ok(sayOne.includes("Free, no new account, and nothing from your questions or answers is kept on the server."));
@@ -441,7 +438,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   assert.doesNotMatch(body, /keeps nothing|no logs|no tracking|<img/i, "/help shortens nothing the wording check settled, and shows no picture");
   // Linked in plain view from the main page, by its button, and in its footer
   const front = await (await get("/")).text();
-  assert.ok(front.includes('<p class="small"><a href="/help">Trouble adding it?</a></p>'), "the main page links /help in plain view, by its button");
+  assert.ok(front.includes('No card? <a href="/help#no-card">Help</a>') && front.includes('<p><a href="/help">Help</a> · <a href="/privacy">Privacy</a>'), "the main page links /help in plain view: where people get stuck, and first in its footer");
   assert.ok((await (await get("/llms.txt")).text()).includes("- Help: https://x.test/help"), "llms.txt names /help");
   assert.ok(!body.includes("{{"), "/help is filled in");
   assert.ok(body.includes("<code>https://x.test/mcp</code>"), "/help gives the address to add by hand");
@@ -465,6 +462,37 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   }
   assert.equal((index.match(/^  "\/[^"]+": \{ body: /gm) || []).length, Object.keys(FILES).length, "server/index.js has no file server/files.mjs lacks");
 }
+// The main page to the landing standard (hermitsh's standard for app pages): the first screen holds the headline, the line,
+// the button with the wording check's three sentences under it, and the card, which opens the demo; then three steps, the
+// first message exactly as /start opens it, the loop, one true line beside Privacy, and the footer. 200 words at most.
+{
+  const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  for (const bit of [
+    '<a class="btn primary" href="/add">Add to Claude</a>\n<p class="under">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>',
+    '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/hero-dark.png"><img src="/img/hero-light.png" width="' + size("/img/hero-light.png").join('" height="') + '"',
+    '<a href="/preview">Try the card here first</a>: a demo with made-up content.',
+    `<p class="msg" id="msg">${FIRST_PROMPT.replace("'", "&#39;")}</p>`, '<a class="btn" href="/start">Open in Claude</a>', 'data-copy="msg">Copy</button>',
+    '<p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p>',
+    'If Claude asks to use it, tap Allow once, or Always allow to stop it asking. No card? <a href="/help#no-card">Help</a>',
+    'srcset="/img/walkthrough-2-still-dark.png"><img loading="lazy" src="/img/walkthrough-2-still-light.png" width="' + size("/img/walkthrough-2-still-light.png").join('" height="') + '"',
+    '<figcaption class="bar"><span>Made-up content.</span><button type="button" hidden>Pause</button></figcaption>',
+    'matchMedia("(prefers-reduced-motion: reduce)")',
+    '<p class="last">The connector stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>',
+    '<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'
+  ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
+  for (const link of ["/help", "/privacy", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the footer links " + link);
+  assert.doesNotMatch(front, /choose Always allow|can.t add|keeps nothing|no logs|no tracking/i, "the main page says nothing the wording check replaced");
+  // Only the site's own pictures, the loop's moving file beside its still, the same size
+  for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) assert.ok(Object.hasOwn(FILES, src[1]), "the main page shows only the site's own pictures: " + src[1]);
+  for (const t of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-2-${t}.gif`), size(`/img/walkthrough-2-still-${t}.png`), "the loop and its still are one size");
+  for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/"))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
+  const words = pageText(front).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  assert.ok(words <= 200, `the main page is ${words} words, over the standard's 200`);
+}
+// llms.txt sets it up as Claude's help pages now put it
+{ const llmsNow = await (await get("/llms.txt")).text(); assert.ok(llmsNow.includes("open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors.") && llmsNow.includes("- Help: https://x.test/help") && !/Settings, then Connectors|not the Claude phone app/.test(llmsNow), "llms.txt: adding by hand as Claude's help pages put it"); }
+// The privacy page names who reads feedback (Claude, made by Anthropic), so it never says feedback is not shared
+assert.ok((await (await get("/privacy")).text()).includes("It is not sold, or given to anyone this page doesn&rsquo;t name.") && !/not sold or shared/.test(await (await get("/privacy")).text()), "the privacy page on who gets feedback");
 // No sentence of the landing page as it was at 288aa08 (listed in server/old-landing-sentences.json) is lost: each is on
 // the landing page, /help or /privacy, unless it is named here with what replaced it.
 {
@@ -478,7 +506,29 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
     "Add it in Claude’s settings.": "Add it in Claude.",
     "On claude.ai in a browser, or in the Claude desktop app, open Settings, then Connectors.": "In the Claude desktop app, choose Customize, then Connectors.",
     "Give it any name, paste the address and confirm.": "Paste the address, give it any name, and confirm.",
-    "On a Team or Enterprise plan, only an owner can add one.": "On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it."
+    "On a Team or Enterprise plan, only an owner can add one.": "On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it.",
+    // The rebuild to the landing standard: the page keeps its first screen and three steps; what it said about keeping is
+    // the privacy page's, in its own settled words; the rest moved to /help
+    "Then start your first card below.": "Say this",
+    "Nothing to sign up for here, nothing to pay.": "Free, and you need a Claude account.",
+    "Then, in Claude": "Say this",
+    "See the card first, in a stand-in chat with made-up questions.": "Try the card here first: a demo with made-up content.",
+    "New and in beta: expect a few rough edges, and say what you find.": "New and in beta.",
+    "What it keeps": "The connector stores nothing from your questions or answers.",
+    "Nothing on the server.": "It stores nothing from your questions or answers.",
+    "The connector has no accounts, stores nothing from your questions or answers, and writes no logs of its own.": "There are no accounts and no cookies, and it writes no logs of its own.",
+    "Claude sends it the questions, it hands back the card, and your answers go from the card into your chat and nowhere else.": "The connector checks them, hands back the card, and forgets them.",
+    "The card may keep your answers in your own browser while you work, where the chat app allows it, so a card the chat redraws comes back as you left it.": "Where the chat app allows it, the card keeps your answers in your browser’s storage while you work, so a card the chat redraws comes back as you left it.",
+    "They stay on your device, and are dropped the next time a card opens after 30 days unused.": "Once it has gone unused for 30 days, it is dropped the next time a card opens in that browser.",
+    "It does see what Claude sends it, for as long as it takes to answer.": "It holds each request in memory only while it answers, usually a few milliseconds.",
+    "It can do one thing only, show this card: it cannot read your chats or your files.": "It cannot read your chats or your files.",
+    "Cloudflare, which runs it, records the time and address of each request, but not what it held. hermitsh can see each request in Cloudflare’s dashboard for about a month, with the IP address it came from, but not what it held.": "In Cloudflare’s dashboard, for about a month, hermitsh can see the requests to this site: the address asked for, the time, the IP address and country each came from, the kind of browser and device, and whether it failed.",
+    "The one exception is the feedback form: what you choose to send there is kept, so hermitsh can read it.": "The feedback form is the one place anything you write is kept.",
+    "hermitsh counts how many people get to each step, from opening this page to seeing a first card: a step name, the time and the full name of the site you came from.": "To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.",
+    "The counts hold nothing about who you are; Cloudflare’s request log, above, does.": "The counts hold nothing about who you are; Cloudflare’s own request log, below, does.",
+    "All of it, in detail: privacy.": "The connector stores nothing from your questions or answers.",
+    "Source and full instructions · Send feedback · Privacy · Terms · MIT licence": "Help · Privacy · Terms · Feedback · Source · More from hermitsh",
+    "More from hermitsh: Bridge · SHrimp · Quest · Mese · hermitsh.ai": "Help · Privacy · Terms · Feedback · Source · More from hermitsh"
   };
   const before = JSON.parse(file("old-landing-sentences.json")).sentences;
   for (const k of Object.keys(replacedOnLanding)) assert.ok(before.includes(k), "not a sentence of the old landing page: " + k);

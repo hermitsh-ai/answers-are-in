@@ -10,12 +10,24 @@ import llms from "../site/llms.txt";
 import feedback from "../site/feedback.html";
 import privacy from "../site/privacy.html";
 import help from "../site/help.html";
+import heroLight from "../site/img/hero-light.png";
+import heroDark from "../site/img/hero-dark.png";
+import loopLight from "../site/img/walkthrough-2-light.gif";
+import loopDark from "../site/img/walkthrough-2-dark.gif";
+import stillLight from "../site/img/walkthrough-2-still-light.png";
+import stillDark from "../site/img/walkthrough-2-still-dark.png";
 import { handle } from "./mcp.js";
 import { prune } from "./rpc.js";
 
 // The further pages and pictures, served by the shared route in rpc.js; the same list as server/files.mjs.
 const files = {
-  "/help": { body: help, type: "text/html; charset=utf-8" }
+  "/help": { body: help, type: "text/html; charset=utf-8" },
+  "/img/hero-light.png": { body: heroLight, type: "image/png" },
+  "/img/hero-dark.png": { body: heroDark, type: "image/png" },
+  "/img/walkthrough-2-light.gif": { body: loopLight, type: "image/gif" },
+  "/img/walkthrough-2-dark.gif": { body: loopDark, type: "image/gif" },
+  "/img/walkthrough-2-still-light.png": { body: stillLight, type: "image/png" },
+  "/img/walkthrough-2-still-dark.png": { body: stillDark, type: "image/png" }
 };
 
 export default {

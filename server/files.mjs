@@ -1,10 +1,17 @@
 // The app's further pages and pictures, served by the shared route in rpc.js (assets.files): read from disk here for
 // server/local.mjs and server/test.mjs. server/index.js bundles the same files for the Worker; the tests check the two
-// lists match. Pictures keep their docs/img names, and a picture already published never changes under its name.
+// lists match. The pictures are the site's narrower copies in site/img; a picture already published never changes under
+// its name.
 import { readFileSync } from "node:fs";
 
 export const FILES = {
-  "/help": ["../site/help.html", "text/html; charset=utf-8"]
+  "/help": ["../site/help.html", "text/html; charset=utf-8"],
+  "/img/hero-light.png": ["../site/img/hero-light.png", "image/png"],
+  "/img/hero-dark.png": ["../site/img/hero-dark.png", "image/png"],
+  "/img/walkthrough-2-light.gif": ["../site/img/walkthrough-2-light.gif", "image/gif"],
+  "/img/walkthrough-2-dark.gif": ["../site/img/walkthrough-2-dark.gif", "image/gif"],
+  "/img/walkthrough-2-still-light.png": ["../site/img/walkthrough-2-still-light.png", "image/png"],
+  "/img/walkthrough-2-still-dark.png": ["../site/img/walkthrough-2-still-dark.png", "image/png"]
 };
 
 export const files = () => Object.fromEntries(Object.entries(FILES).map(([path, [file, type]]) => {

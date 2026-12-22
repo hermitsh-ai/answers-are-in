@@ -18,104 +18,79 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Answers Are In", "url": "{{ORIGIN}}/", "description": "When a plan leaves you several choices, Claude puts them on one card in the chat with its picks marked. Accept the picks you agree with in one tap and change the rest. Free, no new account, and nothing from your questions or answers is kept on the server.", "applicationCategory": "ProductivityApplication", "operatingSystem": "Any (inside Claude and other chat apps that support MCP Apps)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "hermitsh", "url": "https://hermitsh.ai"}}</script>
 <style>
-:root { color-scheme: light dark; --paper: #f5f2eb; --text: #141414; --secondary: #4d4d4d; --muted: #666; --rule: rgba(0,0,0,.15); --red: #8c2e26;
+:root { color-scheme: light dark; --paper: #f5f2eb; --text: #141414; --secondary: #4d4d4d; --muted: #666; --rule: rgba(0,0,0,.15); --red: #8c2e26; --bubble: #e7e3d9;
   --serif: Charter, "Bitstream Charter", "Iowan Old Style", ui-serif, Georgia, serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-@media (prefers-color-scheme: dark) { :root { --paper: #171719; --text: #ebe8e0; --secondary: #d1cfc7; --muted: #94918c; --rule: rgba(255,255,255,.14); --red: #c9665e; } }
+@media (prefers-color-scheme: dark) { :root { --paper: #171719; --text: #ebe8e0; --secondary: #d1cfc7; --muted: #94918c; --rule: rgba(255,255,255,.14); --red: #c9665e; --bubble: #29292c; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--text); font: 18px/1.55 var(--serif); -webkit-font-smoothing: antialiased; }
-main { max-width: 40rem; margin: 0 auto; padding: 1rem 1.375rem 3rem; }
-header { display: flex; align-items: center; gap: .625rem; padding: .25rem 0 2.5rem; }
-header svg { width: 1.75rem; height: 1.75rem; border-radius: 6px; border: 1px solid var(--rule); }
-header span { font-size: 1.125rem; }
-h1 { font-weight: 400; font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 1rem; }
-.lead { font-size: 1.1875rem; margin: 0 0 1.75rem; }
-.label { font: 500 .75rem/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 3rem 0 .5rem; }
-.label.red { color: var(--red); }
-.btn { display: block; text-align: center; font: 500 .8125rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; padding: 1.0625rem 1rem; border: 1px solid var(--text); color: var(--text); margin-top: .75rem; }
+body { margin: 0; background: var(--paper); color: var(--text); font: 18px/1.5 var(--serif); -webkit-font-smoothing: antialiased; }
+main { max-width: 40rem; margin: 0 auto; padding: .875rem 1.375rem 2rem; }
+header { display: flex; align-items: center; gap: .5rem; padding-bottom: 1.25rem; font-size: 1.0625rem; }
+header svg, header img { width: 1.625rem; height: 1.625rem; border-radius: 6px; border: 1px solid var(--rule); }
+header a { margin-left: auto; font-size: .9375rem; }
+h1 { font-weight: 400; font-size: clamp(1.875rem, 8vw, 2.875rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 .625rem; text-wrap: balance; }
+h2 { font-weight: 400; font-size: 1.375rem; line-height: 1.25; margin: 0 0 .375rem; }
+p { margin: 0; } a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+.lead { color: var(--secondary); margin-bottom: 1.125rem; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 3.125rem; width: 100%; font: 500 .8125rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--text); color: var(--text); background: none; cursor: pointer; }
 .btn.primary { background: var(--text); color: var(--paper); }
-ol { list-style: none; margin: 0; padding: 0; counter-reset: n; }
-ol li { counter-increment: n; position: relative; padding: 1rem 0 1rem 3rem; border-bottom: 1px solid var(--rule); }
-ol li::before { content: counter(n); position: absolute; left: 0; top: 1rem; width: 2rem; height: 2rem; border: 1px solid var(--red); border-radius: 50%; color: var(--red); font: 500 .8125rem/2rem var(--mono); text-align: center; }
-ol b { display: block; font-weight: 400; font-size: 1.1875rem; }
-ol span { color: var(--secondary); }
-code { font: .8125rem/1.4 var(--mono); overflow-wrap: anywhere; }
-.addr { display: flex; align-items: center; gap: .5rem; margin: .5rem 0 0; padding: .375rem .375rem .375rem .75rem; border: 1px solid var(--rule); color: var(--text); }
-.addr code, .addr .msg { flex: 1; user-select: all; -webkit-user-select: all; }
-.addr .msg { font-size: 1rem; line-height: 1.45; min-width: 0; overflow-wrap: anywhere; }
-.only-phone { display: none; }
-html.phone .only-phone { display: block; }
-html.phone .not-phone { display: none; }
-.addr button { font: 500 .75rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); background: var(--text); border: 0; min-height: 2.75rem; padding: 0 .875rem; cursor: pointer; }
-.small { font-size: .9375rem; color: var(--secondary); margin: 1rem 0 0; }
-p { margin: 0 0 1rem; }
-ul { margin: 0; padding-left: 1.2rem; } ul li { margin-bottom: .375rem; }
-a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--rule); }
-footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--muted); }
-footer p { margin: 0 0 .375rem; }
+.under { font-size: .875rem; line-height: 1.4; color: var(--muted); margin-top: .625rem; }
+figure { margin: 0; } figure img, figure video { display: block; width: 100%; height: auto; }
+.card { margin: 1.25rem 0 0; } figcaption { font-size: .9375rem; color: var(--muted); margin-top: .5rem; }
+ol { list-style: none; margin: 3rem 0 0; padding: 0; counter-reset: n; display: grid; gap: 2.75rem; }
+li { counter-increment: n; min-width: 0; } li h2::before { content: counter(n) "  "; white-space: pre; color: var(--red); }
+li p { color: var(--secondary); font-size: 1rem; }
+.draw { display: block; width: 100%; height: auto; margin-top: .875rem; }
+.msg { background: var(--bubble); border-radius: 14px 14px 4px 14px; padding: .75rem .875rem; margin: .5rem 0 .75rem; font-size: 1rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.two { display: grid; grid-template-columns: 1fr auto; gap: .5rem; } .two .copy { width: auto; padding: 0 1rem; }
+.note { margin-top: .625rem; }
+.edge img, .edge video { border: 1px solid var(--rule); border-radius: 14px; }
+.loop { margin-top: .875rem; } .loop img { aspect-ratio: var(--shape); object-fit: cover; object-position: top; }
+.loop button { display: block; margin: 0 0 0 auto; min-height: 2.75rem; padding: 0 .25rem; font: 1rem/1 var(--serif); border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.loop button[hidden] { display: none; }
+.loop .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .25rem; } .loop .bar button { margin: 0; }
+.only-phone { display: none; } html.phone .only-phone { display: block; }
+.last { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 1rem; color: var(--secondary); }
+footer { margin-top: 1rem; } footer.last { margin-top: 3rem; font-size: .875rem; color: var(--muted); } footer { font-size: .875rem; line-height: 1.5; color: var(--muted); } footer p + p { margin-top: .5rem; } footer a { white-space: nowrap; }
+@media (min-width: 56rem) {
+  main { max-width: 68rem; padding: 1.25rem 2rem 3rem; } header { padding-bottom: 2.75rem; }
+  .top { display: grid; grid-template-columns: 26rem 1fr; gap: 3.5rem; align-items: center; } .card { margin: 0; } .top .btn { max-width: 20rem; }
+  ol { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 4.5rem; }
+}
 </style>
 </head>
 <body>
 <main>
 <header><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#f3efe6"/><g transform="translate(-6.0 0)"><rect x="98" y="118" width="64" height="64" rx="3" fill="#8a2b22" stroke="#8a2b22" stroke-width="22" stroke-linejoin="round"/><circle cx="130" cy="256" r="32" fill="#151515" stroke="#151515" stroke-width="22"/><circle cx="130" cy="362" r="32" fill="none" stroke="#151515" stroke-width="22"/><path d="M230 150H426" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 256H382" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 362H338" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/></g></svg><span>Answers Are In</span></header>
+<section class="top">
+<div>
 <h1>Claude makes the plan. You only touch the choices you&rsquo;d change.</h1>
-<p class="lead">When a plan leaves you a dozen choices, Claude puts them all on one card in your chat, with its own picks marked. Accept the picks you agree with in one tap, change the few you don&rsquo;t, check the list, and send.</p>
-<p>Claude can already ask a question or two with buttons. This is for the longer list, and for after: once you send, the card gives you a dated record of what you decided, to keep.</p>
+<p class="lead">Several decisions on one card, with Claude&rsquo;s picks marked.</p>
 <a class="btn primary" href="/add">Add to Claude</a>
-<p class="small not-phone">In Claude, tap Add, then Connect if it is shown. Then start your first card below.</p>
-<p class="small only-phone">Do this step in your phone&rsquo;s browser at claude.ai, not in the Claude app. After that it works in the app. In Claude, tap Add, then Connect if it is shown.</p>
-<p class="small">The button opens Claude in this browser: check it is signed in to the Claude account you want. Nothing to sign up for here, nothing to pay.</p>
-<p class="small"><a href="/help">Trouble adding it?</a></p>
-
-<p class="label">Then, in Claude</p>
-<p>Start with something real, so the first card has Claude&rsquo;s picks on it:</p>
-<p class="addr"><span class="msg">{{FIRST_PROMPT}}</span><button type="button" data-copy="{{FIRST_PROMPT}}">Copy</button></p>
-<a class="btn" href="/start">Open Claude with this message</a>
-<p class="small">Claude will ask to use it: choose Always allow. No card? In that chat, open + then Connectors, and check Answers Are In is on.</p>
-<p class="small"><a href="/preview">See the card first</a>, in a stand-in chat with made-up questions. New and in beta: expect a few rough edges, and <a href="/feedback">say what you find</a>.</p>
-
-<p class="label" id="add">Rather be walked through it?</p>
-<p>Copy this into a chat with Claude. Claude can&rsquo;t add a connector itself, but it can tell you what to tap, one step at a time.</p>
-<p class="addr"><span class="msg">Help me add the Answers Are In connector to Claude, one step at a time. This link opens Claude&rsquo;s add dialog with it filled in: {{ADD_LINK}} Tell me exactly what to tap, and wait for me to say &ldquo;done&rdquo; after each step. When it is connected, ask what I&rsquo;m planning and survey me on it.</span><button type="button" data-copy="Help me add the Answers Are In connector to Claude, one step at a time. This link opens Claude&rsquo;s add dialog with it filled in: {{ADD_LINK}} Tell me exactly what to tap, and wait for me to say &ldquo;done&rdquo; after each step. When it is connected, ask what I&rsquo;m planning and survey me on it.">Copy</button></p>
-
-<p class="label">Or add it by hand</p>
+<p class="under">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>
+</div>
+<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/hero-dark.png"><img src="/img/hero-light.png" width="1040" height="679" alt="The card asks which month suits the team best. May is marked as Claude's pick, September as how it is now."></picture></a><figcaption><a href="/preview">Try the card here first</a>: a demo with made-up content.</figcaption></figure>
+</section>
 <ol>
-<li><b>Copy this address.</b><span>It is the connector: a small add-on that gives Claude one new thing it can do.</span><span class="addr"><code>{{ORIGIN}}/mcp</code><button type="button" data-copy="{{ORIGIN}}/mcp">Copy</button></span></li>
-<li><b>Add it in Claude&rsquo;s settings.</b><span>On claude.ai in a browser, or in the Claude desktop app, open Settings, then Connectors. Choose Add, then Add custom connector. Give it any name, paste the address and confirm.</span></li>
+<li><h2>Add it</h2><p>Tap <a href="/add">Add to Claude</a>. In Claude, tap Add, then Connect if it&rsquo;s shown.</p><p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p><svg class="draw" viewBox="0 0 331 112" role="img" aria-label="Tap Add, then Connect."><rect width="331" height="112" rx="14" fill="var(--bubble)"/><rect x="22" y="34" width="126.5" height="38" rx="19" fill="var(--paper)"/><text x="77.25" y="58.5" text-anchor="middle" font-family="Charter, Georgia, serif" font-size="16" fill="var(--secondary)">Add</text><circle cx="128.5" cy="66" r="7" fill="var(--red)" fill-opacity=".9"/><circle cx="128.5" cy="66" r="13" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-opacity=".55"/><path d="M156.5 53h17m-6-6 6 6-6 6" fill="none" stroke="var(--muted)" stroke-width="1.5"/><rect x="182.5" y="34" width="126.5" height="38" rx="19" fill="var(--paper)"/><text x="237.75" y="58.5" text-anchor="middle" font-family="Charter, Georgia, serif" font-size="16" fill="var(--secondary)">Connect</text><circle cx="289" cy="66" r="7" fill="var(--red)" fill-opacity=".9"/><circle cx="289" cy="66" r="13" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-opacity=".55"/></svg></li>
+<li><h2>Say this</h2><p class="msg" id="msg">{{FIRST_PROMPT}}</p><div class="two"><a class="btn" href="/start">Open in Claude</a><button class="btn copy" type="button" data-copy="msg">Copy</button></div><p class="note">If Claude asks to use it, tap Allow once, or Always allow to stop it asking. No card? <a href="/help#no-card">Help</a></p></li>
+<li><h2>Answer on the card, then send</h2><p>Keep Claude&rsquo;s picks, or change them.</p><figure class="loop" data-moving="gif" style="--shape:1040/1114"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/walkthrough-2-still-dark.png"><img loading="lazy" src="/img/walkthrough-2-still-light.png" width="1040" height="1114" alt="The card in use: September is chosen by hand, then Use Claude's picks for the rest is pressed and fills in the other four decisions, the last screen lists each answer, and the answers are handed to the chat."></picture><figcaption class="bar"><span>Made-up content.</span><button type="button" hidden>Pause</button></figcaption></figure></li>
 </ol>
-<p class="small">Using Bridge too, or on the free plan? <a href="https://connect.hermitsh.ai/add">Add both as one connector</a> instead of this one: it carries Answers Are In and Bridge together.</p>
-<p class="small">On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, only an owner can add one. To remove it: Settings, Connectors, then remove.</p>
-
-<p class="label">What it keeps</p>
-<p>Nothing on the server. The connector has no accounts, stores nothing from your questions or answers, and writes no logs of its own. Claude sends it the questions, it hands back the card, and your answers go from the card into your chat and nowhere else.</p>
-<p>The card may keep your answers in your own browser while you work, where the chat app allows it, so a card the chat redraws comes back as you left it. They stay on your device, and are dropped the next time a card opens after 30 days unused.</p>
-<p>It does see what Claude sends it, for as long as it takes to answer. It can do one thing only, show this card: it cannot read your chats or your files. Cloudflare, which runs it, records the time and address of each request, but not what it held. hermitsh can see each request in Cloudflare&rsquo;s dashboard for about a month, with the IP address it came from, but not what it held.</p>
-<p>The one exception is the <a href="/feedback">feedback form</a>: what you choose to send there is kept, so hermitsh can read it. What you send is kept for up to a year, then deleted.</p>
-<p>hermitsh counts how many people get to each step, from opening this page to seeing a first card: a step name, the time and the full name of the site you came from. The counts hold nothing about who you are; Cloudflare&rsquo;s request log, above, does.</p>
-<p>All of it, in detail: <a href="/privacy">privacy</a>.</p>
-
-<p class="label">Questions with pictures</p>
-<p>The card shows words only. For questions you have to see to answer, or a long survey to come back to, there is a separate Answers Are In plugin for Claude that makes a private page on claude.ai. <a href="https://github.com/hermitsh-ai/answers-are-in/blob/main/docs/survey-page.md">It is described on GitHub.</a></p>
-
-<p class="label">Who runs it</p>
-<p>hermitsh, a small studio (Woods LLC). It is free and the source is open. Questions and problems: <a href="/feedback">send feedback here</a>, or write to support@hermitsh.ai.</p>
-
+<p class="last">The connector stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>
 <footer>
-<p><a href="https://github.com/hermitsh-ai/answers-are-in">Source and full instructions</a> · <a href="/feedback">Send feedback</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a> · MIT licence</p>
-<p>More from hermitsh: <a href="https://bridge.hermitsh.ai/">Bridge</a> · <a href="https://shrimp.hermitsh.ai/">SHrimp</a> · <a href="https://quest.hermitsh.ai/">Quest</a> · <a href="https://mese.hermitsh.ai/">Mese</a> · <a href="https://hermitsh.ai/">hermitsh.ai</a></p>
-<p>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
-<p>© 2026 Woods LLC</p>
+<p><a href="/help">Help</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a> · <a href="/feedback">Feedback</a> · <a href="https://github.com/hermitsh-ai/answers-are-in">Source</a> · <a href="https://hermitsh.ai/">More from hermitsh</a></p>
+<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 </footer>
 </main>
 <script>
-// Phones and tablets get the phone instructions: the Claude app can't add a custom connector, a browser can.
+// Phones get one more line, for adding it in the phone's browser.
 if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent))) document.documentElement.classList.add("phone");
-// Each Copy button: one press copies its text, and says so.
-for (const b of document.querySelectorAll("[data-copy]")) b.addEventListener("click", async () => {
-  const t = b.getAttribute("data-copy");
-  try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
-  catch (e) { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected: now copy"; }
-  setTimeout(() => { b.textContent = "Copy"; }, 2500);
-});
+for (const b of document.querySelectorAll("[data-copy]")) b.addEventListener("click", async () => { const m = document.getElementById(b.dataset.copy);
+  try { await navigator.clipboard.writeText(m.textContent); b.textContent = "Copied"; } catch (e) { const r = document.createRange(); r.selectNodeContents(m); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected"; } setTimeout(() => { b.textContent = "Copy"; }, 2500); });
+// The loop: a still until it is on screen, then it moves, with a button to stop it. It stays still for anyone who asked for less motion or less data.
+for (const f of document.querySelectorAll(".loop")) { const b = f.querySelector("button"), parts = f.querySelectorAll("source,img"), v = f.querySelector("video"); b.hidden = false;
+  const show = on => { for (const p of parts) { const k = p.tagName === "IMG" ? "src" : "srcset"; p[k] = p.getAttribute(k).replace(/(-still)?-(light|dark)\.\w+$/, (_, s, t) => on ? "-" + t + "." + f.dataset.moving : "-still-" + t + ".png"); } if (v) on ? v.play().catch(() => show(false)) : v.pause(); b.textContent = on ? "Pause" : "Play"; f.on = on; };
+  b.addEventListener("click", () => { f.asked = true; show(!f.on); }); b.textContent = "Play";
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !(navigator.connection && navigator.connection.saveData)) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (!f.asked) show(true); } }, { threshold: .4 }).observe(f); }
 </script>
 </body>
 </html>
