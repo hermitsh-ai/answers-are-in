@@ -140,7 +140,7 @@ for (const p of ["/privacy", "/preview", "/card.html", "/preview-data.js", "/log
 assert.equal((await get("/preview/")).status, 404);
 // The privacy page says how long each thing is kept, and every page that describes keeping links to it
 const privacyPage = await (await get("/privacy")).text();
-for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "Cloudflare keeps the counts for three months", "the full name of the site the link came from", "&ldquo;other&rdquo; when it is not a public site: a file on your computer, or a name that only works inside a private network.", "programs that identify themselves are left out", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
+for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "Cloudflare keeps the counts for three months", "You need to be 18 or older, the same as for a Claude account.", "the full name of the site the link came from", "&ldquo;other&rdquo; when it is not a public site: a file on your computer, or a name that only works inside a private network.", "programs that identify themselves are left out", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
 assert.ok(home.includes("href=\"/privacy\""), "the landing page links to /privacy");
 // The browser copy goes only when a card next opens, so no page may promise more
 assert.ok(home.includes("dropped the next time a card opens after 30 days unused"));
