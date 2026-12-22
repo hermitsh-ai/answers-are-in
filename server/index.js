@@ -9,10 +9,16 @@ import og from "../site/og.png";
 import llms from "../site/llms.txt";
 import feedback from "../site/feedback.html";
 import privacy from "../site/privacy.html";
+import help from "../site/help.html";
 import { handle } from "./mcp.js";
 import { prune } from "./rpc.js";
 
+// The further pages and pictures, served by the shared route in rpc.js; the same list as server/files.mjs.
+const files = {
+  "/help": { body: help, type: "text/html; charset=utf-8" }
+};
+
 export default {
-  fetch: (request, env) => handle(request, { card, preview, previewData, landing, logo, og, llms, feedback, privacy }, env),
+  fetch: (request, env) => handle(request, { card, preview, previewData, landing, logo, og, llms, feedback, privacy, files }, env),
   scheduled: (controller, env, ctx) => ctx.waitUntil(prune(env, controller.scheduledTime))
 };

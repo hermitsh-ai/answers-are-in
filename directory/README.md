@@ -109,6 +109,7 @@ The description above is word for word what was submitted. These changes are owe
 - Add the age line at the end: "You need to be 18 or older, the same as for a Claude account."
 - "Claude says in the chat what it is about to do and waits for you to type yes there" becomes "Claude is told to say in the chat what it is about to do and wait for you to type yes there." The connector can only tell Claude to.
 - "Claude's pick marked on each" becomes "Claude's picks marked". A pick is optional.
+- **Documentation URL** becomes `https://answers.hermitsh.ai/help`, once it is live: how it works, setting it up, three examples, what to do when something goes wrong, and removing it.
 - In Compliance, the answer on financial transactions becomes: "None. An answer on the card isn't the yes for spending or sending; Claude is told to ask for a typed yes in the chat."
 
 ## Screenshots

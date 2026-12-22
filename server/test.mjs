@@ -1,11 +1,13 @@
 // node server/test.mjs — speaks MCP to the connector without deploying it.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { FILES, files } from "./files.mjs";
+import { pageText } from "./page-text.mjs";
 import assert from "node:assert/strict";
 import { handle, CARD_URI, FIRST_PROMPT } from "./mcp.js";
 import { prune, KEEP_FEEDBACK_MS } from "./rpc.js";
 
 const file = p => readFileSync(new URL(p, import.meta.url), "utf8");
-const assets = { og: readFileSync(new URL("../site/og.png", import.meta.url)), privacy: file("../site/privacy.html"), feedback: file("../site/feedback.html"), llms: file("../site/llms.txt"), card: file("../card/card.html"), preview: file("../card/preview.html"), previewData: file("../card/preview-data.js"), landing: file("../site/landing.html"), logo: file("../site/logo.svg") };
+const assets = { files: files(), og: readFileSync(new URL("../site/og.png", import.meta.url)), privacy: file("../site/privacy.html"), feedback: file("../site/feedback.html"), llms: file("../site/llms.txt"), card: file("../card/card.html"), preview: file("../card/preview.html"), previewData: file("../card/preview-data.js"), landing: file("../site/landing.html"), logo: file("../site/logo.svg") };
 const post = body => handle(new Request("https://x.test/mcp", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }), assets);
 let id = 0;
 const rpc = async (method, params) => (await post({ jsonrpc: "2.0", id: ++id, method, params })).json();
@@ -135,8 +137,9 @@ assert.equal((await get("/mcp")).status, 405);
 assert.equal((await get("/mcp")).headers.get("access-control-allow-origin"), "*");
 assert.equal((await handle(new Request("https://x.test/mcp/", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }) }), assets)).status, 200);
 const home = await (await get("/")).text();
-assert.ok(home.includes("https://x.test/mcp") && !home.includes("{{ORIGIN}}"));
-for (const p of ["/privacy", "/preview", "/card.html", "/preview-data.js", "/logo.svg", "/llms.txt", "/robots.txt", "/sitemap.xml"]) assert.equal((await get(p)).status, 200, p);
+const helpPage = await (await get("/help")).text();
+assert.ok((home + helpPage).includes("https://x.test/mcp") && !home.includes("{{ORIGIN}}"), "the address to add by hand is on the main page or /help");
+for (const p of ["/privacy", "/help", "/preview", "/card.html", "/preview-data.js", "/logo.svg", "/llms.txt", "/robots.txt", "/sitemap.xml", ...Object.keys(FILES)]) assert.equal((await get(p)).status, 200, p);
 assert.equal((await get("/preview/")).status, 404);
 // The privacy page says how long each thing is kept, and every page that describes keeping links to it
 const privacyPage = await (await get("/privacy")).text();
@@ -147,7 +150,7 @@ assert.ok(home.includes("dropped the next time a card opens after 30 days unused
 for (const page of [home, privacyPage]) assert.ok(!/deleted 30 days after/.test(page), "no page says the browser copy is deleted on a timer");
 assert.ok((await (await get("/llms.txt")).text()).includes("https://x.test/privacy"), "llms.txt names /privacy");
 assert.ok((await (await get("/sitemap.xml")).text()).includes("/privacy"));
-for (const p of ["/nope", "/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/register"]) assert.equal((await get(p)).status, 404, p);
+for (const p of ["/nope", "/img/nope.png", "/help/x", "/img", "/constructor", "/__proto__", "/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server", "/register"]) assert.equal((await get(p)).status, 404, p);
 // Feedback: kept only when the human check passes
 const rows = [];
 const env = { FEEDBACK_SITEKEY: "key", TURNSTILE_SECRET: "s", FEEDBACK: { prepare: sql => ({ bind: (...v) => ({ run: async () => { rows.push(v); } }) }) } };
@@ -214,6 +217,8 @@ await go("/preview");
 assert.deepEqual(steps.map(p => p.blobs), [["view", "www.google.com"], ["privacy", "other"], ["feedback", "other"], ["preview", "direct"]], "each view once, with the referring host only: no path, no query, no IP address, no private name");
 assert.ok(!JSON.stringify(steps).includes("private"), "nothing from the referring address beyond its host");
 steps.length = 0;
+for (const p of ["/help", ...Object.keys(FILES).filter(p => p !== "/help"), "/sitemap.xml"]) await go(p);
+assert.equal(steps.length, 0, "the help page and the pictures are not counted: the privacy page lists what is");
 
 // Only a public site's full name is kept; anything else is "other"
 const { cameFrom, isPerson } = await import("./rpc.js");
@@ -238,18 +243,22 @@ for (const agent of [
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Slack/4.36.140 Chrome/120.0.6099.291 Electron/28.2.5 Safari/537.36 Sonic Slack_SSB/4.36.140",
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Slack/23.12.10"]) assert.equal(person(agent), true, agent);
 const front = await (await go("/")).text();
-for (const bit of ["href=\"/add\"", "href=\"/start\"", "Always allow", "class=\"small only-phone\"", "signed in to the Claude account you want", "only an owner can add one", "https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp", FIRST_PROMPT.replace("'", "&#39;")]) assert.ok(front.includes(bit), bit);
+// The ways in that save taps stay on the main page: the button, the ready first message and the button that sends it
+for (const bit of ["href=\"/add\"", "href=\"/start\"", FIRST_PROMPT.replace("'", "&#39;")]) assert.ok(front.includes(bit), bit);
+// The edge cases may be on the main page or on /help
+const frontOrHelp = front + await (await go("/help")).text();
+for (const bit of ["Always allow", "On a phone, use its browser for this step, not the Claude app.", "signed in to the Claude account you want", "an owner adds it for the organization", "https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp"]) assert.ok(frontOrHelp.includes(bit), bit);
 assert.ok(!front.includes("{{"), "every placeholder is filled");
 assert.equal((front.match(/class="btn primary"/g) || []).length, 1, "one main button");
 // The combined connector is offered as a quiet line, never a second button
-assert.ok(front.includes("<a href=\"https://connect.hermitsh.ai/add\">Add both as one connector</a>"));
+assert.ok(frontOrHelp.includes("<a href=\"https://connect.hermitsh.ai/add\">Add both as one connector</a>"));
 assert.ok(!front.includes("connect.hermitsh.ai/mcp"), "the old by-hand address for the combined connector is gone from the page");
 assert.ok(privacyPage.includes("counts its own two steps, pressing its add link and Claude connecting, by step name only."));
 const robots = await (await go("/robots.txt")).text();
 assert.match(robots, /Disallow: \/add\nDisallow: \/start/);
 // Every page says it is independent, none claims more, and feedback says Claude reads it
 const independent = "An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.";
-for (const p of ["/", "/privacy", "/feedback", "/preview"]) {
+for (const p of ["/", "/privacy", "/help", "/feedback", "/preview"]) {
   const body = await (await get(p)).text();
   assert.ok(body.includes(independent), p + " says it is independent");
   assert.doesNotMatch(body, /\bofficial\b|powered by|\bpartner\b|&trade;|&reg;|\u2122|\u00ae/i, p + " claims nothing more");
@@ -263,7 +272,7 @@ assert.match(file("../LICENSE"), /^Copyright \(c\) 2026 Woods LLC$/m);
 assert.ok(file("../README.md").includes("An independent app. Not made or endorsed by Anthropic. Claude is Anthropic's."));
 // Line endings: nothing served may carry a carriage return. A deploy from a Windows checkout once served every page
 // with CR LF; .gitattributes now keeps text files LF in every checkout, and this fails if one slips through anyway.
-for (const p of ["/", "/preview", "/privacy", "/feedback", "/card.html", "/preview-data.js", "/llms.txt", "/logo.svg", "/robots.txt", "/sitemap.xml"]) {
+for (const p of ["/", "/preview", "/privacy", "/help", "/feedback", "/card.html", "/preview-data.js", "/llms.txt", "/logo.svg", "/robots.txt", "/sitemap.xml"]) {
   assert.ok(!(await (await get(p)).text()).includes("\r"), p + " as served has a carriage return");
 }
 assert.ok(!(await rpc("resources/read", { uri: CARD_URI })).result.contents[0].text.includes("\r"), "the card as Claude gets it has a carriage return");
@@ -316,6 +325,11 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "\"Use Claude's picks for the rest\" fills every question you haven't answered with Claude's recommendation.": "\"Use Claude's picks for the rest\" fills every question you haven't answered, where Claude has a recommendation.",
     "Counts: To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.": "Counts: To see where newcomers stop, hermitsh counts these steps: opening the main page of answers.hermitsh.ai, the card's preview, the privacy page or the feedback form there; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.",
     "When you open a page or press a button here, it also counts the full name of the site the link came from, such as news.example.com; \"direct\" when there was none; and \"other\" when it is not a public site: a file on your computer, or a name that only works inside a private network.": "When you open a page or press a button there, it also counts the full name of the site the link came from, such as news.example.com; \"direct\" when there was none; and \"other\" when it is not a public site: a file on your computer, or a name that only works inside a private network.",
+    // The wording check: the phone note is an instruction, not a claim that the app cannot add it
+    "Do it in a browser at claude.ai, on a phone too, or in the Claude desktop app; the Claude phone app can't add a custom connector.": "On a phone, use its browser for this step, not the Claude app.",
+    // and as Claude's help pages now put adding by hand and plans
+    "By hand: on claude.ai or in the Claude desktop app, open Settings, then Connectors, choose Add, then Add custom connector, give it any name and paste https://answers.hermitsh.ai/mcp.": "In the Claude desktop app, choose Customize, then Connectors.",
+    "On a Team or Enterprise plan, only an owner can add one.": "On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it.",
     "Bridge, a live status board Claude keeps for any project.": null,             // the standard: no adverts for the other apps
     "And at hermitsh.ai: Mese, Quest and SHrimp, apps for humans and AI.": null
   };
@@ -363,7 +377,7 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
   }
 }
 // Every page with a footer links the shared terms (only once hermitsh.ai/terms is live)
-for (const p of ["/", "/privacy", "/feedback"]) assert.ok((await (await get(p)).text()).includes("<a href=\"https://hermitsh.ai/terms\">Terms</a>"), p + " links the terms");
+for (const p of ["/", "/privacy", "/help", "/feedback"]) assert.ok((await (await get(p)).text()).includes("<a href=\"https://hermitsh.ai/terms\">Terms</a>"), p + " links the terms");
 // The link-preview picture: served as a 1280 x 640 PNG and named by the landing page
 const og = await get("/og.png");
 assert.equal(og.status, 200);
@@ -404,7 +418,73 @@ assert.ok((await (await get("/llms.txt")).text()).includes("Free, with no accoun
   }
   assert.doesNotMatch(keeps, /this site|\bhere\b/, "docs/what-it-keeps.md says this site or here, which on GitHub means GitHub");
 }
-for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/feedback"]) assert.doesNotMatch(await (await get(p)).text(), /by exception|marked on each|\bno account\b(?! of its own)|nothing kept on the server/i, p + " says it the old way");
+for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]) assert.doesNotMatch(await (await get(p)).text(), /by exception|marked on each|\bno account\b(?! of its own)|nothing kept on the server/i, p + " says it the old way");
 const head = await (await get("/")).text();
 for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
+// /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to
+{
+  const help = await get("/help"), body = await help.text(), privacyPage = await get("/privacy");
+  assert.equal(help.headers.get("content-type"), "text/html; charset=utf-8");
+  for (const h of ["content-security-policy", "x-content-type-options", "referrer-policy", "cache-control"]) assert.equal(help.headers.get(h), privacyPage.headers.get(h), "/help has the pages' " + h);
+  for (const id of ["how", "setup", "account", "phone", "examples", "trouble", "no-card", "walk-through", "by-hand", "one-connector", "plans", "remove", "contact"]) assert.ok(body.includes(`id="${id}"`), "/help#" + id);
+  // The Directory's documentation must say how it works, how to set it up, what to do when it goes wrong, and give three
+  // working examples; and the wording check's line goes beside any Add button, its footer on every page
+  assert.ok(body.includes('<a class="btn primary" href="/add">Add to Claude</a>\n<p class="small">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>'), "/help: the line beside the button");
+  for (const example of [FIRST_PROMPT.replace("'", "&#39;"), "I&#39;m moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what&#39;s mine to decide.", "Help me choose a laptop for photo editing, budget around 1,500. Give me your recommendations, then survey me on the choices that are mine."]) assert.ok(body.includes(`<span class="msg">${example}</span><button type="button" data-copy="${example}">Copy</button>`), "/help example: " + example.slice(0, 30));
+  assert.ok(body.includes('<a class="btn" href="/start">Open Claude with this message</a>'), "/help can open Claude with the first example");
+  assert.ok(body.includes('To remove it, open <a href="https://claude.ai/customize/connectors/yours">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.'), "/help says how to remove it, in steps a person can follow");
+  assert.ok(body.includes('<li><b>Add it in Claude.</b><span>In a browser, open <a href="https://claude.ai/customize/connectors">Claude&rsquo;s connectors page</a>. In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.</span></li>'), "/help: adding by hand, as Claude's help pages put it");
+  assert.ok(body.includes("On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.") && body.includes("<li><b>Not in the phone app yet?</b> Sign out of the app and in again.</li>") && body.includes("On a phone, use its browser for this step, not the Claude app."), "/help: plans, the phone app, and the phone line for any reader");
+  for (const text of [body, file("../docs/help.md")]) assert.doesNotMatch(text, /Settings, then Connectors|only an owner can add one/, "the old way to the connectors, or the old plan line");
+  assert.ok(body.includes("If Claude asks to use it, tap Allow once, or Always allow to stop it asking.") && !/choose Always allow|can.t add a custom connector/.test(body), "/help: the wording check's permission line, and no claim about the Claude app");
+  assert.ok(body.includes('<p><a href="/help">Help</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a></p>\n<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'), "/help: the footer");
+  assert.doesNotMatch(body, /keeps nothing|no logs|no tracking|<img/i, "/help shortens nothing the wording check settled, and shows no picture");
+  // Linked in plain view from the main page, by its button, and in its footer
+  const front = await (await get("/")).text();
+  assert.ok(front.includes('<p class="small"><a href="/help">Trouble adding it?</a></p>'), "the main page links /help in plain view, by its button");
+  assert.ok((await (await get("/llms.txt")).text()).includes("- Help: https://x.test/help"), "llms.txt names /help");
+  assert.ok(!body.includes("{{"), "/help is filled in");
+  assert.ok(body.includes("<code>https://x.test/mcp</code>"), "/help gives the address to add by hand");
+  assert.ok(body.includes("https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp"), "/help's walk-through prompt carries the add link");
+  assert.ok(body.includes('<a class="btn primary" href="/add">Add to Claude</a>'), "/help starts with the button");
+  assert.ok((await (await get("/sitemap.xml")).text()).includes("<loc>https://x.test/help</loc>"), "the sitemap lists /help");
+}
+// The site's own pictures: the docs/img files, byte for byte, as fixed files that can run nothing; the Worker bundles the
+// same list (server/index.js) as the local runner and these tests (server/files.mjs)
+{
+  const index = file("index.js");
+  for (const [p, [source, type]] of Object.entries(FILES)) {
+    assert.ok(index.includes(`"${p}": { body: `) && index.includes(`"${source}"`), "server/index.js bundles " + p);
+    if (type.startsWith("text/")) continue;
+    const r = await get(p);
+    assert.equal(r.headers.get("content-type"), type, p);
+    assert.equal(r.headers.get("cache-control"), "public, max-age=86400", p);
+    assert.equal(r.headers.get("content-security-policy"), "default-src 'none'", p);
+    assert.equal(r.headers.get("x-content-type-options"), "nosniff", p);
+    assert.ok(Buffer.from(await r.arrayBuffer()).equals(readFileSync(new URL(source, import.meta.url))), p + " is the file in the repository");
+  }
+  assert.equal((index.match(/^  "\/[^"]+": \{ body: /gm) || []).length, Object.keys(FILES).length, "server/index.js has no file server/files.mjs lacks");
+}
+// No sentence of the landing page as it was at 288aa08 (listed in server/old-landing-sentences.json) is lost: each is on
+// the landing page, /help or /privacy, unless it is named here with what replaced it.
+{
+  const now = (await Promise.all(["/", "/help", "/privacy"].map(async p => pageText(await (await get(p)).text()).join("\n")))).join("\n");
+  const replacedOnLanding = {
+    // The wording check: an instruction for phones, a permission line that offers Allow once, and removal in plain steps
+    "Do this step in your phone’s browser at claude.ai, not in the Claude app.": "On a phone, use its browser for this step, not the Claude app.",
+    "Claude will ask to use it: choose Always allow.": "If Claude asks to use it, tap Allow once, or Always allow to stop it asking.",
+    "To remove it: Settings, Connectors, then remove.": "Open its three-dot menu, choose Remove, and confirm.",
+    // As Claude's help pages now put adding by hand and plans
+    "Add it in Claude’s settings.": "Add it in Claude.",
+    "On claude.ai in a browser, or in the Claude desktop app, open Settings, then Connectors.": "In the Claude desktop app, choose Customize, then Connectors.",
+    "Give it any name, paste the address and confirm.": "Paste the address, give it any name, and confirm.",
+    "On a Team or Enterprise plan, only an owner can add one.": "On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it."
+  };
+  const before = JSON.parse(file("old-landing-sentences.json")).sentences;
+  for (const k of Object.keys(replacedOnLanding)) assert.ok(before.includes(k), "not a sentence of the old landing page: " + k);
+  for (const t of before) {
+    if (t in replacedOnLanding) { if (replacedOnLanding[t]) assert.ok(now.includes(replacedOnLanding[t]), "what replaced it is gone: " + replacedOnLanding[t]); continue; }
+    assert.ok(now.includes(t), "a sentence of the old landing page is on none of /, /help and /privacy: " + t);
+  }
+}
 console.log("ok: the connector answers as it should");

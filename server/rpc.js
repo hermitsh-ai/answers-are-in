@@ -32,6 +32,7 @@ const plain = (body, status, extra = {}) => new Response(body, { status, headers
 // The pages load nothing from anywhere else, and only this site may frame them (the preview frames the card).
 const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
 const page = (body, type) => new Response(body, { headers: { "content-type": type, "x-content-type-options": "nosniff", "cache-control": "public, max-age=300", "referrer-policy": "no-referrer", "content-security-policy": CSP } });
+const fixed = (body, type) => new Response(body, { headers: { "content-type": type, "x-content-type-options": "nosniff", "cache-control": "public, max-age=86400", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'none'" } });
 
 /** One JSON-RPC message in, its answer out (or null for a notification). */
 export function answer(msg, s) {
@@ -193,8 +194,9 @@ export async function serve(request, s, env) {
       if (path === "/feedback" && s.assets.feedback) seen(env, request, "feedback");
       if (path === "/feedback" && s.assets.feedback) return new Response(s.assets.feedback.replaceAll("{{SITEKEY}}", env?.FEEDBACK_SITEKEY || ""), { headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store", "referrer-policy": "no-referrer", "content-security-policy": FEEDBACK_CSP } });
       const a = s.assets;
+      const fill = t => t.replaceAll("{{ORIGIN}}", url.origin).replaceAll("{{ADD_LINK}}", html(addLink(s.info.title, url.origin))).replaceAll("{{FIRST_PROMPT}}", html(s.firstPrompt || ""));
       if (path === "/" && a.landing) seen(env, request, "view");
-      if (path === "/" && a.landing) return page(a.landing.replaceAll("{{ORIGIN}}", url.origin).replaceAll("{{ADD_LINK}}", html(addLink(s.info.title, url.origin))).replaceAll("{{FIRST_PROMPT}}", html(s.firstPrompt || "")), "text/html; charset=utf-8");
+      if (path === "/" && a.landing) return page(fill(a.landing), "text/html; charset=utf-8");
       // The two buttons go through here so each press is counted, then on to Claude.
       if (path === "/add") { seen(env, request, "add"); return away(addLink(s.info.title, url.origin)); }
       if (path === "/start" && s.firstPrompt) { seen(env, request, "start"); return away(startLink(s.firstPrompt)); }
@@ -204,11 +206,15 @@ export async function serve(request, s, env) {
       if (path === "/preview-data.js" && a.previewData) return page(a.previewData, "text/javascript; charset=utf-8");
       if (path === "/logo.svg" && a.logo) return page(a.logo, "image/svg+xml");
       // The picture link previews show (og:image), 1280 x 640: one fixed file, kept a day, with a closed content policy.
-      if (path === "/og.png" && a.og) return new Response(a.og, { headers: { "content-type": "image/png", "x-content-type-options": "nosniff", "cache-control": "public, max-age=86400", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'none'" } });
+      if (path === "/og.png" && a.og) return fixed(a.og, "image/png");
+      // An app's own further pages and pictures (assets.files: path -> { body, type }). A page is filled in like the main
+      // page and gets the pages' headers; anything else is a fixed file, kept a day, that can run nothing. Not counted.
+      const file = a.files && Object.hasOwn(a.files, path) ? a.files[path] : null;
+      if (file) return file.type.startsWith("text/html") ? page(fill(file.body), file.type) : fixed(file.body, file.type);
       // For crawlers and for assistants reading about the tool before they use it.
       if (path === "/llms.txt" && a.llms) return page(a.llms.replaceAll("{{ORIGIN}}", url.origin), "text/plain; charset=utf-8");
       if (path === "/robots.txt") return page(`User-agent: *\nAllow: /\nDisallow: /mcp\nDisallow: /add\nDisallow: /start\n\nSitemap: ${url.origin}/sitemap.xml\n`, "text/plain; charset=utf-8");
-      if (path === "/sitemap.xml") return page(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url.origin}/</loc></url>\n  <url><loc>${url.origin}/preview</loc></url>\n  <url><loc>${url.origin}/privacy</loc></url>\n</urlset>\n`, "application/xml; charset=utf-8");
+      if (path === "/sitemap.xml") return page(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url.origin}/</loc></url>\n  <url><loc>${url.origin}/preview</loc></url>\n  <url><loc>${url.origin}/privacy</loc></url>\n${Object.entries(a.files || {}).filter(([, f]) => f.type.startsWith("text/html")).map(([p]) => `  <url><loc>${url.origin}${p}</loc></url>\n`).join("")}</urlset>\n`, "application/xml; charset=utf-8");
       return plain("Not found", 404);
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...HEADERS, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "*", "access-control-max-age": "86400" } });

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answers Are In: help</title>
+<meta name="description" content="How Answers Are In works, how to add it to Claude, three examples to start with, what to do when something goes wrong, and how to remove it.">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="canonical" href="{{ORIGIN}}/help">
+<style>
+:root { color-scheme: light dark; --paper: #f5f2eb; --text: #141414; --secondary: #4d4d4d; --muted: #666; --rule: rgba(0,0,0,.15); --red: #8c2e26;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", ui-serif, Georgia, serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #171719; --text: #ebe8e0; --secondary: #d1cfc7; --muted: #94918c; --rule: rgba(255,255,255,.14); --red: #c9665e; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--text); font: 18px/1.55 var(--serif); -webkit-font-smoothing: antialiased; }
+main { max-width: 40rem; margin: 0 auto; padding: 1rem 1.375rem 3rem; }
+header { display: flex; align-items: center; gap: .625rem; padding: .25rem 0 2.5rem; }
+header svg { width: 1.75rem; height: 1.75rem; border-radius: 6px; border: 1px solid var(--rule); }
+header span { font-size: 1.125rem; }
+h1 { font-weight: 400; font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 1rem; }
+.lead { font-size: 1.1875rem; margin: 0 0 1.75rem; }
+.label { font: 500 .75rem/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 3rem 0 .5rem; }
+.label.red { color: var(--red); }
+.btn { display: block; text-align: center; font: 500 .8125rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; padding: 1.0625rem 1rem; border: 1px solid var(--text); color: var(--text); margin-top: .75rem; }
+.btn.primary { background: var(--text); color: var(--paper); }
+ol { list-style: none; margin: 0; padding: 0; counter-reset: n; }
+ol li { counter-increment: n; position: relative; padding: 1rem 0 1rem 3rem; border-bottom: 1px solid var(--rule); }
+ol li::before { content: counter(n); position: absolute; left: 0; top: 1rem; width: 2rem; height: 2rem; border: 1px solid var(--red); border-radius: 50%; color: var(--red); font: 500 .8125rem/2rem var(--mono); text-align: center; }
+ol b { display: block; font-weight: 400; font-size: 1.1875rem; }
+ol span { color: var(--secondary); }
+code { font: .8125rem/1.4 var(--mono); overflow-wrap: anywhere; }
+.addr { display: flex; align-items: center; gap: .5rem; margin: .5rem 0 0; padding: .375rem .375rem .375rem .75rem; border: 1px solid var(--rule); color: var(--text); }
+.addr code, .addr .msg { flex: 1; user-select: all; -webkit-user-select: all; }
+.addr .msg { font-size: 1rem; line-height: 1.45; min-width: 0; overflow-wrap: anywhere; }
+.only-phone { display: none; }
+html.phone .only-phone { display: block; }
+html.phone .not-phone { display: none; }
+.addr button { font: 500 .75rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); background: var(--text); border: 0; min-height: 2.75rem; padding: 0 .875rem; cursor: pointer; }
+.small { font-size: .9375rem; color: var(--secondary); margin: 1rem 0 0; }
+p { margin: 0 0 1rem; }
+ul { margin: 0; padding-left: 1.2rem; } ul li { margin-bottom: .375rem; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--muted); }
+footer p { margin: 0 0 .375rem; }
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#f3efe6"/><g transform="translate(-6.0 0)"><rect x="98" y="118" width="64" height="64" rx="3" fill="#8a2b22" stroke="#8a2b22" stroke-width="22" stroke-linejoin="round"/><circle cx="130" cy="256" r="32" fill="#151515" stroke="#151515" stroke-width="22"/><circle cx="130" cy="362" r="32" fill="none" stroke="#151515" stroke-width="22"/><path d="M230 150H426" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 256H382" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 362H338" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/></g></svg><a href="/"><span>Answers Are In</span></a></header>
+<h1>Help</h1>
+<a class="btn primary" href="/add">Add to Claude</a>
+<p class="small">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>
+
+<p class="label" id="how">How it works</p>
+<p>When a plan leaves you a dozen choices, Claude puts them all on one card in your chat, with its own picks marked. Accept the picks you agree with in one tap, change the few you don&rsquo;t, check the list, and send.</p>
+<p>Claude can already ask a question or two with buttons. This is for the longer list, and for after: once you send, the card gives you a dated record of what you decided, to keep.</p>
+
+<p class="label" id="setup">Set it up</p>
+<ol>
+<li id="account"><b>Tap Add to Claude.</b><span>The button opens Claude in this browser: check it is signed in to the Claude account you want.</span></li>
+<li><b>In Claude, tap Add, then Connect if it is shown.</b><span id="phone">On a phone, use its browser for this step, not the Claude app. After that it works in the app.</span></li>
+<li><b>Start a chat with one of the examples below.</b><span>If Claude asks to use it, tap Allow once, or Always allow to stop it asking.</span></li>
+</ol>
+
+<p class="label" id="examples">Three examples</p>
+<p>Start with something real, so the first card has Claude&rsquo;s picks on it:</p>
+<p class="addr"><span class="msg">{{FIRST_PROMPT}}</span><button type="button" data-copy="{{FIRST_PROMPT}}">Copy</button></p>
+<a class="btn" href="/start">Open Claude with this message</a>
+<p class="addr"><span class="msg">I&#39;m moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what&#39;s mine to decide.</span><button type="button" data-copy="I&#39;m moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what&#39;s mine to decide.">Copy</button></p>
+<p class="addr"><span class="msg">Help me choose a laptop for photo editing, budget around 1,500. Give me your recommendations, then survey me on the choices that are mine.</span><button type="button" data-copy="Help me choose a laptop for photo editing, budget around 1,500. Give me your recommendations, then survey me on the choices that are mine.">Copy</button></p>
+
+<p class="label" id="trouble">If something goes wrong</p>
+<ul>
+<li id="no-card"><b>No card?</b> In that chat, open + then Connectors, and check Answers Are In is on.</li>
+<li><b>The card says the chat app didn&rsquo;t confirm it took your answers.</b> Copy the text the card shows and paste it into the chat.</li>
+<li><b>The card says some questions were set up with a mistake.</b> Tell Claude what the box lists; it sends the card again.</li>
+<li><b>Not in the phone app yet?</b> Sign out of the app and in again.</li>
+</ul>
+
+<p class="label" id="walk-through">Rather be walked through it?</p>
+<p>Copy this into a chat with Claude. Claude can&rsquo;t add a connector itself, but it can tell you what to tap, one step at a time.</p>
+<p class="addr"><span class="msg">Help me add the Answers Are In connector to Claude, one step at a time. This link opens Claude&rsquo;s add dialog with it filled in: {{ADD_LINK}} Tell me exactly what to tap, and wait for me to say &ldquo;done&rdquo; after each step. When it is connected, ask what I&rsquo;m planning and survey me on it.</span><button type="button" data-copy="Help me add the Answers Are In connector to Claude, one step at a time. This link opens Claude&rsquo;s add dialog with it filled in: {{ADD_LINK}} Tell me exactly what to tap, and wait for me to say &ldquo;done&rdquo; after each step. When it is connected, ask what I&rsquo;m planning and survey me on it.">Copy</button></p>
+
+<p class="label" id="by-hand">Or add it by hand</p>
+<ol>
+<li><b>Copy this address.</b><span>It is the connector: a small add-on that gives Claude one new thing it can do.</span><span class="addr"><code>{{ORIGIN}}/mcp</code><button type="button" data-copy="{{ORIGIN}}/mcp">Copy</button></span></li>
+<li><b>Add it in Claude.</b><span>In a browser, open <a href="https://claude.ai/customize/connectors">Claude&rsquo;s connectors page</a>. In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.</span></li>
+</ol>
+
+<p class="label" id="one-connector">With Bridge, or on the free plan</p>
+<p>Using Bridge too, or on the free plan? <a href="https://connect.hermitsh.ai/add">Add both as one connector</a> instead of this one: it carries Answers Are In and Bridge together.</p>
+
+<p class="label" id="plans">Plans</p>
+<p>On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.</p>
+
+<p class="label" id="remove">Removing it</p>
+<p>To remove it, open <a href="https://claude.ai/customize/connectors/yours">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.</p>
+
+<p class="label" id="contact">Still stuck?</p>
+<p>Questions and problems: <a href="/feedback">send feedback here</a>, or write to support@hermitsh.ai.</p>
+
+<footer>
+<p><a href="/help">Help</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a></p>
+<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
+</footer>
+</main>
+<script>
+// Phones and tablets get the phone instructions.
+if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent))) document.documentElement.classList.add("phone");
+// Each Copy button: one press copies its text, and says so.
+for (const b of document.querySelectorAll("[data-copy]")) b.addEventListener("click", async () => {
+  const t = b.getAttribute("data-copy");
+  try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected: now copy"; }
+  setTimeout(() => { b.textContent = "Copy"; }, 2500);
+});
+</script>
+</body>
+</html>
