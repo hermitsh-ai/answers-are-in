@@ -17,6 +17,7 @@ import dirMain from "../docs/img/main-light.png";
 import dirQuestion from "../directory/screenshots/1-question.png";
 import dirNote from "../directory/screenshots/2-dark-note.png";
 import dirRecord from "../directory/screenshots/4-record.png";
+import dirRecordDecided from "../directory/next-edit/4-record-decided.png";
 import mainLight from "../site/img/main-light.png";
 import mainDark from "../site/img/main-dark.png";
 import heroLight from "../site/img/hero-light.png";
@@ -38,6 +39,7 @@ const files = {
   "/img/directory/1-question.png": { body: dirQuestion, type: "image/png" },
   "/img/directory/2-dark-note.png": { body: dirNote, type: "image/png" },
   "/img/directory/4-record.png": { body: dirRecord, type: "image/png" },
+  "/img/directory/4-record-decided.png": { body: dirRecordDecided, type: "image/png" },
   "/img/main-light.png": { body: mainLight, type: "image/png" },
   "/img/main-dark.png": { body: mainDark, type: "image/png" },
   "/img/hero-light.png": { body: heroLight, type: "image/png" },

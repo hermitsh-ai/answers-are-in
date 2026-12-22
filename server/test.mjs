@@ -857,7 +857,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
     assert.ok(html.includes('<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="icon" type="image/svg+xml" href="/logo.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">'), p + " names the app's own icons beside its SVG one");
   }
 }
-// The Directory listing's carousel takes picture addresses on a domain hermitsh controls, not uploads: the four pictures the
+// The Directory listing's carousel takes picture addresses on a domain hermitsh controls, not uploads: the pictures the
 // wording check passed, served as fixed files from the repository's own copies, read only and never counted. 3-check.png
 // (an earlier closing line) and 5-fullscreen.png (cut off partway) are not among them.
 {
@@ -865,7 +865,9 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
     ["/img/directory/main.png", "../docs/img/main-light.png", [1646, 1975]],
     ["/img/directory/1-question.png", "../directory/screenshots/1-question.png", [1335, 1030]],
     ["/img/directory/2-dark-note.png", "../directory/screenshots/2-dark-note.png", [1335, 986]],
-    ["/img/directory/4-record.png", "../directory/screenshots/4-record.png", [1335, 1732]]
+    ["/img/directory/4-record.png", "../directory/screenshots/4-record.png", [1335, 1732]],
+    // The last screen as it is since card 0.4.3, retaken from the live card: a new address, and the old one stays
+    ["/img/directory/4-record-decided.png", "../directory/next-edit/4-record-decided.png", [1335, 1560]]
   ];
   const seenSteps = [], countEnv = { EVENTS: { writeDataPoint: p => seenSteps.push(p) } };
   for (const [path, source, size] of PICTURES) {
