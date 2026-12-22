@@ -250,7 +250,7 @@ for (const bit of ["Always allow", "On a phone, use its browser for this step, n
 assert.ok(!front.includes("{{"), "every placeholder is filled");
 assert.equal((front.match(/class="btn primary"/g) || []).length, 1, "one main button");
 // The combined connector is offered as a quiet line, never a second button
-assert.ok(frontOrHelp.includes("<a href=\"https://connect.hermitsh.ai/add\">Add both as one connector</a>"));
+assert.ok(frontOrHelp.includes("<a href=\"https://connect.hermitsh.ai/add\" target=\"_blank\" rel=\"noopener\">Add both as one connector</a>"));
 assert.ok(!front.includes("connect.hermitsh.ai/mcp"), "the old by-hand address for the combined connector is gone from the page");
 assert.ok(privacyPage.includes("counts its own two steps, pressing its add link and Claude connecting, by step name only."));
 const robots = await (await go("/robots.txt")).text();
@@ -430,8 +430,8 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   assert.ok(body.includes('<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="small">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>'), "/help: the line beside the button");
   for (const example of [FIRST_PROMPT.replace("'", "&#39;"), "I&#39;m moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what&#39;s mine to decide.", "Help me choose a laptop for photo editing, budget around 1,500. Give me your recommendations, then survey me on the choices that are mine."]) assert.ok(body.includes(`<span class="msg">${example}</span><button type="button" data-copy="${example}">Copy</button>`), "/help example: " + example.slice(0, 30));
   assert.ok(body.includes('<a class="btn" href="/start" target="_blank" rel="noopener">Open Claude with this message</a>'), "/help can open Claude with the first example");
-  assert.ok(body.includes('To remove it, open <a href="https://claude.ai/customize/connectors/yours">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.'), "/help says how to remove it, in steps a person can follow");
-  assert.ok(body.includes('<li><b>Add it in Claude.</b><span>In a browser, open <a href="https://claude.ai/customize/connectors">Claude&rsquo;s connectors page</a>. In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.</span></li>'), "/help: adding by hand, as Claude's help pages put it");
+  assert.ok(body.includes('To remove it, open <a href="https://claude.ai/customize/connectors/yours" target="_blank" rel="noopener">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.'), "/help says how to remove it, in steps a person can follow");
+  assert.ok(body.includes('<li><b>Add it in Claude.</b><span>In a browser, open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Claude&rsquo;s connectors page</a>. In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.</span></li>'), "/help: adding by hand, as Claude's help pages put it");
   assert.ok(body.includes("On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.") && body.includes("<li><b>Not in the phone app yet?</b> Sign out of the app and in again.</li>") && body.includes("On a phone, use its browser for this step, not the Claude app."), "/help: plans, the phone app, and the phone line for any reader");
   for (const text of [body, file("../README.md"), ...readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md")).map(f => file("../docs/" + f))]) assert.doesNotMatch(text, /Settings, then Connectors|only an owner can add one/, "the old way to the connectors, or the old plan line");
   assert.ok(body.includes("If Claude asks to use it, tap Allow once, or Always allow to stop it asking.") && !/choose Always allow|can.t add a custom connector/.test(body), "/help: the wording check's permission line, and no claim about the Claude app");
@@ -496,9 +496,12 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
 for (const text of [await (await get("/privacy")).text(), file("../docs/what-it-keeps.md")]) assert.ok(text.includes("pressing Add to Claude; opening Claude with the first message; Claude connecting; and a card being shown.") && !text.includes("pressing Open Claude with this message"), "the counted steps name no one button");
 // The privacy page names who reads feedback (Claude, made by Anthropic), so it never says feedback is not shared
 assert.ok((await (await get("/privacy")).text()).includes("It is not sold, or given to anyone this page doesn&rsquo;t name.") && !/not sold or shared/.test(await (await get("/privacy")).text()), "the privacy page on who gets feedback");
-// The ways into Claude open a new tab, so the page with the first message is still there when the person comes back
+// The ways into Claude open a new tab, so the page with the first message is still there when the person comes back:
+// /add, /start, and the links that go straight to Claude or its add dialog. noopener only: noreferrer would drop where
+// a press came from, and it would count as direct
 for (const p of ["/", "/help"]) {
-  const page = await (await get(p)).text(), all = page.match(/href="\/(add|start)"[^>]*>/g) || [];
+  const page = await (await get(p)).text(), all = page.match(/href="(\/(add|start)|https:\/\/claude\.ai\/[^"]*|https:\/\/connect\.hermitsh\.ai\/add)"[^>]*>/g) || [];
+  assert.doesNotMatch(page, /noreferrer/, p + ": no link drops where a press came from");
   assert.ok(all.length >= 2 && all.every(a => a.endsWith(' target=\"_blank\" rel=\"noopener\">')), p + ": every link to /add and /start opens a new tab");
 }
 {
