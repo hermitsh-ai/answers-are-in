@@ -198,7 +198,7 @@ globalThis.fetch = realFetch;
     const answers = await Promise.all(Array.from({ length: 40 }, () => post(a.binding)));
     assert.equal(answers.filter(r => r.status === 200).length, 5, "five places left and forty at once: five saved");
     assert.equal(answers.filter(r => r.status === 429).length, 35, "and thirty-five told no");
-    assert.deepEqual(await answers.find(r => r.status === 429).json(), { ok: false, error: "That's all for today. Write to support@hermitsh.ai." });
+    assert.deepEqual(await answers.find(r => r.status === 429).json(), { ok: false, error: "Your message wasn't sent: this form has taken all it can today. Write to support@hermitsh.ai, or try again tomorrow." });
     assert.equal(today(a.db), FEEDBACK_DAY_MAX, "the table holds exactly the day's limit");
     const b = d1();
     assert.equal((await post(b.binding, "bad")).status, 403, "a bad token fails the person check");

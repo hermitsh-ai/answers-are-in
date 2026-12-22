@@ -104,7 +104,7 @@ async function feedback(request, s, env) {
   const now = Date.now();
   try { saved = await env.FEEDBACK.prepare("INSERT INTO feedback (app, kind, text, contact, at) SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM feedback WHERE at >= ?) < ?").bind(s.info.name, kind, words, contact, now, now - (now % 86400000), FEEDBACK_DAY_MAX).run(); }
   catch { return json({ ok: false, error: "That couldn't be saved just now. Try again in a minute." }, 500); }
-  if (saved?.meta?.changes === 0) return json({ ok: false, error: "That's all for today. Write to support@hermitsh.ai." }, 429);
+  if (saved?.meta?.changes === 0) return json({ ok: false, error: "Your message wasn't sent: this form has taken all it can today. Write to support@hermitsh.ai, or try again tomorrow." }, 429);
   return json({ ok: true });
 }
 
