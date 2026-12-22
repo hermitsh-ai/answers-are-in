@@ -735,6 +735,22 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(file("../docs/survey-page.md").includes("`/plugin marketplace add hermitsh-ai/answers-are-in`, then `" + line + "`"), "docs/survey-page.md gives the install line that works: " + line);
   for (const f of ["../README.md", "../docs/survey-page.md", "../docs/help.md", "../docs/developers.md", "../site/help.html", "../site/llms.txt", "../site/landing.html", "../skills/survey/SKILL.md"]) assert.doesNotMatch(file(f), /@hermitsh(?![-\w.])/, f.slice(3) + " installs from a marketplace called plain hermitsh");
 }
+// The plugin's version must rise whenever the skill changes, or installed copies keep the old files. The lock pins the version and
+// a hash of what the plugin gives: plugin.json without its version, and everything in skills/, line endings made LF.
+{
+  const { createHash } = await import("node:crypto");
+  const LOCK = { version: "0.3.0", sha256: "a01503c1b38c621a8d2b7d29dc45a2e6f3f980076c2b52938aa79bab81e57ed2" }, root = new URL("../", import.meta.url), h = createHash("sha256");
+  const under = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(dir + e.name + "/") : [dir + e.name]);
+  for (const f of [".claude-plugin/plugin.json", ...under("skills/").sort()]) {
+    let t = readFileSync(new URL(f, root), "utf8").replace(/\r\n/g, "\n");
+    if (f.endsWith("plugin.json")) t = t.replace(/"version":\s*"[^"]*"/, '"version": ""');
+    h.update(f + "\0" + t + "\0");
+  }
+  const { version } = JSON.parse(file("../.claude-plugin/plugin.json")), now = h.digest("hex");
+  assert.ok(version === LOCK.version && now === LOCK.sha256, version === LOCK.version
+    ? `the plugin changed since ${version}: raise the version in .claude-plugin/plugin.json, then set LOCK to that version and sha256 "${now}"`
+    : `plugin.json says ${version}: set LOCK to that version and sha256 "${now}"`);
+}
 // Claude Code has no cards: /help says how to add it there, in hermitsh's wording check's words, with the command under them
 {
   const SAY = "In Claude Code, run this in a terminal. Where no card shows, Claude is told to put the same thing in the chat.";
