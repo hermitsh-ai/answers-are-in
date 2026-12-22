@@ -10,11 +10,11 @@ Claude can already ask a question or two with buttons. The card is for the longe
 
 Try it without adding anything: [answers.hermitsh.ai/preview](https://answers.hermitsh.ai/preview) is the real card in a stand-in chat.
 
-**[Add to Claude](https://answers.hermitsh.ai/add)** opens Answers Are In in Claude's connectors directory. Tap Add there, then Connect if it is shown. It opens Claude in the browser you are using, so check it is signed in to the Claude account you want. There is no sign-in here and nothing to pay.
+**[Add to Claude](https://answers.hermitsh.ai/add)** opens Answers Are In in Claude's connectors directory. Sign in there if it asks, press the button at the top to add it, then Connect if it is shown. It opens Claude in the browser you are using, so check it is signed in to the Claude account you want. There is no sign-in here and nothing to pay.
 
 Do it in a browser at claude.ai, on a phone too, or in the Claude desktop app. On a phone, use its browser for this step, not the Claude app. After that it works in the phone app as well.
 
-If that doesn't work for you, [add it as a custom connector](https://answers.hermitsh.ai/add/custom) instead: it opens Claude's add dialog with the name and address filled in. By hand, the address is `https://answers.hermitsh.ai/mcp`. **Add it in Claude.** In a browser, open [Claude's connectors page](https://claude.ai/customize/connectors). In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.
+If that doesn't work for you, [add it as a custom connector](https://answers.hermitsh.ai/add/custom) instead: it opens Claude's add dialog with the name and address filled in. A free Claude plan has room for one connector you add yourself. By hand, the address is `https://answers.hermitsh.ai/mcp`. **Add it in Claude.** In a browser, open [Claude's connectors page](https://claude.ai/customize/connectors). In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.
 
 In Claude Code, run this in a terminal. Where no card shows, Claude is told to put the same thing in the chat.
 

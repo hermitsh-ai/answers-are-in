@@ -492,7 +492,7 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "From GitHub, in Claude Code: /plugin marketplace add hermitsh-ai/answers-are-in, then /plugin install answers-are-in@hermitsh.": "From GitHub, in Claude Code: /plugin marketplace add hermitsh-ai/answers-are-in, then /plugin install answers-are-in@hermitsh-answers.",
     // In Claude's connectors directory: Add to Claude opens the listing, and with a listing the combined connector adds nothing
     "Add to Claude opens Claude's add dialog with the name and address filled in.": "Add to Claude opens Answers Are In in Claude's connectors directory.",
-    "Tap Add, then Connect if it is shown.": "Tap Add there, then Connect if it is shown.",
+    "Tap Add, then Connect if it is shown.": "Sign in there if it asks, press the button at the top to add it, then Connect if it is shown.",
     "Using Bridge too, or on the free plan?": null,
     "Add both as one connector instead of this one: it carries Answers Are In and Bridge together.": null,
     "Bridge, a live status board Claude keeps for any project.": null,             // the standard: no adverts for the other apps
@@ -741,13 +741,17 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 // about how many connectors a free plan allows from it.
 {
   const front = await (await get("/")).text(), help = await (await get("/help")).text();
-  assert.ok(front.includes('<p class="note">If that doesn&rsquo;t work for you, <a href="/add/custom" target="_blank" rel="noopener">add it as a custom connector</a> instead.</p>'), "the main page offers the custom connector second");
-  assert.ok(help.includes('<a href="/add/custom" target="_blank" rel="noopener">Add it as a custom connector</a>'), "/help offers it too, above the steps by hand");
-  assert.ok((await (await get("/?via=itch")).text()).includes('href="/add/custom?via=itch"'), "the second way carries a label too");
+  assert.ok(front.includes("<p>Tap <a href=\"/add\" target=\"_blank\" rel=\"noopener\">Add to Claude</a>. In Claude&rsquo;s connectors directory, sign in if it asks, press the button at the top, then Connect if it&rsquo;s shown.</p><p class=\"note\">No luck? <a href=\"/help#by-hand\">Add it by hand.</a></p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
+  assert.ok(help.includes("<a href=\"/add/custom\" target=\"_blank\" rel=\"noopener\">Add it as a custom connector</a>: this opens Claude&rsquo;s add dialog with it filled in. A free Claude plan has room for one connector you add yourself. Or step by step:"), "/help offers it too, beside the steps by hand, with the free plan's limit");
+  assert.ok(help.includes("It opens Answers Are In&rsquo;s page in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Check it is signed in to the Claude account you want: signed out, the button at the top reads &ldquo;Sign in to add&rdquo;.") && help.includes("<b>There, press the button at the top to add it, then Connect if it is shown.</b>"), "/help says what the listing page shows, and names no button it hasn't seen");
+  assert.ok(file("../docs/help.md").includes("**[Add to Claude](https://answers.hermitsh.ai/add)** opens Answers Are In in Claude's connectors directory. Sign in there if it asks, press the button at the top to add it, then Connect if it is shown.") && file("../docs/help.md").includes("If that doesn't work for you, [add it as a custom connector](https://answers.hermitsh.ai/add/custom) instead: it opens Claude's add dialog with the name and address filled in. A free Claude plan has room for one connector you add yourself."), "docs/help.md says the same");
+  assert.ok((await (await get("/llms.txt")).text()).includes("https://x.test/add opens Answers Are In's page in Claude's connectors directory, https://claude.ai/directory/answers-are-in, where the person signs in if asked, presses the button at the top to add it, then Connect if shown."), "llms.txt says the same");
+  for (const t of [front, help]) assert.doesNotMatch(t, /class="(under|small)">[^<]*room for one/, "the free plan's limit isn't beside the main button: it belongs to the custom connector");
+  assert.ok((await (await get("/?via=itch")).text()).includes('href="/help?via=itch#by-hand"') && (await (await get("/help?via=itch")).text()).includes('href="/add/custom?via=itch"'), "the way by hand carries a label too");
   const texts = { "/": front, "/help": help, "/llms.txt": await (await get("/llms.txt")).text(), "/privacy": await (await get("/privacy")).text(), "README.md": file("../README.md"), "docs/help.md": file("../docs/help.md") };
   for (const [where, text] of Object.entries(texts)) {
     assert.doesNotMatch(text, /(approved|verified|recommended|featured|endorsed)[^.]{0,60}directory|directory[^.]{0,60}(approved|verified|recommended|featured|endorsed)/i, where + " claims more than being in the directory");
-    assert.doesNotMatch(text, /room for one connector you add yourself|one connector[^.]{0,40}directory|directory[^.]{0,40}one connector/i, where + " says how many connectors a free plan allows");
+    assert.doesNotMatch(text, /one connector[^.]{0,40}directory|directory[^.]{0,40}one connector/i, where + " says how many connectors a free plan allows from the directory");
   }
   assert.ok(texts["/llms.txt"].includes("https://claude.ai/directory/answers-are-in"), "llms.txt gives the listing");
   assert.ok(file("../README.md").includes("In Claude's connectors directory."), "the README says where it is");
@@ -949,8 +953,8 @@ for (const p of ["/", "/help"]) {
   const now = (await Promise.all(["/", "/help", "/privacy"].map(async p => pageText(await (await get(p)).text()).join("\n")))).join("\n");
   const replacedOnLanding = {
     // In Claude's connectors directory: Add to Claude opens the listing, and with a listing the combined connector adds nothing
-    "In Claude, tap Add, then Connect if it is shown.": "There, tap Add, then Connect if it is shown.",
-    "The button opens Claude in this browser: check it is signed in to the Claude account you want.": "The button opens Answers Are In in Claude’s connectors directory, in this browser: check it is signed in to the Claude account you want.",
+    "In Claude, tap Add, then Connect if it is shown.": "There, press the button at the top to add it, then Connect if it is shown.",
+    "The button opens Claude in this browser: check it is signed in to the Claude account you want.": "Check it is signed in to the Claude account you want: signed out, the button at the top reads “Sign in to add”.",
     "Using Bridge too, or on the free plan?": null,
     "Add both as one connector instead of this one: it carries Answers Are In and Bridge together.": null,
     // The wording check: an instruction for phones, a permission line that offers Allow once, and removal in plain steps
