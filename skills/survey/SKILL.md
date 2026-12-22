@@ -33,8 +33,7 @@ without loading them, so search your available tools for these names before you 
 | Neither | Don't improvise another way to host the page: a copy anywhere else can't save answers. Tell the user in one sentence that the survey can't run in this session and what is missing (for example "the claude.ai artifacts connector isn't connected here"), then ask the same questions in chat. Keep what the page would have given them: number the questions, list the options with your recommendation marked, and ask a few at a time rather than all at once. |
 
 **Using the card:** write the questions (step 1), then call `ask` with them as its arguments: the same fields as
-`survey.json` in step 2's table, without `img` and `meta`. `ask` here is the Answers Are In connector's tool, not your
-client's own question tool. Say one short line and stop. Skip steps 2 to 4. When a message starting "Answers are in:"
+`survey.json` in step 2's table, without `img` and `meta`. `ask` here is the Answers Are In connector's tool. Say one short line and stop. Skip steps 2 to 4. When a message starting "Answers are in:"
 arrives, reply as step 5, item 3 says. In that message each question is a numbered line with its id in square
 brackets, and under it "Chose:" for what they tapped, "Accepted Claude's pick:" for a recommendation of yours they
 took in one tap without choosing it themselves, "Wants to talk about it", "Wrote:" for free text and "Note:". Nothing is stored: if they say "answers are in" and no

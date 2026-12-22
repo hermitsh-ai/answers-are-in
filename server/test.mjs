@@ -1016,4 +1016,20 @@ for (const p of ["/", "/help"]) {
     assert.ok(now.includes(t), "a sentence of the old landing page is on none of /, /help and /privacy: " + t);
   }
 }
+// Anthropic's Directory refuses text that tells Claude not to use other tools, plugins, connectors or built-in features,
+// even only for this product. "ask" comes first for its own job, three or more decisions, and says why; nothing bars the
+// client's own question tool or anything else. Checked in every text Anthropic reads: the instructions, the tool, a
+// result, the skill, the plugin's manifests, the READMEs, the listing pack and the pages.
+{
+  assert.match(init.result.instructions, /Use its tool "ask" when you need three or more decisions/, "ask comes first for three or more decisions");
+  assert.match(init.result.instructions, /so they can accept your picks in one tap and change only what they disagree with/, "and the instructions say why");
+  assert.ok(init.result.instructions.includes("For one or two quick questions, ask in chat or with your client's own question tool."), "one or two questions: the chat, or the client's own question tool");
+  const read = { instructions: init.result.instructions, tool: toolText, result: good.content[0].text, "skills/survey/SKILL.md": file("../skills/survey/SKILL.md"), ".claude-plugin/plugin.json": file("../.claude-plugin/plugin.json"), ".claude-plugin/marketplace.json": file("../.claude-plugin/marketplace.json"), "README.md": file("../README.md"), "directory/README.md": file("../directory/README.md") };
+  for (const p of ["/", "/llms.txt", "/help", "/preview"]) read[p] = await (await get(p)).text();
+  for (const [where, text] of Object.entries(read)) {
+    assert.doesNotMatch(text, /\(?not\s+(your|the)\s+client(&rsquo;|'|’)?s|instead\s+of\s+(your|the)\s+client|rather\s+than\s+(your|the)\s+client/i, where + " bars the client's own tools");
+    assert.doesNotMatch(text, /\b(don't|do\s+not|never|avoid)\s+(use|using|call|calling)\s+(your|the|any|other|a)\s[^.]{0,40}\b(tool|connector|plugin|search|feature)s?\b/i, where + " tells Claude not to use another tool");
+    assert.doesNotMatch(text, /\b(disable|override|turn\s+off|switch\s+off)\s+(your|the|any|other)\s[^.]{0,40}\b(tool|connector|plugin|search|feature)s?\b/i, where + " tells Claude to switch off another tool");
+  }
+}
 console.log("ok: the connector answers as it should");
