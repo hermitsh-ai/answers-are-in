@@ -6,7 +6,8 @@
 // - a tap on a picture shows it larger in an overlay, never a link or a new tab, and Escape closes it;
 // - choosing a picture's label saves that label as the answer, and a note saves beside it;
 // - "That's all" saves what is waiting, says so, and tells the page around it { answered: true } and nothing else;
-// - shown inside another page, it asks to follow its own height;
+// - shown inside another page, it asks to follow its own height; and there, in a frame from another site as tall as the survey
+//   with the page around it scrolling, a picture still opens where the person is looking, with its Close button;
 // - a survey set up with an SVG, a web address, a picture with no words, or options half with pictures, says so and loads
 //   none of them.
 // With an out folder, it also writes pictures of the phone and computer views there. Exits 1 on any failure.
@@ -62,14 +63,26 @@ writeFileSync(join(dir, "bad", "survey.json"), JSON.stringify({
 // ── Served as claude.ai would: the folder's files, nothing else ──
 const TYPES = { ".html": "text/html; charset=utf-8", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
 const asked = [];
+// A page around the survey, as a Bridge board is: a pop-up that scrolls, and in it the survey in a frame that takes its height
+const AROUND = `<!DOCTYPE html><meta name="viewport" content="width=device-width"><body style="margin:0"><div id="pop" style="position:fixed;inset:3vh 12px;overflow:auto"><iframe id="f" style="display:block;width:100%;height:300px;border:0"></iframe></div><script>
+const f = document.getElementById("f"); f.src = "http://localhost:" + location.port + "/good/?framed"; let n = 0;
+addEventListener("message", e => { if (e.source === f.contentWindow && e.data.fit) f.style.height = e.data.fit + "px"; });
+window.inside = code => new Promise((ok, no) => { const id = ++n; setTimeout(() => no(new Error("the framed page did not answer")), 5000); addEventListener("message", function h(e) { if (e.data.ran === id) { removeEventListener("message", h); ok(e.data.result); } }); f.contentWindow.postMessage({ run: code, id }, "*"); });
+</script>`;
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (path === "/around") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(AROUND); }
+  // A frame from another site is a browser process of its own, so the stand-in goes into the page here
+  if (req.url === "/good/?framed") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(String(template).replace("<script>", () => `<script>${STUB}</script><script>`)); }
   asked.push(path);
   const f = join(dir, path.replace(/\/$/, "/index.html"));
   if (!f.startsWith(dir) || !existsSync(f)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
 });
-await new Promise(r => server.listen(0, "127.0.0.1", r));
+// Both 127.0.0.1 and localhost, so the frame can come from another site; still this machine only
+await new Promise(r => server.listen(0, "localhost", r));
+const also = createServer((req, res) => server.emit("request", req, res));
+if (server.address().address !== "127.0.0.1") await new Promise(r => also.listen(server.address().port, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 // ── A browser of its own, stopped by its own profile folder when this ends ──
@@ -95,6 +108,11 @@ const STUB = `(() => {
     if (kind === "embed") return { input: () => null, fit: x => window.__calls.push(["fit", x]), emit: x => window.__calls.push(["emit", JSON.parse(JSON.stringify(x))]) };
     return null;
   } };
+  // In the frame: its height goes to the page around it, and the check asks things of it by message
+  if (location.search === "?framed") {
+    addEventListener("DOMContentLoaded", () => new ResizeObserver(() => parent.postMessage({ fit: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body));
+    addEventListener("message", async e => { if (e.data?.run) parent.postMessage({ ran: e.data.id, result: await (0, eval)("(async () => {" + e.data.run + "})()") }, "*"); });
+  }
 })();`;
 
 try {
@@ -169,6 +187,23 @@ try {
     ok(foot.text === "Answers Are In, from hermitsh · Terms. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic’s." && foot.terms === "Terms", "the foot says whose it is, with the terms");
   }
 
+  for (const [label, w, h, mobile] of [["phone", 390, 844, true], ["computer", 1280, 900, false]]) {
+    console.log(`— inside another page, from another site, ${label}`);
+    await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
+    await cdp("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/around` });
+    for (let i = 0; i < 80 && !(await js(`document.getElementById("f")?.getBoundingClientRect().height > 1000`).catch(() => false)); i++) await sleep(100);
+    await sleep(300);
+    const inside = code => js(`window.inside(${JSON.stringify(code)})`);
+    ok(await js(`(() => { try { return !document.getElementById("f").contentDocument; } catch { return true; } })()`), "the survey is in a frame from another site");
+    for (const [where, tile, down] of [["at the top", 1, 0], ["scrolled down", 3, 500]]) {
+      await js(`document.getElementById("pop").scrollTop = ${down}`); await sleep(150);
+      const p = await inside(`document.querySelector(".tile:nth-child(${tile}) .zoom").click(); await new Promise(r => setTimeout(r, 400)); const at = i => { const b = document.getElementById(i).getBoundingClientRect(); return [b.top, b.bottom]; }; return { open: document.getElementById("big").open, box: at("big"), pic: at("bigimg"), close: at("bigclose") };`);
+      const v = await js(`(() => { const f = document.getElementById("f").getBoundingClientRect(), b = document.getElementById("pop").getBoundingClientRect(); return { top: b.top - f.top, bottom: b.bottom - f.top }; })()`);
+      ok(p.open && p.box[0] >= v.top - 1 && p.box[1] <= v.bottom + 1 && p.close[1] <= p.box[1] && p.pic[1] - p.pic[0] > 200, `${where}, a picture and its Close button open where the person is looking (${p.box.map(Math.round)} of ${Math.round(v.top)},${Math.round(v.bottom)})`);
+      await inside(`document.getElementById("bigclose").click()`);
+    }
+  }
+
   console.log("— set up wrong");
   asked.length = 0;
   await load("/bad/", 390, 844, true);
@@ -181,6 +216,6 @@ try {
   ok(await js(`document.querySelectorAll(".tile").length === 0`), "no question there shows picture options");
   ws.close();
 } catch (e) { failed++; console.log("FAIL", e.message); }
-server.close();
+server.close(); also.close();
 console.log(failed ? `${failed} failed` : "ok: the survey page shows pictures to choose between as it should");
 process.exit(failed ? 1 : 0);
