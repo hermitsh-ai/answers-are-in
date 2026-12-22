@@ -111,7 +111,7 @@ The description above is word for word what was submitted. These changes are owe
 - "Claude's pick marked on each" becomes "Claude's picks marked". A pick is optional.
 - **Documentation URL** becomes `https://answers.hermitsh.ai/help`, once it is live: how it works, setting it up, three examples, what to do when something goes wrong, and removing it.
 - In Compliance, the answer on financial transactions becomes: "None. An answer on the card isn't the yes for spending or sending; Claude is told to ask for a typed yes in the chat."
-- **Screenshots:** `3-check.png` moves to first, since it shows what the card is for: several decisions on one card, most of them Claude's picks, and one button that sends them all. The order becomes `3-check.png`, `1-question.png`, `2-dark-note.png`, `4-record.png`, `5-fullscreen.png`. The files keep their names.
+- **Screenshots:** four go in: `1-question.png`, `2-dark-note.png`, `4-record.png` and the main photo (`docs/img/main-light.png`), which shows what the card is for: several decisions on one card, most of them Claude's picks, and one button that sends them all. `3-check.png` comes out: under Send answers it shows the demo's earlier closing line, which said Claude books what is settled. A retaken check screen would show the new one.
 
 ## Screenshots
 

@@ -3,7 +3,7 @@
   const survey = {
     title: "Team offsite decisions",
     lead: "Five things only you can decide.",
-    end: "Claude then books what's settled and shows you the plan before anything is paid for.",
+    end: "Next, you see the updated plan. Nothing is booked until you say yes in the chat.",
     sections: [
       { title: "When and where", qs: [
         { id: "month", q: "Which month suits the team best?", why: "The venue needs eight weeks' notice.",

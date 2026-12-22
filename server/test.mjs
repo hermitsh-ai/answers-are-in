@@ -531,6 +531,18 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   for (const p of new Set(["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback", ...Object.keys(FILES).filter(p => FILES[p][1].startsWith("text/"))])) texts[p] = await (await get(p)).text();
   for (const [where, text] of Object.entries(texts)) assert.doesNotMatch(text, /\b(keeps?|kept) nothing\b/i, where + " says it keeps nothing; it stores nothing, and Cloudflare keeps a request log");
 }
+// The demo's closing line, from hermitsh's wording check: an answer on the card is never the go-ahead to book or pay, so the
+// demo says what comes next without Claude booking anything. "books what's settled" is in nothing served, the card, the demo,
+// the README, docs/ or the Directory pack's words.
+{
+  const NEXT = "Next, you see the updated plan. Nothing is booked until you say yes in the chat.";
+  assert.ok(file("../card/preview-data.js").includes(`end: "${NEXT}"`), "the demo's closing line is the wording check's, word for word");
+  assert.ok((await (await get("/preview-data.js")).text()).includes(NEXT), "/preview serves it");
+  const texts = { "card/card.html": file("../card/card.html"), "card/preview-data.js": file("../card/preview-data.js"), "card/preview.html": file("../card/preview.html"), "README.md": file("../README.md"), "directory/README.md": file("../directory/README.md"), "docs/img/README.md": file("../docs/img/README.md") };
+  for (const f of readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md"))) texts["docs/" + f] = file("../docs/" + f);
+  for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback", "/preview-data.js"]) texts[p] = await (await get(p)).text();
+  for (const [where, text] of Object.entries(texts)) assert.doesNotMatch(text, /books what.s settled/i, where + " says Claude books what's settled");
+}
 const head = await (await get("/")).text();
 for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 // /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to
