@@ -111,7 +111,7 @@ The description above is word for word what was submitted. These changes are owe
 - "Claude's pick marked on each" becomes "Claude's picks marked". A pick is optional.
 - **Documentation URL** becomes `https://answers.hermitsh.ai/help`, once it is live: how it works, setting it up, three examples, what to do when something goes wrong, and removing it.
 - In Compliance, the answer on financial transactions becomes: "None. An answer on the card isn't the yes for spending or sending; Claude is told to ask for a typed yes in the chat."
-- **Screenshots:** four go in: `1-question.png`, `2-dark-note.png`, `4-record.png` and the main photo (`docs/img/main-light.png`), which shows what the card is for: several decisions on one card, most of them Claude's picks, and one button that sends them all. `3-check.png` comes out: under Send answers it shows the demo's earlier closing line, which said Claude books what is settled. A retaken check screen would show the new one.
+- **Screenshots:** four go in: `1-question.png`, `2-dark-note.png`, `4-record.png` and the main photo (`docs/img/main-light.png`), which shows what the card is for: several decisions on one card, most of them Claude's picks, and one button that sends them all. `3-check.png` comes out: under Send answers it shows the demo's earlier closing line, which said Claude books what is settled. A retaken check screen would show the new one. The editor takes addresses, so the site serves the four as fixed files: `https://answers.hermitsh.ai/img/directory/main.png`, `…/1-question.png`, `…/2-dark-note.png` and `…/4-record.png`, each with the prompt "Here's our plan for the team offsite. Survey me on what's mine to decide."
 
 ## Screenshots
 

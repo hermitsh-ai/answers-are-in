@@ -9,6 +9,11 @@ export const FILES = {
   "/favicon.ico": ["../site/favicon.ico", "image/x-icon"],
   "/favicon-32.png": ["../site/favicon-32.png", "image/png"],
   "/apple-touch-icon.png": ["../site/apple-touch-icon.png", "image/png"],
+  // The Directory listing's carousel, which takes addresses: the four pictures the wording check passed, from their own files
+  "/img/directory/main.png": ["../docs/img/main-light.png", "image/png"],
+  "/img/directory/1-question.png": ["../directory/screenshots/1-question.png", "image/png"],
+  "/img/directory/2-dark-note.png": ["../directory/screenshots/2-dark-note.png", "image/png"],
+  "/img/directory/4-record.png": ["../directory/screenshots/4-record.png", "image/png"],
   "/img/main-light.png": ["../site/img/main-light.png", "image/png"],
   "/img/main-dark.png": ["../site/img/main-dark.png", "image/png"],
   "/img/hero-light.png": ["../site/img/hero-light.png", "image/png"],

@@ -13,6 +13,10 @@ import help from "../site/help.html";
 import favicon from "../site/favicon.ico";
 import favicon32 from "../site/favicon-32.png";
 import touchIcon from "../site/apple-touch-icon.png";
+import dirMain from "../docs/img/main-light.png";
+import dirQuestion from "../directory/screenshots/1-question.png";
+import dirNote from "../directory/screenshots/2-dark-note.png";
+import dirRecord from "../directory/screenshots/4-record.png";
 import mainLight from "../site/img/main-light.png";
 import mainDark from "../site/img/main-dark.png";
 import heroLight from "../site/img/hero-light.png";
@@ -30,6 +34,10 @@ const files = {
   "/favicon.ico": { body: favicon, type: "image/x-icon" },
   "/favicon-32.png": { body: favicon32, type: "image/png" },
   "/apple-touch-icon.png": { body: touchIcon, type: "image/png" },
+  "/img/directory/main.png": { body: dirMain, type: "image/png" },
+  "/img/directory/1-question.png": { body: dirQuestion, type: "image/png" },
+  "/img/directory/2-dark-note.png": { body: dirNote, type: "image/png" },
+  "/img/directory/4-record.png": { body: dirRecord, type: "image/png" },
   "/img/main-light.png": { body: mainLight, type: "image/png" },
   "/img/main-dark.png": { body: mainDark, type: "image/png" },
   "/img/hero-light.png": { body: heroLight, type: "image/png" },

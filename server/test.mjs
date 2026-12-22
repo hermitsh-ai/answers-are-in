@@ -661,6 +661,34 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
     assert.ok(html.includes('<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="icon" type="image/svg+xml" href="/logo.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">'), p + " names the app's own icons beside its SVG one");
   }
 }
+// The Directory listing's carousel takes picture addresses on a domain hermitsh controls, not uploads: the four pictures the
+// wording check passed, served as fixed files from the repository's own copies, read only and never counted. 3-check.png
+// (an earlier closing line) and 5-fullscreen.png (cut off partway) are not among them.
+{
+  const PICTURES = [
+    ["/img/directory/main.png", "../docs/img/main-light.png", [1646, 1975]],
+    ["/img/directory/1-question.png", "../directory/screenshots/1-question.png", [1335, 1030]],
+    ["/img/directory/2-dark-note.png", "../directory/screenshots/2-dark-note.png", [1335, 986]],
+    ["/img/directory/4-record.png", "../directory/screenshots/4-record.png", [1335, 1732]]
+  ];
+  const seenSteps = [], countEnv = { EVENTS: { writeDataPoint: p => seenSteps.push(p) } };
+  for (const [path, source, size] of PICTURES) {
+    const r = await handle(new Request("https://x.test" + path, { headers: browser }), assets, countEnv), b = Buffer.from(await r.arrayBuffer());
+    assert.equal(r.status, 200, path + " is there");
+    assert.equal(r.headers.get("content-type"), "image/png", path + " is a PNG");
+    assert.ok(b.equals(readFileSync(new URL(source, import.meta.url))), path + " is " + source.slice(3) + ", byte for byte");
+    assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], size, path + " is " + size.join(" x "));
+    assert.ok(size[0] >= 1000, path + ": the Directory wants pictures at least 1,000 pixels wide");
+    assert.match(r.headers.get("cache-control") || "", /max-age=86400\b/, path + " is kept a day");
+    assert.equal(r.headers.get("content-security-policy"), "default-src 'none'", path + ": a closed content policy");
+    assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+    assert.equal((await handle(new Request("https://x.test" + path, { method: "HEAD", headers: browser }), assets, countEnv)).status, 200, path + ": HEAD");
+    for (const method of ["POST", "PUT", "DELETE"]) assert.equal((await handle(new Request("https://x.test" + path, { method }), assets, countEnv)).status, 404, path + ": only read, never " + method);
+  }
+  assert.deepEqual(seenSteps, [], "fetching the Directory's pictures is never counted");
+  for (const p of ["/img/directory/3-check.png", "/img/directory/5-fullscreen.png", "/img/directory/", "/img/directory/main-light.png", "/directory/screenshots/1-question.png"]) assert.equal((await get(p)).status, 404, p + " is not served");
+  assert.ok(!(await (await get("/sitemap.xml")).text()).includes("/img/directory/"), "the sitemap lists pages, not these pictures");
+}
 // What the code review asked of the icons: the repository's own bytes, read only (GET and HEAD), never counted, the exact
 // closed content policy, and nothing in the files but the pictures. A PNG with a text or metadata chunk added, or an icon
 // file with bytes between or after its pictures, fails here.
@@ -717,7 +745,8 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   // Only the site's own pictures, the loop's moving file beside its still, the same size
   for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) assert.ok(Object.hasOwn(FILES, src[1]), "the main page shows only the site's own pictures: " + src[1]);
   for (const t of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-2-${t}.gif`), size(`/img/walkthrough-2-still-${t}.png`), "the loop and its still are one size");
-  for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/"))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
+  // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for
+  for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !p.startsWith("/img/directory/"))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
   const words = pageText(front).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
   assert.ok(words <= 200, `the main page is ${words} words, over the standard's 200`);
 }
