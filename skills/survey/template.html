@@ -279,7 +279,8 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
   };
   const hasOther = id => state[id]?.choices ? state[id].choices.includes("Other") : state[id]?.choice === "Other";
   const showOther = id => { const box = document.querySelector(`#q-${CSS.escape(id)} .other`); if (box) box.hidden = !hasOther(id); };
-  const timers = {}, busy = {}, again = {}, pending = new Set();
+  // Bare objects, like state: a question may be called "constructor", which a plain one already has.
+  const [timers, busy, again, stamp] = Array.from({length: 4}, () => Object.create(null)), pending = new Set();
   async function save(id) {
     const mark = document.querySelector(`[data-saved="${CSS.escape(id)}"]`);
     if (!ready) { early.add(id); mark.textContent = db === null && !$("nosave").hidden ? "Not saved: use “Copy my answers” at the top." : "Saving…"; return; }
@@ -291,6 +292,7 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     // A write-in only counts while "Other" is chosen: one typed earlier and then left behind is not sent.
     const doc = {question: q.q, choice: s.choices ? s.choices.join("; ") : (s.choice || ""), other: hasOther(id) ? (s.other || "") : "", note: s.note || "", at: Date.now()};
     if (s.choices) doc.choices = s.choices;
+    stamp[id] = doc.at;
     try {
       await db.doc("answers/" + id).set(doc);
       mark.textContent = "Saved";
@@ -324,12 +326,18 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     try { await navigator.clipboard.writeText(out); $("copied").textContent = "Copied."; }
     catch (e) { $("copied").textContent = "Couldn't copy; select the text below."; const ta = document.createElement("textarea"); ta.rows = 12; ta.value = out; $("nosave").appendChild(ta); ta.select(); }
   });
+  // A box being typed in keeps what is in it. In a tab left in the background, nothing is being typed in.
+  const held = box => document.hasFocus() && document.activeElement === box;
   function fill(id, d) {
     const q = all.find(x => x.id === id);
+    stamp[id] = d.at;
     state[id] = q?.multi ? {choices: Array.isArray(d.choices) ? d.choices : [], other: d.other || "", note: d.note || ""} : {choice: d.choice || "", other: d.other || "", note: d.note || ""};
     for (const box of document.querySelectorAll(`input[name="${CSS.escape(id)}"]`)) box.checked = q?.multi ? state[id].choices.includes(box.value) : box.value === d.choice;
-    const o = document.querySelector(`[data-other="${CSS.escape(id)}"]`); if (o && document.activeElement !== o) o.value = d.other || "";
-    const n = document.querySelector(`[data-note="${CSS.escape(id)}"]`); if (n && document.activeElement !== n) n.value = d.note || "";
+    const o = document.querySelector(`[data-other="${CSS.escape(id)}"]`); if (o && !held(o)) o.value = d.other || "";
+    const n = document.querySelector(`[data-note="${CSS.escape(id)}"]`); if (n && !held(n)) n.value = d.note || "";
+    // What is in the boxes is what counts from here on
+    if (o) state[id].other = o.value;
+    if (n) state[id].note = n.value;
     showOther(id);
   }
   let embed = null;
@@ -382,7 +390,20 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
       for (const id of early) save(id);
       early.clear();
       tally(); setState("Saves as you go");
-    } catch (e) { clearTimeout(wait); db = null; noSave(); }
+    } catch (e) { clearTimeout(wait); db = null; noSave(); return; }
+    // The same survey may be open somewhere else too, in another tab or on a board. An answer given there shows here, or a note
+    // added here later would save over it with an empty choice. One not saved yet from here stays as it is.
+    try {
+      db.collection("answers").onSnapshot(snap => {
+        if (snap.metadata?.fromCache) return;
+        for (const d of snap.docs) {
+          const mark = document.querySelector(`[data-saved="${CSS.escape(d.id)}"]`);
+          if (!mark || pending.has(d.id) || busy[d.id] || mark.textContent.startsWith("Not saved") || d.data().at === stamp[d.id]) continue;
+          fill(d.id, d.data()); mark.textContent = "";
+        }
+        tally();
+      }, () => {});
+    } catch (e) {}
   })();
   tally();
 }

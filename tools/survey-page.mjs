@@ -10,6 +10,8 @@
 //   with the page around it scrolling, a picture still opens where the person is looking, with its Close button;
 // - Escape, which the page around it can't hear once the person clicks in the survey, is passed on as { close: true } and nothing
 //   else, after words just typed are saved; not with a picture open, for a held key, in text being composed, or once used;
+// - an answer given in another tab, or on a board, shows here by itself, and a note added here afterwards keeps it; words not
+//   saved yet from here stay;
 // - a survey set up with an SVG, a web address, a picture with no words, or options half with pictures, says so and loads
 //   none of them.
 // With an out folder, it also writes pictures of the phone and computer views there. Exits 1 on any failure.
@@ -49,6 +51,7 @@ writeFileSync(join(dir, "good", "survey.json"), JSON.stringify({
       { t: "B: a grid of six", img: "img/mock-b.png", pick: 1 },
       { t: "C: a list, small photos", img: { src: "img/mock-c.png", alt: "Layout C: a list with small photos" } } ] },
     { id: "colour", q: "Which colour for the button?", o: ["Red", { t: "Black", pick: 1 }] },
+    { id: "constructor", q: "Which constructor should build it?", o: ["Hill & Son", "Marsh"] },
     { id: "else", q: "Anything else?", free: 1 } ] }]
 }));
 writeFileSync(join(dir, "bad", "img", "mock.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
@@ -103,10 +106,14 @@ process.on("exit", stop);
 // What stands in for claude.ai: a database kept in the page, and an embed that records what it is asked
 const STUB = `(() => {
   const store = {}; window.__calls = [];
+  const all = name => Object.entries(store).filter(([k]) => k.startsWith(name + "/")).map(([k, v]) => ({ id: k.slice(name.length + 1), data: () => v }));
+  const told = []; const tell = (own, cached) => { for (const [name, fn] of told) fn({ docs: all(name), metadata: { fromCache: !!cached, hasPendingWrites: own } }); };
+  // An answer saved from somewhere else: another tab, or the survey on a board
+  window.__elsewhere = (id, doc, cached) => { store["answers/" + id] = Object.freeze({ question: "", choice: "", other: "", note: "", at: Date.now() + 1, ...doc }); tell(false, cached); };
   window.claude = { use: async kind => {
     if (kind === "db") return {
-      collection: name => ({ get: async () => ({ docs: Object.entries(store).filter(([k]) => k.startsWith(name + "/")).map(([k, v]) => ({ id: k.slice(name.length + 1), data: () => v })) }) }),
-      doc: path => ({ set: async v => { if (window.__hang) return new Promise(() => {}); store[path] = JSON.parse(JSON.stringify(v)); window.__calls.push(["set", path, store[path]]); } })
+      collection: name => ({ get: async () => ({ docs: all(name) }), onSnapshot: fn => { told.push([name, fn]); setTimeout(() => fn({ docs: all(name), metadata: { fromCache: false, hasPendingWrites: false } }), 20); return () => {}; } }),
+      doc: path => ({ set: async v => { if (window.__hang) return new Promise(() => {}); if (window.__fail) throw new Error("no"); store[path] = JSON.parse(JSON.stringify(v)); window.__calls.push(["set", path, store[path]]); tell(true); await new Promise(r => setTimeout(r, 30)); tell(false); } })
     };
     if (kind === "embed") return { input: () => null, fit: x => window.__calls.push(["fit", x]), emit: x => { window.__calls.push(["emit", JSON.parse(JSON.stringify(x))]); if (location.search === "?framed") parent.postMessage({ emit: x }, "*"); } };
     return null;
@@ -135,6 +142,8 @@ try {
     await sleep(400);
   };
   const click = async sel => { const r = await js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({block: "center"}); const b = e.getBoundingClientRect(); return {x: b.left + b.width / 2, y: b.top + b.height / 2}; })()`); for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x: r.x, y: r.y, button: "left", clickCount: 1 }); await sleep(250); };
+  // A picture opens once the browser has said what is on screen, or after 300 ms; longer on a busy computer
+  const enlarge = async n => { await click(`#q-layout .tile:nth-child(${n}) .zoom`); for (let i = 0; i < 30 && !(await js(`document.getElementById("big").open`)); i++) await sleep(100); };
   const esc = (type, more = {}) => cdp("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27, ...more });
   const escape = async () => { await esc("keyDown"); await esc("keyUp"); await sleep(200); };
   const emitted = async () => (await js("window.__calls")).filter(c => c[0] === "emit").map(c => JSON.stringify(c[1])).join(" ");
@@ -153,7 +162,7 @@ try {
     ok(await js(`document.querySelectorAll("#q-layout a, .tiles a").length === 0`), "no picture is a link");
     ok(await js(`[...document.querySelectorAll("#q-layout .opt input")].map(i => i.value).join("|") === "Other|Let's talk about it"`), "Other and Let's talk about it stay as rows under the pictures");
     // Larger: the same file in an overlay, and Escape closes it
-    await click("#q-layout .tile:nth-child(2) .zoom");
+    await enlarge(2);
     const big = await js(`({open: document.getElementById("big").open, src: document.getElementById("bigimg").getAttribute("src"), cap: document.getElementById("bigcap").textContent})`);
     ok(big.open && big.src === "img/mock-b.png" && big.cap === "B: a grid of six", "a tap shows the picture larger, with its label");
     ok(!(await js(`document.querySelector("#q-layout input:checked")`)), "looking at a picture doesn't choose it");
@@ -161,7 +170,7 @@ try {
     await esc("keyDown"); await sleep(100); await esc("keyDown", { autoRepeat: true }); await esc("keyUp"); await sleep(200);
     ok(!(await js(`document.getElementById("big").open`)), "Escape closes it");
     ok(await emitted() === "", "and only it: the page around the survey hears nothing, with the key held down too");
-    await click("#q-layout .tile:nth-child(3) .zoom"); await click("#bigclose");
+    await enlarge(3); await click("#bigclose");
     ok(!(await js(`document.getElementById("big").open`)), "so does its Close button");
     ok(opened.length === 0, "nothing opened a new tab or window");
     // Choosing, and a note
@@ -229,6 +238,31 @@ try {
     await sleep(200); await escape();
     ok(JSON.stringify(await js("heard")) === JSON.stringify(['{"close":true}']), `after a click in the survey, the page around it hears { close: true } and never the key (${JSON.stringify(await js("heard"))})`);
   }
+
+  console.log("— answered somewhere else as well");
+  await load("/good/", 1280, 900, false);
+  const sets = async id => (await js("window.__calls")).filter(c => c[0] === "set" && c[1] === "answers/" + id).map(c => c[2]);
+  const shown = id => js(`({picked: document.querySelector("#q-${id} input:checked")?.value || "", note: document.querySelector('[data-note="${id}"]').value, count: document.getElementById("count").textContent})`);
+  ok((await shown("layout")).count === "0 of 3 answered", "nothing is answered when it opens");
+  await js(`window.__elsewhere("layout", { choice: "C: a list, small photos" }, true)`); await sleep(50);
+  ok((await shown("layout")).picked === "", "a copy the store has not confirmed is not shown");
+  await js(`window.__elsewhere("layout", { choice: "C: a list, small photos" })`); await sleep(50);
+  let now = await shown("layout");
+  ok(now.picked === "C: a list, small photos" && now.count === "1 of 3 answered", `an answer given elsewhere shows here, and counts (${now.count})`);
+  ok((await sets("layout")).length === 0, "and showing it writes nothing");
+  await type("layout", "Only if it loads fast"); await sleep(900);
+  let kept = (await sets("layout")).pop();
+  ok(kept?.choice === "C: a list, small photos" && kept.note === "Only if it loads fast", `a note added here keeps the answer given there (${JSON.stringify(kept?.choice)})`);
+  // Words still waiting to save, and words that didn't save, are not replaced
+  await type("colour", "Typed here"); await js(`window.__elsewhere("colour", { choice: "Red", note: "Typed there" })`); await sleep(50);
+  ok((await shown("colour")).note === "Typed here", "words being typed here stay");
+  await sleep(900); await js("window.__fail = true"); await type("colour", "Typed here, not saved"); await sleep(900);
+  await js(`document.activeElement.blur(); window.__elsewhere("colour", { choice: "Red", note: "Typed there" })`); await sleep(50);
+  ok((await shown("colour")).note === "Typed here, not saved", "words that didn't save stay too");
+  await js("window.__fail = false");
+  // A question's id may be any plain word
+  await click('#q-constructor input[value="Marsh"]'); await sleep(300);
+  ok((await sets("constructor")).pop()?.choice === "Marsh", 'a question called "constructor" saves like any other');
 
   console.log("— set up wrong");
   asked.length = 0;
