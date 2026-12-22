@@ -12,7 +12,11 @@ The card is 480 pixels wide on screen, so its words stay readable in a phone's 3
 
 **check-light.png, check-dark.png** (1646 by 1183): The last screen of the card lists each decision with its answer. One was chosen by hand; the others are marked as Claude's pick.
 
-**walkthrough-light.gif, walkthrough-dark.gif** (1646 by 1183, 4 frames, 5.4 seconds, the last held for 2, looping): The card in use: September is chosen by hand, Claude's picks fill in the rest, the last screen lists each answer, and the answers are sent to the chat.
+**walkthrough-2-light.gif, walkthrough-2-dark.gif** (5 frames of one height, 6 seconds, the last held for 2, looping): The card in use: September is chosen by hand, then Use Claude's picks for the rest is pressed and fills in the other four decisions, the last screen lists each answer, and the answers are handed to the chat.
+
+If the loop is ever retaken, keep the sent screen's line "If they are waiting in your message box, or the chat asks first, send or allow them there." in frame.
+
+**walkthrough-light.gif, walkthrough-dark.gif**: the earlier loop, which never showed the picks button pressed. The README no longer uses them; they stay for one release, because their addresses may still be cached.
 
 **social.png**, also `site/og.png` (1280 by 640): Answers Are In: Claude makes the plan. You only touch the choices you'd change. Beside it, a card with Claude's pick marked on a question.
 

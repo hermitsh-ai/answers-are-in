@@ -6,10 +6,17 @@
 //   docs/img/hero-*.png         the first question, before anything is touched, cut at the card's line below "September"
 //   docs/img/check-*.png        the check screen, September chosen by hand and Claude's picks for the rest, cut below the
 //                               third answer
-//   docs/img/walkthrough-*.gif  September chosen by hand on the first question, then on to sent, in 5.4 seconds, the
-//                               last frame held for 2, looping. It starts on the tap, not on the hero's picture, so a
-//                               reader whose GIFs are paused (GitHub follows the reduced-motion setting) sees something new
-// and docs/img/social.png, also site/og.png: the 1280 x 640 card for link previews.
+//   docs/img/walkthrough-2-*.gif  September chosen by hand on the first question; the next question, then "Use Claude's
+//                               picks for the rest" pressed (the card's own focus and hover look); the check screen; sent,
+//                               held for 2 seconds; 6 seconds, looping. It starts on the tap, not on the hero's picture, so
+//                               a reader whose GIFs are paused (GitHub follows the reduced-motion setting) sees something
+//                               new. Every frame is the same height, closed with the card's own border, at a height that
+//                               cuts no text on any frame and shows the picks link whole.
+// and docs/img/social.png, also site/og.png: the 1280 x 640 card for link previews. FRAMES_OUT, if set, names a folder outside
+// this repository for each frame of the light loop as a PNG, to check them one by one.
+//
+// A picture already on main is never changed under its name, because its address is cached: a changed loop gets a new
+// name in LOOP below, and the README points at it.
 //
 // The card is 480 pixels wide on screen, as the README standard asks, so its words stay readable in a phone's 309-pixel
 // column; it is photographed at 1646 / 480 = 3.43 times, so it is sharp at the 823-pixel column on a laptop too. The
@@ -24,7 +31,8 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { deflateSync, inflateSync } from "node:zlib";
 
 const ROOT = new URL("../", import.meta.url);
@@ -32,6 +40,7 @@ const OUT = new URL("docs/img/", ROOT);
 const PROFILE = "answers-pictures-";
 let PORT;
 const CARD = 480, DENSITY = 1646 / 480;
+const LOOP = "walkthrough-2";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sleepNow = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
@@ -230,6 +239,24 @@ const IN_PAGE = `
     }
     return [...new Set(out.map(y => Math.round(y * 100) / 100))].sort((a, b) => a - b);
   };
+  window.cardBoxes = () => {
+    const f = document.querySelector(".frame"), ifr = f.querySelector("iframe"), d = ifr.contentDocument, off = ifr.getBoundingClientRect().top - f.getBoundingClientRect().top, out = [];
+    const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) { if (!n.data.trim()) continue; const r = d.createRange(); r.selectNodeContents(n); for (const b of r.getClientRects()) if (b.height) out.push([off + b.top, off + b.bottom]); }
+    for (const el of d.querySelectorAll(".btn, .tag, input, textarea")) { const b = el.getBoundingClientRect(); if (b.height) out.push([off + b.top, off + b.bottom]); }
+    return { height: f.getBoundingClientRect().height, boxes: out };
+  };
+  window.elementEnd = sel => {
+    const f = document.querySelector(".frame"), ifr = f.querySelector("iframe"), el = ifr.contentDocument.querySelector(sel);
+    if (!el) throw new Error("no " + sel);
+    return ifr.getBoundingClientRect().top - f.getBoundingClientRect().top + el.getBoundingClientRect().bottom;
+  };
+  window.closeAt = h => {
+    const f = document.querySelector(".frame"), d = f.querySelector("iframe").contentDocument, bg = e => getComputedStyle(e).backgroundColor;
+    const paper = [d.body, d.documentElement].map(bg).find(c => c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent");
+    Object.assign(f.style, h ? { boxSizing: "border-box", height: (h + 0.5) + "px", background: paper || "" } : { boxSizing: "", height: "", background: "" });
+    return true;
+  };
   window.textEnd = text => {
     const f = document.querySelector(".frame"), ifr = f.querySelector("iframe"), d = ifr.contentDocument, w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = w.nextNode());) if (n.data.trim() === text) { const r = d.createRange(); r.selectNodeContents(n); return ifr.getBoundingClientRect().top - f.getBoundingClientRect().top + r.getBoundingClientRect().bottom; }
@@ -246,6 +273,7 @@ async function main() {
     server = await connector();
     const opened = await browser(), cdp = opened.cdp; close = opened.close;
     await cdp("Page.enable"); await cdp("Network.enable"); await cdp("Network.setCacheDisabled", { cacheDisabled: true });
+    await cdp("DOM.enable"); await cdp("CSS.enable");
     const js = async expr => { const r = await cdp("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
     const card = `document.querySelector("iframe").contentDocument`;
     const click = async (sel, wait = 700) => { await js(`(() => { const el = ${card}.querySelector(${JSON.stringify(sel)}); if (!el) throw new Error("no " + ${JSON.stringify(sel)}); el.click(); return true; })()`); await sleep(wait); };
@@ -253,7 +281,6 @@ async function main() {
     const frame = () => js(`(() => { const r = document.querySelector(".frame").getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; })()`);
     const lines = () => js("cardLines()");
     const cutBelow = async text => { const end = await js(`textEnd(${JSON.stringify(text)})`); return (await lines()).find(y => y >= end); };
-    const cutAtMost = async h => (await lines()).filter(y => y <= h + 0.01).pop();
     const shot = async height => { const f = await frame(); return decodePNG(Buffer.from((await cdp("Page.captureScreenshot", { format: "png", clip: { x: f.x, y: f.y, width: f.width, height: height ?? f.height, scale: 1 } })).data, "base64")); };
     const save = (name, bytes) => { writeFileSync(new URL(name, OUT), bytes); made.push([name, bytes.length]); };
 
@@ -268,6 +295,17 @@ async function main() {
       await sleep(900);
       const f = await frame(); if (Math.round(f.width) !== CARD) throw new Error(`the card is ${f.width} wide, not ${CARD}`);
     }
+    // The card's frame closed at height h, photographed, and opened again.
+    const closedShot = async h => { await js(`closeAt(${h})`); await sleep(250); const img = await shot(); await js("closeAt(0)"); return img; };
+    // An element in the card shown in the card's own hover and keyboard-focus look, as when it is about to be pressed.
+    const pressedLook = async sel => {
+      const { root } = await cdp("DOM.getDocument", { depth: -1, pierce: true });
+      const inside = n => n.nodeName === "IFRAME" && n.contentDocument ? n.contentDocument : (n.children || []).map(inside).find(Boolean);
+      const { nodeId } = await cdp("DOM.querySelector", { nodeId: inside(root).nodeId, selector: sel });
+      if (!nodeId) throw new Error("no " + sel);
+      await cdp("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["hover", "focus", "focus-visible"] });
+      await sleep(250);
+    };
     // September chosen by hand: one tap answers and moves on; Back shows the tap's result.
     const tapSeptember = async () => { await click('[data-opt="September"]', 1000); await press("Back"); };
 
@@ -277,18 +315,35 @@ async function main() {
       await open(dark);
       const heroCut = await cutBelow("September");
       save(`hero-${theme}.png`, small(await shot(heroCut)));
-      await tapSeptember(); await press("Next"); await click('[data-act="picks"]', 1000);
+      const boxes = [];
+      await tapSeptember(); boxes.push(await js("cardBoxes()"));
+      await press("Next"); boxes.push(await js("cardBoxes()"));
+      const link = await js(`elementEnd('[data-act="picks"]')`);
+      await click('[data-act="picks"]', 1000); boxes.push(await js("cardBoxes()"));
       const checkCut = await cutBelow("Two nights");
       save(`check-${theme}.png`, small(await shot(checkCut)));
-      // The loop: as tall as the check picture, every frame cut at the card's last line above that.
-      const frames = [], take = async ms => frames.push({ ...(await shot(await cutAtMost(checkCut))), ms });
+      const checkLines = await lines();
+      await click('[data-act="send"]', 1500); boxes.push(await js("cardBoxes()"));
+      // The loop's height: the first line of the check screen below the picks link that cuts no text, tag or bordered
+      // button on any frame by 3 pixels. A frame shorter than that shows a little more of the card's own background.
+      const clear = h => boxes.every(f => f.boxes.every(([a, b]) => h <= a - 3 || h >= b + 3));
+      const loopCut = checkLines.find(h => h >= link + 4 && clear(h));
+      if (!loopCut) throw new Error("No height for the loop cuts no text on every frame.");
+      const frames = [], take = async ms => frames.push({ ...(await closedShot(loopCut)), ms });
       await open(dark);
-      await tapSeptember(); await take(1200);
-      await press("Next"); await take(800);
+      await tapSeptember(); await take(1000);
+      await press("Next"); await take(700);
+      await pressedLook('[data-act="picks"]'); await take(900);
       await click('[data-act="picks"]', 1000); await take(1400);
       await click('[data-act="send"]', 1500); await take(2000);
-      save(`walkthrough-${theme}.gif`, encodeGIF(frames));
-      console.log(`${theme}: hero cut ${heroCut.toFixed(1)}, check cut ${checkCut.toFixed(1)}, loop frames ${frames.map(f => f.height).join(", ")} px`);
+      save(`${LOOP}-${theme}.gif`, encodeGIF(frames));
+      if (!dark && process.env.FRAMES_OUT) {
+        const dir = resolve(process.env.FRAMES_OUT);
+        if (dir.toLowerCase().startsWith(resolve(fileURLToPath(ROOT)).toLowerCase())) throw new Error("FRAMES_OUT is for a folder outside this repository.");
+        mkdirSync(dir, { recursive: true });
+        frames.forEach((f, i) => writeFileSync(join(dir, `answers-loop-frame-${i + 1}.png`), small(f)));
+      }
+      console.log(`${theme}: hero cut ${heroCut.toFixed(1)}, check cut ${checkCut.toFixed(1)}, picks link ends ${link.toFixed(1)}, loop ${loopCut.toFixed(1)} high, frames ${frames.map(f => f.width + " x " + f.height).join(", ")}`);
     }
 
     // The link-preview card: the name, the README's first line, and the whole first question.
