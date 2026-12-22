@@ -6,7 +6,7 @@ The page is a private claude.ai artifact. Every answer saves the moment you pick
 
 ## What it needs
 
-- **The claude.ai artifacts connector.** The skill uses its tools `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` to publish the page, give it a database and read your answers. Connect it in Claude under Settings, then Connectors.
+- **The claude.ai artifacts connector.** The skill uses its tools `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` to publish the page, give it a database and read your answers. Connect it in Claude: in a browser, open https://claude.ai/customize/connectors; in the desktop app, choose Customize, then Connectors.
 - **A way to write and copy files**, to put the page's few files in a folder before publishing them.
 
 Claude Code with the claude.ai artifacts connector connected has both. Where either is missing, Claude says the survey page can't run in that session and asks the same questions in chat instead.

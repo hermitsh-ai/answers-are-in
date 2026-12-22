@@ -320,13 +320,14 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude asks for a yes in the chat.": "Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude is told to ask for a yes in the chat.",
     // Corrected in the move: the button fills only questions with a pick; on GitHub, "this site" and "here" mean GitHub
     "\"Use Claude's picks for the rest\" fills every question you haven't answered with Claude's recommendation.": "\"Use Claude's picks for the rest\" fills every question you haven't answered, where Claude has a recommendation.",
-    "Counts: To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.": "Counts: To see where newcomers stop, hermitsh counts these steps: opening the main page of answers.hermitsh.ai, the card's preview, the privacy page or the feedback form there; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.",
+    "Counts: To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.": "Counts: To see where newcomers stop, hermitsh counts these steps: opening the main page of answers.hermitsh.ai, the card's preview, the privacy page or the feedback form there; pressing Add to Claude; opening Claude with the first message; Claude connecting; and a card being shown.",
     "When you open a page or press a button here, it also counts the full name of the site the link came from, such as news.example.com; \"direct\" when there was none; and \"other\" when it is not a public site: a file on your computer, or a name that only works inside a private network.": "When you open a page or press a button there, it also counts the full name of the site the link came from, such as news.example.com; \"direct\" when there was none; and \"other\" when it is not a public site: a file on your computer, or a name that only works inside a private network.",
     // The wording check: the phone note is an instruction, not a claim that the app cannot add it
     "Do it in a browser at claude.ai, on a phone too, or in the Claude desktop app; the Claude phone app can't add a custom connector.": "On a phone, use its browser for this step, not the Claude app.",
     // and as Claude's help pages now put adding by hand and plans
     "By hand: on claude.ai or in the Claude desktop app, open Settings, then Connectors, choose Add, then Add custom connector, give it any name and paste https://answers.hermitsh.ai/mcp.": "In the Claude desktop app, choose Customize, then Connectors.",
     "On a Team or Enterprise plan, only an owner can add one.": "On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it.",
+    "Connect it in Claude under Settings, then Connectors.": "Connect it in Claude: in a browser, open https://claude.ai/customize/connectors; in the desktop app, choose Customize, then Connectors.",
     "Bridge, a live status board Claude keeps for any project.": null,             // the standard: no adverts for the other apps
     "And at hermitsh.ai: Mese, Quest and SHrimp, apps for humans and AI.": null
   };
@@ -426,13 +427,13 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   for (const id of ["how", "setup", "account", "phone", "examples", "trouble", "no-card", "walk-through", "by-hand", "one-connector", "plans", "remove", "contact"]) assert.ok(body.includes(`id="${id}"`), "/help#" + id);
   // The Directory's documentation must say how it works, how to set it up, what to do when it goes wrong, and give three
   // working examples; and the wording check's line goes beside any Add button, its footer on every page
-  assert.ok(body.includes('<a class="btn primary" href="/add">Add to Claude</a>\n<p class="small">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>'), "/help: the line beside the button");
+  assert.ok(body.includes('<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="small">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>'), "/help: the line beside the button");
   for (const example of [FIRST_PROMPT.replace("'", "&#39;"), "I&#39;m moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what&#39;s mine to decide.", "Help me choose a laptop for photo editing, budget around 1,500. Give me your recommendations, then survey me on the choices that are mine."]) assert.ok(body.includes(`<span class="msg">${example}</span><button type="button" data-copy="${example}">Copy</button>`), "/help example: " + example.slice(0, 30));
-  assert.ok(body.includes('<a class="btn" href="/start">Open Claude with this message</a>'), "/help can open Claude with the first example");
+  assert.ok(body.includes('<a class="btn" href="/start" target="_blank" rel="noopener">Open Claude with this message</a>'), "/help can open Claude with the first example");
   assert.ok(body.includes('To remove it, open <a href="https://claude.ai/customize/connectors/yours">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.'), "/help says how to remove it, in steps a person can follow");
   assert.ok(body.includes('<li><b>Add it in Claude.</b><span>In a browser, open <a href="https://claude.ai/customize/connectors">Claude&rsquo;s connectors page</a>. In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.</span></li>'), "/help: adding by hand, as Claude's help pages put it");
   assert.ok(body.includes("On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.") && body.includes("<li><b>Not in the phone app yet?</b> Sign out of the app and in again.</li>") && body.includes("On a phone, use its browser for this step, not the Claude app."), "/help: plans, the phone app, and the phone line for any reader");
-  for (const text of [body, file("../docs/help.md")]) assert.doesNotMatch(text, /Settings, then Connectors|only an owner can add one/, "the old way to the connectors, or the old plan line");
+  for (const text of [body, file("../README.md"), ...readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md")).map(f => file("../docs/" + f))]) assert.doesNotMatch(text, /Settings, then Connectors|only an owner can add one/, "the old way to the connectors, or the old plan line");
   assert.ok(body.includes("If Claude asks to use it, tap Allow once, or Always allow to stop it asking.") && !/choose Always allow|can.t add a custom connector/.test(body), "/help: the wording check's permission line, and no claim about the Claude app");
   assert.ok(body.includes('<p><a href="/help">Help</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a></p>\n<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'), "/help: the footer");
   assert.doesNotMatch(body, /keeps nothing|no logs|no tracking|<img/i, "/help shortens nothing the wording check settled, and shows no picture");
@@ -443,7 +444,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   assert.ok(!body.includes("{{"), "/help is filled in");
   assert.ok(body.includes("<code>https://x.test/mcp</code>"), "/help gives the address to add by hand");
   assert.ok(body.includes("https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp"), "/help's walk-through prompt carries the add link");
-  assert.ok(body.includes('<a class="btn primary" href="/add">Add to Claude</a>'), "/help starts with the button");
+  assert.ok(body.includes('<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>'), "/help starts with the button");
   assert.ok((await (await get("/sitemap.xml")).text()).includes("<loc>https://x.test/help</loc>"), "the sitemap lists /help");
 }
 // The site's own pictures: the docs/img files, byte for byte, as fixed files that can run nothing; the Worker bundles the
@@ -468,10 +469,10 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
 {
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
-    '<a class="btn primary" href="/add">Add to Claude</a>\n<p class="under">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>',
+    '<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="under">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>',
     '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/hero-dark.png"><img src="/img/hero-light.png" width="' + size("/img/hero-light.png").join('" height="') + '"',
     '<a href="/preview">Try the card here first</a>: a demo with made-up content.',
-    `<p class="msg" id="msg">${FIRST_PROMPT.replace("'", "&#39;")}</p>`, '<a class="btn" href="/start">Open in Claude</a>', 'data-copy="msg">Copy</button>',
+    `<p class="msg" id="msg">${FIRST_PROMPT.replace("'", "&#39;")}</p>`, '<a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a>', 'data-copy="msg">Copy</button>',
     '<p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p>',
     'If Claude asks to use it, tap Allow once, or Always allow to stop it asking. No card? <a href="/help#no-card">Help</a>',
     'srcset="/img/walkthrough-2-still-dark.png"><img loading="lazy" src="/img/walkthrough-2-still-light.png" width="' + size("/img/walkthrough-2-still-light.png").join('" height="') + '"',
@@ -491,8 +492,22 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
 }
 // llms.txt sets it up as Claude's help pages now put it
 { const llmsNow = await (await get("/llms.txt")).text(); assert.ok(llmsNow.includes("open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors.") && llmsNow.includes("- Help: https://x.test/help") && !/Settings, then Connectors|not the Claude phone app/.test(llmsNow), "llms.txt: adding by hand as Claude's help pages put it"); }
+// The counted steps cover both buttons that open Claude with the first message ("Open in Claude", "Open Claude with this message")
+for (const text of [await (await get("/privacy")).text(), file("../docs/what-it-keeps.md")]) assert.ok(text.includes("pressing Add to Claude; opening Claude with the first message; Claude connecting; and a card being shown.") && !text.includes("pressing Open Claude with this message"), "the counted steps name no one button");
 // The privacy page names who reads feedback (Claude, made by Anthropic), so it never says feedback is not shared
 assert.ok((await (await get("/privacy")).text()).includes("It is not sold, or given to anyone this page doesn&rsquo;t name.") && !/not sold or shared/.test(await (await get("/privacy")).text()), "the privacy page on who gets feedback");
+// The ways into Claude open a new tab, so the page with the first message is still there when the person comes back
+for (const p of ["/", "/help"]) {
+  const page = await (await get(p)).text(), all = page.match(/href="\/(add|start)"[^>]*>/g) || [];
+  assert.ok(all.length >= 2 && all.every(a => a.endsWith(' target=\"_blank\" rel=\"noopener\">')), p + ": every link to /add and /start opens a new tab");
+}
+{
+  steps.length = 0;
+  const newTab = { "sec-fetch-dest": "document", "sec-fetch-mode": "navigate", "sec-fetch-site": "same-origin", "sec-fetch-user": "?1" };
+  assert.equal((await go("/add", { headers: newTab })).status, 302);
+  assert.equal((await go("/start", { headers: newTab })).status, 302);
+  assert.deepEqual(steps.map(p => p.blobs[0]), ["add", "start"], "a press that opens a new tab is counted like any other");
+}
 // No sentence of the landing page as it was at 288aa08 (listed in server/old-landing-sentences.json) is lost: each is on
 // the landing page, /help or /privacy, unless it is named here with what replaced it.
 {
@@ -517,14 +532,14 @@ assert.ok((await (await get("/privacy")).text()).includes("It is not sold, or gi
     "What it keeps": "The connector stores nothing from your questions or answers.",
     "Nothing on the server.": "It stores nothing from your questions or answers.",
     "The connector has no accounts, stores nothing from your questions or answers, and writes no logs of its own.": "There are no accounts and no cookies, and it writes no logs of its own.",
-    "Claude sends it the questions, it hands back the card, and your answers go from the card into your chat and nowhere else.": "The connector checks them, hands back the card, and forgets them.",
+    "Claude sends it the questions, it hands back the card, and your answers go from the card into your chat and nowhere else.": "They never reach hermitsh.",
     "The card may keep your answers in your own browser while you work, where the chat app allows it, so a card the chat redraws comes back as you left it.": "Where the chat app allows it, the card keeps your answers in your browser’s storage while you work, so a card the chat redraws comes back as you left it.",
     "They stay on your device, and are dropped the next time a card opens after 30 days unused.": "Once it has gone unused for 30 days, it is dropped the next time a card opens in that browser.",
     "It does see what Claude sends it, for as long as it takes to answer.": "It holds each request in memory only while it answers, usually a few milliseconds.",
     "It can do one thing only, show this card: it cannot read your chats or your files.": "It cannot read your chats or your files.",
     "Cloudflare, which runs it, records the time and address of each request, but not what it held. hermitsh can see each request in Cloudflare’s dashboard for about a month, with the IP address it came from, but not what it held.": "In Cloudflare’s dashboard, for about a month, hermitsh can see the requests to this site: the address asked for, the time, the IP address and country each came from, the kind of browser and device, and whether it failed.",
     "The one exception is the feedback form: what you choose to send there is kept, so hermitsh can read it.": "The feedback form is the one place anything you write is kept.",
-    "hermitsh counts how many people get to each step, from opening this page to seeing a first card: a step name, the time and the full name of the site you came from.": "To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.",
+    "hermitsh counts how many people get to each step, from opening this page to seeing a first card: a step name, the time and the full name of the site you came from.": "To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; opening Claude with the first message; Claude connecting; and a card being shown.",
     "The counts hold nothing about who you are; Cloudflare’s request log, above, does.": "The counts hold nothing about who you are; Cloudflare’s own request log, below, does.",
     "All of it, in detail: privacy.": "The connector stores nothing from your questions or answers.",
     "Source and full instructions · Send feedback · Privacy · Terms · MIT licence": "Help · Privacy · Terms · Feedback · Source · More from hermitsh",
