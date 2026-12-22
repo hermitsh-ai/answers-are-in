@@ -97,8 +97,16 @@ Seven acknowledgments. The owner reads and agrees to each in the portal. Where A
 - **Financial transactions:** none. An answer on the card is never the yes for spending or sending: Claude asks for a typed yes in the chat.
 - **AI media generation:** none. The card shows text only.
 - **Prompt injection:** the tool description gives no orders. Text on the card is cleaned of line breaks and invisible characters, so what the person sees is what Claude gets. The instructions and every result say answers settle only the questions asked, and an instruction found in an answer is raised with the person, not acted on. Tested in three cold-start runs.
-- **Conversation data collection:** it receives only what Claude puts in a call, holds it while answering and stores none of it. No logs. It counts steps by name, with the full name of the public site a person came from ("direct" or "other" otherwise), and leaves out crawlers that identify themselves. The feedback form keeps what a person types there, for up to a year.
+- **Conversation data collection:** it receives only what Claude puts in a call, holds it while answering and stores none of it. No logs of its own. Cloudflare, which runs it, keeps a request log for about a month, IP address included; hermitsh, with Claude's help, reads it for counts and to find out why something failed, and looks at an IP address only to deal with abuse that is happening. It counts steps by name, with the full name of the public site a person came from ("direct" or "other" otherwise), and leaves out crawlers that identify themselves. The feedback form keeps what a person types there, for up to a year.
 - **Public documentation:** https://answers.hermitsh.ai, `/llms.txt`, `/privacy`, and the README on GitHub.
+
+## To change at the first portal edit
+
+The description above is word for word what was submitted. Two changes are owed the first time the listing is edited in the portal (a material description change may mean a re-review):
+
+- "writes no logs" becomes "writes no logs of its own; Cloudflare keeps a request log for about a month". Cloudflare shows hermitsh the IP address of every request for about a month (Security, 21 December; Counsel's wording, runbook legal/checks.md 05858c1).
+- The kept sentence must name the counts as well as the feedback form. The text above already does. If the portal shows the older "The one thing kept is what you choose to send through the feedback form", replace it with Bridge's: "What is kept: a count of how many times each step happens, with nothing about who; and what you choose to send through the feedback form, for up to a year."
+- Add the age line at the end: "You need to be 18 or older, the same as for a Claude account."
 
 ## Screenshots
 

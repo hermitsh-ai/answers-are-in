@@ -140,7 +140,7 @@ for (const p of ["/privacy", "/preview", "/card.html", "/preview-data.js", "/log
 assert.equal((await get("/preview/")).status, 404);
 // The privacy page says how long each thing is kept, and every page that describes keeping links to it
 const privacyPage = await (await get("/privacy")).text();
-for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "In Cloudflare&rsquo;s dashboard, for up to 31 days, hermitsh can see which addresses on this site were asked for, by what kind of browser, how many requests failed and how much computing time they used. For a request that Cloudflare&rsquo;s security rules stopped, it can also see the IP address it came from. Not what they held.", "Cloudflare keeps the counts for three months", "You need to be 18 or older, the same as for a Claude account.", "To have something you sent deleted sooner, send another message through the <a href=\"/feedback\">form</a>. Say roughly when you sent it and what it said.", "the full name of the site the link came from", "&ldquo;other&rdquo; when it is not a public site: a file on your computer, or a name that only works inside a private network.", "programs that identify themselves are left out", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
+for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "In Cloudflare&rsquo;s dashboard, for about a month, hermitsh can see the requests to this site: the address asked for, the time, the IP address and country each came from, the kind of browser and device, and whether it failed. Not what it held. When Claude&rsquo;s own apps call the connector, that IP address is Anthropic&rsquo;s, not yours. For up to three months it can also see totals: how many requests failed and how much computing time they used. The same goes for connect.hermitsh.ai.", "hermitsh, with Claude&rsquo;s help, reads this log for counts and to find out why something failed. It looks at an IP address only to deal with abuse that is happening, such as a flood of requests or repeated tries to break in.", "Cloudflare keeps the counts for three months", "You need to be 18 or older, the same as for a Claude account.", "To have something you sent deleted sooner, send another message through the <a href=\"/feedback\">form</a>. Say roughly when you sent it and what it said.", "the full name of the site the link came from", "&ldquo;other&rdquo; when it is not a public site: a file on your computer, or a name that only works inside a private network.", "programs that identify themselves are left out", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
 assert.ok(home.includes("href=\"/privacy\""), "the landing page links to /privacy");
 // The browser copy goes only when a card next opens, so no page may promise more
 assert.ok(home.includes("dropped the next time a card opens after 30 days unused"));
@@ -268,4 +268,17 @@ for (const p of ["/", "/preview", "/privacy", "/feedback", "/card.html", "/previ
 }
 assert.ok(!(await rpc("resources/read", { uri: CARD_URI })).result.contents[0].text.includes("\r"), "the card as Claude gets it has a carriage return");
 for (const m of ["initialize", "tools/list"]) assert.ok(!JSON.stringify((await rpc(m, {})).result).includes("\\r"), m + " carries a carriage return");
+// Cloudflare shows hermitsh every request's address (Security, on 4d03a0a): no page may say only blocked ones, or that
+// there are no logs at all; the counts are the part that holds nothing about who
+for (const p of ["/", "/privacy", "/feedback", "/llms.txt"]) {
+  const body = await (await get(p)).text();
+  assert.doesNotMatch(body, /security rules stopped/, p + " says only blocked requests show an address");
+  assert.doesNotMatch(body, /writes no logs\.|no cookies and no logs\.|the server keeps nothing/, p + " says there are no logs at all");
+  assert.doesNotMatch(body, /31 days|counts only/, p + " uses an old time limit or says the log is read for counts only");
+}
+assert.ok((await (await get("/")).text()).includes("hermitsh can see each request in Cloudflare&rsquo;s dashboard for about a month, with the IP address it came from, but not what it held."));
+assert.ok((await (await get("/feedback")).text()).includes("Your IP address and browser are not kept with it."));
+assert.ok((await (await get("/privacy")).text()).includes("There are no accounts and no cookies, and it writes no logs of its own."));
+assert.ok((await (await get("/privacy")).text()).includes("Your message is kept without your IP address or anything about your browser. Like every request, sending it shows in Cloudflare&rsquo;s log for about a month, as described below."));
+assert.ok(file("../README.md").includes("can see in Cloudflare's dashboard for about a month the requests it gets: the address asked for, the time, the IP address and country, the kind of browser and device, and whether it failed; never what they held. When Claude's own apps call it, that IP address is Anthropic's, not yours."));
 console.log("ok: the connector answers as it should");
