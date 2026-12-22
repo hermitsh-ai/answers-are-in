@@ -280,7 +280,9 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
   const hasOther = id => state[id]?.choices ? state[id].choices.includes("Other") : state[id]?.choice === "Other";
   const showOther = id => { const box = document.querySelector(`#q-${CSS.escape(id)} .other`); if (box) box.hidden = !hasOther(id); };
   // Bare objects, like state: a question may be called "constructor", which a plain one already has.
-  const [timers, busy, again, stamp] = Array.from({length: 4}, () => Object.create(null)), pending = new Set();
+  const [timers, busy, again, stamp, touched] = Array.from({length: 5}, () => Object.create(null)), pending = new Set();
+  // Which parts of an answer were changed here and are not saved yet: its choice, its write-in, its note.
+  const touch = (id, ...parts) => { touched[id] ||= new Set(); for (const p of parts) touched[id].add(p); };
   async function save(id) {
     const mark = document.querySelector(`[data-saved="${CSS.escape(id)}"]`);
     if (!ready) { early.add(id); mark.textContent = db === null && !$("nosave").hidden ? "Not saved: use “Copy my answers” at the top." : "Saving…"; return; }
@@ -293,10 +295,12 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     const doc = {question: q.q, choice: s.choices ? s.choices.join("; ") : (s.choice || ""), other: hasOther(id) ? (s.other || "") : "", note: s.note || "", at: Date.now()};
     if (s.choices) doc.choices = s.choices;
     stamp[id] = doc.at;
+    const parts = touched[id] || [];
+    touched[id] = new Set();
     try {
       await db.doc("answers/" + id).set(doc);
       mark.textContent = "Saved";
-    } catch (e) { mark.textContent = "Not saved. Try again in a moment."; }
+    } catch (e) { mark.textContent = "Not saved. Try again in a moment."; touch(id, ...parts); }
     busy[id] = false;
     if (again[id]) { again[id] = false; save(id); }
   }
@@ -307,13 +311,14 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     const s = (state[r.name] ||= {});
     if (r.type === "checkbox") s.choices = [...document.querySelectorAll(`input[name="${CSS.escape(r.name)}"]:checked`)].map(x => x.value);
     else s.choice = r.value;
-    showOther(r.name); tally(); later(r.name, 50);
+    touch(r.name, "choice"); showOther(r.name); tally(); later(r.name, 50);
     if (r.value === "Other" && r.checked) document.querySelector(`[data-other="${CSS.escape(r.name)}"]`).focus();
   });
   form.addEventListener("input", e => {
     const t = e.target, id = t.dataset.other || t.dataset.note;
     if (!id) return;
     (state[id] ||= {})[t.dataset.other ? "other" : "note"] = t.value;
+    touch(id, ...(t.dataset.other ? ["choice", "other"] : ["note"]));
     document.querySelector(`[data-saved="${CSS.escape(id)}"]`).textContent = "…";
     later(id, 700);
   });
@@ -397,14 +402,18 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
       tally(); setState("Saves as you go");
     } catch (e) { clearTimeout(wait); db = null; noSave(); return; }
     // The same survey may be open somewhere else too, in another tab or on a board. An answer given there shows here, or a note
-    // added here later would save over it with an empty choice. One not saved yet from here stays as it is.
+    // added here later would save over it with an empty choice. Where something here is not saved yet, that part stays, and the
+    // rest is taken in.
     try {
       db.collection("answers").onSnapshot(snap => {
         if (snap.metadata?.fromCache) return;
         for (const d of snap.docs) {
           const mark = document.querySelector(`[data-saved="${CSS.escape(d.id)}"]`);
-          if (!mark || pending.has(d.id) || busy[d.id] || mark.textContent.startsWith("Not saved") || d.data().at === stamp[d.id]) continue;
-          fill(d.id, d.data()); mark.textContent = "";
+          if (!mark || busy[d.id] || mark.textContent.startsWith("Not saved") || d.data().at === stamp[d.id]) continue;
+          const now = {...d.data()}, here = state[d.id], mine = pending.has(d.id) ? touched[d.id] : null;
+          if (mine?.has("choice")) { now.choice = here.choice; now.choices = here.choices; }
+          for (const k of ["other", "note"]) if (mine?.has(k)) now[k] = here[k];
+          fill(d.id, now); if (!mine) mark.textContent = "";
         }
         tally();
       }, () => {});

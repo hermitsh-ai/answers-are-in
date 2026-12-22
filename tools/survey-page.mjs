@@ -265,7 +265,12 @@ try {
   // Words still waiting to save, and words that didn't save, are not replaced
   await type("colour", "Typed here"); await js(`window.__elsewhere("colour", { choice: "Red", note: "Typed there" })`); await sleep(50);
   ok((await shown("colour")).note === "Typed here", "words being typed here stay");
-  await sleep(900); await js("window.__fail = true"); await type("colour", "Typed here, not saved"); await sleep(900);
+  await sleep(900); kept = (await sets("colour")).pop();
+  ok(kept?.choice === "Red" && kept.note === "Typed here", `and are saved with the answer that arrived meanwhile (${JSON.stringify([kept?.choice, kept?.note])})`);
+  await js(`document.querySelector('#q-colour input[value="Black"]').click(); window.__elsewhere("colour", { choice: "Red", note: "Typed there" })`); await sleep(400);
+  kept = (await sets("colour")).pop();
+  ok(kept?.choice === "Black", `an option just chosen here stays too (${JSON.stringify(kept?.choice)})`);
+  await js("window.__fail = true"); await type("colour", "Typed here, not saved"); await sleep(900);
   await js(`document.activeElement.blur(); window.__elsewhere("colour", { choice: "Red", note: "Typed there" })`); await sleep(50);
   ok((await shown("colour")).note === "Typed here, not saved", "words that didn't save stay too");
   await js("window.__fail = false");
