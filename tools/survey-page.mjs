@@ -2,10 +2,10 @@
 // pictures to choose between. It makes a survey in a temporary folder: three options that are pictures, a question with
 // words only, and a write-in. It serves it on 127.0.0.1, opens it in a headless Edge or Chrome at phone and computer width,
 // and stands in for claude.ai's database and embed, recording what the page asks of them. It checks:
-// - the three pictures sit in one row, each loaded, each with words for its alt;
+// - the three pictures sit in one row, or two to a row on a phone, each loaded, each with words for its alt;
 // - a tap on a picture shows it larger in an overlay, never a link or a new tab, and Escape closes it;
-// - from a wide screen to a phone inside a board (280 pixels), three or four pictures go as many to a row as fit: no word is
-//   broken, each badge stays inside its box, and each picture is at least 100 pixels wide;
+// - from a wide screen to a phone inside a board (280 pixels), three or four pictures go as many to a row as fit, two at most on
+//   a phone: no word is broken, each badge stays inside its box on one line, and each picture is at least 100 pixels wide;
 // - choosing a picture's label saves that label as the answer, and a note saves beside it;
 // - "That's all" saves what is waiting, says so, and tells the page around it { answered: true } and nothing else;
 // - shown inside another page, it asks to follow its own height; and there, in a frame from another site as tall as the survey
@@ -166,7 +166,7 @@ try {
     await load("/good/", w, h, mobile);
     const tiles = await js(`[...document.querySelectorAll("#q-layout .tile")].map(t => { const b = t.getBoundingClientRect(), i = t.querySelector("img"); return {top: Math.round(b.top), w: Math.round(b.width), loaded: i.complete && i.naturalWidth > 0, alt: i.alt, label: t.querySelector("label").textContent}; })`);
     ok(tiles.length === 3, `three pictures to choose between (${tiles.length})`);
-    ok(tiles.every(t => t.top === tiles[0].top), "they sit in one row");
+    ok(tiles.filter(t => t.top === tiles[0].top).length === (label === "phone" ? 2 : 3), label === "phone" ? "they go two to a row" : "they sit in one row");
     ok(tiles.every(t => t.loaded), "each picture loads");
     ok(tiles.every(t => t.alt.length >= 3) && tiles[1].alt === "B: a grid of six", "each has words for its alt, its label when it gives none");
     ok(await js(`!!document.querySelector("#q-layout .tile .tag.pick")`), "Claude's pick is marked on its picture");
@@ -198,7 +198,7 @@ try {
     calls = await js("window.__calls");
     const last = calls.filter(c => c[0] === "set" && c[1] === "answers/layout").pop();
     ok(last?.[2]?.note === "Only if the photos are sharp", "That's all saves what was still waiting");
-    ok(await js(`document.getElementById("donemsg").textContent`) === "Done. Tell Claude “answers are in”.", "and says so");
+    ok(await js(`document.getElementById("donemsg").textContent`) === "Done. 1 of 3 answered. Tell Claude “answers are in”.", "and says so, with how many are answered while some are not");
     const emits = calls.filter(c => c[0] === "emit");
     ok(emits.length === 1 && JSON.stringify(emits[0][1]) === '{"answered":true}', `it tells the page around it { answered: true } and nothing else (${JSON.stringify(emits.map(e => e[1]))})`);
     ok(calls.some(c => c[0] === "fit" && c[1] === true), "shown in another page, it follows its own height");
@@ -251,13 +251,22 @@ try {
   }
 
   console.log("— on a board that says so");
-  for (const [query, next, done] of [["?board", "When you're done, press “That's all”.", "Done. Your answers are saved."], ["?other", "When you're done, tell Claude “answers are in”.", "Done. Tell Claude “answers are in”."], ["", "When you're done, tell Claude “answers are in”.", "Done. Tell Claude “answers are in”."]]) {
-    await load("/good/" + query, 1280, 900, false); await click("#done");
-    for (let i = 0; i < 30 && !(await js(`document.getElementById("donemsg").textContent.startsWith("Done")`)); i++) await sleep(100);
-    const said = await js(`[document.getElementById("next").textContent, document.getElementById("donemsg").textContent, getComputedStyle(document.documentElement).scrollbarWidth]`);
-    ok((said[2] === "none") === (query === "?board"), `${query === "?board" ? "and shows no scroll bar of its own there, since the board scrolls" : "it keeps its scroll bar"} (${said[2]})`);
-    ok(said[0] === next && said[1] === done, `${query === "?board" ? "it leaves telling Claude to the board" : query ? "anything but true changes nothing" : "on its own, it says to tell Claude"} (${said[1]})`);
+  const TELL = "Tell Claude “answers are in”.", LATER = "When you're done, tell Claude “answers are in”.";
+  for (const [query, what, next, none, some, every] of [
+    ["?board", "it leaves telling Claude to the board", "When you're done, press “That's all”.", "Done. 0 of 3 answered.", "Done. 1 of 3 answered. Your answers are saved.", "Done. Your answers are saved."],
+    ["?other", "anything but true changes nothing", LATER, "Done. 0 of 3 answered. " + TELL, "Done. 1 of 3 answered. " + TELL, "Done. " + TELL],
+    ["", "on its own, it says to tell Claude", LATER, "Done. 0 of 3 answered. " + TELL, "Done. 1 of 3 answered. " + TELL, "Done. " + TELL]]) {
+    await load("/good/" + query, 1280, 900, false);
+    const said = [];
+    for (const pick of [[], ['#q-layout .tile label'], ['#q-colour input[value="Red"]', '#q-constructor input[value="Marsh"]']]) {
+      for (const sel of pick) await click(sel);
+      await js(`document.getElementById("donemsg").textContent = ""`); await click("#done");
+      for (let i = 0; i < 30 && !(await js(`document.getElementById("donemsg").textContent.startsWith("Done")`)); i++) await sleep(100);
+      said.push(await js(`document.getElementById("donemsg").textContent`));
+    }
+    ok(await js(`document.getElementById("next").textContent`) === next && JSON.stringify(said) === JSON.stringify([none, some, every]), `${what}, with how many are answered while some are not (${said.join(" | ")})`);
   }
+  ok(await js(`getComputedStyle(document.documentElement).scrollbarGutter`) === "stable", "the scroll bar's space is always kept, so the page has one height");
 
   console.log("— answered somewhere else as well");
   await load("/good/", 1280, 900, false);
@@ -291,13 +300,13 @@ try {
 
   console.log("— pictures to choose between, from wide to narrow");
   await load("/narrow/", 1280, 900, false);
-  for (const w of [1280, 600, 390, 340, 300, 280]) {
+  for (const w of [1280, 600, 390, 375, 340, 300, 280]) {
     await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(250);
     const seen = await js(`["three", "four"].map(id => { const tiles = [...document.querySelectorAll("#q-" + id + " .tile")], tops = tiles.map(t => Math.round(t.getBoundingClientRect().top)), bad = [];
-      for (const t of tiles) { const b = t.getBoundingClientRect(); for (const e of t.querySelectorAll(".tag, label, .zoom")) { const r = e.getBoundingClientRect(); if (r.right > b.right || r.left < b.left || r.bottom > b.bottom) bad.push("outside: " + e.textContent); }
+      for (const t of tiles) { const b = t.getBoundingClientRect(); for (const e of t.querySelectorAll(".tag, label, .zoom")) { const r = e.getBoundingClientRect(); if (r.right > b.right || r.left < b.left || r.bottom > b.bottom) bad.push("outside: " + e.textContent); if (e.matches(".tag") && r.height > 26) bad.push("two lines: " + e.textContent); }
         const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); for (let n; (n = walk.nextNode());) for (const m of n.data.matchAll(/\\S+/g)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].map(c => Math.round(c.top))).size > 1) bad.push("broken: " + m[0]); } }
       return { row: tops.filter(y => y === tops[0]).length, picture: Math.round(tiles[0].querySelector("img").getBoundingClientRect().width), bad }; })`);
-    ok(seen.every(s => !s.bad.length && s.picture >= 85), `${w} wide: three go ${seen[0].row} to a row, four go ${seen[1].row}, no word broken and nothing outside its box (${JSON.stringify(seen.flatMap(s => s.bad))}; pictures ${seen.map(s => s.picture).join(" and ")} wide)`);
+    ok(seen.every(s => !s.bad.length && s.picture >= 100) && (w > 400 || seen.every(s => s.row <= 2)), `${w} wide: three go ${seen[0].row} to a row, four go ${seen[1].row}, no word broken and nothing outside its box (${JSON.stringify(seen.flatMap(s => s.bad))}; pictures ${seen.map(s => s.picture).join(" and ")} wide)`);
     if (w === 300) await shot("survey-page-300.png");
   }
   ok(await js(`(() => { const t = document.querySelector("#q-long .tile"), s = t.querySelector("label span"); return document.querySelector("#q-long .tiles").classList.contains("one") && s.getBoundingClientRect().right <= t.getBoundingClientRect().right && document.documentElement.scrollWidth <= innerWidth; })()`), "a word too long for any box goes one to a row, and stays inside");
