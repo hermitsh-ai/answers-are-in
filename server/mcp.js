@@ -161,5 +161,7 @@ export const handle = (request, assets, env) => serve(request, {
   uriPrefix: "ui://answers-are-in/",
   cardName: "Answers Are In card",
   firstPrompt: FIRST_PROMPT,
+  // Its page in Claude's connectors directory, where Add to Claude goes: it works signed in and signed out
+  listing: "https://claude.ai/directory/answers-are-in",
   maxBytes: 200000
 }, env);

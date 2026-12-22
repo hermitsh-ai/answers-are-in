@@ -11,7 +11,7 @@
 
 **[Add to Claude](https://answers.hermitsh.ai/add)** · [Try the card first](https://answers.hermitsh.ai/preview)
 
-No new account. Free.
+In Claude's connectors directory. No new account. Free.
 
 ## Say one of these
 

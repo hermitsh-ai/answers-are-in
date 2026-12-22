@@ -231,7 +231,12 @@ const browser = { accept: "text/html,application/xhtml+xml,*/*;q=0.8", "user-age
 const go = (p, init = {}) => handle(new Request("https://x.test" + p, { ...init, headers: { ...browser, ...(init.headers || {}) } }), assets, countEnv);
 const added = await go("/add");
 assert.equal(added.status, 302);
-assert.equal(added.headers.get("location"), "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Answers%20Are%20In&connectorUrl=https%3A%2F%2Fx.test%2Fmcp");
+// Add to Claude opens Answers Are In's page in Claude's connectors directory: one press there, phones included
+assert.equal(added.headers.get("location"), "https://claude.ai/directory/answers-are-in", "Add to Claude opens the listing");
+// The second way, for anyone the listing fails for: Claude's add dialog with the connector filled in, counted as its own step
+const custom = await go("/add/custom");
+assert.equal(custom.status, 302);
+assert.equal(custom.headers.get("location"), "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Answers%20Are%20In&connectorUrl=https%3A%2F%2Fx.test%2Fmcp", "/add/custom opens Claude's add dialog");
 const started = await go("/start");
 assert.equal(started.status, 302);
 assert.equal(started.headers.get("location"), "https://claude.ai/new?q=" + encodeURIComponent(FIRST_PROMPT));
@@ -242,9 +247,9 @@ await mcp({ jsonrpc: "2.0", id: 2, method: "tools/list" });
 await mcp({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "ask", arguments: { title: "T", sections: [{ title: "S", qs: [{ id: "a", q: "A?", o: ["x", "y"] }] }] } } });
 await mcp({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "ask", arguments: { title: "T", sections: [] } } });
 await go("/add", { method: "HEAD" });
-assert.deepEqual(steps.map(p => p.blobs[0]), ["add", "start", "preview", "initialize", "card"], "one count per step; failed calls and HEAD are not counted");
+assert.deepEqual(steps.map(p => p.blobs[0]), ["add", "custom", "start", "preview", "initialize", "card"], "one count per step; failed calls and HEAD are not counted");
 for (const p of steps) assert.deepEqual(Object.keys(p).sort(), ["blobs", "doubles", "indexes"]), assert.equal(p.blobs.length, ["initialize", "card"].includes(p.blobs[0]) ? 2 : 3, "a count holds the step, where it came from and, for a browser, the label on the link: nothing else");
-assert.deepEqual(steps.map(p => p.blobs[1]), ["direct", "direct", "direct", "", ""], "browser steps say where they came from; Claude's steps leave it empty");
+assert.deepEqual(steps.map(p => p.blobs[1]), ["direct", "direct", "direct", "direct", "", ""], "browser steps say where they came from; Claude's steps leave it empty");
 
 // Page views: a person's browser counts once; crawlers, tools, link previews, prefetches and HEAD count nothing
 steps.length = 0;
@@ -278,7 +283,7 @@ assert.equal(steps.length, 0, "the help page and the pictures are not counted: t
   const counted = async (p, init) => { steps.length = 0; await go(p, init); return steps.map(s => s.blobs); };
   for (const [p, step, tag] of [
     ["/?via=itch", "view", "itch"], ["/add?via=itch", "add", "itch"], ["/preview?via=bsky-answers", "preview", "bsky-answers"],
-    ["/start?via=itch", "start", "itch"], ["/?via=explore", "view", "explore"], ["/preview?via=explore", "preview", "explore"], ["/privacy?via=github", "privacy", "github"], ["/feedback?via=github", "feedback", "github"],
+    ["/start?via=itch", "start", "itch"], ["/add/custom?via=itch", "custom", "itch"], ["/?via=explore", "view", "explore"], ["/preview?via=explore", "preview", "explore"], ["/privacy?via=github", "privacy", "github"], ["/feedback?via=github", "feedback", "github"],
     ["/?via=ITCH", "view", "itch"], ["/?via=Bsky-Answers", "view", "bsky-answers"], ["/?via=test", "view", "test"],
     ["/", "view", "none"], ["/add", "add", "none"], ["/preview", "preview", "none"], ["/?VIA=itch", "view", "none"],
     ["/?via=", "view", "other"], ["/?via=constructor", "view", "other"], ["/?via=__proto__", "view", "other"], ["/?via=toString", "view", "other"],
@@ -319,7 +324,7 @@ assert.equal(steps.length, 0, "the help page and the pictures are not counted: t
   }
   // It stops at the press: Add and the first message go to the same address, byte for byte, with or without a label
   const to = async p => (await go(p)).headers.get("location");
-  for (const p of ["/add", "/start"]) {
+  for (const p of ["/add", "/add/custom", "/start"]) {
     const bare = await to(p);
     for (const q of ["?via=itch", "?via=test", "?via=" + encodeURIComponent("<script>"), "?via=itch&via=github", "?via=" + "a".repeat(5000), "?via=itch#x"]) assert.equal(await to(p + q), bare, p + q + " goes where " + p + " goes");
     assert.ok(!bare.includes("via"), p + " sends no label to Claude");
@@ -403,7 +408,7 @@ for (const bit of ["Always allow", "On a phone, use its browser for this step, n
 assert.ok(!front.includes("{{"), "every placeholder is filled");
 assert.equal((front.match(/class="btn primary"/g) || []).length, 1, "one main button");
 // The combined connector is offered as a quiet line, never a second button
-assert.ok(frontOrHelp.includes("<a href=\"https://connect.hermitsh.ai/add\" target=\"_blank\" rel=\"noopener\">Add both as one connector</a>"));
+assert.ok(!frontOrHelp.includes("connect.hermitsh.ai"), "with a listing, the combined connector isn't offered");
 assert.ok(!front.includes("connect.hermitsh.ai/mcp"), "the old by-hand address for the combined connector is gone from the page");
 assert.ok(privacyPage.includes("counts its own two steps, pressing its add link and Claude connecting, by step name only."));
 const robots = await (await go("/robots.txt")).text();
@@ -473,7 +478,7 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude asks for a yes in the chat.": "Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude is told to ask for a yes in the chat.",
     // Corrected in the move: the button fills only questions with a pick; on GitHub, "this site" and "here" mean GitHub
     "\"Use Claude's picks for the rest\" fills every question you haven't answered with Claude's recommendation.": "\"Use Claude's picks for the rest\" fills every question you haven't answered, where Claude has a recommendation.",
-    "Counts: To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.": "Counts: To see where newcomers stop, hermitsh counts these steps: opening the main page of answers.hermitsh.ai, the card's preview, the privacy page or the feedback form there; pressing Add to Claude; opening Claude with the first message; Claude connecting; and a card being shown.",
+    "Counts: To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.": "Counts: To see where newcomers stop, hermitsh counts these steps: opening the main page of answers.hermitsh.ai, the card's preview, the privacy page or the feedback form there; pressing Add to Claude, or the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.",
     "When you open a page or press a button here, it also counts the full name of the site the link came from, such as news.example.com; \"direct\" when there was none; and \"other\" when it is not a public site: a file on your computer, or a name that only works inside a private network.": "When you open a page or press a button there, it also counts the full name of the site the link came from, such as news.example.com; \"direct\" when there was none; and \"other\" when it is not a public site: a file on your computer, or a name that only works inside a private network.",
     // The wording check: the phone note is an instruction, not a claim that the app cannot add it
     "Do it in a browser at claude.ai, on a phone too, or in the Claude desktop app; the Claude phone app can't add a custom connector.": "On a phone, use its browser for this step, not the Claude app.",
@@ -485,6 +490,11 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "Your answers go into the chat as your own message, and Claude carries on.": "Your answers go into the chat as your own message, so Claude can carry on.",
     // The marketplace's name: Claude Code holds one for each name, and Bridge's plugin has its own
     "From GitHub, in Claude Code: /plugin marketplace add hermitsh-ai/answers-are-in, then /plugin install answers-are-in@hermitsh.": "From GitHub, in Claude Code: /plugin marketplace add hermitsh-ai/answers-are-in, then /plugin install answers-are-in@hermitsh-answers.",
+    // In Claude's connectors directory: Add to Claude opens the listing, and with a listing the combined connector adds nothing
+    "Add to Claude opens Claude's add dialog with the name and address filled in.": "Add to Claude opens Answers Are In in Claude's connectors directory.",
+    "Tap Add, then Connect if it is shown.": "Tap Add there, then Connect if it is shown.",
+    "Using Bridge too, or on the free plan?": null,
+    "Add both as one connector instead of this one: it carries Answers Are In and Bridge together.": null,
     "Bridge, a live status board Claude keeps for any project.": null,             // the standard: no adverts for the other apps
     "And at hermitsh.ai: Mese, Quest and SHrimp, apps for humans and AI.": null
   };
@@ -725,6 +735,23 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.match(pv, /\.msg\.ai \{[^}]*overflow-wrap: anywhere/, "the reply wraps a long link instead of widening the page");
   assert.ok(pv.includes(`document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');`), "?lab is kept out of search");
 }
+
+// Now Answers Are In is in Claude's connectors directory: the listing first, the custom connector second for anyone it fails
+// for, in hermitsh's wording check's words. No claim about what the listing is beyond being in the directory, and none
+// about how many connectors a free plan allows from it.
+{
+  const front = await (await get("/")).text(), help = await (await get("/help")).text();
+  assert.ok(front.includes('<p class="note">If that doesn&rsquo;t work for you, <a href="/add/custom" target="_blank" rel="noopener">add it as a custom connector</a> instead.</p>'), "the main page offers the custom connector second");
+  assert.ok(help.includes('<a href="/add/custom" target="_blank" rel="noopener">Add it as a custom connector</a>'), "/help offers it too, above the steps by hand");
+  assert.ok((await (await get("/?via=itch")).text()).includes('href="/add/custom?via=itch"'), "the second way carries a label too");
+  const texts = { "/": front, "/help": help, "/llms.txt": await (await get("/llms.txt")).text(), "/privacy": await (await get("/privacy")).text(), "README.md": file("../README.md"), "docs/help.md": file("../docs/help.md") };
+  for (const [where, text] of Object.entries(texts)) {
+    assert.doesNotMatch(text, /(approved|verified|recommended|featured|endorsed)[^.]{0,60}directory|directory[^.]{0,60}(approved|verified|recommended|featured|endorsed)/i, where + " claims more than being in the directory");
+    assert.doesNotMatch(text, /room for one connector you add yourself|one connector[^.]{0,40}directory|directory[^.]{0,40}one connector/i, where + " says how many connectors a free plan allows");
+  }
+  assert.ok(texts["/llms.txt"].includes("https://claude.ai/directory/answers-are-in"), "llms.txt gives the listing");
+  assert.ok(file("../README.md").includes("In Claude's connectors directory."), "the README says where it is");
+}
 const head = await (await get("/")).text();
 for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 // /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to
@@ -732,10 +759,10 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   const help = await get("/help"), body = await help.text(), privacyPage = await get("/privacy");
   assert.equal(help.headers.get("content-type"), "text/html; charset=utf-8");
   for (const h of ["content-security-policy", "x-content-type-options", "referrer-policy", "cache-control"]) assert.equal(help.headers.get(h), privacyPage.headers.get(h), "/help has the pages' " + h);
-  for (const id of ["how", "setup", "account", "phone", "examples", "trouble", "no-card", "walk-through", "by-hand", "one-connector", "plans", "remove", "contact"]) assert.ok(body.includes(`id="${id}"`), "/help#" + id);
+  for (const id of ["how", "setup", "account", "phone", "examples", "trouble", "no-card", "walk-through", "by-hand", "plans", "remove", "contact"]) assert.ok(body.includes(`id="${id}"`), "/help#" + id);
   // The Directory's documentation must say how it works, how to set it up, what to do when it goes wrong, and give three
   // working examples; and the wording check's line goes beside any Add button, its footer on every page
-  assert.ok(body.includes('<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="small">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>'), "/help: the line beside the button");
+  assert.ok(body.includes('<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="small">Free, and you need a Claude account. In Claude&rsquo;s connectors directory. New and in beta.</p>'), "/help: the line beside the button");
   for (const example of [FIRST_PROMPT.replace("'", "&#39;"), "I&#39;m moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what&#39;s mine to decide.", "Help me choose a laptop for photo editing, budget around 1,500. Give me your recommendations, then survey me on the choices that are mine."]) assert.ok(body.includes(`<span class="msg">${example}</span><button type="button" data-copy="${example}">Copy</button>`), "/help example: " + example.slice(0, 30));
   assert.ok(body.includes('<a class="btn" href="/start" target="_blank" rel="noopener">Open Claude with this message</a>'), "/help can open Claude with the first example");
   assert.ok(body.includes('To remove it, open <a href="https://claude.ai/customize/connectors/yours" target="_blank" rel="noopener">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.'), "/help says how to remove it, in steps a person can follow");
@@ -873,7 +900,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
 {
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
-    '<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="under">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>',
+    '<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="under">Free, and you need a Claude account. In Claude&rsquo;s connectors directory. New and in beta.</p>',
     '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-dark.png"><img src="/img/main-light.png" width="' + size("/img/main-light.png").join('" height="') + '"',
     '<figcaption>Five decisions: four are Claude&rsquo;s picks, one was chosen by hand. Made-up content. <a href="/preview">Try the card here first</a>.</figcaption>',
     `<p class="msg" id="msg">${FIRST_PROMPT.replace("'", "&#39;")}</p>`, '<a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a>', 'data-copy="msg">Copy</button>',
@@ -898,7 +925,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
 // llms.txt sets it up as Claude's help pages now put it
 { const llmsNow = await (await get("/llms.txt")).text(); assert.ok(llmsNow.includes("open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors.") && llmsNow.includes("- Help: https://x.test/help") && !/Settings, then Connectors|not the Claude phone app/.test(llmsNow), "llms.txt: adding by hand as Claude's help pages put it"); }
 // The counted steps cover both buttons that open Claude with the first message ("Open in Claude", "Open Claude with this message")
-for (const text of [await (await get("/privacy")).text(), file("../docs/what-it-keeps.md")]) assert.ok(text.includes("pressing Add to Claude; opening Claude with the first message; Claude connecting; and a card being shown.") && !text.includes("pressing Open Claude with this message"), "the counted steps name no one button");
+for (const text of [await (await get("/privacy")).text(), file("../docs/what-it-keeps.md")]) assert.ok(text.includes("pressing Add to Claude, or the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.") && !text.includes("pressing Open Claude with this message"), "the counted steps name no one button");
 // The privacy page names who reads feedback (Claude, made by Anthropic), so it never says feedback is not shared
 assert.ok((await (await get("/privacy")).text()).includes("It is not sold, or given to anyone this page doesn&rsquo;t name.") && !/not sold or shared/.test(await (await get("/privacy")).text()), "the privacy page on who gets feedback");
 // The ways into Claude open a new tab, so the page with the first message is still there when the person comes back:
@@ -921,6 +948,11 @@ for (const p of ["/", "/help"]) {
 {
   const now = (await Promise.all(["/", "/help", "/privacy"].map(async p => pageText(await (await get(p)).text()).join("\n")))).join("\n");
   const replacedOnLanding = {
+    // In Claude's connectors directory: Add to Claude opens the listing, and with a listing the combined connector adds nothing
+    "In Claude, tap Add, then Connect if it is shown.": "There, tap Add, then Connect if it is shown.",
+    "The button opens Claude in this browser: check it is signed in to the Claude account you want.": "The button opens Answers Are In in Claude’s connectors directory, in this browser: check it is signed in to the Claude account you want.",
+    "Using Bridge too, or on the free plan?": null,
+    "Add both as one connector instead of this one: it carries Answers Are In and Bridge together.": null,
     // The wording check: an instruction for phones, a permission line that offers Allow once, and removal in plain steps
     "Do this step in your phone’s browser at claude.ai, not in the Claude app.": "On a phone, use its browser for this step, not the Claude app.",
     "Claude will ask to use it: choose Always allow.": "If Claude asks to use it, tap Allow once, or Always allow to stop it asking.",
@@ -947,7 +979,7 @@ for (const p of ["/", "/help"]) {
     "It can do one thing only, show this card: it cannot read your chats or your files.": "It cannot read your chats or your files.",
     "Cloudflare, which runs it, records the time and address of each request, but not what it held. hermitsh can see each request in Cloudflare’s dashboard for about a month, with the IP address it came from, but not what it held.": "In Cloudflare’s dashboard, for about a month, hermitsh can see the requests to this site: the address asked for, the time, the IP address and country each came from, the kind of browser and device, and whether it failed.",
     "The one exception is the feedback form: what you choose to send there is kept, so hermitsh can read it.": "The feedback form is the one place anything you write is kept.",
-    "hermitsh counts how many people get to each step, from opening this page to seeing a first card: a step name, the time and the full name of the site you came from.": "To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; opening Claude with the first message; Claude connecting; and a card being shown.",
+    "hermitsh counts how many people get to each step, from opening this page to seeing a first card: a step name, the time and the full name of the site you came from.": "To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude, or the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.",
     "The counts hold nothing about who you are; Cloudflare’s request log, above, does.": "The counts hold nothing about who you are; Cloudflare’s own request log, below, does.",
     "All of it, in detail: privacy.": "The connector stores nothing from your questions or answers.",
     "Source and full instructions · Send feedback · Privacy · Terms · MIT licence": "Help · Privacy · Terms · Feedback · Source · More from hermitsh",

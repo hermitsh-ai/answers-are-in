@@ -139,7 +139,9 @@ async function read(request, max) {
 
 // ── counts: how many people get how far, with nothing about who they are ──
 // Each count is written to Workers Analytics Engine, which keeps it three months:
-//   blob1  the step: view, preview, privacy, feedback, add, start (a person's browser), initialize, card (Claude)
+//   blob1  the step: view, preview, privacy, feedback, add, custom, start (a person's browser), initialize, card
+//          (Claude). add is the main button: the app's page in Claude's connectors directory when it has one, else
+//          Claude's add dialog; custom is the add dialog as the second way, once there is a listing.
 //   blob2  for a browser step, the full name of the public site the person came from ("news.example.com"),
 //          "direct" when there was no referrer, or "other" when it was not a public web site: another scheme
 //          (file:, android-app:), a name without a dot, a numeric address in any form, or a private name such as
@@ -150,7 +152,7 @@ async function read(request, max) {
 //          hermitsh's list, "other" for anything else after ?via=, or "none". Claude's steps have no blob3.
 // No address, no browser details, no text from a request. Without the EVENTS binding (tests, local runs) nothing
 // is written.
-export const STEPS = ["view", "preview", "privacy", "feedback", "add", "start", "initialize", "card"];
+export const STEPS = ["view", "preview", "privacy", "feedback", "add", "custom", "start", "initialize", "card"];
 export function count(env, step, from = "", label) {
   if (!STEPS.includes(step)) return;
   try { env?.EVENTS?.writeDataPoint({ blobs: label === undefined ? [step, from] : [step, from, label], doubles: [1], indexes: [step] }); } catch {}
@@ -225,8 +227,10 @@ export async function serve(request, s, env) {
       const fill = t => t.replaceAll("{{ORIGIN}}", url.origin).replaceAll("{{ADD_LINK}}", html(addLink(s.info.title, url.origin))).replaceAll("{{FIRST_PROMPT}}", html(s.firstPrompt || "")).replaceAll("{{VIA}}", LABELS.includes(label) ? "?via=" + label : "");
       if (path === "/" && a.landing) seen(env, request, "view", label);
       if (path === "/" && a.landing) return page(fill(a.landing), "text/html; charset=utf-8");
-      // The two buttons go through here so each press is counted, then on to Claude.
-      if (path === "/add") { seen(env, request, "add", label); return away(addLink(s.info.title, url.origin)); }
+      // The buttons go through here so each press is counted, then on to Claude: Add to Claude to the app's page in Claude's
+      // connectors directory when it has one (s.listing), else to the add dialog; /add/custom always to the add dialog.
+      if (path === "/add") { seen(env, request, "add", label); return away(s.listing || addLink(s.info.title, url.origin)); }
+      if (path === "/add/custom") { seen(env, request, "custom", label); return away(addLink(s.info.title, url.origin)); }
       if (path === "/start" && s.firstPrompt) { seen(env, request, "start", label); return away(startLink(s.firstPrompt)); }
       if (path === "/preview" && a.preview) { seen(env, request, "preview", label); return page(fill(a.preview), "text/html; charset=utf-8"); }
       if (path === "/privacy" && a.privacy) { seen(env, request, "privacy", label); return page(a.privacy, "text/html; charset=utf-8"); }
