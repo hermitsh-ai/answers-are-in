@@ -123,6 +123,10 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 .sent h2 { font-size: 1.1875rem; }
 .sent .rowb { cursor: default; }
 .sent .rowb:hover { background: none; }
+/* Handed over: each decision reads as one line, the question then the answer, and a stamp says what is settled */
+.sent .rowb .q, .sent .rowb .a { display: inline; font-size: 0.9375rem; }
+.sent .rowb .q { margin-right: 0.3125rem; }
+.stamp { flex: none; margin-left: auto; font: 600 0.75rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); border: 1.5px solid var(--red); border-radius: 3px; padding: 0.3125rem 0.4375rem; transform: rotate(-3deg); white-space: nowrap; }
 .keep { margin: 0.875rem 0 0.75rem; }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.25rem 0 0; }
 .keep .after { margin-bottom: 0.5rem; }
@@ -289,6 +293,9 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const any = () => S.all.some(answered);
   const picksLeft = () => S.all.filter(q => !q.free && !answered(q) && q.o.some(o => o.pick));
   const title = () => S.spec?.title || "Your answers";
+  // The stamp on the last screen: "Settled" when every decision has an answer that isn't "talk about it", how many when some do, none when none do
+  const stamp = () => { const c = counted(), n = c.filter(q => answered(q) && !isTalk(q)).length; return n ? `<span class="stamp">${n === c.length ? "Settled" : `${n} of ${c.length} settled`}</span>` : ""; };
+  const asLine = t => /[?:.!]$/.test(t.trim()) ? t.trim() : t.trim() + ":";
 
   // What an answer reads as, in the review and in the message to Claude.
   function words(q) {
@@ -398,7 +405,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       const a = ans(q.id), done = answered(q);
       const cls = !done ? "none" : isTalk(q) ? "talk" : "";
       const tag = live ? "button" : "div";
-      return `<${tag} class="rowb" ${live ? `data-act="edit" data-step="${i}"` : ""}><span class="q">${esc(q.q)}</span><span class="a ${cls}">${done ? esc(words(q)) : "Not answered"}${done && S.picked[q.id] ? '<span class="who">Claude\'s pick</span>' : ""}</span>${!q.free && filled(a.note) ? `<span class="n">${esc(a.note.trim())}</span>` : ""}</${tag}>`;
+      return `<${tag} class="rowb" ${live ? `data-act="edit" data-step="${i}"` : ""}><span class="q">${esc(live ? q.q : asLine(q.q))}</span><span class="a ${cls}">${done ? esc(words(q)) : "Not answered"}${done && S.picked[q.id] ? '<span class="who">Claude\'s pick</span>' : ""}</span>${!q.free && filled(a.note) ? `<span class="n">${esc(a.note.trim())}</span>` : ""}</${tag}>`;
     }).join("")}</div>`;
   }
 
@@ -425,7 +432,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (!S.spec) { app.innerHTML = '<p class="wait">Loading the questions…</p>'; return sized(); }
     if (!S.all.length) { app.innerHTML = bar() + `<div class="warn"><b>There are no questions to show.</b> Tell Claude:<ul>${S.problems.slice(0, 8).map(p => `<li>${esc(p)}</li>`).join("")}</ul></div><p class="wait"></p>`; return sized(); }
     if (S.sent) {
-      app.innerHTML = bar() + `<div class="pane sent"><div class="where"><span class="label">Handed to the chat</span></div><h2 tabindex="-1">${esc(title())}</h2><p class="after">Your answers went to the chat. If they are waiting in your message box, or the chat asks first, send or allow them there.</p>${rows(false)}<div class="keep">${S.record ? `<p class="after">What you decided, dated, to keep in your notes. It is made on this card and goes nowhere else.</p><button class="btn" data-act="copy-record">Copy the record</button><p class="said" aria-live="polite"></p><textarea class="copybox" readonly aria-label="A record of what you decided, to copy">${esc(record())}</textarea>` : `<button class="btn" data-act="record">Keep a record</button>`}</div><p class="links"><button class="link" data-act="reopen">Change an answer and send again</button><button class="link" data-act="feedback">Say how this card worked</button></p></div>`;
+      app.innerHTML = bar() + `<div class="pane sent"><div class="where"><span class="label">Handed to the chat</span>${stamp()}</div><h2 tabindex="-1">${esc(title())}</h2><p class="after">Your answers went to the chat. If they are waiting in your message box, or the chat asks first, send or allow them there.</p>${rows(false)}<div class="keep">${S.record ? `<p class="after">What you decided, dated, to keep in your notes. It is made on this card and goes nowhere else.</p><button class="btn" data-act="copy-record">Copy the record</button><p class="said" aria-live="polite"></p><textarea class="copybox" readonly aria-label="A record of what you decided, to copy">${esc(record())}</textarea>` : `<button class="btn" data-act="record">Keep a record</button>`}</div><p class="links"><button class="link" data-act="reopen">Change an answer and send again</button><button class="link" data-act="feedback">Say how this card worked</button></p></div>`;
       return after(moved);
     }
     const n = S.all.length;
@@ -684,7 +691,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   });
   on("ui/notifications/tool-cancelled", () => lost("The questions were cancelled before they arrived. Ask Claude to try again."));
   on("ui/notifications/host-context-changed", applyHost);
-  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.4.2" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
+  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.4.3" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
     .then(init => {
       applyHost(init?.hostContext || {});
       notify("ui/notifications/initialized");

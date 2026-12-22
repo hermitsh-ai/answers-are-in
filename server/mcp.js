@@ -4,7 +4,7 @@
 
 import { isObj, one, text, cut, safeId, some, serve } from "./rpc.js";
 
-export const CARD_VERSION = "0.4.2";
+export const CARD_VERSION = "0.4.3";
 export const CARD_URI = `ui://answers-are-in/card-${CARD_VERSION}.html`;
 const TALK = "Let's talk about it";
 // The first message the pages suggest. It asks for a plan first, so the first card carries real picks.

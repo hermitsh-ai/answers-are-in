@@ -634,7 +634,13 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.4.2.html") && card.includes('version: "0.4.2"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.4.3.html") && card.includes('version: "0.4.3"'), "the card's version moves");
+  // The last screen, once the answers are handed over: each decision on one line, and a stamp for what is settled, made by
+  // the card from the answers alone. tools/last-screen.mjs checks it in a real browser.
+  assert.ok(card.includes("<span class=\"label\">Handed to the chat</span>${stamp()}</div>"), "the stamp sits beside \"Handed to the chat\"");
+  assert.ok(card.includes('${n === c.length ? "Settled" : `${n} of ${c.length} settled`}') && card.includes("c.filter(q => answered(q) && !isTalk(q)).length; return n ?"), "\"Settled\" when all are, how many when some are, none when none are; talking about it isn't settled");
+  assert.equal((card.match(/\$\{stamp\(\)\}/g) || []).length, 1, "only the last screen has the stamp");
+  for (const fn of ["function record()", "function message("]) { const at = card.indexOf(fn); assert.ok(at > 0, fn); assert.doesNotMatch(card.slice(at, card.indexOf("\n  }\n", at)), /stamp|Settled|settled/, fn + " says what was answered, not the stamp"); }
   const tpl = file("../skills/survey/template.html");
   assert.ok(tpl.includes('<p class="meta" id="end"></p>\n<p class="meta">' + YES + "</p>"), "the survey page says it under its closing line, in its own element");
   assert.ok(tpl.includes(`"${DEFAULT_END}"`) && tpl.includes('$("end").textContent'), "the survey page's default closing line, set as text");
