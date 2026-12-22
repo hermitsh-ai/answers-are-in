@@ -1,0 +1,177 @@
+// node tools/survey-page.mjs [out folder] — checks in a real browser the survey page (skills/survey/template.html) with
+// pictures to choose between. It makes a survey in a temporary folder: three options that are pictures, a question with
+// words only, and a write-in. It serves it on 127.0.0.1, opens it in a headless Edge or Chrome at phone and computer width,
+// and stands in for claude.ai's database and embed, recording what the page asks of them. It checks:
+// - the three pictures sit in one row, each loaded, each with words for its alt;
+// - a tap on a picture shows it larger in an overlay, never a link or a new tab, and Escape closes it;
+// - choosing a picture's label saves that label as the answer, and a note saves beside it;
+// - "That's all" saves what is waiting, says so, and tells the page around it { answered: true } and nothing else;
+// - shown inside another page, it asks to follow its own height;
+// - a survey set up with an SVG, a web address, a picture with no words, or options half with pictures, says so and loads
+//   none of them.
+// With an out folder, it also writes pictures of the phone and computer views there. Exits 1 on any failure.
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { extname, join } from "node:path";
+import { deflateSync } from "node:zlib";
+
+const ROOT = new URL("../", import.meta.url);
+const OUT = process.argv[2];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let failed = 0;
+const ok = (cond, what) => { if (!cond) failed++; console.log(`${cond ? "ok  " : "FAIL"} ${what}`); };
+
+// ── A survey folder, with three plain pictures made here ──
+const CRC = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
+const crc32 = buf => { let c = -1; for (const x of buf) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+const chunk = (type, data) => { const out = Buffer.alloc(12 + data.length); out.writeUInt32BE(data.length, 0); out.write(type, 4, "latin1"); data.copy(out, 8); out.writeUInt32BE(crc32(Buffer.concat([Buffer.from(type, "latin1"), data])), 8 + data.length); return out; };
+function png(w, h, [r, g, b]) {
+  const raw = Buffer.alloc(h * (w * 3 + 1));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * (w * 3 + 1) + 1 + x * 3, band = Math.floor(y / (h / 8)) % 2; raw[i] = band ? r : 255; raw[i + 1] = band ? g : 255; raw[i + 2] = band ? b : 255; }
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
+}
+const dir = mkdtempSync(join(tmpdir(), "answers-survey-page-"));
+mkdirSync(join(dir, "good", "img"), { recursive: true }); mkdirSync(join(dir, "bad", "img"), { recursive: true });
+for (const [name, colour] of [["a", [200, 180, 160]], ["b", [160, 180, 200]], ["c", [180, 200, 160]]]) writeFileSync(join(dir, "good", "img", `mock-${name}.png`), png(390, 844, colour));
+const template = readFileSync(new URL("skills/survey/template.html", ROOT));
+writeFileSync(join(dir, "good", "index.html"), template); writeFileSync(join(dir, "bad", "index.html"), template);
+writeFileSync(join(dir, "good", "survey.json"), JSON.stringify({
+  title: "The new homepage", lead: "Three layouts to choose between.",
+  sections: [{ title: "Layout", qs: [
+    { id: "layout", q: "Which layout for the front page?", why: "Same words and photos in all three.", o: [
+      { t: "A: one big photo", img: { src: "img/mock-a.png", alt: "Layout A: one large photo above the words" } },
+      { t: "B: a grid of six", img: "img/mock-b.png", pick: 1 },
+      { t: "C: a list, small photos", img: { src: "img/mock-c.png", alt: "Layout C: a list with small photos" } } ] },
+    { id: "colour", q: "Which colour for the button?", o: ["Red", { t: "Black", pick: 1 }] },
+    { id: "else", q: "Anything else?", free: 1 } ] }]
+}));
+writeFileSync(join(dir, "bad", "img", "mock.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
+writeFileSync(join(dir, "bad", "img", "mock-a.png"), png(40, 80, [200, 0, 0]));
+writeFileSync(join(dir, "bad", "survey.json"), JSON.stringify({
+  title: "Set up wrong", lead: "Each of these pictures is refused.",
+  sections: [{ title: "Wrong", qs: [
+    { id: "svg", q: "An SVG option?", o: [{ t: "A", img: "img/mock.svg" }, { t: "B", img: "img/mock-a.png" }] },
+    { id: "web", q: "A picture from the web?", img: { src: "https://example.com/a.png", alt: "a picture" }, o: ["Yes", "No"] },
+    { id: "noalt", q: "A picture with no words?", img: { src: "img/mock-a.png" }, o: ["Yes", "No"] },
+    { id: "half", q: "Half with pictures?", o: [{ t: "A", img: "img/mock-a.png" }, "B"] } ] }]
+}));
+
+// ── Served as claude.ai would: the folder's files, nothing else ──
+const TYPES = { ".html": "text/html; charset=utf-8", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
+const asked = [];
+const server = createServer((req, res) => {
+  const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  asked.push(path);
+  const f = join(dir, path.replace(/\/$/, "/index.html"));
+  if (!f.startsWith(dir) || !existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+// ── A browser of its own, stopped by its own profile folder when this ends ──
+const profile = mkdtempSync(join(tmpdir(), "answers-survey-browser-"));
+const exe = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find(existsSync);
+if (!exe) { console.log("No Edge or Chrome found."); process.exit(1); }
+const proc = spawn(exe, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
+const ours = () => process.platform !== "win32" ? [] : execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Get-CimInstance Win32_Process | ForEach-Object { [string]$_.ProcessId + ' ' + $_.CommandLine }"], { encoding: "utf8", maxBuffer: 64 << 20 }).split(/\r?\n/).map(l => l.trim().match(/^(\d+) (.*)$/)).filter(m => m && m[2].toLowerCase().includes(profile.toLowerCase())).map(m => m[1]);
+const stop = () => {
+  for (const pid of [String(proc.pid), ...ours()]) { try { if (process.platform === "win32") execFileSync("taskkill", ["/PID", pid, "/T", "/F"], { stdio: "ignore" }); else process.kill(Number(pid)); } catch {} }
+  for (const d of [profile, dir]) for (let i = 0; i < 20; i++) { try { rmSync(d, { recursive: true, force: true }); break; } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250); } }
+};
+process.on("exit", stop);
+
+// What stands in for claude.ai: a database kept in the page, and an embed that records what it is asked
+const STUB = `(() => {
+  const store = {}; window.__calls = [];
+  window.claude = { use: async kind => {
+    if (kind === "db") return {
+      collection: name => ({ get: async () => ({ docs: Object.entries(store).filter(([k]) => k.startsWith(name + "/")).map(([k, v]) => ({ id: k.slice(name.length + 1), data: () => v })) }) }),
+      doc: path => ({ set: async v => { store[path] = JSON.parse(JSON.stringify(v)); window.__calls.push(["set", path, store[path]]); } })
+    };
+    if (kind === "embed") return { input: () => null, fit: x => window.__calls.push(["fit", x]), emit: x => window.__calls.push(["emit", JSON.parse(JSON.stringify(x))]) };
+    return null;
+  } };
+})();`;
+
+try {
+  let port; for (let i = 0; i < 150 && !port; i++) { try { port = Number(readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]) || undefined; } catch {} if (!port) await sleep(100); }
+  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
+  const ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise(r => ws.addEventListener("open", r, { once: true }));
+  let id = 0; const waiting = new Map(); const opened = [];
+  ws.addEventListener("message", e => { const m = JSON.parse(e.data); if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); } if (m.method === "Page.windowOpen" || m.method === "Page.frameRequestedNavigation") opened.push(m.params?.url); });
+  const cdp = (method, params = {}) => new Promise((res, rej) => { const i = ++id; waiting.set(i, m => m.error ? rej(new Error(method + ": " + m.error.message)) : res(m.result)); ws.send(JSON.stringify({ id: i, method, params })); });
+  const js = async expr => { const r = await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
+  await cdp("Page.enable"); await cdp("Network.enable"); await cdp("Network.setCacheDisabled", { cacheDisabled: true });
+  await cdp("Page.addScriptToEvaluateOnNewDocument", { source: STUB });
+  const load = async (path, w, h, mobile) => {
+    await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 2, mobile });
+    await cdp("Page.navigate", { url: base + path });
+    for (let i = 0; i < 100; i++) { if (await js(`document.getElementById("count")?.textContent.includes("answered") && [...document.images].every(i => i.complete)`).catch(() => false)) break; await sleep(100); }
+    await sleep(400);
+  };
+  const click = async sel => { const r = await js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({block: "center"}); const b = e.getBoundingClientRect(); return {x: b.left + b.width / 2, y: b.top + b.height / 2}; })()`); for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x: r.x, y: r.y, button: "left", clickCount: 1 }); await sleep(250); };
+  const shot = async name => { if (!OUT) return; mkdirSync(OUT, { recursive: true }); const h = await js("document.documentElement.scrollHeight"); const w = await js("innerWidth"); const s = await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: Math.min(h, 2400), scale: 1 } }); writeFileSync(join(OUT, name), Buffer.from(s.data, "base64")); };
+
+  for (const [label, w, h, mobile] of [["phone", 390, 844, true], ["computer", 1280, 900, false]]) {
+    console.log(`— ${label}, ${w} wide`);
+    await load("/good/", w, h, mobile);
+    const tiles = await js(`[...document.querySelectorAll("#q-layout .tile")].map(t => { const b = t.getBoundingClientRect(), i = t.querySelector("img"); return {top: Math.round(b.top), w: Math.round(b.width), loaded: i.complete && i.naturalWidth > 0, alt: i.alt, label: t.querySelector("label").textContent}; })`);
+    ok(tiles.length === 3, `three pictures to choose between (${tiles.length})`);
+    ok(tiles.every(t => t.top === tiles[0].top), "they sit in one row");
+    ok(tiles.every(t => t.loaded), "each picture loads");
+    ok(tiles.every(t => t.alt.length >= 3) && tiles[1].alt === "B: a grid of six", "each has words for its alt, its label when it gives none");
+    ok(await js(`!!document.querySelector("#q-layout .tile .tag.pick")`), "Claude's pick is marked on its picture");
+    ok(await js(`document.querySelectorAll("#q-layout a, .tiles a").length === 0`), "no picture is a link");
+    ok(await js(`[...document.querySelectorAll("#q-layout .opt input")].map(i => i.value).join("|") === "Other|Let's talk about it"`), "Other and Let's talk about it stay as rows under the pictures");
+    // Larger: the same file in an overlay, and Escape closes it
+    await click("#q-layout .tile:nth-child(2) .zoom");
+    const big = await js(`({open: document.getElementById("big").open, src: document.getElementById("bigimg").getAttribute("src"), cap: document.getElementById("bigcap").textContent})`);
+    ok(big.open && big.src === "img/mock-b.png" && big.cap === "B: a grid of six", "a tap shows the picture larger, with its label");
+    ok(!(await js(`document.querySelector("#q-layout input:checked")`)), "looking at a picture doesn't choose it");
+    if (label === "phone") await shot("survey-page-phone-larger.png");
+    await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await sleep(200);
+    ok(!(await js(`document.getElementById("big").open`)), "Escape closes it");
+    await click("#q-layout .tile:nth-child(3) .zoom"); await click("#bigclose");
+    ok(!(await js(`document.getElementById("big").open`)), "so does its Close button");
+    ok(opened.length === 0, "nothing opened a new tab or window");
+    // Choosing, and a note
+    await click("#q-layout .tile:nth-child(2) label");
+    await sleep(300);
+    let calls = await js("window.__calls");
+    const saved = calls.filter(c => c[0] === "set" && c[1] === "answers/layout").pop();
+    ok(saved?.[2]?.choice === "B: a grid of six", `the label is the answer saved (${saved?.[2]?.choice})`);
+    await js(`(() => { const t = document.querySelector('[data-note="layout"]'); t.focus(); t.value = "Only if the photos are sharp"; t.dispatchEvent(new Event("input", {bubbles: true})); })()`);
+    if (label === "computer") await shot("survey-page-computer.png"); else await shot("survey-page-phone.png");
+    // "That's all": the note, still waiting, is saved first; then the page around it hears answered, and only that
+    await click("#done");
+    for (let i = 0; i < 30 && !(await js(`document.getElementById("donemsg").textContent.startsWith("Done")`)); i++) await sleep(100);
+    calls = await js("window.__calls");
+    const last = calls.filter(c => c[0] === "set" && c[1] === "answers/layout").pop();
+    ok(last?.[2]?.note === "Only if the photos are sharp", "That's all saves what was still waiting");
+    ok(await js(`document.getElementById("donemsg").textContent`) === "Done. Tell Claude “answers are in”.", "and says so");
+    const emits = calls.filter(c => c[0] === "emit");
+    ok(emits.length === 1 && JSON.stringify(emits[0][1]) === '{"answered":true}', `it tells the page around it { answered: true } and nothing else (${JSON.stringify(emits.map(e => e[1]))})`);
+    ok(calls.some(c => c[0] === "fit" && c[1] === true), "shown in another page, it follows its own height");
+  }
+
+  console.log("— set up wrong");
+  asked.length = 0;
+  await load("/bad/", 390, 844, true);
+  const problems = await js(`[...document.querySelectorAll("#problems li")].map(l => l.textContent)`);
+  ok(problems.some(p => /question svg, option "A".*PNG, JPEG, GIF or WebP/.test(p)), "an SVG is refused");
+  ok(problems.some(p => /question web: each picture needs "src", a PNG/.test(p)), "a web address is refused");
+  ok(problems.some(p => /question noalt: each picture needs "cap" or "alt"/.test(p)), "a picture with no words is refused");
+  ok(problems.some(p => /question half: give every option a picture, or none/.test(p)), "options half with pictures are shown as words, and said");
+  ok(!asked.some(p => p.endsWith(".svg")), "the SVG is never fetched");
+  ok(await js(`document.querySelectorAll(".tile").length === 0`), "no question there shows picture options");
+  ws.close();
+} catch (e) { failed++; console.log("FAIL", e.message); }
+server.close();
+console.log(failed ? `${failed} failed` : "ok: the survey page shows pictures to choose between as it should");
+process.exit(failed ? 1 : 0);

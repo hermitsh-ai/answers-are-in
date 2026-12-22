@@ -75,13 +75,23 @@ A question on the page can carry pictures:
 
 ```json
 { "id": "cover", "q": "Which cover?",
+  "o": [ { "t": "A: photograph", "img": { "src": "img/cover-a.png", "alt": "Cover A: a photograph of the harbour" } },
+         { "t": "B: illustration", "img": { "src": "img/cover-b.png", "alt": "Cover B: a drawing of the harbour" } } ] }
+```
+
+When the choice is between pictures, each option carries its own, and the page shows two to four of them side by side. A tap on one shows it larger, over the page, and the words under it choose it. Those words are the answer Claude reads.
+
+A question can also carry pictures to look at, with its options in words:
+
+```json
+{ "id": "cover", "q": "Which cover?",
   "img": [ { "src": "img/cover-a.png", "cap": "A: photograph" },
            { "src": "img/cover-b.png", "cap": "B: illustration" } ],
   "o": [ "A: photograph", "B: illustration" ] }
 ```
 
-- Claude puts the pictures in an `img` folder beside the page and publishes them with it. Use .jpg, .png, .gif or .webp.
-- Every picture needs a caption (`cap`, shown under it) or a description for screen readers (`alt`).
+- Claude puts the pictures in an `img` folder beside the page and publishes them with it. Use .jpg, .png, .gif or .webp. The page refuses an SVG and a web address, and says so.
+- Every picture needs a caption (`cap`, shown under it) or a description for screen readers (`alt`). An option's own words stand in when its picture has none.
 - Several tall pictures become a strip you swipe through, with arrow buttons as well, and a tap makes one full width. Pictures wider than they are tall fill the column, one under another.
 - Tall pictures about 780 pixels wide, wide ones about 1200, and under about 5 MB for the whole survey, load well on a phone.
 
@@ -90,6 +100,7 @@ A question on the page can carry pictures:
 - **On your machine:** nothing runs. Claude copies the page into a working folder, writes `survey.json` beside it and copies in any pictures you gave it.
 - **To claude.ai:** Claude publishes the page, `survey.json` and the pictures as an artifact through the artifacts connector, and declares a database for it with one collection, `answers`.
 - **From the page:** it reads `survey.json` and the pictures from the same artifact, and saves each answer into that database. It loads nothing from anywhere else: no fonts, no scripts, no analytics.
+- **Shown inside a Bridge board:** when you press "That's all", the page tells the board it is answered, and nothing more: not your answers, not your notes.
 - Your answers live in the artifact's own database on claude.ai, not in the plugin and not in any service of hermitsh's. The artifact starts private to you, and the skill never shares it. The database rule lets only the page's owner, and anyone the owner gives edit rights, read or change the answers.
 - If you share the page yourself, bear in mind it holds one person's answers: someone you give edit rights can see them and overwrite them.
 - The questions, their options and any pictures are part of the page, so they are uploaded to claude.ai when Claude publishes it. Tell Claude if something should stay out of a published page.

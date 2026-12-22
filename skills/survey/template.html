@@ -34,6 +34,19 @@ h2{font:500 .78rem/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase
 .opt:has(input:checked){border-color:var(--ink);background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08));position:relative}
 .opt input{width:1.15rem;height:1.15rem;margin:.15rem 0 0;flex:none;accent-color:var(--ink)}
 .opt small{display:block;color:var(--soft);font-size:.92rem;margin-top:.2rem}
+.tiles{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:.6rem;margin:.75rem 0 .6rem}
+.tile{display:flex;flex-direction:column;border:1px solid var(--line);padding:.45rem}
+.tile:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tile .zoom{display:block;width:100%;padding:0;min-height:0;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+.tile .zoom img{display:block;width:100%;height:auto}
+.tile label{display:flex;gap:.45rem;align-items:flex-start;margin-top:.5rem;cursor:pointer;font-size:1rem;line-height:1.3}
+.tile input{width:1.1rem;height:1.1rem;margin:.1rem 0 0;flex:none;accent-color:var(--ink)}
+.tile .tag{display:inline-block;margin:.35rem 0 0}
+.tile small{display:block;color:var(--soft);font-size:.88rem;margin-top:.2rem}
+dialog#big{max-width:min(96vw,60rem);max-height:94vh;padding:.75rem;border:1px solid var(--ink);background:var(--bg);color:var(--ink)}
+dialog#big::backdrop{background:rgba(0,0,0,.6)}
+dialog#big img{display:block;max-width:100%;max-height:78vh;margin:0 auto;background:#fff}
+dialog#big p{margin:.5rem 0}
 .tag{font:500 .62rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);color:var(--soft);padding:.2rem .35rem;margin-left:.4rem;white-space:nowrap;vertical-align:.15em}
 .tag.pick{border-color:var(--red);color:var(--red)}
 textarea,input[type=text]{width:100%;font:16px/1.4 var(--serif);color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:.45rem 0;resize:vertical}
@@ -72,7 +85,9 @@ button{font:500 .7rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercas
 <p style="margin:0 0 .5rem">When you're done, tell Claude “answers are in”.</p>
 <p class="meta" id="end"></p>
 <p class="meta">Claude is told to ask in the chat before it sends, spends, publishes, deletes or signs anything.</p>
+<button type="button" id="done">That's all</button> <span id="donemsg" class="meta" aria-live="polite"></span>
 </div>
+<dialog id="big"><img id="bigimg" alt=""><p class="meta" id="bigcap"></p><button type="button" id="bigclose">Close</button></dialog>
 <p class="foot">Answers Are In, from <a href="https://hermitsh.ai" rel="noreferrer">hermitsh</a></p>
 </main>
 <script>
@@ -84,6 +99,10 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const text = v => typeof v === "string" && v.trim() !== "";
 const ID = /^[a-z0-9_-]{1,40}$/;
+// A picture is a PNG, JPEG, GIF or WebP file published with the page, in its img/ folder. Never SVG, which can run script when
+// opened by itself, and never a web address.
+const SRC = /^img\/[A-Za-z0-9_-][A-Za-z0-9._-]{0,80}\.(png|jpe?g|gif|webp)$/i;
+const picOf = p => typeof p === "string" ? {src: p} : isObj(p) ? p : {};
 
 // Reads the spec into the sections the page can show, and lists what is wrong with it. Whatever is sound is still shown.
 function check(spec) {
@@ -111,9 +130,9 @@ function check(spec) {
       ids.add(q.id);
       const out = {id: q.id, q: q.q, why: text(q.why) ? q.why : "", free: !!q.free, multi: !q.free && !!q.multi, o: [], img: []};
       for (const p of q.img === undefined ? [] : Array.isArray(q.img) ? q.img : [q.img]) {
-        const pic = typeof p === "string" ? {src: p} : isObj(p) ? p : {};
-        // Only files published with the page can load here, so a picture is a path beside the page, never a web address.
-        if (!text(pic.src) || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(pic.src)) { problems.push(`${qName}: each picture needs "src", the path of a file published with the page (for example img/cover.png)`); continue; }
+        const pic = picOf(p);
+        if (!text(pic.src) || !SRC.test(pic.src) || pic.src.includes("..")) { problems.push(`${qName}: each picture needs "src", a PNG, JPEG, GIF or WebP file published with the page in its img folder (for example img/cover.png)`); continue; }
+        if (!text(pic.alt) && !text(pic.cap)) { problems.push(`${qName}: each picture needs "cap" or "alt", a few words on what it shows`); continue; }
         out.img.push({src: pic.src, cap: text(pic.cap) ? pic.cap : "", alt: text(pic.alt) ? pic.alt : ""});
       }
       if (!out.free) {
@@ -123,9 +142,19 @@ function check(spec) {
           if (!text(o.t)) { problems.push(`${qName} has an empty option: each option is text, or an object with "t"`); continue; }
           if (o.t === "Other" || o.t === T || seen.has(o.t)) continue;
           seen.add(o.t);
-          out.o.push({t: o.t, d: text(o.d) ? o.d : "", pick: !!o.pick, now: !!o.now});
+          // An option may be a picture to choose. Its text stays: it is the label, and the answer that is saved.
+          let img = null;
+          if (o.img !== undefined) {
+            const pic = picOf(o.img);
+            if (!text(pic.src) || !SRC.test(pic.src) || pic.src.includes("..")) problems.push(`${qName}, option "${o.t}": its picture needs "src", a PNG, JPEG, GIF or WebP file published with the page in its img folder`);
+            else img = {src: pic.src, alt: text(pic.alt) ? pic.alt : o.t};
+          }
+          out.o.push({t: o.t, d: text(o.d) ? o.d : "", pick: !!o.pick, now: !!o.now, img});
         }
         if (out.o.length < 2) problems.push(`${qName} needs at least 2 options in "o"; for a write-in question with no options, give "free": 1`);
+        const withPic = out.o.filter(o => o.img).length;
+        if (withPic && withPic !== out.o.length) { problems.push(`${qName}: give every option a picture, or none; the ones without are shown without theirs`); out.o.forEach(o => { o.img = null; }); }
+        else if (withPic > 4) { problems.push(`${qName}: at most 4 options can be pictures; these are shown as words`); out.o.forEach(o => { o.img = null; }); }
       }
       qs.push(out);
     });
@@ -175,6 +204,12 @@ function run(spec, S) {
   $("endbox").hidden = false;
 
   const opts = q => [...q.o, {t: "Other"}, {t: T}];
+  const tags = o => `${o.pick ? `<span class="tag pick">Claude's pick</span>` : ""}${o.now ? '<span class="tag">as it is now</span>' : ""}`;
+  const row = (q, o) => `<label class="opt"><input type="${q.multi ? "checkbox" : "radio"}" name="${esc(q.id)}" value="${esc(o.t)}"><span>${esc(o.t)}${tags(o)}${o.d ? `<small>${esc(o.d)}</small>` : ""}</span></label>`;
+  const tile = (q, o) => `<div class="tile"><button type="button" class="zoom" data-big="${esc(o.img.src)}" data-cap="${esc(o.t)}" aria-label="See ${esc(o.t)} larger"><img src="${esc(o.img.src)}" alt="${esc(o.img.alt)}"></button><label><input type="${q.multi ? "checkbox" : "radio"}" name="${esc(q.id)}" value="${esc(o.t)}"><span>${esc(o.t)}${o.d ? `<small>${esc(o.d)}</small>` : ""}</span></label>${tags(o)}</div>`;
+  const choices = q => q.o[0]?.img
+    ? `<div class="tiles" style="--n:${q.o.length === 4 ? 2 : q.o.length}">${q.o.map(o => tile(q, o)).join("")}</div><p class="many">Tap a picture to see it larger.</p>${[{t: "Other"}, {t: T}].map(o => row(q, o)).join("")}`
+    : opts(q).map(o => row(q, o)).join("");
   const form = $("form");
   form.innerHTML = S.map(s => `<h2 id="s-${esc(s.id)}">${esc(s.title)}</h2>` + s.qs.map(q => `
 <fieldset class="q" id="q-${esc(q.id)}">
@@ -182,7 +217,7 @@ function run(spec, S) {
 ${q.why ? `<p class="why">${esc(q.why)}</p>` : ""}
 ${pics(q)}
 ${q.multi ? `<p class="many">Pick as many as apply.</p>` : ""}
-${q.free ? "" : opts(q).map(o => `<label class="opt"><input type="${q.multi ? "checkbox" : "radio"}" name="${esc(q.id)}" value="${esc(o.t)}"><span>${esc(o.t)}${o.pick ? `<span class="tag pick">Claude's pick</span>` : ""}${o.now ? '<span class="tag">as it is now</span>' : ""}${o.d ? `<small>${esc(o.d)}</small>` : ""}</span></label>`).join("")}
+${q.free ? "" : choices(q)}
 ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(q.id)}" aria-label="Your answer" placeholder="Your answer"></div>`}
 <div class="note"><label for="n-${esc(q.id)}">${q.free ? "Write anything" : "Notes (optional)"}</label><textarea id="n-${esc(q.id)}" data-note="${esc(q.id)}" rows="${q.free ? 4 : 1}"></textarea></div>
 <div class="saved" data-saved="${esc(q.id)}" aria-live="polite"></div>
@@ -196,7 +231,14 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     shape(box);
   }
   const step = (strip, dir) => { const f = strip.querySelector("figure"); if (f) strip.scrollBy({left: dir * (f.getBoundingClientRect().width + 12), behavior: "smooth"}); };
+  const big = $("big");
+  const open = b => { $("bigimg").src = b.dataset.big; $("bigimg").alt = b.querySelector("img")?.alt || ""; $("bigcap").textContent = b.dataset.cap || ""; big.showModal(); };
+  $("bigclose").addEventListener("click", () => big.close());
+  big.addEventListener("click", e => { if (e.target === big) big.close(); });
+  big.addEventListener("close", () => { $("bigimg").removeAttribute("src"); });
   form.addEventListener("click", e => {
+    const z = e.target.closest(".zoom");
+    if (z) { open(z); return; }
     const img = e.target.closest(".shots img");
     if (img) { const f = img.closest("figure"); if (f.classList.contains("wide")) return; f.classList.toggle("big"); f.scrollIntoView({block: "nearest", inline: "start"}); return; }
     const b = e.target.closest("[data-shot]");
@@ -221,10 +263,11 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
   };
   const hasOther = id => state[id]?.choices ? state[id].choices.includes("Other") : state[id]?.choice === "Other";
   const showOther = id => { const box = document.querySelector(`#q-${CSS.escape(id)} .other`); if (box) box.hidden = !hasOther(id); };
-  const timers = {}, busy = {}, again = {};
+  const timers = {}, busy = {}, again = {}, pending = new Set();
   async function save(id) {
     const mark = document.querySelector(`[data-saved="${CSS.escape(id)}"]`);
     if (!ready) { early.add(id); mark.textContent = db === null && !$("nosave").hidden ? "Not saved: use “Copy my answers” at the top." : "Saving…"; return; }
+    pending.delete(id); clearTimeout(timers[id]);
     if (busy[id]) { again[id] = true; return; }
     busy[id] = true;
     const q = all.find(x => x.id === id);
@@ -239,7 +282,7 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     busy[id] = false;
     if (again[id]) { again[id] = false; save(id); }
   }
-  const later = (id, ms) => { clearTimeout(timers[id]); timers[id] = setTimeout(() => save(id), ms); };
+  const later = (id, ms) => { pending.add(id); clearTimeout(timers[id]); timers[id] = setTimeout(() => save(id), ms); };
   form.addEventListener("change", e => {
     const r = e.target;
     if (r.type !== "radio" && r.type !== "checkbox") return;
@@ -273,6 +316,18 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     const n = document.querySelector(`[data-note="${CSS.escape(id)}"]`); if (n && document.activeElement !== n) n.value = d.note || "";
     showOther(id);
   }
+  let embed = null;
+  (async () => { try { embed = (typeof claude !== "undefined" && claude.use) ? await claude.use("embed") : null; embed?.fit?.(true); } catch (e) { embed = null; } })();
+  $("done").addEventListener("click", async () => {
+    const msg = $("donemsg");
+    if (!ready) { msg.textContent = "Not saved: use “Copy my answers” at the top."; return; }
+    msg.textContent = "Saving…";
+    await Promise.all([...pending].map(id => save(id)));
+    for (let i = 0; i < 50 && Object.values(busy).some(Boolean); i++) await new Promise(r => setTimeout(r, 100));
+    if ([...document.querySelectorAll("[data-saved]")].some(m => m.textContent.startsWith("Not saved"))) { msg.textContent = "Some answers didn't save. Try again in a moment."; return; }
+    msg.textContent = "Done. Tell Claude “answers are in”.";
+    try { embed?.emit?.({answered: true}); } catch (e) {}
+  });
   const noSave = () => { setState("Not saving"); $("nosave").hidden = false; for (const id of early) { const m = document.querySelector(`[data-saved="${CSS.escape(id)}"]`); if (m) m.textContent = "Not saved: use “Copy my answers” at the top."; } };
   const wait = setTimeout(() => { if (!db) noSave(); }, 10000);
   (async () => {

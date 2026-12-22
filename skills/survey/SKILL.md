@@ -57,7 +57,8 @@ For each question:
 - **`now: 1`** on the option that describes how things stand today, which is also what stays if nothing is decided. The page and the card label it "as it is now". Leave it out when no option is how things are today. The same limit as `pick` applies, and one option may carry both.
 - **`multi: 1`** only when several answers can be true at once.
 - **`free: 1`** for a question with no options: the page shows only a box to write in.
-- **`img`** (optional): pictures shown under the question, for anything they have to look at to decide (mockups, screenshots, two versions of a layout). See "Pictures" below. The page tells them how to swipe and enlarge, so don't explain that in the question.
+- **`img`** (optional): pictures shown under the question, for anything they have to look at to decide (a screenshot, a plan). See "Pictures" below. The page tells them how to swipe and enlarge, so don't explain that in the question.
+- **An option's `img`** (optional): when the choice is between pictures (mockups A, B and C), give each option its own picture. The page shows them side by side to tap and enlarge, each with its option's text under it. See "Pictures" below.
 - Don't add "Other" or "Let's talk about it"; the page adds both, and a notes box, to every question that has options.
 - All text is plain text. Markdown and HTML are shown as typed, and line breaks are not kept.
 - Question ids are 1 to 40 lowercase letters, digits, `-` or `_` (`venue`, `launch_date`), and unique across the whole survey. Answers attach to question ids, so keep them if you republish.
@@ -85,9 +86,8 @@ An example `survey.json` with the fields you will use most:
                { "t": "March, with the old photos", "now": 1 },
                "After the summer" ] },
       { "id": "homepage", "q": "Which homepage layout?",
-        "img": [ { "src": "img/layout-a.png", "cap": "A: one large photo" },
-                 { "src": "img/layout-b.png", "cap": "B: grid of six" } ],
-        "o": [ { "t": "A: one large photo", "pick": 1 }, "B: grid of six" ] },
+        "o": [ { "t": "A: one large photo", "img": { "src": "img/layout-a.png", "alt": "Layout A: one large photo above the headline" }, "pick": 1 },
+               { "t": "B: grid of six", "img": { "src": "img/layout-b.png", "alt": "Layout B: six photos in a grid" } } ] },
       { "id": "announce", "q": "Where should the launch be announced?", "multi": 1,
         "o": [ { "t": "Newsletter", "pick": 1 }, { "t": "Social accounts", "pick": 1 }, "A banner on the old site" ] }
     ] },
@@ -106,9 +106,10 @@ Every field there is:
 | top | `meta` | Optional. The line under the lead. Default: "“Claude's pick” is its recommendation. “As it is now” is how things are today. Pick “Let's talk about it” for anything you'd rather discuss." |
 | top | `sections` | Required. A list of `{ "title", "qs" }`; `qs` is the list of questions. |
 | question | `id`, `q` | Required. The id and the question text. |
-| question | `o` | The options, 2 to 6: each a string, or `{ "t": text, "d": detail, "pick": 1, "now": 1 }`. Required unless `free`. |
+| question | `o` | The options, 2 to 6: each a string, or `{ "t": text, "d": detail, "pick": 1, "now": 1, "img": picture }`. Required unless `free`. |
 | question | `why`, `multi`, `free` | Optional, as described in step 1. |
 | question | `img` | Optional. A list of pictures, each `{ "src": path, "cap": caption, "alt": description }`. |
+| option | `img` | Optional. One picture, `{ "src": path, "alt": description }`. Every option of the question has one, or none does; 2 to 4 of them. |
 
 Nothing checks `survey.json` before it is published, so read it once against this list before you go on. The page ignores a field it doesn't know without a word, and a recommendation or a picture goes with it.
 
@@ -118,12 +119,17 @@ Nothing checks `survey.json` before it is published, so read it once against thi
 - Every question has 2 to 6 options or `"free": 1`, never both, and no two options of a question read the same.
 - A question that isn't `multi` has at most one `pick` and at most one `now`.
 - Every picture's `src` names a file that is in the folder, with the same spelling and the same capitals.
+- Every picture under a question has a `cap` or an `alt`. An option's picture has an `alt`, or its option's text stands for it.
 
 If the page still finds a mistake when it opens, it shows what is sound and puts a box at the top that starts "This survey was set up with a mistake" and lists what it found. If you can serve the survey folder over http on this machine and look at pages, look for that box before you publish (step 4 says what a local copy can and can't do). When the user tells you about that box, fix `survey.json` and republish that one file (see "Changing a published survey").
 
 ### Pictures
 
-Copy each picture into the survey folder's `img/` folder, under a simple name (lowercase letters, digits and hyphens, such as `layout-a.png`), and give the question `"img"`: a list of `{ "src": "img/layout-a.png", "cap": "A: one large photo" }`. `src` is the picture's path from the page, so it starts with `img/`. Every picture needs a `cap` (shown under it), an `alt` (what a screen reader says for the picture, not shown), or both; with only a `cap`, the caption serves as both. When the options are the pictures, begin each caption and its option with the same label ("A: one large photo").
+Copy each picture into the survey folder's `img/` folder, under a simple name (lowercase letters, digits and hyphens, such as `layout-a.png`). The page shows only PNG, JPEG, GIF and WebP files from that folder: it refuses an SVG, which can run script when opened by itself, and a web address, and says so in the box at the top.
+
+**When the options are the pictures** (mockups to choose between), give each option its own: `{ "t": "A: one large photo", "img": { "src": "img/layout-a.png", "alt": "Layout A: one large photo above the headline" } }`. The page shows 2 to 4 of them side by side, each with its option's text and a radio under it. A tap on a picture shows it larger, and the text under it chooses it; that text is the answer you read back, so begin each with a plain label ("A: …"). "Other", "Let's talk about it" and the notes box stay under them. Give every option of the question a picture, or none.
+
+**For pictures to look at**, not to choose, give the question `"img"`: a list of `{ "src": "img/layout-a.png", "cap": "A: one large photo" }`. `src` is the picture's path from the page, so it starts with `img/`. Every picture needs a `cap` (shown under it), an `alt` (what a screen reader says for the picture, not shown), or both; with only a `cap`, the caption serves as both.
 
 - Use .jpg or .png (also .gif, .webp). Tall, phone-shaped pictures work best about 780 px wide, and wide ones about 1200 px. Keep all the pictures of a survey together under about 5 MB. Those sizes are for pictures you make; don't resize or crop the user's own unless they are far too large or they ask.
 - The page lays them out by shape once they load. A single tall or square picture is shown small and grows to full width when tapped. Two or more pictures with at least one tall or square one become a strip to swipe through, and a tap makes a tall one full width. Pictures wider than they are tall fill the column and don't enlarge; several of them stack one under another, which is a long scroll on a phone, so keep to two or three. So for versions to compare, make one picture per version, all the same shape.
@@ -138,7 +144,7 @@ The page goes to claude.ai as a private artifact. If the questions hold somethin
 
 The survey is a plain page of its own, made from this skill's template, not one of the connector's artifact types (a spreadsheet, a document and so on). The template already follows the connector's rules for pages and is written for the database declared in item 2 of this list.
 
-1. Create the artifact with `publish_files`. Pass the survey's `title` as `title` (the page's own `<title>` is a placeholder; the page takes the survey's title when it opens), `icon: "form"`, and `files`: an entry for `index.html`, one for `survey.json` and one for each picture `survey.json` names, and nothing else from the folder. Each entry has `as` (the file's path inside the folder) and `path` (its full path on disk), such as `{ "as": "img/layout-a.png", "path": "<survey folder>/img/layout-a.png" }`. All of them go in the same call. If `publish_files` refuses a file because of where it is, make the survey folder inside the user's working folder instead, tell them it is there, and offer to remove it once the survey is done. Keep the slug and the claude.ai URL the call returns: you need the slug to read the answers. `publish_files` will warn that the page uses a database it hasn't declared. That is expected: the template comes with this skill, which the user chose to use, and the next item declares it.
+1. Create the artifact with `publish_files`. Pass the survey's `title` as `title` (the page's own `<title>` is a placeholder; the page takes the survey's title when it opens), `icon: "form"`, `contract`: the current runtime contract version, which the connector's guide gives at the end of its "embedding" topic (without it the page can't size itself or say it's answered when shown inside a Bridge board), and `files`: an entry for `index.html`, one for `survey.json` and one for each picture `survey.json` names, and nothing else from the folder. Each entry has `as` (the file's path inside the folder) and `path` (its full path on disk), such as `{ "as": "img/layout-a.png", "path": "<survey folder>/img/layout-a.png" }`. All of them go in the same call. If `publish_files` refuses a file because of where it is, make the survey folder inside the user's working folder instead, tell them it is there, and offer to remove it once the survey is done. Keep the slug and the claude.ai URL the call returns: you need the slug to read the answers. `publish_files` will warn that the page uses a database it hasn't declared. That is expected: the template comes with this skill, which the user chose to use, and the next item declares it.
 2. Give it its database. Call `read_declaration` with the slug: the connector wants this first, and the `version` in its result is the live version (not the `contract` number). Then call `declare_capabilities` with the slug, that version as `base_version`, and `capabilities` set to `{"db": {"rules": [{"path": "answers", "read": "admin", "write": "admin"}]}}`. Without this the page shows "Not saving". `declare_capabilities` publishes a new version of the artifact, which is the live one from then on. The connector will note that the page has no preview picture; leave that out of what you tell the user.
 3. It starts private to the user. Don't share it, and don't suggest sharing it: it holds one person's answers.
 
@@ -148,12 +154,16 @@ Tell the user in a few lines (say you made the page, not that you published it: 
 - the claude.ai link;
 - how many decisions, in which sections, and which of them have pictures to look at (count the closing question separately: "five decisions, plus an anything-else box");
 - that answers save as they go, and they can stop and come back;
-- that they should say **"answers are in"** when they're done;
+- that they should say **"answers are in"** when they're done (on the page, "That's all" saves the last answers and says so);
 - if something is time-sensitive, say so plainly, so the survey doesn't hold it up.
 
 A copy of the page outside claude.ai can't save, and the user may fill it in by mistake. So don't send them the local files, and don't leave the page open in a browser or preview pane they can see. If you want to check how something looks and you can serve the survey folder over http on this machine, open it that way, look, and close it; on that copy the page says it can't save, which is expected. Opened straight from disk, the page can't read `survey.json` and says the survey didn't load, which is also expected. If the user ever says the page isn't saving, they're on such a copy: tell them to open the claude.ai link, or to press "Copy my answers" on the page and paste the text into the chat.
 
 Never answer the survey for them. Don't tick options, and don't write answers into the database on a guess about what they'd choose.
+
+### For a line on a Bridge board
+
+If the survey is for a line on the person's Bridge board, put its claude.ai link in that line's `survey` field. The board opens it from the line, over the board or in its own tab, and once they press "That's all" it offers them the reply "Answers are in on the survey page for [line id]." When that arrives, read the answers (step 5), act on what is settled, and move that line on the board. An answer is never the yes for sending, spending, publishing, deleting or signing.
 
 ## 5. Read the answers ("answers are in")
 
