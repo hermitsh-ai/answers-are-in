@@ -267,6 +267,12 @@ try {
     }
     ok(await js(`document.getElementById("next").textContent`) === next && JSON.stringify(said) === JSON.stringify([NOTHING, noted, some, every]) && told.join() === "0,1,2,3", `${what}, with how many are answered while some are not, and with nothing at all it hands in nothing (${said.join(" | ")})`);
   }
+  const says = () => js(`document.getElementById("donemsg").textContent`), after = [];
+  await sleep(300); after.push(await says());
+  for (const change of [() => click('#q-colour input[value="Black"]'), () => type("else", "And one more thing"), () => js(`window.__elsewhere("layout", { choice: "C: a list, small photos" })`)]) {
+    await change(); await sleep(60); after.push(await says()); await sleep(900); await click("#done"); await sleep(300); after.push(await says());
+  }
+  ok(JSON.stringify(after) === JSON.stringify(["Done. " + TELL, "", "Done. " + TELL, "", "Done. " + TELL, "", "Done. " + TELL]), `what it said goes when an answer changes, here or elsewhere, and stays until then (${after.map(s => s || "–").join(" | ")})`);
   ok(await js(`getComputedStyle(document.documentElement).scrollbarGutter`) === "stable", "the scroll bar's space is always kept, so the page has one height");
 
   console.log("— answered somewhere else as well");

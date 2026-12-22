@@ -288,6 +288,8 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
   // A multi-choice question keeps a list; the saved "choice" is the list joined with "; ".
   // "Other" on its own says nothing until something is written beside it.
   const answered = q => { const s = state[q.id] || {}; return q.free ? text(s.note) : (s.choices || [s.choice]).some(c => c && (c !== "Other" || text(s.other))); };
+  // What "That's all" said is about the answers as they were: a change after it clears it.
+  const reopened = () => { $("donemsg").textContent = ""; };
   const howMany = () => `${counted.filter(answered).length} of ${counted.length} answered`;
   const tally = () => {
     const n = counted.filter(answered).length;
@@ -328,7 +330,7 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     const s = (state[r.name] ||= {});
     if (r.type === "checkbox") s.choices = [...document.querySelectorAll(`input[name="${CSS.escape(r.name)}"]:checked`)].map(x => x.value);
     else s.choice = r.value;
-    touch(r.name, "choice"); showOther(r.name); tally(); later(r.name, 50);
+    touch(r.name, "choice"); showOther(r.name); tally(); reopened(); later(r.name, 50);
     if (r.value === "Other" && r.checked) document.querySelector(`[data-other="${CSS.escape(r.name)}"]`).focus();
   });
   form.addEventListener("input", e => {
@@ -336,7 +338,7 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     if (!id) return;
     (state[id] ||= {})[t.dataset.other ? "other" : "note"] = t.value;
     touch(id, ...(t.dataset.other ? ["choice", "other"] : ["note"]));
-    tally();
+    tally(); reopened();
     document.querySelector(`[data-saved="${CSS.escape(id)}"]`).textContent = "…";
     later(id, 700);
   });
@@ -442,7 +444,7 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
           const now = {...d.data()}, here = state[d.id], mine = pending.has(d.id) ? touched[d.id] : null;
           if (mine?.has("choice")) { now.choice = here.choice; now.choices = here.choices; }
           for (const k of ["other", "note"]) if (mine?.has(k)) now[k] = here[k];
-          fill(d.id, now); if (!mine) mark.textContent = "";
+          fill(d.id, now); reopened(); if (!mine) mark.textContent = "";
         }
         tally();
       }, () => {});
