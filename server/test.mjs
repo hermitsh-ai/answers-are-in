@@ -671,6 +671,13 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(!(await (await get("/preview")).text()).includes("A made-up reply, written beforehand."), "in place of the line that was there");
   assert.ok(file("../docs/survey-page.md").includes("Its marketplace used to be called `hermitsh`. If you added Answers Are In under that name, remove it first with `/plugin marketplace remove hermitsh`, then add it again as above. That removes every plugin installed from `hermitsh`. If Bridge's was one of them, add it again from [Bridge's page](https://github.com/hermitsh-ai/bridge/blob/main/docs/board-page.md). If you have only Bridge under that name, leave it: the two no longer clash."), "docs/survey-page.md says what removing the old name does");
 }
+// From the code review: the reply quotes what the visitor typed, so a long word or link wraps rather than widening the page;
+// and the controls page at ?lab is kept out of search
+{
+  const pv = file("../card/preview.html");
+  assert.match(pv, /\.msg\.ai \{[^}]*overflow-wrap: anywhere/, "the reply wraps a long link instead of widening the page");
+  assert.ok(pv.includes(`document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');`), "?lab is kept out of search");
+}
 const head = await (await get("/")).text();
 for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 // /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to

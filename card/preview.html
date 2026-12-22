@@ -26,7 +26,7 @@ body.phone .chat { max-width: 24.5rem; }
 .demo a { color: var(--ink); }
 .msg { max-width: 100%; }
 .msg.me { align-self: flex-end; max-width: 85%; background: var(--me); border-radius: 14px; padding: 0.5rem 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.msg.ai { color: var(--ink); }
+.msg.ai { color: var(--ink); overflow-wrap: anywhere; }
 .msg.ai p { margin: 0 0 0.5rem; }
 .msg.ai p:last-child { margin: 0; }
 .msg.me details { margin-top: 0.25rem; white-space: normal; }
@@ -59,6 +59,7 @@ body.phone .chat { max-width: 24.5rem; }
   // Our tools, only at ?lab: the bar, and what the card and the chat said to each other
   if (lab) {
     document.body.classList.add("lab");
+    document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
     document.body.insertAdjacentHTML("afterbegin", '<div class="tools"><b id="name"></b><button id="t-phone" aria-pressed="false">Phone width</button><button id="t-dark" aria-pressed="false">Dark</button><button id="t-reset">Start again</button></div>');
     chat.insertAdjacentHTML("afterend", '<details class="log"><summary>For developers: what the card and the chat said to each other</summary><pre id="log"></pre></details>');
     logEl = document.getElementById("log");
