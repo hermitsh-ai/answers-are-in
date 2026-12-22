@@ -2,7 +2,7 @@
 
 > When a plan leaves several choices that are the person's to make, the assistant puts them on one card in the chat with its own recommendation marked on each. The person accepts the picks they agree with in one tap and changes only the rest. Free, no account, and the server keeps nothing.
 
-Answers Are In is a remote MCP server (streamable HTTP, no sign-in) with one tool, `ask`, and one MCP Apps card. It is made by hermitsh (https://hermitsh.ai).
+Answers Are In is a remote MCP server (streamable HTTP, no sign-in) with one tool, `ask`, and one MCP Apps card. It is made by hermitsh (https://hermitsh.ai), an independent studio: not made or endorsed by Anthropic. Claude is Anthropic's.
 
 - Connector address: {{ORIGIN}}/mcp
 - Try the card without connecting anything: {{ORIGIN}}/preview

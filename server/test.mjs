@@ -140,7 +140,7 @@ for (const p of ["/privacy", "/preview", "/card.html", "/preview-data.js", "/log
 assert.equal((await get("/preview/")).status, 404);
 // The privacy page says how long each thing is kept, and every page that describes keeping links to it
 const privacyPage = await (await get("/privacy")).text();
-for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "Cloudflare keeps the counts for three months", "the full name of the site the link came from", "&ldquo;other&rdquo; when it was not a public site", "programs that identify themselves are left out", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
+for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "Cloudflare keeps the counts for three months", "the full name of the site the link came from", "&ldquo;other&rdquo; when it is not a public site: a file on your computer, or a name that only works inside a private network.", "programs that identify themselves are left out", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
 assert.ok(home.includes("href=\"/privacy\""), "the landing page links to /privacy");
 // The browser copy goes only when a card next opens, so no page may promise more
 assert.ok(home.includes("dropped the next time a card opens after 30 days unused"));
@@ -247,4 +247,18 @@ assert.ok(!front.includes("connect.hermitsh.ai/mcp"), "the old by-hand address f
 assert.ok(privacyPage.includes("counts its own two steps, pressing its add link and Claude connecting, by step name only."));
 const robots = await (await go("/robots.txt")).text();
 assert.match(robots, /Disallow: \/add\nDisallow: \/start/);
+// Counsel: every page says it is independent, none claims more, and feedback says Claude reads it
+const independent = "An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.";
+for (const p of ["/", "/privacy", "/feedback", "/preview"]) {
+  const body = await (await get(p)).text();
+  assert.ok(body.includes(independent), p + " says it is independent");
+  assert.doesNotMatch(body, /\bofficial\b|powered by|\bpartner\b|&trade;|&reg;|\u2122|\u00ae/i, p + " claims nothing more");
+}
+const privacyText = await (await get("/privacy")).text();
+assert.ok(privacyText.includes("hermitsh uses Claude, made by Anthropic, to read and answer feedback and to read the counts. Leave out anything you wouldn&rsquo;t want Claude to see."));
+const formText = await (await get("/feedback")).text();
+assert.ok(formText.includes("<p class=\"small\" id=\"who-reads\">hermitsh uses Claude, made by Anthropic, to read feedback. Leave out anything you wouldn&rsquo;t want Claude to see.</p>"));
+assert.ok(formText.includes("aria-describedby=\"who-reads\""), "the warning is tied to the text box");
+assert.match(file("../LICENSE"), /^Copyright \(c\) 2026 Woods LLC$/m);
+assert.ok(file("../README.md").includes("An independent app. Not made or endorsed by Anthropic. Claude is Anthropic's."));
 console.log("ok: the connector answers as it should");

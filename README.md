@@ -45,7 +45,7 @@ The card shows words only. For questions with pictures, see [the survey page](#t
 
 - **On the server: nothing.** The connector is a small Cloudflare Worker with no accounts. It holds each request in memory only long enough to answer it and writes no logs. What passes through it is what Claude sends: the questions, including anything Claude chooses to restate there. hermitsh, which runs it, can see how many requests arrive and when, but not what they held. Cloudflare records standard request details (time, address, status), not content.
 - **On the card:** it sends your answers into the chat and nowhere else; it makes no network request of its own. It keeps your answers in your own browser while you work, where the chat app allows it, so a card the chat redraws comes back as you left it; where the chat app does not allow it, a half-answered card starts again. That copy is dropped the next time a card opens after 30 days unused.
-- **Counts:** To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown. Each count is the name of the step and the time. When you open a page or press a button here, it also counts the full name of the site the link came from, such as news.example.com; "direct" when there was none; and "other" when it was not a public site, such as a file on your computer or a company's own network. Never the page on that site, never an address. Nothing else: no address, no browser, no question text. Visits by crawlers and other programs that identify themselves are left out. Workers Analytics Engine keeps the counts for three months.
+- **Counts:** To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown. Each count is the name of the step and the time. When you open a page or press a button here, it also counts the full name of the site the link came from, such as news.example.com; "direct" when there was none; and "other" when it is not a public site: a file on your computer, or a name that only works inside a private network. Never the page on that site, never an address. Nothing else: no address, no browser, no question text. Visits by crawlers and other programs that identify themselves are left out. Workers Analytics Engine keeps the counts for three months.
 - **In full:** [answers.hermitsh.ai/privacy](https://answers.hermitsh.ai/privacy).
 - **The feedback form** at `/feedback` is the one thing that is kept: the kind, your words, an address if you give one, and the time, behind a human check. No IP address and no browser details. What you send is kept for up to a year, then deleted. A daily cron in this Worker deletes rows older than 365 days.
 
@@ -186,5 +186,8 @@ A question on the page can carry pictures:
 [hermitsh.ai](https://hermitsh.ai): Mese, Quest and SHrimp, apps for humans and AI.
 
 ## Licence
+
+An independent app. Not made or endorsed by Anthropic. Claude is Anthropic's.
+
 
 MIT. See [LICENSE](LICENSE).

@@ -67,7 +67,8 @@ button.btn:disabled { opacity: .45; cursor: default; }
 </select>
 
 <label for="text">What happened, or what would you change?</label>
-<textarea id="text" maxlength="2000" placeholder="What you did, what you expected, what you got."></textarea>
+<textarea id="text" maxlength="2000" placeholder="What you did, what you expected, what you got." aria-describedby="who-reads"></textarea>
+<p class="small" id="who-reads">hermitsh uses Claude, made by Anthropic, to read feedback. Leave out anything you wouldn&rsquo;t want Claude to see.</p>
 
 <label for="contact">Where to reply (optional)</label>
 <input id="contact" type="text" maxlength="120" autocomplete="email" placeholder="An email address, only if you want an answer">
@@ -84,6 +85,7 @@ button.btn:disabled { opacity: .45; cursor: default; }
 </div>
 <footer>
 <p><a href="/">Answers Are In</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/">hermitsh.ai</a></p>
+<p>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 <p>© 2026 Woods LLC</p>
 </footer>
 </main>

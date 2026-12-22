@@ -67,11 +67,12 @@ footer p { margin: 0 0 .375rem; }
 <li>which hermitsh app it is about, and whether hermitsh has read it.</li>
 </ul>
 <p>It does not store your IP address or anything about your browser. hermitsh reads it to fix and improve the apps, and to reply if you asked for an answer. It is not sold or shared.</p>
+<p>hermitsh uses Claude, made by Anthropic, to read and answer feedback and to read the counts. Leave out anything you wouldn&rsquo;t want Claude to see.</p>
 <p>What you send is kept for up to a year, then deleted. A job runs every day to delete anything older than 365 days. The database keeps a restore history for 30 days, so a deleted message is gone for good 30 days after that.</p>
 <p>The form uses Cloudflare Turnstile to check you are a person. That check runs in your browser, and Cloudflare handles your IP address and browser details to do it, under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare&rsquo;s privacy policy</a>. It loads on the feedback form only.</p>
 
 <p class="label">Counts</p>
-<p>To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown. Each count is the name of the step and the time. When you open a page or press a button here, it also counts the full name of the site the link came from, such as news.example.com; &ldquo;direct&rdquo; when there was none; and &ldquo;other&rdquo; when it was not a public site, such as a file on your computer or a company&rsquo;s own network. Never the page on that site, never an address. Nothing else: no address, no browser, no question text. Visits by crawlers and other programs that identify themselves are left out. Cloudflare keeps the counts for three months. The one connector for both tools, at connect.hermitsh.ai, counts its own two steps, pressing its add link and Claude connecting, by step name only.</p>
+<p>To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown. Each count is the name of the step and the time. When you open a page or press a button here, it also counts the full name of the site the link came from, such as news.example.com; &ldquo;direct&rdquo; when there was none; and &ldquo;other&rdquo; when it is not a public site: a file on your computer, or a name that only works inside a private network. Never the page on that site, never an address. Nothing else: no address, no browser, no question text. Visits by crawlers and other programs that identify themselves are left out. Cloudflare keeps the counts for three months. The one connector for both tools, at connect.hermitsh.ai, counts its own two steps, pressing its add link and Claude connecting, by step name only.</p>
 
 <p class="label">Cloudflare</p>
 <p>Answers Are In runs on Cloudflare. Like any host, Cloudflare handles each request, including the address it came from, to deliver it and protect the site, under its own policy. It may also ask your browser to report failed connections to it. In Cloudflare&rsquo;s dashboard, hermitsh sees counts: how many requests arrived, how many failed, how much computing time they used. Not what they held.</p>
@@ -83,6 +84,7 @@ footer p { margin: 0 0 .375rem; }
 
 <footer>
 <p><a href="/">Answers Are In</a> · <a href="/feedback">Send feedback</a> · <a href="https://hermitsh.ai/">hermitsh.ai</a></p>
+<p>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 <p>© 2026 Woods LLC</p>
 </footer>
 </main>
