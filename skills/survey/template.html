@@ -41,7 +41,8 @@ h2{font:500 .78rem/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase
 .tile .zoom img{display:block;width:100%;height:auto}
 .tile label{display:flex;gap:.45rem;align-items:flex-start;margin-top:.5rem;cursor:pointer;font-size:1rem;line-height:1.3}
 .tile input{width:1.1rem;height:1.1rem;margin:.1rem 0 0;flex:none;accent-color:var(--ink)}
-.tile .tag{display:inline-block;margin:.35rem 0 0}
+.tile .tag{align-self:flex-start;max-width:100%;margin:.35rem 0 0;padding:.2rem .25rem;letter-spacing:.04em;line-height:1.25;white-space:normal}
+.tile label span{overflow-wrap:normal}.tiles.one label span{overflow-wrap:anywhere}
 .tile small{display:block;color:var(--soft);font-size:.88rem;margin-top:.2rem}
 dialog#big{inset:0 0 auto;top:calc(var(--see-top,0px) + var(--see-h,100vh)/2);transform:translateY(-50%);margin:0 auto;max-width:min(96vw,60rem);max-height:calc(var(--see-h,100vh)*.94);overflow:auto;padding:.75rem;border:1px solid var(--ink);background:var(--bg);color:var(--ink)}
 dialog#big::backdrop{background:rgba(0,0,0,.6)}
@@ -62,6 +63,7 @@ textarea:focus,input[type=text]:focus{outline:0;border-bottom-color:var(--red)}
 button{font:500 .7rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--bg);background:var(--ink);border:1px solid var(--ink);padding:.75rem 1.1rem;cursor:pointer;min-height:44px}
 .end{margin-top:4rem;border:1px solid var(--ink);padding:1.25rem}
 .foot{margin:2.5rem 0 0;font:.68rem/1.3 var(--mono);letter-spacing:.05em;color:var(--soft)}.foot a{color:inherit}
+:root.board{scrollbar-width:none}
 @media (prefers-reduced-motion:no-preference){.prog i{transition:width .3s}}
 </style>
 </head>
@@ -209,7 +211,7 @@ function run(spec, S) {
   const row = (q, o) => `<label class="opt"><input type="${q.multi ? "checkbox" : "radio"}" name="${esc(q.id)}" value="${esc(o.t)}"><span>${esc(o.t)}${tags(o)}${o.d ? `<small>${esc(o.d)}</small>` : ""}</span></label>`;
   const tile = (q, o) => `<div class="tile"><button type="button" class="zoom" data-big="${esc(o.img.src)}" data-cap="${esc(o.t)}" aria-label="See ${esc(o.t)} larger"><img src="${esc(o.img.src)}" alt="${esc(o.img.alt)}"></button><label><input type="${q.multi ? "checkbox" : "radio"}" name="${esc(q.id)}" value="${esc(o.t)}"><span>${esc(o.t)}${o.d ? `<small>${esc(o.d)}</small>` : ""}</span></label>${tags(o)}</div>`;
   const choices = q => q.o[0]?.img
-    ? `<div class="tiles" style="--n:${q.o.length === 4 ? 2 : q.o.length}">${q.o.map(o => tile(q, o)).join("")}</div><p class="many">Tap a picture to see it larger.</p>${[{t: "Other"}, {t: T}].map(o => row(q, o)).join("")}`
+    ? `<div class="tiles" data-most="${q.o.length === 4 ? 2 : q.o.length}">${q.o.map(o => tile(q, o)).join("")}</div><p class="many">Tap a picture to see it larger.</p>${[{t: "Other"}, {t: T}].map(o => row(q, o)).join("")}`
     : opts(q).map(o => row(q, o)).join("");
   const form = $("form");
   form.innerHTML = S.map(s => `<h2 id="s-${esc(s.id)}">${esc(s.title)}</h2>` + s.qs.map(q => `
@@ -231,6 +233,16 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     }
     shape(box);
   }
+  // How many pictures go in a row: all of them (four go two by two) where there is room, else fewer, until each picture is wide
+  // enough to see and no word is wider than its box. It is worked out again whenever the width changes.
+  const inRow = box => {
+    for (let n = Number(box.dataset.most); n > 0; n--) {
+      box.style.setProperty("--n", n); box.classList.toggle("one", n === 1);
+      if (box.firstElementChild.clientWidth >= 100 && [...box.querySelectorAll("label span, .tag")].every(e => e.scrollWidth <= e.clientWidth)) return;
+    }
+  };
+  const widths = new WeakMap(), rowsOf = new ResizeObserver(list => { for (const {target, contentRect: {width}} of list) if (width && widths.get(target) !== width) { widths.set(target, width); inRow(target); } });
+  for (const box of form.querySelectorAll(".tiles")) rowsOf.observe(box);
   const step = (strip, dir) => { const f = strip.querySelector("figure"); if (f) strip.scrollBy({left: dir * (f.getBoundingClientRect().width + 12), behavior: "smooth"}); };
   const big = $("big");
   // The part of this page that is on screen. Shown inside another page, this one is as tall as its content and the page
@@ -353,7 +365,10 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
   const onBoard = () => { try { return embed?.input?.()?.board === true; } catch (e) { return false; } };
   (async () => {
     try { embed = (typeof claude !== "undefined" && claude.use) ? await claude.use("embed") : null; embed?.fit?.(true); } catch (e) { embed = null; }
-    if (onBoard()) $("next").textContent = "When you're done, press “That's all”.";
+    if (!onBoard()) return;
+    $("next").textContent = "When you're done, press “That's all”.";
+    // The board scrolls, with this page at its full height, so a bar of this page's own would be a second one beside it
+    document.documentElement.classList.add("board");
   })();
   // Start what is waiting to save, then give it that many tenths of a second. True once nothing is left.
   const saving = () => pending.size > 0 || Object.values(busy).some(Boolean);

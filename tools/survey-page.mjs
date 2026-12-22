@@ -4,6 +4,8 @@
 // and stands in for claude.ai's database and embed, recording what the page asks of them. It checks:
 // - the three pictures sit in one row, each loaded, each with words for its alt;
 // - a tap on a picture shows it larger in an overlay, never a link or a new tab, and Escape closes it;
+// - from a wide screen to a phone inside a board (280 pixels), three or four pictures go as many to a row as fit: no word is
+//   broken, each badge stays inside its box, and each picture is at least 100 pixels wide;
 // - choosing a picture's label saves that label as the answer, and a note saves beside it;
 // - "That's all" saves what is waiting, says so, and tells the page around it { answered: true } and nothing else;
 // - shown inside another page, it asks to follow its own height; and there, in a frame from another site as tall as the survey
@@ -43,10 +45,13 @@ function png(w, h, [r, g, b]) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 }
 const dir = mkdtempSync(join(tmpdir(), "answers-survey-page-"));
-mkdirSync(join(dir, "good", "img"), { recursive: true }); mkdirSync(join(dir, "bad", "img"), { recursive: true }); mkdirSync(join(dir, "boxes"), { recursive: true });
+mkdirSync(join(dir, "good", "img"), { recursive: true }); mkdirSync(join(dir, "bad", "img"), { recursive: true }); mkdirSync(join(dir, "boxes"), { recursive: true }); mkdirSync(join(dir, "narrow", "img"), { recursive: true });
+for (const name of ["a", "b", "c", "d"]) writeFileSync(join(dir, "narrow", "img", name + ".png"), png(400, 520, [200, 190, 170]));
+const FOUR = [{ t: "A: the market at dawn", img: "img/a.png" }, { t: "B: the garden gate", img: "img/b.png", pick: 1, now: 1 }, { t: "C: a watercolour illustration", d: "The slowest to print.", img: "img/c.png" }, { t: "D: the harbour, photographed", img: "img/d.png" }];
+writeFileSync(join(dir, "narrow", "survey.json"), JSON.stringify({ title: "Covers", lead: "Two questions.", sections: [{ title: "Covers", qs: [{ id: "three", q: "Which of three?", o: FOUR.slice(0, 3) }, { id: "four", q: "Which of four?", o: FOUR }, { id: "long", q: "One very long word?", o: [{ t: "Donaudampfschifffahrtsgesellschaftskapitän", img: "img/a.png" }, { t: "Short", img: "img/b.png" }] }] }] }));
 for (const [name, colour] of [["a", [200, 180, 160]], ["b", [160, 180, 200]], ["c", [180, 200, 160]]]) writeFileSync(join(dir, "good", "img", `mock-${name}.png`), png(390, 844, colour));
 const template = readFileSync(new URL("skills/survey/template.html", ROOT));
-writeFileSync(join(dir, "good", "index.html"), template); writeFileSync(join(dir, "bad", "index.html"), template); writeFileSync(join(dir, "boxes", "index.html"), template);
+writeFileSync(join(dir, "good", "index.html"), template); writeFileSync(join(dir, "bad", "index.html"), template); writeFileSync(join(dir, "boxes", "index.html"), template); writeFileSync(join(dir, "narrow", "index.html"), template);
 writeFileSync(join(dir, "boxes", "survey.json"), JSON.stringify({ title: "Two boxes", lead: "Facts only you have.", sections: [{ title: "Facts", qs: [{ id: "date", q: "Which date?", free: 1 }, { id: "place", q: "Which place?", free: 1 }] }] }));
 writeFileSync(join(dir, "good", "survey.json"), JSON.stringify({
   title: "The new homepage", lead: "Three layouts to choose between.",
@@ -154,7 +159,7 @@ try {
   const escape = async () => { await esc("keyDown"); await esc("keyUp"); await sleep(200); };
   const emitted = async () => (await js("window.__calls")).filter(c => c[0] === "emit").map(c => JSON.stringify(c[1])).join(" ");
   const type = (id, words) => js(`(() => { const t = document.querySelector('[data-note="${id}"]'); t.focus(); t.value = ${JSON.stringify(words)}; t.dispatchEvent(new Event("input", {bubbles: true})); })()`);
-  const shot = async name => { if (!OUT) return; mkdirSync(OUT, { recursive: true }); const h = await js("document.documentElement.scrollHeight"); const w = await js("innerWidth"); const s = await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: Math.min(h, 2400), scale: 1 } }); writeFileSync(join(OUT, name), Buffer.from(s.data, "base64")); };
+  const shot = async name => { if (!OUT) return; mkdirSync(OUT, { recursive: true }); const h = await js("document.documentElement.scrollHeight"); const w = await js("innerWidth"); const s = await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: Math.min(h, 2400), scale: 1 } }); writeFileSync(join(OUT, name), Buffer.from(s.data, "base64")); await sleep(500); };   // the browser puts the page's scroll back after a full-page picture
 
   for (const [label, w, h, mobile] of [["phone", 390, 844, true], ["computer", 1280, 900, false]]) {
     console.log(`— ${label}, ${w} wide`);
@@ -249,7 +254,8 @@ try {
   for (const [query, next, done] of [["?board", "When you're done, press “That's all”.", "Done. Your answers are saved."], ["?other", "When you're done, tell Claude “answers are in”.", "Done. Tell Claude “answers are in”."], ["", "When you're done, tell Claude “answers are in”.", "Done. Tell Claude “answers are in”."]]) {
     await load("/good/" + query, 1280, 900, false); await click("#done");
     for (let i = 0; i < 30 && !(await js(`document.getElementById("donemsg").textContent.startsWith("Done")`)); i++) await sleep(100);
-    const said = await js(`[document.getElementById("next").textContent, document.getElementById("donemsg").textContent]`);
+    const said = await js(`[document.getElementById("next").textContent, document.getElementById("donemsg").textContent, getComputedStyle(document.documentElement).scrollbarWidth]`);
+    ok((said[2] === "none") === (query === "?board"), `${query === "?board" ? "and shows no scroll bar of its own there, since the board scrolls" : "it keeps its scroll bar"} (${said[2]})`);
     ok(said[0] === next && said[1] === done, `${query === "?board" ? "it leaves telling Claude to the board" : query ? "anything but true changes nothing" : "on its own, it says to tell Claude"} (${said[1]})`);
   }
 
@@ -282,6 +288,19 @@ try {
   // A question's id may be any plain word
   await click('#q-constructor input[value="Marsh"]'); await sleep(300);
   ok((await sets("constructor")).pop()?.choice === "Marsh", 'a question called "constructor" saves like any other');
+
+  console.log("— pictures to choose between, from wide to narrow");
+  await load("/narrow/", 1280, 900, false);
+  for (const w of [1280, 600, 390, 340, 300, 280]) {
+    await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(250);
+    const seen = await js(`["three", "four"].map(id => { const tiles = [...document.querySelectorAll("#q-" + id + " .tile")], tops = tiles.map(t => Math.round(t.getBoundingClientRect().top)), bad = [];
+      for (const t of tiles) { const b = t.getBoundingClientRect(); for (const e of t.querySelectorAll(".tag, label, .zoom")) { const r = e.getBoundingClientRect(); if (r.right > b.right || r.left < b.left || r.bottom > b.bottom) bad.push("outside: " + e.textContent); }
+        const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); for (let n; (n = walk.nextNode());) for (const m of n.data.matchAll(/\\S+/g)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].map(c => Math.round(c.top))).size > 1) bad.push("broken: " + m[0]); } }
+      return { row: tops.filter(y => y === tops[0]).length, picture: Math.round(tiles[0].querySelector("img").getBoundingClientRect().width), bad }; })`);
+    ok(seen.every(s => !s.bad.length && s.picture >= 85), `${w} wide: three go ${seen[0].row} to a row, four go ${seen[1].row}, no word broken and nothing outside its box (${JSON.stringify(seen.flatMap(s => s.bad))}; pictures ${seen.map(s => s.picture).join(" and ")} wide)`);
+    if (w === 300) await shot("survey-page-300.png");
+  }
+  ok(await js(`(() => { const t = document.querySelector("#q-long .tile"), s = t.querySelector("label span"); return document.querySelector("#q-long .tiles").classList.contains("one") && s.getBoundingClientRect().right <= t.getBoundingClientRect().right && document.documentElement.scrollWidth <= innerWidth; })()`), "a word too long for any box goes one to a row, and stays inside");
 
   console.log("— left while still typing");
   await load("/good/", 1280, 900, false);
