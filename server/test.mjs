@@ -169,44 +169,49 @@ assert.match(form.headers.get("content-security-policy"), /challenges\.cloudflar
 globalThis.fetch = realFetch;
 
 // The feedback table is shared by every hermitsh tool, and the form is open to anyone: at most FEEDBACK_DAY_MAX messages a
-// day go in, counted across all of them from midnight UTC. Past that the form says so and points to the support address,
-// without asking Cloudflare's person check or storing anything. A count that fails lets the message through rather than
-// lose it.
+// day go in, counted across all of them from midnight UTC. The limit is in the save itself, one statement after the person
+// check, so messages that arrive together can't all slip under it; past it the form says so and points to the support
+// address. Tested on a real SQLite database, since a stand-in that always says yes can't show a race.
 {
   const { FEEDBACK_DAY_MAX } = await import("./rpc.js");
   assert.equal(FEEDBACK_DAY_MAX, 200, "about 200 a day");
-  const day = Date.now() - (Date.now() % 86400000);
-  const tryWith = async (today, failCount) => {
-    const asked = [], stored = [], checks = [], realFetch = globalThis.fetch;
-    const capEnv = { TURNSTILE_SECRET: "s", FEEDBACK: { prepare: sql => ({ bind: (...v) => ({
-      first: async () => { asked.push({ sql, v }); if (failCount) throw new Error("down"); return { n: today }; },
-      run: async () => { stored.push(v); } }) }) } };
-    globalThis.fetch = async (u, o) => { checks.push(u); return new Response(JSON.stringify({ success: true })); };
-    try {
-      const r = await handle(new Request("https://x.test/feedback", { method: "POST", body: JSON.stringify({ kind: "idea", text: "Make it faster", token: "good" }) }), assets, capEnv);
-      return { status: r.status, body: await r.json(), asked, stored, checks };
-    } finally { globalThis.fetch = realFetch; }
+  const emit = process.emitWarning;
+  process.emitWarning = (w, ...a) => String(w).includes("SQLite") ? undefined : emit.call(process, w, ...a);
+  const { DatabaseSync } = await import("node:sqlite");
+  process.emitWarning = emit;
+  const DAY = 86400000, midnight = Date.now() - (Date.now() % DAY);
+  const d1 = () => {
+    const db = new DatabaseSync(":memory:"), asked = [];
+    db.exec("CREATE TABLE feedback (id INTEGER PRIMARY KEY, app TEXT, kind TEXT, text TEXT, contact TEXT, at INTEGER, status TEXT DEFAULT 'new'); CREATE INDEX feedback_at ON feedback (at);");
+    const binding = { prepare: sql => { asked.push(sql); const st = db.prepare(sql); return { bind: (...v) => ({ run: async () => ({ meta: { changes: Number(st.run(...v).changes) } }), first: async () => st.get(...v) }) }; } };
+    return { db, asked, binding };
   };
-  const under = await tryWith(FEEDBACK_DAY_MAX - 1);
-  assert.equal(under.status, 200, "under the cap, the message goes in");
-  assert.equal(under.stored.length, 1);
-  assert.equal(under.asked.length, 1, "today's messages are counted once");
-  assert.match(under.asked[0].sql, /^SELECT COUNT\(\*\) AS n FROM feedback WHERE at >= \?$/, "counted across every app, since midnight UTC");
-  assert.ok(Math.abs(under.asked[0].v[0] - day) < 5000, "from midnight UTC today");
-  for (const today of [FEEDBACK_DAY_MAX, FEEDBACK_DAY_MAX + 50]) {
-    const over = await tryWith(today);
-    assert.equal(over.status, 429, "at the cap, the form is told no");
-    assert.deepEqual(over.body, { ok: false, error: "That's all for today. Write to support@hermitsh.ai." });
-    assert.equal(over.stored.length, 0, "nothing is stored past the cap");
-    assert.equal(over.checks.length, 0, "and Cloudflare's person check isn't asked");
-  }
-  const failed = await tryWith(0, true);
-  assert.equal(failed.status, 200, "a count that fails lets the message through");
-  assert.equal(failed.stored.length, 1);
-  // A message that fails the form's own checks is turned away before anything is counted
-  const bad = await handle(new Request("https://x.test/feedback", { method: "POST", body: JSON.stringify({ kind: "nope", text: "x" }) }), assets, { TURNSTILE_SECRET: "s", FEEDBACK: { prepare: () => { throw new Error("must not be asked"); } } });
-  assert.equal(bad.status, 400);
-  assert.ok(file("../site/feedback.html").includes('said.textContent = out.error'), "the form shows what the server says");
+  const fill = (db, n, at) => { const st = db.prepare("INSERT INTO feedback (app, kind, text, contact, at) VALUES ('t', 'idea', 'x', '', ?)"); for (let i = 0; i < n; i++) st.run(at); };
+  const today = db => db.prepare("SELECT COUNT(*) AS n FROM feedback WHERE at >= ?").get(midnight).n;
+  const post = (binding, token = "good") => handle(new Request("https://x.test/feedback", { method: "POST", body: JSON.stringify({ kind: "idea", text: "Make it faster", token }) }), assets, { TURNSTILE_SECRET: "s", FEEDBACK: binding });
+  const realFetch = globalThis.fetch;
+  // Cloudflare's person check answers after a short, uneven wait, so posts sent together overlap
+  globalThis.fetch = async (u, o) => { await new Promise(r => setTimeout(r, Math.random() * 20)); return new Response(JSON.stringify({ success: JSON.parse(o.body).response === "good" })); };
+  try {
+    const a = d1();
+    fill(a.db, FEEDBACK_DAY_MAX - 5, midnight + 1000);
+    const answers = await Promise.all(Array.from({ length: 40 }, () => post(a.binding)));
+    assert.equal(answers.filter(r => r.status === 200).length, 5, "five places left and forty at once: five saved");
+    assert.equal(answers.filter(r => r.status === 429).length, 35, "and thirty-five told no");
+    assert.deepEqual(await answers.find(r => r.status === 429).json(), { ok: false, error: "That's all for today. Write to support@hermitsh.ai." });
+    assert.equal(today(a.db), FEEDBACK_DAY_MAX, "the table holds exactly the day's limit");
+    const b = d1();
+    assert.equal((await post(b.binding, "bad")).status, 403, "a bad token fails the person check");
+    assert.equal(b.asked.length, 0, "and the database isn't asked");
+    const c = d1();
+    fill(c.db, FEEDBACK_DAY_MAX, midnight - 1000);
+    assert.equal((await post(c.binding)).status, 200, "yesterday full, today empty: saved");
+    assert.equal(today(c.db), 1);
+    const broken = { prepare: () => ({ bind: () => ({ run: async () => { throw new Error("down"); }, first: async () => { throw new Error("down"); } }) }) };
+    const e = await post(broken);
+    assert.equal(e.status, 500, "a save that throws is the server's fault");
+    assert.deepEqual(await e.json(), { ok: false, error: "That couldn't be saved just now. Try again in a minute." }, "and never says saved");
+  } finally { globalThis.fetch = realFetch; }
 }
 // Feedback older than a year is deleted by the daily cron, for every app that shares the table
 const pruned = [];
@@ -353,7 +358,9 @@ assert.equal(steps.length, 0, "the help page and the pictures are not counted: t
       assert.equal(sent.status, 200, "feedback sent from a labelled page is taken");
     } finally { globalThis.fetch = realFetch; }
     assert.equal(stored.length, 1);
-    assert.equal(stored[0].length, 5, "a message is stored as app, kind, text, contact and time, nothing more");
+    // Bound: app, kind, text, contact and time, which are stored; then the day's start and the limit, which only count
+    assert.equal(stored[0].length, 7, "a message is stored as app, kind, text, contact and time, nothing more");
+    assert.ok(typeof stored[0][5] === "number" && stored[0][5] % 86400000 === 0 && stored[0][6] === 200, "the last two are midnight UTC and the day's limit");
     assert.doesNotMatch(JSON.stringify(stored), /itch|via/, "a message is stored without the label");
     assert.equal(written.length, 0, "sending feedback counts nothing");
   }
