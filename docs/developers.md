@@ -6,7 +6,7 @@ The connector is one tool, `ask`, and one MCP Apps card. [llms.txt](https://answ
 - `card/card.html` is the card. `card/preview.html` plays the chat app's side, with made-up questions in `preview-data.js`.
 - `site/` holds the landing page, the feedback form, `llms.txt` and the logo.
 
-Run it on your own machine with nothing to install: `node server/local.mjs`, then open `http://127.0.0.1:8787/preview`. The connector is at `/mcp`. `node server/test.mjs` checks it, including that the instructions fit in the 2,048 characters Claude's apps pass on.
+Run it on your own machine with nothing to install: `node server/local.mjs`, then open `http://127.0.0.1:8787/preview`. That is the page a visitor sees; add `?lab` for phone width, dark, start again and what the card and the chat said to each other. The connector is at `/mcp`. `node server/test.mjs` checks it, including that the instructions fit in the 2,048 characters Claude's apps pass on.
 
 `directory/` is the submission pack for Claude's Connectors Directory: every field the portal asks for, the screenshots, and `node directory/check.mjs` to check them against its limits.
 

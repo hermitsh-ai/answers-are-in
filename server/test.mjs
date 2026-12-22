@@ -580,6 +580,71 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   }
   assert.ok(file("../docs/help.md").includes("Your answers go into the chat as your own message, so Claude can carry on."), "docs/help.md: so Claude can carry on");
 }
+// The try-it page, for a stranger: the card on a plain page, with nothing of ours on it. Our tools (the bar with Phone width,
+// Dark and Start again, and what the card and the chat said to each other) come only at /preview?lab. After Send comes the
+// plan as it now stands, in plain words, written beforehand for every answer the demo allows, ending on nothing being booked,
+// then the next step.
+{
+  const html = await (await get("/preview")).text(), bare = html.replace(/<script\b[\s\S]*?<\/script>/g, "");
+  const seen = pageText(html).join("\n");
+  for (const t of ["Phone width", "Dark", "For developers", "stand-in", "preview"]) assert.ok(!seen.includes(t), "the try-it page shows a stranger none of our tools: " + t);
+  // (Start again comes after the plan, in the template, for anyone who wants another go)
+  for (const t of ['class="tools"', "<details", 'id="log"', "<button"]) assert.ok(!bare.replace(/<template\b[\s\S]*?<\/template>/g, "").includes(t), "and its markup holds none of them: " + t);
+  assert.match(html, /new URLSearchParams\(location\.search\)\.has\("lab"\)/, "our tools come only at /preview?lab");
+  assert.ok(bare.includes('<template id="after-send"><div class="msg next"><a href="/#add">That is all of it. Add it to Claude</a>'), "after the plan, the next step: Add it to Claude");
+  assert.ok((await (await get("/preview?via=itch")).text()).includes('<a href="/?via=itch#add">That is all of it. Add it to Claude</a>'), "and it carries a label on the list");
+  // The reply, for every combination of answers the demo allows. The message is built as the card builds it.
+  const win = {};
+  new Function("window", file("../card/preview-data.js"))(win);
+  const P = win.PREVIEW, S = P.toolInput, qs = S.sections.flatMap(s => s.qs);
+  const message = answers => {
+    const lines = [`Answers are in: ${JSON.stringify(S.title)}`, ""], none = [];
+    qs.forEach((q, i) => {
+      const a = answers[q.id] || {}, head = `${i + 1}. [${q.id}] ${JSON.stringify(q.q)}`, note = a.note ? `   Note: ${a.note}` : "";
+      if (!(q.free ? a.wrote : a.chose || a.talk)) { if (!q.free || note) { none.push(head); if (note) none.push(note); } return; }
+      lines.push(head);
+      if (q.free) lines.push(`   Wrote: ${a.wrote}`);
+      else if (a.talk) lines.push("   Wants to talk about it");
+      else lines.push(`   ${a.picked ? "Accepted Claude's pick" : "Chose"}: ${a.chose}`);
+      if (note) lines.push(note);
+    });
+    if (none.length) lines.push("", "Not answered:", ...none);
+    return lines.join("\n");
+  };
+  const LAST = "Nothing is booked until you say yes in the chat.";
+  const reply = answers => { const out = P.onMessage(message(answers)); assert.ok(Array.isArray(out) && out.every(p => typeof p === "string" && p.trim()), "the reply is paragraphs"); return out; };
+  // Two answers, word for word: Claude's picks throughout, and the main photo's (September kept, with a reason)
+  const picks = { month: { chose: "May", picked: 1 }, venue: { chose: "The lakeside lodge", picked: 1 }, nights: { chose: "Two nights", picked: 1 }, extras: { chose: "A group dinner; A half-day walk", picked: 1 }, budget: { chose: "450", picked: 1 } };
+  assert.deepEqual(reply(picks), ["The offsite: two nights in May at the lakeside lodge, with a group dinner and a half-day walk, at most 450 a head.", "Changed from the plan as it stood: May, not September.", LAST]);
+  assert.deepEqual(reply({ ...picks, month: { chose: "September" }, notes: { wrote: "Keep September: half the team is away in May." } }), ["The offsite: two nights in September at the lakeside lodge, with a group dinner and a half-day walk, at most 450 a head.", "You also wrote: “Keep September: half the team is away in May.”", LAST]);
+  const TALK = { talk: 1 }, NONE = {};
+  const MONTHS = ["May", "September", "November", "Other: early June"], VENUES = ["The lakeside lodge", "The farmhouse", "Other: my cousin's barn"];
+  const NIGHTS = ["One night", "Two nights", "Three nights", "Other: four nights"], BUDGETS = ["350", "450", "600", "Other: 500"];
+  const EXTRAS = ["A group dinner", "A half-day walk", "An outside speaker", "A group dinner; A half-day walk", "A group dinner; An outside speaker", "A half-day walk; An outside speaker", "A group dinner; A half-day walk; An outside speaker", "Other: a boat trip", "A group dinner; Other: a boat trip; with a band"];
+  const ways = list => [...list.map(chose => ({ chose })), TALK, NONE];
+  const SAY = { "May": "May", "September": "September", "November": "November", "The lakeside lodge": "the lakeside lodge", "The farmhouse": "the farmhouse", "One night": "one night", "Two nights": "two nights", "Three nights": "three nights", "A group dinner": "a group dinner", "A half-day walk": "a half-day walk", "An outside speaker": "an outside speaker", "350": "at most 350 a head", "450": "at most 450 a head", "600": "at most 600 a head" };
+  let combinations = 0;
+  for (const month of ways(MONTHS)) for (const venue of ways(VENUES)) for (const nights of ways(NIGHTS)) for (const extras of ways(EXTRAS)) for (const budget of ways(BUDGETS)) for (const notes of [NONE, { wrote: "Can we bring partners?" }]) {
+    const answers = { month, venue, nights, extras, budget, notes };
+    if (![month, venue, nights, extras, budget].some(a => a.chose || a.talk) && !notes.wrote) continue;   // the card can't send nothing
+    combinations++;
+    const out = reply(answers), all = out.join("\n");
+    assert.equal(out[out.length - 1], LAST, "every reply ends on nothing being booked");
+    assert.doesNotMatch(all, /Accepted Claude's pick|Chose:|Wants to talk about it|Not answered:|\[[a-z]+\]|Claude would now act|Answers are in:|undefined|null/, "the reply is written for a person, not a machine");
+    for (const a of [month, venue, nights, extras, budget]) {
+      if (!a.chose) continue;
+      for (const part of a.chose.split("; ")) if (SAY[part]) assert.ok(all.includes(SAY[part]), "a settled answer is in the plan: " + part);
+      const other = a.chose.match(/Other: (.*)$/);
+      if (other) assert.ok(all.includes("“" + other[1] + "”"), "what was typed is quoted, whole: " + other[1]);
+    }
+    if ([month, venue, nights, extras, budget].some(a => a.talk || (!a.chose && !a.talk) || /Other: /.test(a.chose || ""))) assert.ok(out.includes("Still to settle:"), "what isn't settled is said to be still to settle");
+    if (notes.wrote) assert.ok(all.includes("“Can we bring partners?”"), "what they wrote at the end is in the reply");
+    assert.deepEqual(P.onMessage(message(answers)), out, "the same answers, the same reply");
+  }
+  assert.ok(combinations > 20000, `every combination the demo allows: ${combinations}`);
+  // A note on a question comes back too
+  assert.ok(reply({ ...picks, venue: { chose: "The farmhouse", note: "Check the drive in winter." } }).includes("Your note on the venue: “Check the drive in winter.”"));
+}
 const head = await (await get("/")).text();
 for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 // /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to

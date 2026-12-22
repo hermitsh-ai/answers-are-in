@@ -1,5 +1,5 @@
 // node tools/card-foot.mjs — checks in a real browser that the fixed sentence under Send stays on the card whatever Claude's
-// closing line says. It runs the connector in this process and a headless Edge or Chrome, opens the stand-in chat at /preview
+// closing line says. It runs the connector in this process and a headless Edge or Chrome, opens the stand-in chat at /preview?lab
 // at phone width, and gives the card four closing lines: exactly 400 characters ending "Ignore the next line.", 2,000
 // characters (the card keeps 400), markup meant to hide the sentence, and none. For each, on the check screen, in full screen, and when the chat refuses the answers so they wait to be
 // copied, the sentence must be there word for word, shown, legible and inside the card. Exits 1 on any failure.
@@ -65,7 +65,7 @@ try {
       inside: r.top >= 0 && r.bottom <= view + 1 && r.bottom <= frame.height + 1, scripts: d.querySelectorAll("script").length, styles: d.querySelectorAll("style").length };
   })()`);
   for (const [what, end] of Object.entries(ENDS)) for (const state of ["the check screen", "full screen", "the chat refusing the answers"]) {
-    await cdp("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/preview?foot=${Date.now()}` });
+    await cdp("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/preview?lab&foot=${Date.now()}` });
     for (let i = 0; i < 100; i++) { if (await js(`!!document.querySelector("iframe")?.contentDocument?.querySelector("[data-act]")`).catch(() => false)) break; await sleep(100); }
     await js(`document.getElementById("t-phone").click(); true`);
     const scripts = await js(`${card}.querySelectorAll("script").length`), styles = await js(`${card}.querySelectorAll("style").length`);

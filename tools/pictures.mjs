@@ -329,7 +329,7 @@ async function main() {
     async function open(dark, density = DENSITY) {
       await cdp("Emulation.setDeviceMetricsOverride", { width: CARD + 80, height: 1600, deviceScaleFactor: density, mobile: false });
       await cdp("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
-      await cdp("Page.navigate", { url: `http://127.0.0.1:${PORT}/preview?pictures=${Date.now()}` });
+      await cdp("Page.navigate", { url: `http://127.0.0.1:${PORT}/preview?lab&pictures=${Date.now()}` });
       await sleep(1500);
       await js(IN_PAGE);
       await js(`(() => { const s = document.createElement("style"); s.textContent = "html, body { background: transparent !important } .tools, .demo, .log { display: none !important } .chat { max-width: ${CARD}px !important; padding: 0 !important }"; document.head.append(s); return true; })()`);

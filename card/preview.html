@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Card preview</title>
+<title>Try Answers Are In</title>
 <meta name="claude:search" content="A stand-in chat for trying an in-chat card before it is connected to a real chat app. The card sits in a mock conversation and behaves as it would there: it resizes, goes full screen, and what it sends appears as a message. Plain grey chat on the outside, the card's own warm paper look inside.">
 <style>
-/* A stand-in chat that plays the chat app's side of the card protocol, so the real card file can be tried
-   before any server exists. It is a test bench, not a copy of any chat app. preview-data.js says what the
-   card is sent and how the stand-in tools answer. */
-:root { color-scheme: light; --bg: #ececec; --pane: #fff; --ink: #1c1c1c; --soft: #6b6b6b; --line: #d9d9d9; --me: #e4e4e4; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-:root[data-theme="dark"] { color-scheme: dark; --bg: #121212; --pane: #1e1e1e; --ink: #ececec; --soft: #9a9a9a; --line: #353535; --me: #333; }
+/* A stand-in chat that plays the chat app's side of the card protocol, so the real card can be tried with nothing
+   connected. It is not a copy of any chat app. preview-data.js says what the card is sent and what comes back after
+   Send. A stranger sees a plain page in the site's paper and their own light or dark; our tools (phone width, dark,
+   start again, and what the card and the chat said to each other) come only at /preview?lab. */
+:root { color-scheme: light; --bg: #f5f2eb; --pane: #fff; --ink: #1c1c1c; --soft: #666; --line: #d8d3c8; --me: #e7e3d9; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #171719; --pane: #1e1e1e; --ink: #ececec; --soft: #9a9a9a; --line: #353535; --me: #29292c; }
+body.lab { --bg: #ececec; --line: #d9d9d9; --me: #e4e4e4; }
+:root[data-theme="dark"] body.lab { --bg: #121212; --line: #353535; --me: #333; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); }
 .tools { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 0.75rem; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 0.8125rem; }
@@ -24,6 +27,12 @@ body.phone .chat { max-width: 24.5rem; }
 .msg { max-width: 100%; }
 .msg.me { align-self: flex-end; max-width: 85%; background: var(--me); border-radius: 14px; padding: 0.5rem 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg.ai { color: var(--ink); }
+.msg.ai p { margin: 0 0 0.5rem; }
+.msg.ai p:last-child { margin: 0; }
+.msg.me details { margin-top: 0.25rem; white-space: normal; }
+.msg.me summary { cursor: pointer; color: var(--soft); font-size: 0.8125rem; }
+.msg.me pre { margin: 0.375rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.75rem/1.5 ui-monospace, Menlo, monospace; }
+.msg.next .again { display: block; margin: 0.625rem auto 0; font: inherit; font-size: 0.8125rem; color: var(--soft); background: none; border: 0; text-decoration: underline; cursor: pointer; }
 .msg.note { color: var(--soft); font-size: 0.8125rem; text-align: center; }
 .msg.next a { display: block; text-align: center; padding: 0.75rem 1rem; border-radius: 8px; background: var(--ink); color: var(--pane); text-decoration: none; font-weight: 600; }
 .frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--pane); }
@@ -36,37 +45,57 @@ body.phone .chat { max-width: 24.5rem; }
 </style>
 </head>
 <body>
-<div class="tools">
-  <b id="name">Card preview</b>
-  <button id="t-phone" aria-pressed="false">Phone width</button>
-  <button id="t-dark" aria-pressed="false">Dark</button>
-  <button id="t-reset">Start again</button>
-</div>
 <p class="demo">A demo with made-up content. Nothing you tap or type here is sent anywhere. <a href="/{{VIA}}#add">Add it to Claude</a> · <a href="/{{VIA}}">About</a><br>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 <div class="chat" id="chat"></div>
-<details class="log"><summary>For developers: what the card and the chat said to each other</summary><pre id="log"></pre></details>
+<template id="after-send"><div class="msg next"><a href="/{{VIA}}#add">That is all of it. Add it to Claude</a><button type="button" class="again">Start again</button></div></template>
 <script src="preview-data.js"></script>
 <script>
 (() => {
   "use strict";
   const P = window.PREVIEW;
-  const chat = document.getElementById("chat"), logEl = document.getElementById("log");
-  let frame, iframe, theme = "light";
-  document.getElementById("name").textContent = P.name + " · preview in a stand-in chat";
-  document.title = P.name + " card preview";
+  const lab = new URLSearchParams(location.search).has("lab");
+  const chat = document.getElementById("chat");
+  let frame, iframe, theme = "light", logEl = null;
+  // Our tools, only at ?lab: the bar, and what the card and the chat said to each other
+  if (lab) {
+    document.body.classList.add("lab");
+    document.body.insertAdjacentHTML("afterbegin", '<div class="tools"><b id="name"></b><button id="t-phone" aria-pressed="false">Phone width</button><button id="t-dark" aria-pressed="false">Dark</button><button id="t-reset">Start again</button></div>');
+    chat.insertAdjacentHTML("afterend", '<details class="log"><summary>For developers: what the card and the chat said to each other</summary><pre id="log"></pre></details>');
+    logEl = document.getElementById("log");
+    document.getElementById("name").textContent = P.name + " · preview in a stand-in chat";
+    document.title = P.name + " card preview";
+  }
 
-  const log = (dir, m) => { logEl.textContent += `${dir} ${m.method || (m.error ? "error" : "result")} ${JSON.stringify(m.params ?? m.result ?? m.error ?? {}).slice(0, 300)}\n`; };
+  const log = (dir, m) => { if (logEl) logEl.textContent += `${dir} ${m.method || (m.error ? "error" : "result")} ${JSON.stringify(m.params ?? m.result ?? m.error ?? {}).slice(0, 300)}\n`; };
   const send = m => { log("chat →", m); iframe.contentWindow.postMessage({ jsonrpc: "2.0", ...m }, "*"); };
   const add = (cls, text) => { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; chat.appendChild(d); d.scrollIntoView({ block: "nearest", behavior: "smooth" }); return d; };
-  // Where the demo leads once the card has been sent: one link, shown once per run.
-  const next = () => { if (!P.next || chat.querySelector(".next")) return; const d = add("next", ""); const a = document.createElement("a"); a.href = P.next.href; a.textContent = P.next.label; d.appendChild(a); d.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  // What the card sent, as the person's message: its first line, and the whole of it folded under that
+  const sent = text => {
+    const d = add("me", ""), first = document.createElement("div"), more = document.createElement("details"), s = document.createElement("summary"), pre = document.createElement("pre");
+    first.textContent = text.split("\n")[0]; s.textContent = "What went into the chat"; pre.textContent = text;
+    more.append(s, pre); d.append(first, more);
+  };
+  // The reply after Send: the plan as it now stands, written beforehand (preview-data.js), and said to be made up
+  const answer = out => {
+    add("note", "A made-up reply, written beforehand.");
+    const d = add("ai", "");
+    for (const t of [].concat(out)) { const p = document.createElement("p"); p.textContent = t; d.appendChild(p); }
+    d.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  // Where the demo leads once the card has been sent: the next step, and a way to start again, once per run
+  const next = () => {
+    if (chat.querySelector(".next")) return;
+    const n = document.getElementById("after-send").content.firstElementChild.cloneNode(true);
+    n.querySelector(".again").addEventListener("click", () => { P.reset?.(); start(); scrollTo({ top: 0 }); });
+    chat.appendChild(n); n.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
   let call = 0;
   const context = () => ({ toolInfo: { id: "preview-" + call }, theme, displayMode: frame.classList.contains("full") ? "fullscreen" : "inline", availableDisplayModes: ["inline", "fullscreen"], containerDimensions: { height: innerHeight, width: iframe.clientWidth }, safeAreaInsets: { top: 0, right: 0, bottom: 0, left: 0 } });
 
   function start() {
     call = Date.now();          // each run is a new tool call, so the card starts fresh
     chat.innerHTML = "";
-    logEl.textContent = "";
+    if (logEl) logEl.textContent = "";
     P.before.forEach(([who, text]) => add(who, text));
     frame = document.createElement("div"); frame.className = "frame";
     iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html";
@@ -101,9 +130,9 @@ body.phone .chat { max-width: 24.5rem; }
       case "ui/message": {
         const text = (p.content || []).map(c => c.text || "").join("\n");
         if (frame.classList.contains("full")) { frame.classList.remove("full"); send({ method: "ui/notifications/host-context-changed", params: context() }); }
-        add("me", text);
+        sent(text);
         reply({});
-        setTimeout(() => { add("ai", P.onMessage ? P.onMessage(text) : "Claude would answer here."); next(); }, 700);
+        setTimeout(() => { answer(P.onMessage ? P.onMessage(text) : "Claude would answer here."); next(); }, 700);
         break;
       }
       case "tools/call": {
@@ -119,11 +148,19 @@ body.phone .chat { max-width: 24.5rem; }
     }
   });
 
-  const toggle = (id, fn) => document.getElementById(id).addEventListener("click", e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); fn(on); });
-  toggle("t-phone", on => document.body.classList.toggle("phone", on));
-  toggle("t-dark", on => { theme = on ? "dark" : "light"; document.documentElement.dataset.theme = theme; send({ method: "ui/notifications/host-context-changed", params: context() }); });
-  document.getElementById("t-reset").addEventListener("click", () => { P.reset?.(); start(); });
-  if (matchMedia("(max-width: 30rem)").matches) document.getElementById("t-phone").hidden = true;
+  if (lab) {
+    const toggle = (id, fn) => document.getElementById(id).addEventListener("click", e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); fn(on); });
+    toggle("t-phone", on => document.body.classList.toggle("phone", on));
+    toggle("t-dark", on => { theme = on ? "dark" : "light"; document.documentElement.dataset.theme = theme; send({ method: "ui/notifications/host-context-changed", params: context() }); });
+    document.getElementById("t-reset").addEventListener("click", () => { P.reset?.(); start(); });
+    if (matchMedia("(max-width: 30rem)").matches) document.getElementById("t-phone").hidden = true;
+  } else {
+    // A stranger's page follows their own light or dark, and tells the card when it changes
+    const dark = matchMedia("(prefers-color-scheme: dark)");
+    const follow = () => { theme = dark.matches ? "dark" : "light"; document.documentElement.dataset.theme = theme; if (iframe) send({ method: "ui/notifications/host-context-changed", params: context() }); };
+    follow();
+    dark.addEventListener("change", follow);
+  }
   start();
 })();
 </script>
