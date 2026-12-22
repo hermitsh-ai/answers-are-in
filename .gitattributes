@@ -1,3 +1,9 @@
+# Text files are LF in the repository and in every checkout, whatever core.autocrlf says. The Worker serves its
+# pages as they are on disk, and a deploy from a Windows checkout once served them with CR LF for an hour.
+* text=auto eol=lf
+*.png binary
+
+# Left out of the plugin zip (git archive): the connector and the directory pack.
 server/ export-ignore
 card/ export-ignore
 site/ export-ignore

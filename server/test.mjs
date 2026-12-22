@@ -261,4 +261,11 @@ assert.ok(formText.includes("<p class=\"small\" id=\"who-reads\">hermitsh uses C
 assert.ok(formText.includes("aria-describedby=\"who-reads\""), "the warning is tied to the text box");
 assert.match(file("../LICENSE"), /^Copyright \(c\) 2026 Woods LLC$/m);
 assert.ok(file("../README.md").includes("An independent app. Not made or endorsed by Anthropic. Claude is Anthropic's."));
+// Line endings: nothing served may carry a carriage return. A deploy from a Windows checkout once served every page
+// with CR LF; .gitattributes now keeps text files LF in every checkout, and this fails if one slips through anyway.
+for (const p of ["/", "/preview", "/privacy", "/feedback", "/card.html", "/preview-data.js", "/llms.txt", "/logo.svg", "/robots.txt", "/sitemap.xml"]) {
+  assert.ok(!(await (await get(p)).text()).includes("\r"), p + " as served has a carriage return");
+}
+assert.ok(!(await rpc("resources/read", { uri: CARD_URI })).result.contents[0].text.includes("\r"), "the card as Claude gets it has a carriage return");
+for (const m of ["initialize", "tools/list"]) assert.ok(!JSON.stringify((await rpc(m, {})).result).includes("\\r"), m + " carries a carriage return");
 console.log("ok: the connector answers as it should");
