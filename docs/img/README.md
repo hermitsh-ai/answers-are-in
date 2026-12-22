@@ -2,25 +2,27 @@
 
 Made by `node tools/pictures.mjs` from the real card in the stand-in chat at `/preview`, with the made-up offsite questions in `card/preview-data.js`. No real person's answers appear in any of them. Run the script again after a change to the card; it needs Edge or Chrome and nothing else. Run one at a time: runs started close together no longer stop each other, but they write the same files. Update a checkout before making pictures: an older checkout still has the old start-up sweep, which stops any run's browser, a newer run's included. With `ORG_OUT` naming a file outside this repository, a run also makes the hermitsh organisation page's picture: the top of the light hero, 900 pixels wide.
 
-A rerun can change a picture's bytes when nothing in the card changed, and the tests then fail, because a published picture never changes under its name. Discard such a difference with `git checkout -- docs/img site/og.png`. If the card really changed, give each changed picture a new name and point the README at it.
+A rerun can change a picture's bytes when nothing in the card changed, and the tests then fail, because a published picture never changes under its name. Discard such a difference with `git checkout -- docs/img site/og-2.png`. If the card really changed, give each changed picture a new name (at the top of the script) and point the README and the site at it.
 
 The card is 480 pixels wide on screen, so its words stay readable in a phone's 309-pixel column, and is photographed at 3.43 times that, 1646 pixels, so it is sharp in the 823-pixel column on a laptop. Show each picture at `width="100%"`, at its full address on raw.githubusercontent.com, never a relative one: GitHub's API hands the README's HTML to apps with picture addresses exactly as written, and a relative one shows nothing there. Those addresses are cached, so a picture already on main never changes: a changed picture gets a new name. The tests check both. The page behind the card is see-through, so the card's rounded corners sit on GitHub's own white or black.
 
 ## Alt text
 
-**main-light.png, main-dark.png** (1646 wide; the site's copies in site/img, 1040 wide): The card before sending: five decisions for a made-up team offsite. Four are Claude's picks; the month, September, was chosen by hand, and the last row says why. One button sends them all. Its caption: “Five decisions: four are Claude's picks, one was chosen by hand. Made-up content.” The main photo: the whole card at its check screen, every decision on one surface, most already answered by Claude's picks. The README and the landing page show it first.
+**main-2-light.png, main-2-dark.png** (1646 wide; the site's copies in site/img, 1040 wide): The card before sending: five decisions for a made-up team offsite. Four are Claude's picks; the month, September, was chosen by hand, and the last row says why. One button sends them all. Its caption: “Five decisions: four are Claude's picks, one was chosen by hand. Made-up content.” The main photo: the whole card at its check screen, every decision on one surface, most already answered by Claude's picks. The README and the landing page show it first.
 
-**social-2.png**, also `site/og.png` (1280 by 640): Answers Are In: Claude makes the plan. You only touch the choices you'd change. Beside it, the card before sending: five made-up decisions, four marked as Claude's pick.
+**social-3.png**, also `site/og-2.png` (1280 by 640): Answers Are In: Claude makes the plan. You only touch the choices you'd change. Beside it, the card before sending: five made-up decisions, four marked as Claude's pick.
 
-**org-2.png** (900 by 507): the same picture at the organisation page's size, with the same alt text; the hermitsh organisation page keeps its own copy.
+**org-3.png** (900 by 507): the same picture at the organisation page's size, with the same alt text; the hermitsh organisation page keeps its own copy.
 
-**hero-light.png, hero-dark.png** (1646 by 1075): The card asks which month suits the team best. May is marked as Claude's pick, September as how it is now.
+**hero-2-light.png, hero-2-dark.png** (1646 by 1075): The card asks which month suits the team best. May is marked as Claude's pick, September as how it is now.
 
-**check-light.png, check-dark.png** (1646 by 1183): The last screen of the card lists each decision with its answer. One was chosen by hand; the others are marked as Claude's pick.
+**check-2-light.png, check-2-dark.png** (1646 by 1183): The last screen of the card lists each decision with its answer. One was chosen by hand; the others are marked as Claude's pick.
 
-**walkthrough-2-light.gif, walkthrough-2-dark.gif** (5 frames of one height, 6 seconds, the last held for 2, looping): The card in use: September is chosen by hand, then Use Claude's picks for the rest is pressed and fills in the other four decisions, the last screen lists each answer, and the answers are handed to the chat.
+**walkthrough-3-light.gif, walkthrough-3-dark.gif** (5 frames of one height, 6 seconds, the last held for 2, looping): The card in use: September is chosen by hand, then Use Claude's picks for the rest is pressed and fills in the other four decisions, the last screen lists each answer, and the answers are handed to the chat.
 
 If the loop is ever retaken, keep the sent screen's line "If they are waiting in your message box, or the chat asks first, send or allow them there." in frame.
+
+**The same names without a number, or with a lower one** (`main-*.png`, `hero-*.png`, `check-*.png`, `walkthrough-2-*.gif`, `social-2.png`, `org-2.png`, and `site/og.png`): the card before version 0.4.4. Its list of six rows stood under "5 of 5 answered", and the budget had no currency. The README and the site no longer show them. They stay, because listings, posts and saved pages may still ask for them.
 
 **walkthrough-light.gif, walkthrough-dark.gif**: the earlier loop, which never showed the picks button pressed. The README no longer uses them; they stay for one release, because their addresses may still be cached.
 
@@ -31,22 +33,22 @@ If the loop is ever retaken, keep the sent screen's line "If they are waiting in
 ```html
 <p><picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/hero-dark.png">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/hero-light.png"
+    srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/hero-2-dark.png">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/hero-2-light.png"
     alt="…" width="100%">
 </picture></p>
 ```
 
 ## The site's copies
 
-The same run writes narrower copies for answers.hermitsh.ai into `site/img`, at most 1040 pixels wide, the most its page column needs: `hero-*.png`, `walkthrough-2-*.gif`, and `walkthrough-2-still-*.png`, a still of the loop's first frame. The page shows the still until the loop is on screen, keeps it for anyone who asked for less motion or less data, and has Pause under the loop. A rerun's byte differences there are discarded the same way: `git checkout -- site/img`.
+The same run writes narrower copies for answers.hermitsh.ai into `site/img`, at most 1040 pixels wide, the most its page column needs: `main-2-*.png`, `hero-2-*.png`, `walkthrough-3-*.gif`, and `walkthrough-3-still-*.png`, a still of the loop's first frame. The page shows the still until the loop is on screen, keeps it for anyone who asked for less motion or less data, and has Pause under the loop. A rerun's byte differences there are discarded the same way: `git checkout -- site/img`.
 
 ## Why a GIF
 
 GitHub's documentation names GIF as the moving picture a README shows, and lets a reader stop it: by default it follows the computer's reduced-motion setting, and then shows the first frame. So the loop starts on a frame that is whole on its own and differs from the hero: September already chosen. A video plays only when uploaded through GitHub's own editor, not from a file in the repository.
 
-`check-*.png` is the still for wherever a loop can't go.
+`check-2-*.png` is the still for wherever a loop can't go.
 
 ## The social preview
 
-`site/og.png` is the landing page's `og:image`, served at `/og.png`. GitHub's own link preview for the repository is set by hand: Settings, General, Social preview, upload `docs/img/social-2.png`.
+`site/og-2.png` is the landing page's `og:image`, served at `/og-2.png`. The older `site/og.png` stays at `/og.png`, where shared links and posts already use it. GitHub's own link preview for the repository is set by hand: Settings, General, Social preview, upload `docs/img/social-3.png`.

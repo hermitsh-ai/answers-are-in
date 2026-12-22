@@ -23,7 +23,22 @@ export const FILES = {
   "/img/walkthrough-2-light.gif": ["../site/img/walkthrough-2-light.gif", "image/gif"],
   "/img/walkthrough-2-dark.gif": ["../site/img/walkthrough-2-dark.gif", "image/gif"],
   "/img/walkthrough-2-still-light.png": ["../site/img/walkthrough-2-still-light.png", "image/png"],
-  "/img/walkthrough-2-still-dark.png": ["../site/img/walkthrough-2-still-dark.png", "image/png"]
+  "/img/walkthrough-2-still-dark.png": ["../site/img/walkthrough-2-still-dark.png", "image/png"],
+  // Card 0.4.4's pictures: the box to write in stands apart from the count, and the budget is in dollars. The ones above stay,
+  // since listings, posts and saved pages may still ask for them.
+  "/og-2.png": ["../site/og-2.png", "image/png"],
+  "/img/directory/main-2.png": ["../docs/img/main-2-light.png", "image/png"],
+  "/img/directory/1-question-2.png": ["../directory/next-edit/1-question-2.png", "image/png"],
+  "/img/directory/2-dark-note-2.png": ["../directory/next-edit/2-dark-note-2.png", "image/png"],
+  "/img/directory/4-record-decided-2.png": ["../directory/next-edit/4-record-decided-2.png", "image/png"],
+  "/img/main-2-light.png": ["../site/img/main-2-light.png", "image/png"],
+  "/img/main-2-dark.png": ["../site/img/main-2-dark.png", "image/png"],
+  "/img/hero-2-light.png": ["../site/img/hero-2-light.png", "image/png"],
+  "/img/hero-2-dark.png": ["../site/img/hero-2-dark.png", "image/png"],
+  "/img/walkthrough-3-light.gif": ["../site/img/walkthrough-3-light.gif", "image/gif"],
+  "/img/walkthrough-3-dark.gif": ["../site/img/walkthrough-3-dark.gif", "image/gif"],
+  "/img/walkthrough-3-still-light.png": ["../site/img/walkthrough-3-still-light.png", "image/png"],
+  "/img/walkthrough-3-still-dark.png": ["../site/img/walkthrough-3-still-dark.png", "image/png"]
 };
 
 export const files = () => Object.fromEntries(Object.entries(FILES).map(([path, [file, type]]) => {

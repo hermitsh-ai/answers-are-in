@@ -26,6 +26,19 @@ import loopLight from "../site/img/walkthrough-2-light.gif";
 import loopDark from "../site/img/walkthrough-2-dark.gif";
 import stillLight from "../site/img/walkthrough-2-still-light.png";
 import stillDark from "../site/img/walkthrough-2-still-dark.png";
+import og2 from "../site/og-2.png";
+import dirMain2 from "../docs/img/main-2-light.png";
+import dirQuestion2 from "../directory/next-edit/1-question-2.png";
+import dirNote2 from "../directory/next-edit/2-dark-note-2.png";
+import dirRecordDecided2 from "../directory/next-edit/4-record-decided-2.png";
+import main2light from "../site/img/main-2-light.png";
+import main2dark from "../site/img/main-2-dark.png";
+import hero2light from "../site/img/hero-2-light.png";
+import hero2dark from "../site/img/hero-2-dark.png";
+import loop3light from "../site/img/walkthrough-3-light.gif";
+import loop3dark from "../site/img/walkthrough-3-dark.gif";
+import still3light from "../site/img/walkthrough-3-still-light.png";
+import still3dark from "../site/img/walkthrough-3-still-dark.png";
 import { handle } from "./mcp.js";
 import { prune } from "./rpc.js";
 
@@ -47,7 +60,20 @@ const files = {
   "/img/walkthrough-2-light.gif": { body: loopLight, type: "image/gif" },
   "/img/walkthrough-2-dark.gif": { body: loopDark, type: "image/gif" },
   "/img/walkthrough-2-still-light.png": { body: stillLight, type: "image/png" },
-  "/img/walkthrough-2-still-dark.png": { body: stillDark, type: "image/png" }
+  "/img/walkthrough-2-still-dark.png": { body: stillDark, type: "image/png" },
+  "/og-2.png": { body: og2, type: "image/png" },
+  "/img/directory/main-2.png": { body: dirMain2, type: "image/png" },
+  "/img/directory/1-question-2.png": { body: dirQuestion2, type: "image/png" },
+  "/img/directory/2-dark-note-2.png": { body: dirNote2, type: "image/png" },
+  "/img/directory/4-record-decided-2.png": { body: dirRecordDecided2, type: "image/png" },
+  "/img/main-2-light.png": { body: main2light, type: "image/png" },
+  "/img/main-2-dark.png": { body: main2dark, type: "image/png" },
+  "/img/hero-2-light.png": { body: hero2light, type: "image/png" },
+  "/img/hero-2-dark.png": { body: hero2dark, type: "image/png" },
+  "/img/walkthrough-3-light.gif": { body: loop3light, type: "image/gif" },
+  "/img/walkthrough-3-dark.gif": { body: loop3dark, type: "image/gif" },
+  "/img/walkthrough-3-still-light.png": { body: still3light, type: "image/png" },
+  "/img/walkthrough-3-still-dark.png": { body: still3dark, type: "image/png" }
 };
 
 export default {

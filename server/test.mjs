@@ -550,6 +550,8 @@ assert.equal(og.headers.get("content-type"), "image/png");
 const ogBytes = Buffer.from(await og.arrayBuffer());
 assert.equal(ogBytes.toString("latin1", 1, 4), "PNG");
 assert.deepEqual([ogBytes.readUInt32BE(16), ogBytes.readUInt32BE(20)], [1280, 640]);
+// The one the page names now, retaken: the older one stays at its address, where posts use it
+assert.deepEqual([FILES["/og-2.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-2.png", import.meta.url)))], ["../site/og-2.png", 1280, 640]);
 // The same route and headers as Bridge's (rpc.js is shared): a fixed file, kept a day, that can run nothing
 assert.equal(og.headers.get("x-content-type-options"), "nosniff");
 assert.equal(og.headers.get("cache-control"), "public, max-age=86400");
@@ -777,7 +779,7 @@ assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Co
   assert.ok(file("../README.md").includes("In Claude's connectors directory."), "the README says where it is");
 }
 const head = await (await get("/")).text();
-for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
+for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 // /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to
 {
   const help = await get("/help"), body = await help.text(), privacyPage = await get("/privacy");
@@ -867,7 +869,12 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
     ["/img/directory/2-dark-note.png", "../directory/screenshots/2-dark-note.png", [1335, 986]],
     ["/img/directory/4-record.png", "../directory/screenshots/4-record.png", [1335, 1732]],
     // The last screen as it is since card 0.4.3, retaken from the live card: a new address, and the old one stays
-    ["/img/directory/4-record-decided.png", "../directory/next-edit/4-record-decided.png", [1335, 1560]]
+    ["/img/directory/4-record-decided.png", "../directory/next-edit/4-record-decided.png", [1335, 1560]],
+    // All four as card 0.4.4 shows them, for the next edit of the listing
+    ["/img/directory/main-2.png", "../docs/img/main-2-light.png", [1646, 2124]],
+    ["/img/directory/1-question-2.png", "../directory/next-edit/1-question-2.png", [1335, 1030]],
+    ["/img/directory/2-dark-note-2.png", "../directory/next-edit/2-dark-note-2.png", [1335, 986]],
+    ["/img/directory/4-record-decided-2.png", "../directory/next-edit/4-record-decided-2.png", [1335, 1692]]
   ];
   const seenSteps = [], countEnv = { EVENTS: { writeDataPoint: p => seenSteps.push(p) } };
   for (const [path, source, size] of PICTURES) {
@@ -927,12 +934,12 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
     '<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="under">Free, and you need a Claude account. In Claude&rsquo;s connectors directory. New and in beta.</p>',
-    '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-dark.png"><img src="/img/main-light.png" width="' + size("/img/main-light.png").join('" height="') + '"',
+    '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-2-dark.png"><img src="/img/main-2-light.png" width="' + size("/img/main-2-light.png").join('" height="') + '"',
     '<figcaption>Five decisions: four are Claude&rsquo;s picks, one was chosen by hand. Made-up content. <a href="/preview">Try the card here first</a>.</figcaption>',
     `<p class="msg" id="msg">${FIRST_PROMPT.replace("'", "&#39;")}</p>`, '<a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a>', 'data-copy="msg">Copy</button>',
     '<p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p>',
     'If Claude asks to use it, tap Allow once, or Always allow to stop it asking. No card? <a href="/help#no-card">Help</a>',
-    'srcset="/img/walkthrough-2-still-dark.png"><img loading="lazy" src="/img/walkthrough-2-still-light.png" width="' + size("/img/walkthrough-2-still-light.png").join('" height="') + '"',
+    'srcset="/img/walkthrough-3-still-dark.png"><img loading="lazy" src="/img/walkthrough-3-still-light.png" width="' + size("/img/walkthrough-3-still-light.png").join('" height="') + '"',
     '<figcaption class="bar"><span>Made-up content.</span><button type="button" hidden>Pause</button></figcaption>',
     'matchMedia("(prefers-reduced-motion: reduce)")',
     '<p class="last">The connector stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>',
@@ -942,7 +949,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   assert.doesNotMatch(front, /choose Always allow|can.t add|keeps nothing|no logs|no tracking/i, "the main page says nothing the wording check replaced");
   // Only the site's own pictures, the loop's moving file beside its still, the same size
   for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) assert.ok(Object.hasOwn(FILES, src[1]), "the main page shows only the site's own pictures: " + src[1]);
-  for (const t of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-2-${t}.gif`), size(`/img/walkthrough-2-still-${t}.png`), "the loop and its still are one size");
+  for (const t of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-3-${t}.gif`), size(`/img/walkthrough-3-still-${t}.png`), "the loop and its still are one size");
   // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !p.startsWith("/img/directory/"))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
   const words = pageText(front).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
