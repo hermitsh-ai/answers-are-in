@@ -19,6 +19,8 @@ If you found this plugin in Claude's plugin directory, add it from there: on the
 
 From GitHub, in Claude Code: `/plugin marketplace add hermitsh-ai/answers-are-in`, then `/plugin install answers-are-in@hermitsh-answers`.
 
+Its marketplace used to be called `hermitsh`. If you added Answers Are In under that name, remove it first with `/plugin marketplace remove hermitsh`, then add it again as above. That removes every plugin installed from `hermitsh`. If Bridge's was one of them, add it again from [Bridge's page](https://github.com/hermitsh-ai/bridge/blob/main/docs/board-page.md). If you have only Bridge under that name, leave it: the two no longer clash.
+
 From a copy of this repository:
 
 - **Claude Code, for one session:** start it with `claude --plugin-dir <path to your copy of this repository>`.

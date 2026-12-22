@@ -664,6 +664,13 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(help.includes(`<p class="label" id="claude-code">In Claude Code</p>\n<p>${SAY}</p>\n<pre><code>claude mcp add --transport http --scope user answers-are-in https://x.test/mcp</code></pre>`), "/help says how to add it in Claude Code");
   assert.ok(file("../docs/help.md").includes(SAY + "\n\n```\nclaude mcp add --transport http --scope user answers-are-in https://answers.hermitsh.ai/mcp\n```"), "docs/help.md says the same");
 }
+// From hermitsh's wording check: the try-it page says it wrote the reply, not Claude; and the survey page's doc says what
+// removing the old marketplace name does
+{
+  assert.ok((await (await get("/preview")).text()).includes("This page put this reply together from words written beforehand. Claude didn't write it. In Claude, your answers go into the chat and your own Claude decides what to do."), "the try-it page says the page wrote the reply");
+  assert.ok(!(await (await get("/preview")).text()).includes("A made-up reply, written beforehand."), "in place of the line that was there");
+  assert.ok(file("../docs/survey-page.md").includes("Its marketplace used to be called `hermitsh`. If you added Answers Are In under that name, remove it first with `/plugin marketplace remove hermitsh`, then add it again as above. That removes every plugin installed from `hermitsh`. If Bridge's was one of them, add it again from [Bridge's page](https://github.com/hermitsh-ai/bridge/blob/main/docs/board-page.md). If you have only Bridge under that name, leave it: the two no longer clash."), "docs/survey-page.md says what removing the old name does");
+}
 const head = await (await get("/")).text();
 for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 // /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to

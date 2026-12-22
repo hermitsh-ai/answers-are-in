@@ -75,9 +75,10 @@ body.phone .chat { max-width: 24.5rem; }
     first.textContent = text.split("\n")[0]; s.textContent = "What went into the chat"; pre.textContent = text;
     more.append(s, pre); d.append(first, more);
   };
-  // The reply after Send: the plan as it now stands, written beforehand (preview-data.js), and said to be made up
+  // The reply after Send: the plan as it now stands, put together by the page from words written beforehand (preview-data.js),
+  // and said so, in hermitsh's wording check's words
   const answer = out => {
-    add("note", "A made-up reply, written beforehand.");
+    add("note", "This page put this reply together from words written beforehand. Claude didn't write it. In Claude, your answers go into the chat and your own Claude decides what to do.");
     const d = add("ai", "");
     for (const t of [].concat(out)) { const p = document.createElement("p"); p.textContent = t; d.appendChild(p); }
     d.scrollIntoView({ block: "nearest", behavior: "smooth" });
