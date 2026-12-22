@@ -168,6 +168,46 @@ assert.ok((await form.text()).includes('data-sitekey="key"'));
 assert.match(form.headers.get("content-security-policy"), /challenges\.cloudflare\.com/);
 globalThis.fetch = realFetch;
 
+// The feedback table is shared by every hermitsh tool, and the form is open to anyone: at most FEEDBACK_DAY_MAX messages a
+// day go in, counted across all of them from midnight UTC. Past that the form says so and points to the support address,
+// without asking Cloudflare's person check or storing anything. A count that fails lets the message through rather than
+// lose it.
+{
+  const { FEEDBACK_DAY_MAX } = await import("./rpc.js");
+  assert.equal(FEEDBACK_DAY_MAX, 200, "about 200 a day");
+  const day = Date.now() - (Date.now() % 86400000);
+  const tryWith = async (today, failCount) => {
+    const asked = [], stored = [], checks = [], realFetch = globalThis.fetch;
+    const capEnv = { TURNSTILE_SECRET: "s", FEEDBACK: { prepare: sql => ({ bind: (...v) => ({
+      first: async () => { asked.push({ sql, v }); if (failCount) throw new Error("down"); return { n: today }; },
+      run: async () => { stored.push(v); } }) }) } };
+    globalThis.fetch = async (u, o) => { checks.push(u); return new Response(JSON.stringify({ success: true })); };
+    try {
+      const r = await handle(new Request("https://x.test/feedback", { method: "POST", body: JSON.stringify({ kind: "idea", text: "Make it faster", token: "good" }) }), assets, capEnv);
+      return { status: r.status, body: await r.json(), asked, stored, checks };
+    } finally { globalThis.fetch = realFetch; }
+  };
+  const under = await tryWith(FEEDBACK_DAY_MAX - 1);
+  assert.equal(under.status, 200, "under the cap, the message goes in");
+  assert.equal(under.stored.length, 1);
+  assert.equal(under.asked.length, 1, "today's messages are counted once");
+  assert.match(under.asked[0].sql, /^SELECT COUNT\(\*\) AS n FROM feedback WHERE at >= \?$/, "counted across every app, since midnight UTC");
+  assert.ok(Math.abs(under.asked[0].v[0] - day) < 5000, "from midnight UTC today");
+  for (const today of [FEEDBACK_DAY_MAX, FEEDBACK_DAY_MAX + 50]) {
+    const over = await tryWith(today);
+    assert.equal(over.status, 429, "at the cap, the form is told no");
+    assert.deepEqual(over.body, { ok: false, error: "That's all for today. Write to support@hermitsh.ai." });
+    assert.equal(over.stored.length, 0, "nothing is stored past the cap");
+    assert.equal(over.checks.length, 0, "and Cloudflare's person check isn't asked");
+  }
+  const failed = await tryWith(0, true);
+  assert.equal(failed.status, 200, "a count that fails lets the message through");
+  assert.equal(failed.stored.length, 1);
+  // A message that fails the form's own checks is turned away before anything is counted
+  const bad = await handle(new Request("https://x.test/feedback", { method: "POST", body: JSON.stringify({ kind: "nope", text: "x" }) }), assets, { TURNSTILE_SECRET: "s", FEEDBACK: { prepare: () => { throw new Error("must not be asked"); } } });
+  assert.equal(bad.status, 400);
+  assert.ok(file("../site/feedback.html").includes('said.textContent = out.error'), "the form shows what the server says");
+}
 // Feedback older than a year is deleted by the daily cron, for every app that shares the table
 const pruned = [];
 const pruneEnv = { FEEDBACK: { prepare: sql => ({ bind: (...v) => ({ run: async () => { pruned.push({ sql, v }); return { meta: { changes: 3 } }; } }) }) } };
