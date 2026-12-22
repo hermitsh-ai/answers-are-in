@@ -6,6 +6,8 @@ import { readFileSync } from "node:fs";
 
 export const FILES = {
   "/help": ["../site/help.html", "text/html; charset=utf-8"],
+  "/img/main-light.png": ["../site/img/main-light.png", "image/png"],
+  "/img/main-dark.png": ["../site/img/main-dark.png", "image/png"],
   "/img/hero-light.png": ["../site/img/hero-light.png", "image/png"],
   "/img/hero-dark.png": ["../site/img/hero-dark.png", "image/png"],
   "/img/walkthrough-2-light.gif": ["../site/img/walkthrough-2-light.gif", "image/gif"],

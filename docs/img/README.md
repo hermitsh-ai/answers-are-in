@@ -8,6 +8,12 @@ The card is 480 pixels wide on screen, so its words stay readable in a phone's 3
 
 ## Alt text
 
+**main-light.png, main-dark.png** (1646 wide; the site's copies in site/img, 1040 wide): The card before sending: five decisions for a made-up team offsite. Four are Claude's picks; the month, September, was chosen by hand, and the last row says why. One button sends them all. Its caption: “Five decisions: four are Claude's picks, one was chosen by hand. Made-up content.” The main photo: the whole card at its check screen, every decision on one surface, most already answered by Claude's picks. The README and the landing page show it first.
+
+**social-2.png**, also `site/og.png` (1280 by 640): Answers Are In: Claude makes the plan. You only touch the choices you'd change. Beside it, the card before sending: five made-up decisions, four marked as Claude's pick.
+
+**org-2.png** (900 by 507): the same picture at the organisation page's size, with the same alt text; the hermitsh organisation page keeps its own copy.
+
 **hero-light.png, hero-dark.png** (1646 by 1075): The card asks which month suits the team best. May is marked as Claude's pick, September as how it is now.
 
 **check-light.png, check-dark.png** (1646 by 1183): The last screen of the card lists each decision with its answer. One was chosen by hand; the others are marked as Claude's pick.
@@ -18,7 +24,7 @@ If the loop is ever retaken, keep the sent screen's line "If they are waiting in
 
 **walkthrough-light.gif, walkthrough-dark.gif**: the earlier loop, which never showed the picks button pressed. The README no longer uses them; they stay for one release, because their addresses may still be cached.
 
-**social.png**, also `site/og.png` (1280 by 640): Answers Are In: Claude makes the plan. You only touch the choices you'd change. Beside it, a card with Claude's pick marked on a question.
+**social.png** (1280 by 640): the earlier link preview, no longer used.
 
 ## Light and dark
 
@@ -43,4 +49,4 @@ GitHub's documentation names GIF as the moving picture a README shows, and lets 
 
 ## The social preview
 
-`site/og.png` is the landing page's `og:image`, served at `/og.png`. GitHub's own link preview for the repository is set by hand: Settings, General, Social preview, upload `docs/img/social.png`.
+`site/og.png` is the landing page's `og:image`, served at `/og.png`. GitHub's own link preview for the repository is set by hand: Settings, General, Social preview, upload `docs/img/social-2.png`.

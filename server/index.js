@@ -10,6 +10,8 @@ import llms from "../site/llms.txt";
 import feedback from "../site/feedback.html";
 import privacy from "../site/privacy.html";
 import help from "../site/help.html";
+import mainLight from "../site/img/main-light.png";
+import mainDark from "../site/img/main-dark.png";
 import heroLight from "../site/img/hero-light.png";
 import heroDark from "../site/img/hero-dark.png";
 import loopLight from "../site/img/walkthrough-2-light.gif";
@@ -22,6 +24,8 @@ import { prune } from "./rpc.js";
 // The further pages and pictures, served by the shared route in rpc.js; the same list as server/files.mjs.
 const files = {
   "/help": { body: help, type: "text/html; charset=utf-8" },
+  "/img/main-light.png": { body: mainLight, type: "image/png" },
+  "/img/main-dark.png": { body: mainDark, type: "image/png" },
   "/img/hero-light.png": { body: heroLight, type: "image/png" },
   "/img/hero-dark.png": { body: heroDark, type: "image/png" },
   "/img/walkthrough-2-light.gif": { body: loopLight, type: "image/gif" },

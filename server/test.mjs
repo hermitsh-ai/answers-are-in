@@ -397,7 +397,7 @@ assert.ok((await (await get("/help")).text()).includes("with its own picks marke
 assert.ok((await (await get("/llms.txt")).text()).includes("with its own recommendations marked."));
 // It needs a Claude account, so never "no account"; and only questions and answers are kept off the server
 assert.ok(sayOne.includes("Free, no new account, and nothing from your questions or answers is kept on the server."));
-assert.ok((await (await get("/llms.txt")).text()).includes("Free, with no account of its own, and the connector keeps nothing from the questions or answers."));
+assert.ok((await (await get("/llms.txt")).text()).includes("Free, with no account of its own, and the connector stores nothing from the questions or answers."));
 // docs/what-it-keeps.md carries the privacy page's own sentences on the totals, how the log is read, when an IP address is
 // looked at, and who reads feedback. Word for word on both, so a change to one fails here until the
 // other follows. The rest of the page says the same things in the README's settled words, and names no "this site".
@@ -417,6 +417,14 @@ assert.ok((await (await get("/llms.txt")).text()).includes("Free, with no accoun
   assert.doesNotMatch(keeps, /this site|\bhere\b/, "docs/what-it-keeps.md says this site or here, which on GitHub means GitHub");
 }
 for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]) assert.doesNotMatch(await (await get(p)).text(), /by exception|marked on each|\bno account\b(?! of its own)|nothing kept on the server/i, p + " says it the old way");
+// hermitsh's wording check: the connector stores nothing from the questions or answers, but never "keeps nothing", since
+// Cloudflare keeps a request log. Not in anything served, the server's instructions and tool, the card, the README or docs/.
+{
+  const texts = { instructions: init.result.instructions, tool: toolText, "README.md": file("../README.md"), "card/card.html": file("../card/card.html"), "card/preview-data.js": file("../card/preview-data.js") };
+  for (const f of readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md"))) texts["docs/" + f] = file("../docs/" + f);
+  for (const p of new Set(["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback", ...Object.keys(FILES).filter(p => FILES[p][1].startsWith("text/"))])) texts[p] = await (await get(p)).text();
+  for (const [where, text] of Object.entries(texts)) assert.doesNotMatch(text, /\b(keeps?|kept) nothing\b/i, where + " says it keeps nothing; it stores nothing, and Cloudflare keeps a request log");
+}
 const head = await (await get("/")).text();
 for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 // /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to
@@ -470,8 +478,8 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
     '<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="under">Free, and you need a Claude account. A free Claude plan has room for one connector you add yourself. New and in beta.</p>',
-    '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/hero-dark.png"><img src="/img/hero-light.png" width="' + size("/img/hero-light.png").join('" height="') + '"',
-    '<a href="/preview">Try the card here first</a>: a demo with made-up content.',
+    '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-dark.png"><img src="/img/main-light.png" width="' + size("/img/main-light.png").join('" height="') + '"',
+    '<figcaption>Five decisions: four are Claude&rsquo;s picks, one was chosen by hand. Made-up content. <a href="/preview">Try the card here first</a>.</figcaption>',
     `<p class="msg" id="msg">${FIRST_PROMPT.replace("'", "&#39;")}</p>`, '<a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a>', 'data-copy="msg">Copy</button>',
     '<p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p>',
     'If Claude asks to use it, tap Allow once, or Always allow to stop it asking. No card? <a href="/help#no-card">Help</a>',
@@ -530,7 +538,7 @@ for (const p of ["/", "/help"]) {
     "Then start your first card below.": "Say this",
     "Nothing to sign up for here, nothing to pay.": "Free, and you need a Claude account.",
     "Then, in Claude": "Say this",
-    "See the card first, in a stand-in chat with made-up questions.": "Try the card here first: a demo with made-up content.",
+    "See the card first, in a stand-in chat with made-up questions.": "Made-up content. Try the card here first.",
     "New and in beta: expect a few rough edges, and say what you find.": "New and in beta.",
     "What it keeps": "The connector stores nothing from your questions or answers.",
     "Nothing on the server.": "It stores nothing from your questions or answers.",

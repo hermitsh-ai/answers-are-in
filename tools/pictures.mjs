@@ -3,6 +3,11 @@
 //
 // It runs the connector in this process and starts a headless Edge or Chrome, each on a free port, drives the stand-in
 // chat over the DevTools protocol, and writes, light and dark:
+//   docs/img/main-*.png         the main photo: the whole card at the check screen, September chosen by hand and Claude's
+//                               picks for the rest, every decision on one surface, closed just under Send answers. The
+//                               last question, "Anything else", says in the person's own words why they kept September,
+//                               as the plan has it now: the card marks only Claude's picks, so this is how the card itself
+//                               shows a choice made by hand.
 //   docs/img/hero-*.png         the first question, before anything is touched, cut at the card's line below "September"
 //   docs/img/check-*.png        the check screen, September chosen by hand and Claude's picks for the rest, cut below the
 //                               third answer
@@ -13,17 +18,15 @@
 //                               new. Every frame is the same height, closed with the card's own border, at a height that
 //                               cuts no text on any frame and shows the picks link whole.
 // and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): hero-*.png,
-// walkthrough-2-*.gif and walkthrough-2-still-*.png, a still of the loop's first frame for the page to show until the loop
+// main-*.png, walkthrough-2-*.gif and walkthrough-2-still-*.png, a still of the loop's first frame for the page to show until the loop
 // is on screen, and to anyone who asked for less motion;
-// and docs/img/social.png, also site/og.png: the 1280 x 640 card for link previews. FRAMES_OUT, if set, names a folder outside
-// this repository for each frame of the light loop as a PNG, to check them one by one.
+// docs/img/social-2.png, also site/og.png: the 1280 x 640 card for link previews, the name and the README's first line beside
+// the main photo; and docs/img/org-2.png, the same layout at 900 x 507 for the hermitsh organisation page, which keeps its
+// own copy under a new name there. FRAMES_OUT, if set, names a folder outside this repository for each frame of the light
+// loop as a PNG, to check them one by one.
 //
 // A picture already on main is never changed under its name, because its address is cached: a changed loop gets a new
 // name in LOOP below, and the README points at it.
-//
-// ORG_OUT, if set, names a file outside this repository for the hermitsh organisation page's picture: the top of the light
-// hero, closed under "Before the busy season." with the card's own border and corners, 900 pixels wide with a clear
-// 12-pixel margin. The page links its pictures at cached addresses, so give a new picture a new name there.
 //
 // The card is 480 pixels wide on screen, as the README standard asks, so its words stay readable in a phone's 309-pixel
 // column; it is photographed at 1646 / 480 = 3.43 times, so it is sharp at the 823-pixel column on a laptop too. The
@@ -285,6 +288,10 @@ const IN_PAGE = `
     if (!el) throw new Error("no " + sel);
     return ifr.getBoundingClientRect().top - f.getBoundingClientRect().top + el.getBoundingClientRect().bottom;
   };
+  window.elementSpan = sel => {
+    const f = document.querySelector(".frame"), ifr = f.querySelector("iframe"), el = ifr.contentDocument.querySelector(sel), off = ifr.getBoundingClientRect().top - f.getBoundingClientRect().top, r = el.getBoundingClientRect();
+    return [off + r.top, off + r.bottom];
+  };
   window.closeAt = h => {
     const f = document.querySelector(".frame"), d = f.querySelector("iframe").contentDocument, bg = e => getComputedStyle(e).backgroundColor;
     const paper = [d.body, d.documentElement].map(bg).find(c => c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent");
@@ -343,6 +350,22 @@ async function main() {
     };
     // September chosen by hand: one tap answers and moves on; Back shows the tap's result.
     const tapSeptember = async () => { await click('[data-opt="September"]', 1000); await press("Back"); };
+    // The main photo's moment: September by hand, Claude's picks for the rest, and the reason written in the last
+    // question, typed as a person would and taken back to the check screen.
+    const REASON = "Keep September: half the team is away in May.";
+    const toMain = async () => {
+      await tapSeptember(); await press("Next"); await click('[data-act="picks"]', 1000);
+      await click('[data-act="edit"][data-step="5"]', 900);
+      await js(`(() => { const t = ${card}.querySelector('[data-note="notes"]'); t.focus(); t.value = ${JSON.stringify(REASON)}; t.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+      await press("Back to check", 1000);
+      if (!(await js(`${card}.body.textContent.includes(${JSON.stringify(REASON)})`))) throw new Error("The reason is not on the check screen.");
+    };
+    // The main photo's cut: 4 pixels under Send answers, cutting no text
+    const mainCutAt = async () => {
+      const [, sendEnd] = await js(`elementSpan('[data-act="send"]')`), { boxes } = await js("cardBoxes()"), cut = sendEnd + 4;
+      if (!boxes.every(([a, b]) => cut <= a - 2 || cut >= b)) throw new Error("The main photo's cut would cross text.");
+      return cut;
+    };
 
     for (const dark of [false, true]) {
       const theme = dark ? "dark" : "light";
@@ -376,9 +399,15 @@ async function main() {
       };
       const frames = await loopFrames(DENSITY);
       save(`${LOOP}-${theme}.gif`, encodeGIF(frames));
+      // The main photo: the whole card at its moment, closed just under Send answers
+      await open(dark); await toMain();
+      const mainCut = await mainCutAt();
+      save(`main-${theme}.png`, small(await closedShot(mainCut)));
       // The site's copies: the same pictures photographed at 1040 pixels wide
       await open(dark, SITE_WIDTH / CARD);
       saveSite(`hero-${theme}.png`, small(await shot(heroCut)));
+      await toMain();
+      saveSite(`main-${theme}.png`, small(await closedShot(await mainCutAt())));
       const siteFrames = await loopFrames(SITE_WIDTH / CARD);
       saveSite(`${LOOP}-${theme}.gif`, encodeGIF(siteFrames));
       saveSite(`${LOOP}-still-${theme}.png`, small(siteFrames[0]));
@@ -388,53 +417,45 @@ async function main() {
         mkdirSync(dir, { recursive: true });
         frames.forEach((f, i) => writeFileSync(join(dir, `answers-loop-frame-${i + 1}.png`), small(f)));
       }
-      console.log(`${theme}: hero cut ${heroCut.toFixed(1)}, check cut ${checkCut.toFixed(1)}, picks link ends ${link.toFixed(1)}, loop ${loopCut.toFixed(1)} high, frames ${frames.map(f => f.width + " x " + f.height).join(", ")}`);
+      console.log(`${theme}: hero cut ${heroCut.toFixed(1)}, check cut ${checkCut.toFixed(1)}, main cut ${mainCut.toFixed(1)}, picks link ends ${link.toFixed(1)}, loop ${loopCut.toFixed(1)} high, frames ${frames.map(f => f.width + " x " + f.height).join(", ")}`);
     }
 
-    // The organisation page's picture, outside this repository
-    if (process.env.ORG_OUT) {
-      const target = resolve(process.env.ORG_OUT), WIDTH = 900, MARGIN = 12;
-      if (target.toLowerCase().startsWith(resolve(fileURLToPath(ROOT)).toLowerCase())) throw new Error("ORG_OUT is for the organisation page's repository, not this one.");
-      await open(false, (WIDTH - 2 * MARGIN) / CARD);
-      // Close the card under "Before the busy season.": its frame takes the cut's height, so its own border and rounded
-      // corners finish it, and the row's line sits under that border.
-      const cut = await cutBelow("Before the busy season.");
-      await js(`(() => { const f = document.querySelector(".frame"); f.style.boxSizing = "border-box"; f.style.height = "${cut + 0.5}px"; return true; })()`);
-      await sleep(300);
-      const card = await shot();
-      const w = Math.min(card.width, WIDTH - 2 * MARGIN), out = { width: WIDTH, height: card.height + 2 * MARGIN };
-      out.rgba = Buffer.alloc(out.width * out.height * 4);
-      for (let y = 0; y < card.height; y++) card.rgba.copy(out.rgba, ((y + MARGIN) * WIDTH + MARGIN) * 4, y * card.width * 4, (y * card.width + w) * 4);
-      const bytes = small(out);
-      writeFileSync(target, bytes); made.push([`${target} (${out.width} x ${out.height})`, bytes.length]);
-    }
-
-    // The link-preview card: the name, the README's first line, and the whole first question.
+    // The link-preview card and the organisation page's picture: the name, the README's first line, and the main photo
+    // beside them, the whole card at its moment, closed just under Send answers.
     await open(false, 2);
-    const whole = (await cdp("Page.captureScreenshot", { format: "png", clip: { ...(await frame()), scale: 1 } })).data;
+    await toMain();
+    await js(`closeAt(${await mainCutAt()})`); await sleep(250);
+    const f = await frame(), whole = (await cdp("Page.captureScreenshot", { format: "png", clip: { ...f, scale: 1 } })).data, tall = f.height / f.width;
+    await js("closeAt(0)");
     const logo = await (await fetch(`http://127.0.0.1:${PORT}/logo.svg`)).text();
-    await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 640, deviceScaleFactor: 1, mobile: false });
-    await cdp("Emulation.setDefaultBackgroundColorOverride", { color: { r: 245, g: 242, b: 235, a: 1 } });
-    await cdp("Page.navigate", { url: "about:blank" }); await sleep(300);
-    const { frameTree } = await cdp("Page.getFrameTree");
-    await cdp("Page.setDocumentContent", { frameId: frameTree.frame.id, html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-      html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; background: #f5f2eb; color: #141414; font-family: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif; }
-      .text { position: absolute; left: 80px; top: 0; bottom: 0; width: 560px; display: flex; flex-direction: column; justify-content: center; }
-      .mark svg { width: 56px; height: 56px; border-radius: 12px; border: 1px solid rgba(0,0,0,.15); margin-bottom: 34px; }
-      h1 { font-weight: 400; font-size: 60px; line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 24px; }
-      p { font-size: 32px; line-height: 1.3; margin: 0; }
-      .addr { margin-top: 34px; font: 500 18px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: #8c2e26; }
-      .card { position: absolute; right: 80px; top: 50%; transform: translateY(-50%); width: ${CARD}px; filter: drop-shadow(0 16px 36px rgba(0,0,0,.13)); }
-    </style></head><body>
-      <div class="text"><div class="mark">${logo.replace("<svg", '<svg aria-hidden="true"')}</div>
-        <h1>Answers Are In</h1><p>Claude makes the plan. You only touch the choices you&rsquo;d change.</p><div class="addr">answers.hermitsh.ai</div></div>
-      <img class="card" src="data:image/png;base64,${whole}" alt="">
-    </body></html>` });
-    await sleep(800);
-    // Kept in full colour: the soft shadow bands at 256 colours.
-    const social = Buffer.from((await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 1280, height: 640, scale: 1 } })).data, "base64");
-    save("social.png", social);
+    // One layout at two sizes; k scales the type to the picture's height, and the card fills the height less its margins.
+    const layout = async (W, H) => {
+      const k = H / 640, cardW = Math.round(Math.min(440, (H - 72 * k) / tall)), side = Math.round(80 * W / 1280), textW = Math.round(Math.min(560 * W / 1280, W - 2 * side - cardW - 40 * k));
+      await cdp("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+      await cdp("Emulation.setDefaultBackgroundColorOverride", { color: { r: 245, g: 242, b: 235, a: 1 } });
+      await cdp("Page.navigate", { url: "about:blank" }); await sleep(300);
+      const { frameTree } = await cdp("Page.getFrameTree");
+      await cdp("Page.setDocumentContent", { frameId: frameTree.frame.id, html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+        html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: #f5f2eb; color: #141414; font-family: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif; }
+        .text { position: absolute; left: ${side}px; top: 0; bottom: 0; width: ${textW}px; display: flex; flex-direction: column; justify-content: center; }
+        .mark svg { width: ${56 * k}px; height: ${56 * k}px; border-radius: ${12 * k}px; border: 1px solid rgba(0,0,0,.15); margin-bottom: ${34 * k}px; }
+        h1 { font-weight: 400; font-size: ${60 * k}px; line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 ${24 * k}px; }
+        p { font-size: ${32 * k}px; line-height: 1.3; margin: 0; }
+        .addr { margin-top: ${34 * k}px; font: 500 ${18 * k}px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: #8c2e26; }
+        .card { position: absolute; right: ${side}px; top: 50%; transform: translateY(-50%); width: ${cardW}px; filter: drop-shadow(0 ${16 * k}px ${36 * k}px rgba(0,0,0,.13)); }
+      </style></head><body>
+        <div class="text"><div class="mark">${logo.replace("<svg", '<svg aria-hidden="true"')}</div>
+          <h1>Answers Are In</h1><p>Claude makes the plan. You only touch the choices you&rsquo;d change.</p><div class="addr">answers.hermitsh.ai</div></div>
+        <img class="card" src="data:image/png;base64,${whole}" alt="">
+      </body></html>` });
+      await sleep(800);
+      // Kept in full colour: the soft shadow bands at 256 colours.
+      return Buffer.from((await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: W, height: H, scale: 1 } })).data, "base64");
+    };
+    const social = await layout(1280, 640);
+    save("social-2.png", social);
     writeFileSync(new URL("site/og.png", ROOT), social); made.push(["../../site/og.png", social.length]);
+    save("org-2.png", await layout(900, 507));
   } finally {
     await close(); server?.close(); stop();
     // Nothing of this run's may be left running, nor its folder. Other runs' are theirs.
