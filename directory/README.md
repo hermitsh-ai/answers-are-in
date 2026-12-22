@@ -119,11 +119,11 @@ Five PNGs in `directory/screenshots/`, each cropped to the card alone, no prompt
 
 | File | Shows | Prompt |
 | --- | --- | --- |
-| `1-question.png` | The first question: Claude's pick and "as it is now" marked, Other, Let's talk about it, a note, Use Claude's picks for the rest | Go through the offsite plan and tell me what's still open. |
-| `2-dark-note.png` | Dark theme, the second question, with a note being written | Go through the offsite plan and tell me what's still open. |
-| `3-check.png` | Check and send: one answer chosen by hand, the rest Claude's picks in one tap | Go through the offsite plan and tell me what's still open. |
-| `4-record.png` | After sending: the dated record to keep | Go through the offsite plan and tell me what's still open. |
-| `5-fullscreen.png` | Full screen: every question down one column | Go through the offsite plan and tell me what's still open. |
+| `1-question.png` | The first question: Claude's pick and "as it is now" marked, Other, Let's talk about it, a note, Use Claude's picks for the rest | Here's our plan for the team offsite. Survey me on what's mine to decide. |
+| `2-dark-note.png` | Dark theme, the second question, with a note being written | Here's our plan for the team offsite. Survey me on what's mine to decide. |
+| `3-check.png` | Check and send: one answer chosen by hand, the rest Claude's picks in one tap | Here's our plan for the team offsite. Survey me on what's mine to decide. |
+| `4-record.png` | After sending: the dated record to keep | Here's our plan for the team offsite. Survey me on what's mine to decide. |
+| `5-fullscreen.png` | Full screen: every question down one column | Here's our plan for the team offsite. Survey me on what's mine to decide. |
 
 To make them again: run `node server/local.mjs 8791`, start Edge or Chrome headless with `--remote-debugging-port=9333`, and drive `/preview` through the same five states.
 
