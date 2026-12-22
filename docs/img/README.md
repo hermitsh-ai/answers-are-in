@@ -1,6 +1,6 @@
 # Pictures
 
-Made by `node tools/pictures.mjs` from the real card in the stand-in chat at `/preview`, with the made-up offsite questions in `card/preview-data.js`. No real person's answers appear in any of them. Run the script again after a change to the card; it needs Edge or Chrome and nothing else. Run one at a time: two runs stop each other's browser.
+Made by `node tools/pictures.mjs` from the real card in the stand-in chat at `/preview`, with the made-up offsite questions in `card/preview-data.js`. No real person's answers appear in any of them. Run the script again after a change to the card; it needs Edge or Chrome and nothing else. Run one at a time: runs started close together no longer stop each other, but they write the same files. Update a checkout before making pictures: an older checkout still has the old start-up sweep, which stops any run's browser, a newer run's included. With `ORG_OUT` naming a file outside this repository, a run also makes the hermitsh organisation page's picture: the top of the light hero, 900 pixels wide.
 
 A rerun can change a picture's bytes when nothing in the card changed, and the tests then fail, because a published picture never changes under its name. Discard such a difference with `git checkout -- docs/img site/og.png`. If the card really changed, give each changed picture a new name and point the README at it.
 

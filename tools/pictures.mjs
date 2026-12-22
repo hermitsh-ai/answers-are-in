@@ -30,9 +30,11 @@
 //
 // It leaves nothing running. The browser has its own profile folder, named answers-pictures-..., in the temp folder, and is
 // stopped with everything it started when the script ends, fails, or is stopped with Ctrl+C. A run killed outright can't
-// do that, so each run first stops any browser still using an answers-pictures- folder, and removes those folders.
+// do that, so each run writes its own process id into its folder, and the next run stops the browsers of any run that
+// has ended and removes its folder. A run that is still going is left alone, so runs started close together don't stop
+// each other (they do write the same pictures, so the last one to finish wins).
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
@@ -41,7 +43,7 @@ import { deflateSync, inflateSync } from "node:zlib";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("docs/img/", ROOT);
-const PROFILE = "answers-pictures-";
+const PROFILE = "answers-pictures-", RUN = "answers-pictures-run.json";
 let PORT;
 const CARD = 480, DENSITY = 1646 / 480;
 const LOOP = "walkthrough-2";
@@ -169,30 +171,52 @@ async function connector() {
 }
 
 // ── the browser ──
-// Every process whose command line names a profile folder starting with `folder` in the temp folder: only this script
-// makes folders named answers-pictures-, so nothing else is touched.
-function using(folder) {
+// Every process running now, and of those, the ones whose command line names exactly the profile folder `folder` in the
+// temp folder. The browser writes the folder bare on its own command line and in quotes on its helpers'; Windows ignores
+// case. Only this script makes folders named answers-pictures-, so nothing else is touched.
+function processes() {
   const out = process.platform === "win32"
     ? execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Get-CimInstance Win32_Process | ForEach-Object { [string]$_.ProcessId + ' ' + $_.CommandLine }"], { encoding: "utf8", maxBuffer: 64 << 20 })
     : execFileSync("ps", ["-axo", "pid=,command="], { encoding: "utf8", maxBuffer: 64 << 20 });
-  // The browser writes the folder bare on its own command line and in quotes on its helpers'; Windows ignores case.
+  return out.split(/\r?\n/).map(l => l.trim().match(/^(\d+) (.*)$/)).filter(Boolean).map(m => ({ pid: Number(m[1]), command: m[2] }));
+}
+function using(folder, all = processes()) {
   const fold = t => process.platform === "win32" ? t.toLowerCase() : t, path = fold(join(tmpdir(), folder));
-  const marks = ["--user-data-dir=" + path, "--user-data-dir=\"" + path];
-  return out.split(/\r?\n/).map(l => l.trim().match(/^(\d+) (.*)$/)).filter(m => m && marks.some(k => fold(m[2]).includes(k))).map(m => Number(m[1])).filter(pid => pid !== process.pid);
+  const named = c => { for (const mark of ["--user-data-dir=" + path, "--user-data-dir=\"" + path]) { const at = c.indexOf(mark); if (at >= 0 && /^("|\s|$)/.test(c.slice(at + mark.length))) return true; } return false; };
+  return all.filter(p => p.pid !== process.pid && named(fold(p.command))).map(p => p.pid);
 }
 const kill = (pid, tree) => { try { if (process.platform === "win32") execFileSync("taskkill", ["/PID", String(pid), ...(tree ? ["/T"] : []), "/F"], { stdio: "ignore" }); else process.kill(tree ? -pid : pid, "SIGKILL"); } catch {} };
 const remove = folder => { for (let i = 0; i < 20; i++) { try { rmSync(folder, { recursive: true, force: true }); return; } catch { sleepNow(250); } } };
 
-// An earlier run's leftovers: its browsers, then its folders.
-function clearEarlier() {
-  const left = using(PROFILE);
-  for (const pid of left) kill(pid, true);
-  if (left.length) { sleepNow(500); console.log(`stopped ${left.length} browser processes left by an earlier run`); }
-  for (const name of readdirSync(tmpdir())) if (name.startsWith(PROFILE)) remove(join(tmpdir(), name));
+// Whether a run is still going: its process exists. A process id the system has since given to something else reads as
+// going too, which only ever leaves a folder for later.
+const going = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
+// Runs that have ended, by their folders: the run's process id in the folder is gone, or the folder has no process id (an
+// older version of this script, or a run killed as it began) and is more than a minute old.
+function endedRuns() {
+  const out = [];
+  for (const name of readdirSync(tmpdir())) {
+    if (!name.startsWith(PROFILE)) continue;
+    const dir = join(tmpdir(), name);
+    let pid; try { pid = JSON.parse(readFileSync(join(dir, RUN), "utf8")).pid; } catch {}
+    try { if (pid ? !going(pid) : Date.now() - statSync(dir).mtimeMs > 60_000) out.push(name); } catch {}
+  }
+  return out;
+}
+// Their browsers, then their folders. Runs still going are left alone.
+function clearEnded() {
+  const names = endedRuns(), all = names.length ? processes() : [];
+  let stopped = 0;
+  for (const name of names) { const pids = using(name, all); for (const pid of pids) kill(pid, true); stopped += pids.length; }
+  if (stopped) sleepNow(500);
+  for (const name of names) remove(join(tmpdir(), name));
+  const others = readdirSync(tmpdir()).filter(n => n.startsWith(PROFILE)).length;
+  if (names.length) console.log(`stopped ${stopped} browser processes from ${names.length} ended runs`);
+  if (others) console.log(`${others} other runs are going; their browsers are left alone`);
 }
 
 // This run's browser, stopped by stop(): synchronous, so it also runs as the process exits.
-let running = null;
+let running = null, own = null;
 function stop() {
   if (!running) return;
   const { proc, profile } = running; running = null;
@@ -207,6 +231,8 @@ async function browser() {
   const found = [process.env.BROWSER, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(p => p && existsSync(p));
   if (!found) throw new Error("No Edge or Chrome found: set BROWSER to its path.");
   const profile = mkdtempSync(join(tmpdir(), PROFILE));
+  writeFileSync(join(profile, RUN), JSON.stringify({ pid: process.pid, started: new Date().toISOString() }));
+  own = basename(profile);
   // Port 0: the browser picks a free port and writes it in its profile folder, so a busy port can't send this script to
   // some other browser. Its own process group elsewhere, so stopping it stops what it started.
   const proc = spawn(found, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "about:blank"], { stdio: "ignore", detached: process.platform !== "win32" });
@@ -270,7 +296,7 @@ const IN_PAGE = `
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
-  clearEarlier();
+  clearEnded();
   const made = [];
   let server, close = async () => {};
   try {
@@ -396,13 +422,14 @@ async function main() {
     writeFileSync(new URL("site/og.png", ROOT), social); made.push(["../../site/og.png", social.length]);
   } finally {
     await close(); server?.close(); stop();
-    // Nothing of this script's may be left running, nor any of its folders
-    const left = using(PROFILE);
-    for (const pid of left) kill(pid, true);
-    for (const name of readdirSync(tmpdir())) if (name.startsWith(PROFILE)) remove(join(tmpdir(), name));
-    const folders = readdirSync(tmpdir()).filter(n => n.startsWith(PROFILE)).length;
-    if (left.length || folders) { console.log(`Left running: ${left.length} browser processes, stopped now; ${folders} profile folders could not be removed.`); process.exitCode = 1; }
-    else console.log("Left running: none. No profile folders left.");
+    // Nothing of this run's may be left running, nor its folder. Other runs' are theirs.
+    if (own) {
+      const left = using(own);
+      for (const pid of left) kill(pid, true);
+      const folder = existsSync(join(tmpdir(), own));
+      if (left.length || folder) { console.log(`Left running from this run: ${left.length} browser processes, stopped now${folder ? "; its profile folder could not be removed" : ""}.`); process.exitCode = 1; }
+      else console.log("Left running from this run: none. Its profile folder is gone.");
+    }
   }
   for (const [name, bytes] of made) console.log(`${name.padEnd(24)} ${(bytes / 1024).toFixed(0).padStart(5)} KB`);
 }
