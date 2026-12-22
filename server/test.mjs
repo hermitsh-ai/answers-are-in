@@ -471,6 +471,41 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
   }
   assert.equal((index.match(/^  "\/[^"]+": \{ body: /gm) || []).length, Object.keys(FILES).length, "server/index.js has no file server/files.mjs lacks");
 }
+// The app's own mark wherever browsers and listings look for an icon: /favicon.ico (16, 32 and 48 pixels in one file), a
+// 32-pixel PNG and the 180-pixel touch icon, each a fixed file kept a day. A listing that takes "the favicon from the server's
+// URL" otherwise finds nothing here and shows another site's. Each page that names its SVG icon names these beside it.
+{
+  const notFound = Buffer.from(await (await get("/no-such-page")).arrayBuffer());
+  const png = b => [b.readUInt32BE(16), b.readUInt32BE(20)];
+  for (const [p, type, size] of [["/favicon.ico", "image/x-icon"], ["/favicon-32.png", "image/png", [32, 32]], ["/apple-touch-icon.png", "image/png", [180, 180]]]) {
+    const r = await get(p), b = Buffer.from(await r.arrayBuffer());
+    assert.equal(r.status, 200, p + " is there");
+    assert.equal(r.headers.get("content-type"), type, p + " is served as " + type);
+    assert.match(r.headers.get("cache-control") || "", /max-age=86400\b/, p + " is kept a day, not for good");
+    assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+    assert.ok(!b.equals(notFound) && b.length > 100, p + " is not the not-found answer");
+    if (size) {
+      assert.equal(b.subarray(1, 4).toString(), "PNG", p + " is a PNG");
+      assert.deepEqual(png(b), size, p + " is " + size.join(" x "));
+    } else {
+      assert.deepEqual([b.readUInt16LE(0), b.readUInt16LE(2), b.readUInt16LE(4)], [0, 1, 3], "/favicon.ico is an icon file holding three pictures");
+      const sizes = [];
+      for (let i = 0; i < 3; i++) {
+        const e = 6 + 16 * i, w = b[e] || 256, len = b.readUInt32LE(e + 8), at = b.readUInt32LE(e + 12), img = b.subarray(at, at + len);
+        assert.equal(b[e + 1] || 256, w, "a square picture");
+        assert.ok(at + len <= b.length && img.subarray(1, 4).toString() === "PNG", "each picture in /favicon.ico is a whole PNG");
+        assert.deepEqual(png(img), [w, w], "each picture is the size its entry says");
+        sizes.push(w);
+      }
+      assert.deepEqual(sizes, [16, 32, 48], "/favicon.ico holds 16, 32 and 48 pixels");
+    }
+  }
+  for (const p of ["/favicon.svg", "/favicon.png", "/favicon-16.png", "/apple-touch-icon-precomposed.png", "/favicon.ico/", "/img/favicon.ico"]) assert.equal((await get(p)).status, 404, p + " is still not found");
+  for (const p of ["/", "/help", "/privacy", "/feedback"]) {
+    const html = await (await get(p)).text();
+    assert.ok(html.includes('<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="icon" type="image/svg+xml" href="/logo.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">'), p + " names the app's own icons beside its SVG one");
+  }
+}
 // The main page to the landing standard (hermitsh's standard for app pages): the first screen holds the headline, the line,
 // the button with the wording check's three sentences under it, and the card, which opens the demo; then three steps, the
 // first message exactly as /start opens it, the loop, one true line beside Privacy, and the footer. 200 words at most.
