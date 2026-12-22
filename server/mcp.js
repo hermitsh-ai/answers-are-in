@@ -1,5 +1,5 @@
 // Answers Are In, as a connector: one tool, "ask", and the card that shows its questions in the chat.
-// The server keeps nothing. Claude sends the questions; the card shows them; the answers go from the card
+// The server stores nothing. Claude sends the questions; the card shows them; the answers go from the card
 // into the chat as the person's own message. rpc.js has the plumbing.
 
 import { isObj, one, text, cut, safeId, some, serve } from "./rpc.js";

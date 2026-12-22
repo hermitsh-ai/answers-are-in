@@ -198,7 +198,7 @@ await mcp({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "ask", 
 await mcp({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "ask", arguments: { title: "T", sections: [] } } });
 await go("/add", { method: "HEAD" });
 assert.deepEqual(steps.map(p => p.blobs[0]), ["add", "start", "preview", "initialize", "card"], "one count per step; failed calls and HEAD are not counted");
-for (const p of steps) assert.deepEqual(Object.keys(p).sort(), ["blobs", "doubles", "indexes"]), assert.equal(p.blobs.length, 2, "a count holds the step and where it came from, nothing else");
+for (const p of steps) assert.deepEqual(Object.keys(p).sort(), ["blobs", "doubles", "indexes"]), assert.equal(p.blobs.length, ["initialize", "card"].includes(p.blobs[0]) ? 2 : 3, "a count holds the step, where it came from and, for a browser, the label on the link: nothing else");
 assert.deepEqual(steps.map(p => p.blobs[1]), ["direct", "direct", "direct", "", ""], "browser steps say where they came from; Claude's steps leave it empty");
 
 // Page views: a person's browser counts once; crawlers, tools, link previews, prefetches and HEAD count nothing
@@ -213,11 +213,117 @@ await go("/", { headers: { referer: "https://www.google.com/search?q=private+wor
 await go("/privacy", { headers: { referer: "https://x.test/" } });
 await go("/feedback", { headers: { referer: "http://192.168.1.20/notes" } });
 await go("/preview");
-assert.deepEqual(steps.map(p => p.blobs), [["view", "www.google.com"], ["privacy", "other"], ["feedback", "other"], ["preview", "direct"]], "each view once, with the referring host only: no path, no query, no IP address, no private name");
+assert.deepEqual(steps.map(p => p.blobs), [["view", "www.google.com", "none"], ["privacy", "other", "none"], ["feedback", "other", "none"], ["preview", "direct", "none"]], "each view once, with the referring host only: no path, no query, no IP address, no private name");
 assert.ok(!JSON.stringify(steps).includes("private"), "nothing from the referring address beyond its host");
 steps.length = 0;
 for (const p of ["/help", ...Object.keys(FILES).filter(p => p !== "/help"), "/sitemap.xml"]) await go(p);
 assert.equal(steps.length, 0, "the help page and the pictures are not counted: the privacy page lists what is");
+
+// Labels on links: a link hermitsh puts somewhere ends in ?via= and a label from hermitsh's list (server/tags.json, the same
+// file in every app). Each browser step counts the label beside the site the visitor came from: the list's own string, or
+// "other" for anything else typed, or "none" when there is no label. The page passes a label on the list to its own links to
+// Add to Claude, the preview and help, and nowhere else; never to Claude, never in a cookie or the browser's storage.
+{
+  const TAGS = JSON.parse(file("tags.json"));
+  assert.equal(TAGS.length, 56, "the list holds 56 labels");
+  assert.equal(new Set(TAGS).size, TAGS.length, "no label twice");
+  for (const t of TAGS) assert.match(t, /^[a-z0-9-]{1,16}$/, "a label is lower-case letters, digits and hyphens, 16 at most: " + t);
+  for (const t of ["home", "github", "test", "bsky-answers", "awesome-ttrpg", "spare-5"]) assert.ok(TAGS.includes(t), "the list has " + t);
+  for (const t of ["none", "other", "awesome-dnd"]) assert.ok(!TAGS.includes(t), "the list has no " + t);
+  const counted = async (p, init) => { steps.length = 0; await go(p, init); return steps.map(s => s.blobs); };
+  for (const [p, step, tag] of [
+    ["/?via=itch", "view", "itch"], ["/add?via=itch", "add", "itch"], ["/preview?via=bsky-answers", "preview", "bsky-answers"],
+    ["/start?via=itch", "start", "itch"], ["/privacy?via=github", "privacy", "github"], ["/feedback?via=github", "feedback", "github"],
+    ["/?via=ITCH", "view", "itch"], ["/?via=Bsky-Answers", "view", "bsky-answers"], ["/?via=test", "view", "test"],
+    ["/", "view", "none"], ["/add", "add", "none"], ["/preview", "preview", "none"], ["/?VIA=itch", "view", "none"],
+    ["/?via=", "view", "other"], ["/?via=constructor", "view", "other"], ["/?via=__proto__", "view", "other"], ["/?via=toString", "view", "other"],
+    ["/?via=none", "view", "other"], ["/?via=other", "view", "other"], ["/?via=awesome-dnd", "view", "other"],
+    ["/?via=itch&via=github", "view", "itch"], ["/?via=github&via=itch", "view", "github"], ["/?via=&via=itch", "view", "other"],
+    ["/?via=%3Cscript%3E", "view", "other"], ["/?via=someone%40example.com", "view", "other"], ["/?via=" + "a".repeat(5000), "view", "other"],
+    ["/?via=itch%20", "view", "other"], ["/?via=%20itch", "view", "other"], ["/?via=it%0Ach", "view", "other"], ["/?via=bs%E2%84%AAy-mese", "view", "other"]
+  ]) assert.deepEqual(await counted(p), [[step, "direct", tag]], p + " counts " + tag);
+  assert.deepEqual(await counted("/?via=itch", { headers: { "user-agent": "curl/8.4.0" } }), [], "a program with a label counts nothing");
+  assert.deepEqual(await counted("/help?via=itch"), [], "the help page is still not counted");
+  steps.length = 0;
+  await mcp({ jsonrpc: "2.0", id: 9, method: "initialize", params: {} });
+  assert.deepEqual(steps.map(s => s.blobs), [["initialize", ""]], "Claude's steps have no label");
+
+  // A label on the list goes into the page's own links to Add to Claude, the preview and help, before any #
+  const page = async p => (await go(p)).text();
+  const front = await page("/?via=itch");
+  for (const link of ['href="/add?via=itch"', 'href="/preview?via=itch"', 'href="/help?via=itch#no-card"', 'href="/help?via=itch"']) assert.ok(front.includes(link), "the main page links " + link);
+  assert.doesNotMatch(front, /href="\/(add|preview|help)["#]/, "every link to Add, the preview and help carries the label");
+  assert.doesNotMatch(front, /href="\/(start|privacy|feedback|mcp)\?/, "only Add, the preview and help carry it");
+  assert.ok(front.includes('<link rel="canonical" href="https://x.test/">') && front.includes('<meta property="og:url" content="https://x.test/">'), "the canonical address stays without the label");
+  const help = await page("/help?via=itch");
+  assert.ok(help.includes('href="/add?via=itch"') && !help.includes('href="/add"'), "help passes the label on to Add");
+  assert.ok(help.includes('<link rel="canonical" href="https://x.test/help">'), "help's canonical address stays without the label");
+  const preview = await page("/preview?via=itch");
+  assert.ok(preview.includes('href="/?via=itch#add"') && preview.includes('href="/?via=itch"'), "the preview passes the label back to the main page, and from there to Add");
+  // Landing, then help, then Add: the press still has the label
+  assert.deepEqual(await counted("/add?via=itch", { headers: { referer: "https://answers.hermitsh.ai/help?via=itch" } }), [["add", "answers.hermitsh.ai", "itch"]], "a press from help counts the label and the site's name only");
+  // No label, or one not on the list: the pages are as they were, and nothing typed is in them
+  for (const p of ["/", "/help", "/preview"]) {
+    const plain = await page(p);
+    assert.ok(!plain.includes("via="), p + " without a label has none in its links");
+    for (const junk of ["<script>alert(1)</script>", "someone@example.com", "x".repeat(5000), "constructor", "ITCH-ish", "none"]) {
+      steps.length = 0;
+      assert.equal(await page(p + "?via=" + encodeURIComponent(junk)), plain, p + " with a label not on the list is the page without one");
+      assert.ok(!JSON.stringify(steps).includes(junk) || junk === "none", "what was typed is not counted");
+    }
+  }
+  // It stops at the press: Add and the first message go to the same address, byte for byte, with or without a label
+  const to = async p => (await go(p)).headers.get("location");
+  for (const p of ["/add", "/start"]) {
+    const bare = await to(p);
+    for (const q of ["?via=itch", "?via=test", "?via=" + encodeURIComponent("<script>"), "?via=itch&via=github", "?via=" + "a".repeat(5000), "?via=itch#x"]) assert.equal(await to(p + q), bare, p + q + " goes where " + p + " goes");
+    assert.ok(!bare.includes("via"), p + " sends no label to Claude");
+  }
+  assert.doesNotMatch(help, /claude\.ai[^"]*via/, "the links into Claude on the help page carry no label");
+  // No cookie, nothing in the browser's storage
+  for (const p of ["/", "/help", "/preview", "/privacy", "/add", "/start"]) assert.equal((await go(p + "?via=itch")).headers.get("set-cookie"), null, p + " sets no cookie");
+  for (const body of [front, help, preview]) for (const [, js] of body.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
+    assert.doesNotMatch(js, /\bvia\b|document\.cookie/, "no script on the pages reads the label or sets a cookie");
+  }
+  // A failed count still serves the page, and the same page
+  for (const broken of [{ EVENTS: { writeDataPoint: () => { throw new Error("down"); } } }, { get EVENTS() { throw new Error("down"); } }]) {
+    for (const p of ["/?via=itch", "/preview?via=itch", "/privacy?via=itch", "/help?via=itch"]) {
+      const r = await handle(new Request("https://x.test" + p, { headers: browser }), assets, broken);
+      assert.equal(r.status, 200, p + " is served when counting fails");
+      assert.equal(await r.text(), await page(p), p + " is the same page when counting fails");
+    }
+    for (const p of ["/add?via=itch", "/start?via=itch"]) assert.equal((await handle(new Request("https://x.test" + p, { headers: browser }), assets, broken)).headers.get("location"), await to(p), p + " still goes on when counting fails");
+  }
+  // A label not on the list puts no via in any link, whatever was typed
+  for (const p of ["/", "/help", "/preview"]) for (const q of ["%3Cscript%3E", "nowhere", "ITCH%20", "none", "other"]) {
+    assert.doesNotMatch(await page(p + "?via=" + q), /via=/, p + "?via=" + q + " has no via in any link");
+  }
+  // Only a GET by a person's browser that is answered 200 counts: never HEAD, a prefetch, or an address that isn't there
+  for (const [p, init] of [["/preview?via=itch", { method: "HEAD" }], ["/preview?via=itch", { headers: { "sec-purpose": "prefetch" } }], ["/preview?via=itch", { headers: { purpose: "prefetch" } }], ["/?via=itch", { method: "HEAD" }], ["/nope?via=itch", {}], ["/img/main-light.png?via=itch", {}]]) {
+    assert.deepEqual(await counted(p, init), [], p + " " + JSON.stringify(init) + " counts nothing");
+  }
+  // The feedback step stays a count: a message sent from a page opened with a label is stored without it, and sending
+  // it counts nothing
+  {
+    const stored = [], written = [], realFetch = globalThis.fetch;
+    const withForm = { TURNSTILE_SECRET: "s", FEEDBACK: { prepare: () => ({ bind: (...v) => ({ run: async () => { stored.push(v); } }) }) }, EVENTS: { writeDataPoint: p => written.push(p) } };
+    globalThis.fetch = async () => new Response(JSON.stringify({ success: true }));
+    try {
+      const sent = await handle(new Request("https://x.test/feedback?via=itch", { method: "POST", headers: { ...browser, referer: "https://answers.hermitsh.ai/feedback?via=itch" }, body: JSON.stringify({ kind: "idea", text: "Make it faster", token: "good" }) }), assets, withForm);
+      assert.equal(sent.status, 200, "feedback sent from a labelled page is taken");
+    } finally { globalThis.fetch = realFetch; }
+    assert.equal(stored.length, 1);
+    assert.equal(stored[0].length, 5, "a message is stored as app, kind, text, contact and time, nothing more");
+    assert.doesNotMatch(JSON.stringify(stored), /itch|via/, "a message is stored without the label");
+    assert.equal(written.length, 0, "sending feedback counts nothing");
+  }
+  // The privacy page says so, in the wording check's words, right after what it says about the referring site; the
+  // explainer in docs/ says the same, with the log described above it there
+  const said = (await page("/privacy")).replace(/<[^>]+>/g, " ").replaceAll("&rsquo;", "'").replace(/&[lr]dquo;/g, '"').replace(/\s+/g, " ");
+  const LABEL = "Links hermitsh puts in other places can end in a short label that names the place, such as ?via=github. When yours does, the count includes that label if it is on hermitsh's list, and \"other\" if it isn't. Cloudflare's request log, below, shows the whole address, label included.";
+  assert.ok(said.includes("Never the page on that site, never an address. " + LABEL + " Nothing else goes into a count"), "the privacy page names the label, in the wording check's words and place");
+  assert.ok(file("../docs/what-it-keeps.md").replace(/\s+/g, " ").includes("Never the page on that site, never an address. " + LABEL.replace("log, below,", "log, above,") + " Nothing else goes into a count"), "docs/what-it-keeps.md names the label too");
+}
 
 // Only a public site's full name is kept; anything else is "other"
 const { cameFrom, isPerson } = await import("./rpc.js");
@@ -505,6 +611,39 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\
     const html = await (await get(p)).text();
     assert.ok(html.includes('<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="icon" type="image/svg+xml" href="/logo.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">'), p + " names the app's own icons beside its SVG one");
   }
+}
+// What the code review asked of the icons: the repository's own bytes, read only (GET and HEAD), never counted, the exact
+// closed content policy, and nothing in the files but the pictures. A PNG with a text or metadata chunk added, or an icon
+// file with bytes between or after its pictures, fails here.
+{
+  const onlyPicture = (png, what) => {
+    assert.equal(png.subarray(0, 8).toString("latin1"), "\x89PNG\r\n\x1a\n", what + ": a PNG");
+    const kinds = [];
+    for (let at = 8; at < png.length;) { const len = png.readUInt32BE(at); kinds.push(png.toString("latin1", at + 4, at + 8)); at += 12 + len; assert.ok(at <= png.length, what + ": whole chunks"); }
+    assert.deepEqual(kinds.filter(k => k !== "IDAT"), ["IHDR", "IEND"], what + ": a picture and nothing else, no text and no metadata");
+  };
+  const iconSteps = [], iconEnv = { EVENTS: { writeDataPoint: p => iconSteps.push(p) } };
+  for (const [path, f] of [["/favicon.ico", "favicon.ico"], ["/favicon-32.png", "favicon-32.png"], ["/apple-touch-icon.png", "apple-touch-icon.png"]]) {
+    const r = await handle(new Request("https://x.test" + path, { headers: browser }), assets, iconEnv), b = Buffer.from(await r.arrayBuffer());
+    assert.ok(b.equals(readFileSync(new URL("../site/" + f, import.meta.url))), path + " is site/" + f + ", byte for byte");
+    assert.equal(r.headers.get("content-security-policy"), "default-src 'none'", path + ": exactly the closed content policy");
+    const head = await handle(new Request("https://x.test" + path, { method: "HEAD", headers: browser }), assets, iconEnv);
+    assert.equal(head.status, 200, path + ": HEAD");
+    for (const method of ["POST", "PUT", "DELETE", "PATCH"]) assert.equal((await handle(new Request("https://x.test" + path, { method }), assets, iconEnv)).status, 404, path + ": only read, never " + method);
+    if (f.endsWith(".png")) onlyPicture(b, path);
+    else {
+      const n = b.readUInt16LE(4);
+      let end = 6 + 16 * n;
+      for (let i = 0; i < n; i++) {
+        const e = 6 + 16 * i, len = b.readUInt32LE(e + 8), at = b.readUInt32LE(e + 12);
+        assert.equal(at, end, path + ": the pictures follow one another, with nothing between");
+        onlyPicture(b.subarray(at, at + len), path + " " + (b[e] || 256) + " px");
+        end = at + len;
+      }
+      assert.equal(end, b.length, path + ": nothing after the last picture");
+    }
+  }
+  assert.deepEqual(iconSteps, [], "fetching the icons, even from a person's browser, is never counted");
 }
 // The main page to the landing standard (hermitsh's standard for app pages): the first screen holds the headline, the line,
 // the button with the wording check's three sentences under it, and the card, which opens the demo; then three steps, the

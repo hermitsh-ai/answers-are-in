@@ -1,5 +1,5 @@
-// The Answers Are In connector: a Worker that keeps nothing of what passes through the connector.
-// Logs and preview addresses are off, so the "keeps nothing" claim is pinned here as well as in the code.
+// The Answers Are In connector: a Worker that stores nothing of what passes through the connector.
+// Logs and preview addresses are off, so the "stores nothing" claim is pinned here as well as in the code.
 {
   "name": "answers-are-in",
   "main": "server/index.js",

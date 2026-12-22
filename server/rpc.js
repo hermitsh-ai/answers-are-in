@@ -2,6 +2,8 @@
 // one tool, one card, and a few static pages. No sessions, no storage, no logs. This file is the same in
 // each connector's repository; what differs is in mcp.js.
 
+import TAGS from "./tags.json" with { type: "json" };
+
 const CARD_MIME = "text/html;profile=mcp-app";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const HEADERS = { "access-control-allow-origin": "*", "x-content-type-options": "nosniff", "cache-control": "no-store" };
@@ -136,12 +138,29 @@ async function read(request, max) {
 //          .local, .internal or .corp. Never the path or query. Empty for Claude's steps.
 //          The zone sends strict-origin-when-cross-origin on every page (over the Worker's own no-referrer), so a
 //          press of /add or /start on this site's own page records this site's name; from elsewhere, that site's.
+//   blob3  for a browser step, the label on the link that brought the person (see labelOf below): a label from
+//          hermitsh's list, "other" for anything else after ?via=, or "none". Claude's steps have no blob3.
 // No address, no browser details, no text from a request. Without the EVENTS binding (tests, local runs) nothing
 // is written.
 export const STEPS = ["view", "preview", "privacy", "feedback", "add", "start", "initialize", "card"];
-export function count(env, step, from = "") {
+export function count(env, step, from = "", label) {
   if (!STEPS.includes(step)) return;
-  try { env?.EVENTS?.writeDataPoint({ blobs: [step, from], doubles: [1], indexes: [step] }); } catch {}
+  try { env?.EVENTS?.writeDataPoint({ blobs: label === undefined ? [step, from] : [step, from, label], doubles: [1], indexes: [step] }); } catch {}
+}
+
+// Labels on links: a link hermitsh puts in another place ends in ?via= and a short label naming that place, from
+// hermitsh's list (tags.json, the same file in every app). Read once from the address asked for: the first via only,
+// 1 to 16 letters, digits or hyphens, lower-cased, then matched whole against the list. From then on only the list's
+// own string is used, so nothing a person typed goes into a count, a page or a link. "none" when there is no via,
+// "other" for anything else. It is carried only by the pages' own links (fill's {{VIA}}): no cookie, no storage, and
+// never into an address that goes to Claude.
+const LABELS = Object.freeze(TAGS.filter(t => typeof t === "string" && /^[a-z0-9-]{1,16}$/.test(t)));
+export function labelOf(url) {
+  const v = url.searchParams.get("via");
+  if (v === null) return "none";
+  if (!/^[A-Za-z0-9-]{1,16}$/.test(v)) return "other";
+  const low = v.toLowerCase();
+  return LABELS.find(t => t === low) ?? "other";
 }
 
 // A person's browser opening a page: a GET that asks for HTML, not a crawler, a tool, a link preview or a prefetch.
@@ -174,7 +193,7 @@ export function cameFrom(request) {
   if (!/\.[a-z][a-z0-9-]*$/.test(host) || PRIVATE_NAME.test(host)) return "other";
   return host;
 }
-const seen = (env, request, step) => { if (isPerson(request)) count(env, step, cameFrom(request)); };
+const seen = (env, request, step, label) => { if (isPerson(request)) count(env, step, cameFrom(request), label); };
 
 /** Claude's "add custom connector" dialog with this connector's name and address filled in. */
 export const addLink = (title, origin) => `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent(title)}&connectorUrl=${encodeURIComponent(origin + "/mcp")}`;
@@ -188,20 +207,21 @@ export async function serve(request, s, env) {
   try {
     const url = new URL(request.url);
     const path = url.pathname;
+    const label = labelOf(url);
     if (path.replace(/\/+$/, "") !== "/mcp") {
       if (path === "/feedback" && request.method === "POST") return feedback(request, s, env);
       if (request.method !== "GET" && request.method !== "HEAD") return plain("Not found", 404);
-      if (path === "/feedback" && s.assets.feedback) seen(env, request, "feedback");
+      if (path === "/feedback" && s.assets.feedback) seen(env, request, "feedback", label);
       if (path === "/feedback" && s.assets.feedback) return new Response(s.assets.feedback.replaceAll("{{SITEKEY}}", env?.FEEDBACK_SITEKEY || ""), { headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store", "referrer-policy": "no-referrer", "content-security-policy": FEEDBACK_CSP } });
       const a = s.assets;
-      const fill = t => t.replaceAll("{{ORIGIN}}", url.origin).replaceAll("{{ADD_LINK}}", html(addLink(s.info.title, url.origin))).replaceAll("{{FIRST_PROMPT}}", html(s.firstPrompt || ""));
-      if (path === "/" && a.landing) seen(env, request, "view");
+      const fill = t => t.replaceAll("{{ORIGIN}}", url.origin).replaceAll("{{ADD_LINK}}", html(addLink(s.info.title, url.origin))).replaceAll("{{FIRST_PROMPT}}", html(s.firstPrompt || "")).replaceAll("{{VIA}}", LABELS.includes(label) ? "?via=" + label : "");
+      if (path === "/" && a.landing) seen(env, request, "view", label);
       if (path === "/" && a.landing) return page(fill(a.landing), "text/html; charset=utf-8");
       // The two buttons go through here so each press is counted, then on to Claude.
-      if (path === "/add") { seen(env, request, "add"); return away(addLink(s.info.title, url.origin)); }
-      if (path === "/start" && s.firstPrompt) { seen(env, request, "start"); return away(startLink(s.firstPrompt)); }
-      if (path === "/preview" && a.preview) { seen(env, request, "preview"); return page(a.preview, "text/html; charset=utf-8"); }
-      if (path === "/privacy" && a.privacy) { seen(env, request, "privacy"); return page(a.privacy, "text/html; charset=utf-8"); }
+      if (path === "/add") { seen(env, request, "add", label); return away(addLink(s.info.title, url.origin)); }
+      if (path === "/start" && s.firstPrompt) { seen(env, request, "start", label); return away(startLink(s.firstPrompt)); }
+      if (path === "/preview" && a.preview) { seen(env, request, "preview", label); return page(fill(a.preview), "text/html; charset=utf-8"); }
+      if (path === "/privacy" && a.privacy) { seen(env, request, "privacy", label); return page(a.privacy, "text/html; charset=utf-8"); }
       if (path === "/card.html") return page(a.card, "text/html; charset=utf-8");
       if (path === "/preview-data.js" && a.previewData) return page(a.previewData, "text/javascript; charset=utf-8");
       if (path === "/logo.svg" && a.logo) return page(a.logo, "image/svg+xml");
