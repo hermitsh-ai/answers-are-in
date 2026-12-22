@@ -334,17 +334,29 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
   }
   let embed = null;
   (async () => { try { embed = (typeof claude !== "undefined" && claude.use) ? await claude.use("embed") : null; embed?.fit?.(true); } catch (e) { embed = null; } })();
+  // Start what is waiting to save, then give it that many tenths of a second. True once nothing is left.
+  const saving = () => pending.size > 0 || Object.values(busy).some(Boolean);
+  const settle = async tenths => {
+    for (const id of [...pending]) save(id);
+    for (let i = 0; i < tenths && saving(); i++) await new Promise(r => setTimeout(r, 100));
+    return !saving();
+  };
   $("done").addEventListener("click", async () => {
     const msg = $("donemsg");
     if (!ready) { msg.textContent = "Not saved: use “Copy my answers” at the top."; return; }
     msg.textContent = "Saving…";
-    // Start what is waiting, then give it up to five seconds. Anything not through by then counts as not saved, so "Done"
-    // is never said early.
-    for (const id of [...pending]) save(id);
-    for (let i = 0; i < 50 && (pending.size || Object.values(busy).some(Boolean)); i++) await new Promise(r => setTimeout(r, 100));
-    if (pending.size || Object.values(busy).some(Boolean) || [...document.querySelectorAll("[data-saved]")].some(m => m.textContent.startsWith("Not saved"))) { msg.textContent = "Some answers didn't save. Try again in a moment."; return; }
+    // Anything not through after five seconds counts as not saved, so "Done" is never said early.
+    if (!(await settle(50)) || [...document.querySelectorAll("[data-saved]")].some(m => m.textContent.startsWith("Not saved"))) { msg.textContent = "Some answers didn't save. Try again in a moment."; return; }
     msg.textContent = "Done. Tell Claude “answers are in”.";
     try { embed?.emit?.({answered: true}); } catch (e) {}
+  });
+  // Shown over another page, this one has the keyboard once the person clicks in it, and that page can't hear Escape. So it is
+  // passed on, for that page to close the survey, after up to two seconds for words just typed to save. Not with a picture
+  // open, where Escape closes only the picture (and a held key does no more), nor while text is being composed.
+  document.addEventListener("keydown", async e => {
+    if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.repeat || big.open) return;
+    if (ready) await settle(20);
+    try { embed?.emit?.({close: true}); } catch (x) {}
   });
   const noSave = () => { setState("Not saving"); $("nosave").hidden = false; for (const id of early) { const m = document.querySelector(`[data-saved="${CSS.escape(id)}"]`); if (m) m.textContent = "Not saved: use “Copy my answers” at the top."; } };
   const wait = setTimeout(() => { if (!db) noSave(); }, 10000);

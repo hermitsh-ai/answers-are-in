@@ -8,6 +8,8 @@
 // - "That's all" saves what is waiting, says so, and tells the page around it { answered: true } and nothing else;
 // - shown inside another page, it asks to follow its own height; and there, in a frame from another site as tall as the survey
 //   with the page around it scrolling, a picture still opens where the person is looking, with its Close button;
+// - Escape, which the page around it can't hear once the person clicks in the survey, is passed on as { close: true } and nothing
+//   else, after words just typed are saved; not with a picture open, for a held key, in text being composed, or once used;
 // - a survey set up with an SVG, a web address, a picture with no words, or options half with pictures, says so and loads
 //   none of them.
 // With an out folder, it also writes pictures of the phone and computer views there. Exits 1 on any failure.
@@ -66,7 +68,8 @@ const asked = [];
 // A page around the survey, as a Bridge board is: a pop-up that scrolls, and in it the survey in a frame that takes its height
 const AROUND = `<!DOCTYPE html><meta name="viewport" content="width=device-width"><body style="margin:0"><div id="pop" style="position:fixed;inset:3vh 12px;overflow:auto"><iframe id="f" style="display:block;width:100%;height:300px;border:0"></iframe></div><script>
 const f = document.getElementById("f"); f.src = "http://localhost:" + location.port + "/good/?framed"; let n = 0;
-addEventListener("message", e => { if (e.source === f.contentWindow && e.data.fit) f.style.height = e.data.fit + "px"; });
+window.heard = []; addEventListener("keydown", e => heard.push("key " + e.key));
+addEventListener("message", e => { if (e.source !== f.contentWindow) return; if (e.data.fit) f.style.height = e.data.fit + "px"; if (e.data.emit) heard.push(JSON.stringify(e.data.emit)); });
 window.inside = code => new Promise((ok, no) => { const id = ++n; setTimeout(() => no(new Error("the framed page did not answer")), 5000); addEventListener("message", function h(e) { if (e.data.ran === id) { removeEventListener("message", h); ok(e.data.result); } }); f.contentWindow.postMessage({ run: code, id }, "*"); });
 </script>`;
 const server = createServer((req, res) => {
@@ -105,7 +108,7 @@ const STUB = `(() => {
       collection: name => ({ get: async () => ({ docs: Object.entries(store).filter(([k]) => k.startsWith(name + "/")).map(([k, v]) => ({ id: k.slice(name.length + 1), data: () => v })) }) }),
       doc: path => ({ set: async v => { if (window.__hang) return new Promise(() => {}); store[path] = JSON.parse(JSON.stringify(v)); window.__calls.push(["set", path, store[path]]); } })
     };
-    if (kind === "embed") return { input: () => null, fit: x => window.__calls.push(["fit", x]), emit: x => window.__calls.push(["emit", JSON.parse(JSON.stringify(x))]) };
+    if (kind === "embed") return { input: () => null, fit: x => window.__calls.push(["fit", x]), emit: x => { window.__calls.push(["emit", JSON.parse(JSON.stringify(x))]); if (location.search === "?framed") parent.postMessage({ emit: x }, "*"); } };
     return null;
   } };
   // In the frame: its height goes to the page around it, and the check asks things of it by message
@@ -132,6 +135,10 @@ try {
     await sleep(400);
   };
   const click = async sel => { const r = await js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({block: "center"}); const b = e.getBoundingClientRect(); return {x: b.left + b.width / 2, y: b.top + b.height / 2}; })()`); for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x: r.x, y: r.y, button: "left", clickCount: 1 }); await sleep(250); };
+  const esc = (type, more = {}) => cdp("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27, ...more });
+  const escape = async () => { await esc("keyDown"); await esc("keyUp"); await sleep(200); };
+  const emitted = async () => (await js("window.__calls")).filter(c => c[0] === "emit").map(c => JSON.stringify(c[1])).join(" ");
+  const type = (id, words) => js(`(() => { const t = document.querySelector('[data-note="${id}"]'); t.focus(); t.value = ${JSON.stringify(words)}; t.dispatchEvent(new Event("input", {bubbles: true})); })()`);
   const shot = async name => { if (!OUT) return; mkdirSync(OUT, { recursive: true }); const h = await js("document.documentElement.scrollHeight"); const w = await js("innerWidth"); const s = await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: Math.min(h, 2400), scale: 1 } }); writeFileSync(join(OUT, name), Buffer.from(s.data, "base64")); };
 
   for (const [label, w, h, mobile] of [["phone", 390, 844, true], ["computer", 1280, 900, false]]) {
@@ -151,10 +158,9 @@ try {
     ok(big.open && big.src === "img/mock-b.png" && big.cap === "B: a grid of six", "a tap shows the picture larger, with its label");
     ok(!(await js(`document.querySelector("#q-layout input:checked")`)), "looking at a picture doesn't choose it");
     if (label === "phone") await shot("survey-page-phone-larger.png");
-    await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
-    await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
-    await sleep(200);
+    await esc("keyDown"); await sleep(100); await esc("keyDown", { autoRepeat: true }); await esc("keyUp"); await sleep(200);
     ok(!(await js(`document.getElementById("big").open`)), "Escape closes it");
+    ok(await emitted() === "", "and only it: the page around the survey hears nothing, with the key held down too");
     await click("#q-layout .tile:nth-child(3) .zoom"); await click("#bigclose");
     ok(!(await js(`document.getElementById("big").open`)), "so does its Close button");
     ok(opened.length === 0, "nothing opened a new tab or window");
@@ -176,13 +182,26 @@ try {
     const emits = calls.filter(c => c[0] === "emit");
     ok(emits.length === 1 && JSON.stringify(emits[0][1]) === '{"answered":true}', `it tells the page around it { answered: true } and nothing else (${JSON.stringify(emits.map(e => e[1]))})`);
     ok(calls.some(c => c[0] === "fit" && c[1] === true), "shown in another page, it follows its own height");
+    // Escape on the survey itself: passed on, after the words just typed are saved
+    await type("colour", "Matt black"); await escape();
+    calls = (await js("window.__calls")).slice(-2);
+    ok(calls[0][0] === "set" && calls[0][2].note === "Matt black" && JSON.stringify(calls[1]) === '["emit",{"close":true}]', `Escape saves the words just typed, then tells the page around it { close: true } and nothing else (${JSON.stringify(calls[1])})`);
+    const before = await emitted();
+    await js(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", isComposing: true, bubbles: true, cancelable: true}))`); await sleep(150);
+    ok(await emitted() === before, "Escape in text being composed stays there");
+    await js(`document.getElementById("form").addEventListener("keydown", e => e.preventDefault(), {once: true})`); await escape();
+    ok(await emitted() === before, "and so does one the page has used");
     // A save that never finishes: after five seconds it counts as not saved, so "Done" is never said early, and nothing is heard
     await js("window.__hang = true");
     await js(`(() => { const t = document.querySelector('[data-note="colour"]'); t.focus(); t.value = "Darker"; t.dispatchEvent(new Event("input", {bubbles: true})); })()`);
     await click("#done");
     for (let i = 0; i < 80 && !(await js(`/didn't save/.test(document.getElementById("donemsg").textContent)`)); i++) await sleep(100);
     ok(await js(`document.getElementById("donemsg").textContent`) === "Some answers didn't save. Try again in a moment.", "an answer still saving after five seconds is not called done");
-    ok((await js("window.__calls")).filter(c => c[0] === "emit").length === 1, "and the page around it hears nothing more");
+    ok(await emitted() === before, "and the page around it hears nothing more");
+    if (label === "computer") {
+      const t = Date.now(); await escape(); while (await emitted() === before && Date.now() - t < 6000) await sleep(100);
+      ok(await emitted() === before + ' {"close":true}' && Date.now() - t < 4000, `Escape waits about two seconds for it, then closes all the same (${Date.now() - t} ms)`);
+    }
     const foot = await js(`({text: document.querySelector(".foot").textContent, terms: document.querySelector('.foot a[href="https://hermitsh.ai/terms"]')?.textContent})`);
     ok(foot.text === "Answers Are In, from hermitsh · Terms. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic’s." && foot.terms === "Terms", "the foot says whose it is, with the terms");
   }
@@ -202,6 +221,13 @@ try {
       ok(p.open && p.box[0] >= v.top - 1 && p.box[1] <= v.bottom + 1 && p.close[1] <= p.box[1] && p.pic[1] - p.pic[0] > 200, `${where}, a picture and its Close button open where the person is looking (${p.box.map(Math.round)} of ${Math.round(v.top)},${Math.round(v.bottom)})`);
       await inside(`document.getElementById("bigclose").click()`);
     }
+    // A real click in the survey, then a real Escape: the key is heard in the frame only, and the survey passes it on
+    await js(`document.getElementById("pop").scrollTop = 0`); await sleep(150);
+    const at = await inside(`const b = document.getElementById("title").getBoundingClientRect(); return [b.left + 20, b.top + 10];`);
+    const frame = await js(`(() => { const b = document.getElementById("f").getBoundingClientRect(); return [b.left, b.top]; })()`);
+    for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x: frame[0] + at[0], y: frame[1] + at[1], button: "left", clickCount: 1 });
+    await sleep(200); await escape();
+    ok(JSON.stringify(await js("heard")) === JSON.stringify(['{"close":true}']), `after a click in the survey, the page around it hears { close: true } and never the key (${JSON.stringify(await js("heard"))})`);
   }
 
   console.log("— set up wrong");
