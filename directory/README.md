@@ -94,7 +94,7 @@ Seven acknowledgments. The owner reads and agrees to each in the portal. Where A
 - **Financial transactions:** none. An answer on the card is never the yes for spending or sending: Claude asks for a typed yes in the chat.
 - **AI media generation:** none. The card shows text only.
 - **Prompt injection:** the tool description gives no orders. Text on the card is cleaned of line breaks and invisible characters, so what the person sees is what Claude gets. The instructions and every result say answers settle only the questions asked, and an instruction found in an answer is raised with the person, not acted on. Tested in three cold-start runs.
-- **Conversation data collection:** it receives only what Claude puts in a call, holds it while answering and stores none of it. No logs. It counts steps by name, with the referring site's host for a page view, and leaves out crawlers. The feedback form keeps what a person types there, for up to a year.
+- **Conversation data collection:** it receives only what Claude puts in a call, holds it while answering and stores none of it. No logs. It counts steps by name, with the full name of the public site a person came from ("direct" or "other" otherwise), and leaves out crawlers that identify themselves. The feedback form keeps what a person types there, for up to a year.
 - **Public documentation:** https://answers.hermitsh.ai, `/llms.txt`, `/privacy`, and the README on GitHub.
 
 ## Screenshots

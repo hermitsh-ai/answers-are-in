@@ -140,7 +140,7 @@ for (const p of ["/privacy", "/preview", "/card.html", "/preview-data.js", "/log
 assert.equal((await get("/preview/")).status, 404);
 // The privacy page says how long each thing is kept, and every page that describes keeping links to it
 const privacyPage = await (await get("/privacy")).text();
-for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "Cloudflare keeps the counts for three months", "the name of the site the link came from", "Visits by crawlers and other programs are left out", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
+for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "Cloudflare keeps the counts for three months", "the full name of the site the link came from", "&ldquo;other&rdquo; when it was not a public site", "programs that identify themselves are left out", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
 assert.ok(home.includes("href=\"/privacy\""), "the landing page links to /privacy");
 // The browser copy goes only when a card next opens, so no page may promise more
 assert.ok(home.includes("dropped the next time a card opens after 30 days unused"));
@@ -211,9 +211,32 @@ await go("/", { headers: { referer: "https://www.google.com/search?q=private+wor
 await go("/privacy", { headers: { referer: "https://x.test/" } });
 await go("/feedback", { headers: { referer: "http://192.168.1.20/notes" } });
 await go("/preview");
-assert.deepEqual(steps.map(p => p.blobs), [["view", "www.google.com"], ["privacy", "x.test"], ["feedback", "other"], ["preview", "direct"]], "each view once, with the referring host only: no path, no query, no IP address");
+assert.deepEqual(steps.map(p => p.blobs), [["view", "www.google.com"], ["privacy", "other"], ["feedback", "other"], ["preview", "direct"]], "each view once, with the referring host only: no path, no query, no IP address, no private name");
 assert.ok(!JSON.stringify(steps).includes("private"), "nothing from the referring address beyond its host");
 steps.length = 0;
+
+// Only a public site's full name is kept; anything else is "other" (Security's review of 3e4ee9e)
+const { cameFrom, isPerson } = await import("./rpc.js");
+const from = r => cameFrom(new Request("https://x.test/", { headers: r ? { referer: r } : {} }));
+for (const r of ["file://nas-of-alice/", "http://johns-macbook.local/", "http://jira.corp.internal/", "android-app://com.google.android.gm/", "foo://0x7f.0.0.1/", "http://0x7f.0.0.1/", "http://2130706433/", "http://[::1]/", "http://192.168.1.20/notes", "http://localhost:3000/", "http://intranet/", "http://printer.lan/", "http://nas.home/", "http://box.intranet/", "http://desk.private/", "http://x.test/", "http://1.0.0.127.in-addr.arpa/", "not a url"]) assert.equal(from(r), "other", r);
+assert.equal(from(""), "direct");
+for (const [r, host] of [["https://www.google.com/search?q=secret", "www.google.com"], ["https://alice-smith.github.io/post", "alice-smith.github.io"], ["https://news.example.com/a?b=c", "news.example.com"], ["http://example.com./", "example.com"]]) assert.equal(from(r), host, r);
+// Programs that say what they are count nothing; people on phones and in in-app browsers count
+const person = agent => isPerson(new Request("https://x.test/", { headers: { accept: "text/html", "user-agent": agent } }));
+for (const agent of [
+  "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0;)",
+  "Mozilla/5.0 (compatible; GoogleOther)", "Mediapartners-Google",
+  "meta-externalfetcher/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+  "Mozilla/5.0 (compatible; CensysInspect/1.1; +https://about.censys.io/)",
+  "Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)", "Mozilla/5.0 zgrab/0.x",
+  "ia_archiver (+http://www.alexa.com/site/help/webmasters; crawler@alexa.com)", "SomeTool/1.0 (+https://example.com/about)",
+  "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", "TelegramBot (like TwitterBot)", "WhatsApp/2.23.20.0 A"]) assert.equal(person(agent), false, agent);
+for (const agent of [
+  "Mozilla/5.0 (Linux; Android 10; Cubot Note 20 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+  "Mozilla/5.0 (Linux; Android 10; CUBOT_X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+  "Mozilla/5.0 (Linux; Android 13; SM-S918B Build/TP1A.220624.014; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.6099.193 Mobile Safari/537.36 Telegram-Android/10.6.2 (Samsung SM-S918B; Android 13; SDK 33; HIGH)",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Slack/4.36.140 Chrome/120.0.6099.291 Electron/28.2.5 Safari/537.36 Sonic Slack_SSB/4.36.140",
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Slack/23.12.10"]) assert.equal(person(agent), true, agent);
 const front = await (await go("/")).text();
 for (const bit of ["href=\"/add\"", "href=\"/start\"", "Always allow", "class=\"small only-phone\"", "signed in to the Claude account you want", "only an owner can add one", "https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp", FIRST_PROMPT.replace("'", "&#39;")]) assert.ok(front.includes(bit), bit);
 assert.ok(!front.includes("{{"), "every placeholder is filled");
@@ -221,7 +244,7 @@ assert.equal((front.match(/class="btn primary"/g) || []).length, 1, "one main bu
 // The combined connector is offered as a quiet line, never a second button
 assert.ok(front.includes("<a href=\"https://connect.hermitsh.ai/add\">Add both as one connector</a>"));
 assert.ok(!front.includes("connect.hermitsh.ai/mcp"), "the old by-hand address for the combined connector is gone from the page");
-assert.ok(privacyPage.includes("counts its own two steps the same way: pressing its add link, and Claude connecting."));
+assert.ok(privacyPage.includes("counts its own two steps, pressing its add link and Claude connecting, by step name only."));
 const robots = await (await go("/robots.txt")).text();
 assert.match(robots, /Disallow: \/add\nDisallow: \/start/);
 console.log("ok: the connector answers as it should");

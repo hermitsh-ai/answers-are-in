@@ -129,8 +129,12 @@ async function read(request, max) {
 // ── counts: how many people get how far, with nothing about who they are ──
 // Each count is written to Workers Analytics Engine, which keeps it three months:
 //   blob1  the step: view, preview, privacy, feedback, add, start (a person's browser), initialize, card (Claude)
-//   blob2  for a browser step, the host of the site the person came from ("google.com"), or "direct"; never the
-//          path or query on that site, never an IP address. Empty for Claude's steps.
+//   blob2  for a browser step, the full name of the public site the person came from ("news.example.com"),
+//          "direct" when there was no referrer, or "other" when it was not a public web site: another scheme
+//          (file:, android-app:), a name without a dot, a numeric address in any form, or a private name such as
+//          .local, .internal or .corp. Never the path or query. Empty for Claude's steps.
+//          The zone sends strict-origin-when-cross-origin on every page (over the Worker's own no-referrer), so a
+//          press of /add or /start on this site's own page records this site's name; from elsewhere, that site's.
 // No address, no browser details, no text from a request. Without the EVENTS binding (tests, local runs) nothing
 // is written.
 export const STEPS = ["view", "preview", "privacy", "feedback", "add", "start", "initialize", "card"];
@@ -141,7 +145,9 @@ export function count(env, step, from = "") {
 
 // A person's browser opening a page: a GET that asks for HTML, not a crawler, a tool, a link preview or a prefetch.
 // The user agent is only looked at here, never kept.
-const NOT_A_PERSON = /bot|crawl|spider|slurp|scrap|curl|wget|python|node|undici|deno|java\/|go-http|okhttp|axios|libwww|httpclient|ruby|php|perl|postman|insomnia|httpie|headless|phantom|puppeteer|playwright|selenium|lighthouse|preview|monitor|uptime|pingdom|litellm|-user\b|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|skype/i;
+// "bot" but not Cubot phones; Slack and Telegram's link fetchers but not their in-app browsers, which are people.
+// A user agent that carries a web address is a program that names its owner, never a browser.
+const NOT_A_PERSON = /(?<!cu)bot|crawl|spider|slurp|scrap|curl|wget|python|node|undici|deno|java\/|go-http|okhttp|axios|libwww|httpclient|ruby|php|perl|postman|insomnia|httpie|headless|phantom|puppeteer|playwright|selenium|lighthouse|preview|monitor|uptime|pingdom|litellm|-user\b|facebookexternalhit|meta-external|embedly|whatsapp\/|slack-imgproxy|google-inspectiontool|googleother|mediapartners-google|censys|nmap|zgrab|masscan|ia_archiver|https?:\/\//i;
 export function isPerson(request) {
   if (request.method !== "GET") return false;
   const h = request.headers;
@@ -152,14 +158,20 @@ export function isPerson(request) {
   const dest = h.get("sec-fetch-dest");
   return !dest || dest === "document";
 }
-/** Where a person came from: the referring site's host name only, or "direct". An IP address counts as "other". */
+/** Where a person came from: a public site's full name, "direct", or "other" (see blob2 above). */
+const PRIVATE_NAME = /\.(local|localhost|internal|intranet|lan|home|corp|private|test|arpa)$/;
 export function cameFrom(request) {
   const r = request.headers.get("referer");
   if (!r) return "direct";
-  try {
-    const host = new URL(r).hostname.toLowerCase();
-    return /^[a-z0-9.-]{1,100}$/.test(host) && /[a-z]/.test(host) ? host : "other";
-  } catch { return "other"; }
+  let u;
+  try { u = new URL(r); } catch { return "other"; }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return "other";
+  const host = u.hostname.toLowerCase().replace(/\.$/, "");
+  // A dotted name of letters, digits and hyphens whose last label starts with a letter: that rules out every
+  // numeric address, however it is written, since the URL parser turns those into dotted numbers or [v6].
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) || host.length > 100) return "other";
+  if (!/\.[a-z][a-z0-9-]*$/.test(host) || PRIVATE_NAME.test(host)) return "other";
+  return host;
 }
 const seen = (env, request, step) => { if (isPerson(request)) count(env, step, cameFrom(request)); };
 
