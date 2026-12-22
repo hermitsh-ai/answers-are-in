@@ -2,7 +2,7 @@
 
 ## What it is for
 
-When a plan leaves you several choices, Claude puts them all on one card in your chat, with its own picks marked. You accept the picks you agree with in one tap, change the few you don't, check the list and send. Your answers go into the chat as your own message, and Claude carries on. After you send, the card gives you a dated record of what you decided, to keep in your notes.
+When a plan leaves you several choices, Claude puts them all on one card in your chat, with its own picks marked. You accept the picks you agree with in one tap, change the few you don't, check the list and send. Your answers go into the chat as your own message, so Claude can carry on. After you send, the card gives you a dated record of what you decided, to keep in your notes.
 
 Claude can already ask a question or two with buttons. The card is for the longer list: up to 40 questions, Claude's recommendation and how things stand today marked where either applies, and a last look before anything is sent.
 

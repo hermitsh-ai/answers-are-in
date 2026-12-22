@@ -434,6 +434,8 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "By hand: on claude.ai or in the Claude desktop app, open Settings, then Connectors, choose Add, then Add custom connector, give it any name and paste https://answers.hermitsh.ai/mcp.": "In the Claude desktop app, choose Customize, then Connectors.",
     "On a Team or Enterprise plan, only an owner can add one.": "On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it.",
     "Connect it in Claude under Settings, then Connectors.": "Connect it in Claude: in a browser, open https://claude.ai/customize/connectors; in the desktop app, choose Customize, then Connectors.",
+    // The wording check: the answers let Claude carry on; they are not the go-ahead for anything
+    "Your answers go into the chat as your own message, and Claude carries on.": "Your answers go into the chat as your own message, so Claude can carry on.",
     "Bridge, a live status board Claude keeps for any project.": null,             // the standard: no adverts for the other apps
     "And at hermitsh.ai: Mese, Quest and SHrimp, apps for humans and AI.": null
   };
@@ -542,6 +544,41 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   for (const f of readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md"))) texts["docs/" + f] = file("../docs/" + f);
   for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback", "/preview-data.js"]) texts[p] = await (await get(p)).text();
   for (const [where, text] of Object.entries(texts)) assert.doesNotMatch(text, /books what.s settled/i, where + " says Claude books what's settled");
+}
+// Under Send, on every card, whatever Claude wrote above it: a fixed sentence, written by the card in its own element right
+// after Claude's closing line, wherever Send shows (the check screen, full screen, and when the chat refused the answers and
+// they wait to be copied). Never in the record or in the message sent as the person: both read as the person's own words.
+// The survey page says it under its closing line too. Claude's closing line is cleaned to one line of at most 400
+// characters and escaped, so it can neither hide nor restyle the sentence; tools/card-foot.mjs shows that in a browser.
+{
+  const YES = "Claude is told to ask in the chat before it sends, spends, publishes, deletes or signs anything.";
+  const DEFAULT_END = "Claude is told to carry on with what's settled and talk through the rest with you.";
+  const card = file("../card/card.html");
+  assert.equal(card.split(YES).length, 2, "the card holds the fixed sentence once, so not in the record or the message sent as the person");
+  assert.ok(card.includes('<p class="after">Your answers go into this chat as your message. ${endLine()}</p>\n      <p class="yes-first">' + YES + "</p>"), "the fixed sentence is its own element, right after Claude's closing line");
+  const from = card.indexOf("function sendBlock()"), block = card.slice(from, card.indexOf("\n  }\n", from));
+  assert.ok(block.includes(YES) && block.indexOf(YES) < block.indexOf("S.copyText ?"), "it is in the block with Send, above the answers to copy, so it shows when the chat refused them too");
+  assert.equal((card.match(/\$\{sendBlock\(\)\}/g) || []).length, 2, "the block with Send is on the check screen and in full screen");
+  const style = (card.match(/\.yes-first \{[^}]*\}/) || [""])[0];
+  assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
+  assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
+  assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
+  assert.ok(CARD_URI.endsWith("card-0.4.2.html") && card.includes('version: "0.4.2"'), "the card's version moves");
+  const tpl = file("../skills/survey/template.html");
+  assert.ok(tpl.includes('<p class="meta" id="end"></p>\n<p class="meta">' + YES + "</p>"), "the survey page says it under its closing line, in its own element");
+  assert.ok(tpl.includes(`"${DEFAULT_END}"`) && tpl.includes('$("end").textContent'), "the survey page's default closing line, set as text");
+  assert.ok(file("../skills/survey/SKILL.md").includes(`Default: "${DEFAULT_END}"`), "the skill names the new default");
+  // What the tool asks for: one sentence on what happens next, no longer one that starts "Claude then"
+  const tool = (await rpc("tools/list")).result.tools[0];
+  assert.equal(tool.inputSchema.properties.end.description, "What happens after they answer, in one sentence.");
+  const texts = { tool: JSON.stringify(tool), instructions: init.result.instructions, "card/card.html": card, "card/preview-data.js": file("../card/preview-data.js"), "skills/survey/SKILL.md": file("../skills/survey/SKILL.md"), "skills/survey/template.html": tpl, "README.md": file("../README.md") };
+  for (const f of readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md"))) texts["docs/" + f] = file("../docs/" + f);
+  for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback", "/card.html", "/preview-data.js"]) texts[p] = await (await get(p)).text();
+  for (const [where, text] of Object.entries(texts)) {
+    assert.doesNotMatch(text, /acts on the settled ones/i, where + " says Claude acts on the settled ones");
+    assert.doesNotMatch(text, /starting \\?"Claude then|"end":\s*"Claude then/i, where + " asks for, or shows, a closing line that starts \"Claude then\"");
+  }
+  assert.ok(file("../docs/help.md").includes("Your answers go into the chat as your own message, so Claude can carry on."), "docs/help.md: so Claude can carry on");
 }
 const head = await (await get("/")).text();
 for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);

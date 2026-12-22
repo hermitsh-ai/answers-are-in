@@ -71,6 +71,7 @@ button{font:500 .7rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercas
 <div class="end" id="endbox" hidden>
 <p style="margin:0 0 .5rem">When you're done, tell Claude “answers are in”.</p>
 <p class="meta" id="end"></p>
+<p class="meta">Claude is told to ask in the chat before it sends, spends, publishes, deletes or signs anything.</p>
 </div>
 <p class="foot">Answers Are In, from <a href="https://hermitsh.ai" rel="noreferrer">hermitsh</a></p>
 </main>
@@ -170,7 +171,7 @@ function run(spec, S) {
   $("title").textContent = text(spec.title) ? spec.title : "Survey";
   $("lead").textContent = text(spec.lead) ? spec.lead : "";
   $("meta").textContent = text(spec.meta) ? spec.meta : "“Claude's pick” is its recommendation. “As it is now” is how things are today. Pick “Let's talk about it” for anything you'd rather discuss.";
-  $("end").textContent = text(spec.end) ? spec.end : "Claude then reads your answers, acts on the settled ones and talks through the rest with you.";
+  $("end").textContent = text(spec.end) ? spec.end : "Claude is told to carry on with what's settled and talk through the rest with you.";
   $("endbox").hidden = false;
 
   const opts = q => [...q.o, {t: "Other"}, {t: T}];

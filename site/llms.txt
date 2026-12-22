@@ -26,7 +26,7 @@ Call `ask` with a title and sections of questions. Each question is one decision
 ```json
 {
   "title": "Website relaunch decisions",
-  "end": "Claude then updates the launch plan to match.",
+  "end": "Next, you see the updated launch plan.",
   "sections": [
     { "title": "Launch", "qs": [
       { "id": "launch_date", "q": "When should the new site go live?",

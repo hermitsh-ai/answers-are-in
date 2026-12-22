@@ -77,7 +77,7 @@ An example `survey.json` with the fields you will use most:
 {
   "title": "Website relaunch decisions",
   "lead": "What the review turned up that only you can decide. Answer as you read; each answer saves on its own.",
-  "end": "Claude then updates the launch plan to match and shows you the changes before anything goes live.",
+  "end": "Next, you see the updated launch plan. Nothing goes live until you say yes in the chat.",
   "sections": [
     { "title": "Launch", "qs": [
       { "id": "launch_date", "q": "When should the new site go live?",
@@ -103,7 +103,7 @@ Every field there is:
 | Where | Field | Meaning |
 |---|---|---|
 | top | `title`, `lead` | Required. The page's heading and the paragraph under it. |
-| top | `end` | Optional. What happens after they answer, shown at the bottom. Default: "Claude then reads your answers, acts on the settled ones and talks through the rest with you." |
+| top | `end` | Optional. What happens after they answer, shown at the bottom. Default: "Claude is told to carry on with what's settled and talk through the rest with you." |
 | top | `meta` | Optional. The line under the lead. Default: "“Claude's pick” is its recommendation. “As it is now” is how things are today. Pick “Let's talk about it” for anything you'd rather discuss." |
 | top | `sections` | Required. A list of `{ "title", "qs" }`; `qs` is the list of questions. |
 | question | `id`, `q` | Required. The id and the question text. |
