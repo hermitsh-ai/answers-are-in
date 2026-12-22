@@ -2,7 +2,7 @@
 // It runs the connector in this process and a headless Edge or Chrome, opens the stand-in chat at /preview?lab at phone
 // width, light and dark, and sends: with Claude's picks for all; with one of its five decisions left to talk about; and with all
 // five left to talk about. Each question must read as one line of words, question then answer, and the stamp must say
-// "Settled" when all are, how many when some are, and be absent when none are; shown, legible and inside the card. Exits 1 on
+// "Decided" when all are, how many when some are, and be absent when none are; shown, legible and inside the card. Exits 1 on
 // any failure.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -47,7 +47,7 @@ try {
   await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
   const card = `document.querySelector("iframe").contentDocument`;
 
-  const CASES = { "Claude's picks for all": [0, "Settled"], "one left to talk about": [1, "4 of 5 settled"], "all left to talk about": [5, null] };
+  const CASES = { "Claude's picks for all": [0, "Decided"], "one left to talk about": [1, "4 of 5 decided"], "all left to talk about": [5, null] };
   for (const dark of [false, true]) for (const [what, [talk, want]] of Object.entries(CASES)) {
     // The card keeps answers in the browser, so each case starts from none
     await cdp("Storage.clearDataForOrigin", { origin: `http://127.0.0.1:${server.address().port}`, storageTypes: "local_storage" });
@@ -85,5 +85,5 @@ try {
 } finally {
   server.close(); stop();
 }
-console.log(failed ? `${failed} failed` : "ok: the last screen says each decision in one line and stamps what is settled");
+console.log(failed ? `${failed} failed` : "ok: the last screen says each decision in one line and stamps what was decided");
 process.exit(failed ? 1 : 0);

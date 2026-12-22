@@ -123,7 +123,7 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 .sent h2 { font-size: 1.1875rem; }
 .sent .rowb { cursor: default; }
 .sent .rowb:hover { background: none; }
-/* Handed over: each decision reads as one line, the question then the answer, and a stamp says what is settled */
+/* Handed over: each decision reads as one line, the question then the answer, and a stamp says what the person decided */
 .sent .rowb .q, .sent .rowb .a { display: inline; font-size: 0.9375rem; }
 .sent .rowb .q { margin-right: 0.3125rem; }
 .stamp { flex: none; margin-left: auto; font: 600 0.75rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); border: 1.5px solid var(--red); border-radius: 3px; padding: 0.3125rem 0.4375rem; transform: rotate(-3deg); white-space: nowrap; }
@@ -293,8 +293,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const any = () => S.all.some(answered);
   const picksLeft = () => S.all.filter(q => !q.free && !answered(q) && q.o.some(o => o.pick));
   const title = () => S.spec?.title || "Your answers";
-  // The stamp on the last screen: "Settled" when every decision has an answer that isn't "talk about it", how many when some do, none when none do
-  const stamp = () => { const c = counted(), n = c.filter(q => answered(q) && !isTalk(q)).length; return n ? `<span class="stamp">${n === c.length ? "Settled" : `${n} of ${c.length} settled`}</span>` : ""; };
+  // The stamp on the last screen: "Decided" when every decision has an answer that isn't "talk about it", how many when some do, none when none do
+  const stamp = () => { const c = counted(), n = c.filter(q => answered(q) && !isTalk(q)).length; return n ? `<span class="stamp">${n === c.length ? "Decided" : `${n} of ${c.length} decided`}</span>` : ""; };
   const asLine = t => /[?:.!]$/.test(t.trim()) ? t.trim() : t.trim() + ":";
 
   // What an answer reads as, in the review and in the message to Claude.
