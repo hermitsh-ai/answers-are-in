@@ -50,7 +50,7 @@ footer p { margin: 0 0 .375rem; }
 <ul>
 <li>It stores nothing from your questions or answers. There are no accounts and no cookies, and it writes no logs of its own.</li>
 <li>It cannot read your chats or your files. It sees only what Claude sends it in a call.</li>
-<li>When Claude&rsquo;s own apps call it, the request comes from Anthropic&rsquo;s servers, not from your device, so the connector does not see your IP address. A program on your own computer that calls it directly reaches it from your address, as it would any website.</li>
+<li>At claude.ai and in Claude&rsquo;s desktop and phone apps, the request comes from Anthropic&rsquo;s servers, not from your device, so the connector does not see your IP address. Claude Code and other programs on your own computer can reach it from your address, as they would any website.</li>
 </ul>
 
 <p class="label">Your answers</p>
@@ -61,7 +61,7 @@ footer p { margin: 0 0 .375rem; }
 <p>Where the chat app allows it, the card keeps your answers in your browser&rsquo;s storage while you work, so a card the chat redraws comes back as you left it. That copy stays on your device. Once it has gone unused for 30 days, it is dropped the next time a card opens in that browser. Clearing your browser&rsquo;s site data removes it at once.</p>
 
 <p class="label">The feedback form</p>
-<p>The <a href="/feedback">feedback form</a> is the one place anything is kept. It stores what you choose to send:</p>
+<p>The <a href="/feedback">feedback form</a> is the one place anything you write is kept. It stores what you choose to send:</p>
 <ul>
 <li>the kind of feedback, your words, a reply address if you give one, and the time;</li>
 <li>which hermitsh app it is about, and whether hermitsh has read it.</li>
@@ -75,7 +75,7 @@ footer p { margin: 0 0 .375rem; }
 <p>To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown. Each count is the name of the step and the time. When you open a page or press a button here, it also counts the full name of the site the link came from, such as news.example.com; &ldquo;direct&rdquo; when there was none; and &ldquo;other&rdquo; when it is not a public site: a file on your computer, or a name that only works inside a private network. Never the page on that site, never an address. Nothing else goes into a count: no address, no browser, no question text. The counts hold nothing about who you are; Cloudflare&rsquo;s own request log, below, does. Visits by crawlers and other programs that identify themselves are left out. Cloudflare keeps the counts for three months. The one connector for both tools, at connect.hermitsh.ai, counts its own two steps, pressing its add link and Claude connecting, by step name only.</p>
 
 <p class="label">Cloudflare</p>
-<p>Answers Are In runs on Cloudflare. Like any host, Cloudflare handles each request, including the address it came from, to deliver it and protect the site, under its own policy. It may also ask your browser to report failed connections to it. In Cloudflare&rsquo;s dashboard, for about a month, hermitsh can see the requests to this site: the address asked for, the time, the IP address and country each came from, the kind of browser and device, and whether it failed. Not what it held. When Claude&rsquo;s own apps call the connector, that IP address is Anthropic&rsquo;s, not yours. For up to three months it can also see totals: how many requests failed and how much computing time they used. The same goes for connect.hermitsh.ai.</p>
+<p>Answers Are In runs on Cloudflare. Like any host, Cloudflare handles each request, including the address it came from, to deliver it and protect the site, under its own policy. It may also ask your browser to report failed connections to it. In Cloudflare&rsquo;s dashboard, for about a month, hermitsh can see the requests to this site: the address asked for, the time, the IP address and country each came from, the kind of browser and device, and whether it failed. Not what it held. When you use the connector at claude.ai or in Claude&rsquo;s desktop or phone apps, that IP address is Anthropic&rsquo;s, not yours. In Claude Code, which runs on your own computer, it can be yours. For up to three months it can also see totals: how many requests failed and how much computing time they used. The same goes for connect.hermitsh.ai.</p>
 <p>hermitsh, with Claude&rsquo;s help, reads this log for counts and to find out why something failed. It looks at an IP address only to deal with abuse that is happening, such as a flood of requests or repeated tries to break in.</p>
 <p>These pages use no cookies and no tracking scripts, and load nothing from other sites. The feedback form is the one exception, for the check above.</p>
 
