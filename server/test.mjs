@@ -292,4 +292,6 @@ for (const p of ["/", "/privacy", "/feedback", "/llms.txt"]) {
   assert.doesNotMatch(body, /Claude(&rsquo;|')s own apps call|one place anything is kept|from, nothing about who/, p + " uses a sentence Counsel replaced");
 }
 assert.doesNotMatch(file("../README.md"), /Claude's own apps call it|the one thing that is kept/);
+// Every page with a footer links the shared terms (only once hermitsh.ai/terms is live)
+for (const p of ["/", "/privacy", "/feedback"]) assert.ok((await (await get(p)).text()).includes("<a href=\"https://hermitsh.ai/terms\">Terms</a>"), p + " links the terms");
 console.log("ok: the connector answers as it should");

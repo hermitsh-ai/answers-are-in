@@ -185,6 +185,10 @@ A question on the page can carry pictures:
 [Bridge](https://bridge.hermitsh.ai), a live status board Claude keeps for any project. And at
 [hermitsh.ai](https://hermitsh.ai): Mese, Quest and SHrimp, apps for humans and AI.
 
+## Terms
+
+The terms for all hermitsh apps are at [hermitsh.ai/terms](https://hermitsh.ai/terms).
+
 ## Licence
 
 An independent app. Not made or endorsed by Anthropic. Claude is Anthropic's.
