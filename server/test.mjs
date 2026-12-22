@@ -733,6 +733,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.deepEqual(market.plugins.map(p => p.name), [plugin.name], "it lists this plugin, by its own name");
   const line = `/plugin install ${plugin.name}@${market.name}`;
   assert.ok(file("../docs/survey-page.md").includes("`/plugin marketplace add hermitsh-ai/answers-are-in`, then `" + line + "`"), "docs/survey-page.md gives the install line that works: " + line);
+  assert.ok(file("../docs/survey-page.md").includes(`\`claude plugin marketplace update ${market.name}\`, then \`claude plugin update ${plugin.name}@${market.name}\``), "and how to update it");
   for (const f of ["../README.md", "../docs/survey-page.md", "../docs/help.md", "../docs/developers.md", "../site/help.html", "../site/llms.txt", "../site/landing.html", "../skills/survey/SKILL.md"]) assert.doesNotMatch(file(f), /@hermitsh(?![-\w.])/, f.slice(3) + " installs from a marketplace called plain hermitsh");
 }
 // The plugin's version must rise whenever the skill changes, or installed copies keep the old files. The lock pins the version and
