@@ -140,7 +140,7 @@ for (const p of ["/privacy", "/preview", "/card.html", "/preview-data.js", "/log
 assert.equal((await get("/preview/")).status, 404);
 // The privacy page says how long each thing is kept, and every page that describes keeping links to it
 const privacyPage = await (await get("/privacy")).text();
-for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "Cloudflare keeps the counts for three months", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
+for (const bit of ["What you send is kept for up to a year, then deleted.", "dropped the next time a card opens in that browser", "When Claude&rsquo;s own apps call it", "restore history for 30 days", "Cloudflare keeps the counts for three months", "the name of the site the link came from", "Visits by crawlers and other programs are left out", "support@hermitsh.ai"]) assert.ok(privacyPage.includes(bit), bit);
 assert.ok(home.includes("href=\"/privacy\""), "the landing page links to /privacy");
 // The browser copy goes only when a card next opens, so no page may promise more
 assert.ok(home.includes("dropped the next time a card opens after 30 days unused"));
@@ -179,7 +179,9 @@ for (const p of ["site/feedback.html", "site/landing.html"]) assert.ok(file("../
 // The first connection: one button to Claude's add dialog, one to a first message, each press counted
 const steps = [];
 const countEnv = { EVENTS: { writeDataPoint: p => steps.push(p) } };
-const go = (p, init) => handle(new Request("https://x.test" + p, init), assets, countEnv);
+// A person's browser: what a GET of a page looks like from Chrome.
+const browser = { accept: "text/html,application/xhtml+xml,*/*;q=0.8", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" };
+const go = (p, init = {}) => handle(new Request("https://x.test" + p, { ...init, headers: { ...browser, ...(init.headers || {}) } }), assets, countEnv);
 const added = await go("/add");
 assert.equal(added.status, 302);
 assert.equal(added.headers.get("location"), "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Answers%20Are%20In&connectorUrl=https%3A%2F%2Fx.test%2Fmcp");
@@ -194,7 +196,24 @@ await mcp({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "ask", 
 await mcp({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "ask", arguments: { title: "T", sections: [] } } });
 await go("/add", { method: "HEAD" });
 assert.deepEqual(steps.map(p => p.blobs[0]), ["add", "start", "preview", "initialize", "card"], "one count per step; failed calls and HEAD are not counted");
-for (const p of steps) assert.deepEqual(Object.keys(p).sort(), ["blobs", "doubles", "indexes"]), assert.equal(p.blobs.length, 1, "a count holds the step name and nothing else");
+for (const p of steps) assert.deepEqual(Object.keys(p).sort(), ["blobs", "doubles", "indexes"]), assert.equal(p.blobs.length, 2, "a count holds the step and where it came from, nothing else");
+assert.deepEqual(steps.map(p => p.blobs[1]), ["direct", "direct", "direct", "", ""], "browser steps say where they came from; Claude's steps leave it empty");
+
+// Page views: a person's browser counts once; crawlers, tools, link previews, prefetches and HEAD count nothing
+steps.length = 0;
+for (const agent of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "curl/8.4.0", "python-requests/2.31.0", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0.0.0 Safari/537.36", "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", ""]) await go("/", { headers: { "user-agent": agent } });
+await go("/", { headers: { accept: "*/*" } });
+await go("/", { headers: { "sec-purpose": "prefetch" } });
+await go("/", { headers: { "sec-fetch-dest": "iframe" } });
+await go("/", { method: "HEAD" });
+assert.equal(steps.length, 0, "nothing but a person counts");
+await go("/", { headers: { referer: "https://www.google.com/search?q=private+words" } });
+await go("/privacy", { headers: { referer: "https://x.test/" } });
+await go("/feedback", { headers: { referer: "http://192.168.1.20/notes" } });
+await go("/preview");
+assert.deepEqual(steps.map(p => p.blobs), [["view", "www.google.com"], ["privacy", "x.test"], ["feedback", "other"], ["preview", "direct"]], "each view once, with the referring host only: no path, no query, no IP address");
+assert.ok(!JSON.stringify(steps).includes("private"), "nothing from the referring address beyond its host");
+steps.length = 0;
 const front = await (await go("/")).text();
 for (const bit of ["href=\"/add\"", "href=\"/start\"", "Always allow", "class=\"small only-phone\"", "signed in to the Claude account you want", "only an owner can add one", "https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp", FIRST_PROMPT.replace("'", "&#39;")]) assert.ok(front.includes(bit), bit);
 assert.ok(!front.includes("{{"), "every placeholder is filled");
