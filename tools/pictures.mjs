@@ -18,6 +18,10 @@
 // A picture already on main is never changed under its name, because its address is cached: a changed loop gets a new
 // name in LOOP below, and the README points at it.
 //
+// ORG_OUT, if set, names a file outside this repository for the hermitsh organisation page's picture: the top of the light
+// hero, closed under "Before the busy season." with the card's own border and corners, 900 pixels wide with a clear
+// 12-pixel margin. The page links its pictures at cached addresses, so give a new picture a new name there.
+//
 // The card is 480 pixels wide on screen, as the README standard asks, so its words stay readable in a phone's 309-pixel
 // column; it is photographed at 1646 / 480 = 3.43 times, so it is sharp at the 823-pixel column on a laptop too. The
 // page behind the card is see-through, so its rounded corners sit on GitHub's own white or black. PNGs are cut to 256
@@ -346,6 +350,24 @@ async function main() {
       console.log(`${theme}: hero cut ${heroCut.toFixed(1)}, check cut ${checkCut.toFixed(1)}, picks link ends ${link.toFixed(1)}, loop ${loopCut.toFixed(1)} high, frames ${frames.map(f => f.width + " x " + f.height).join(", ")}`);
     }
 
+    // The organisation page's picture, outside this repository
+    if (process.env.ORG_OUT) {
+      const target = resolve(process.env.ORG_OUT), WIDTH = 900, MARGIN = 12;
+      if (target.toLowerCase().startsWith(resolve(fileURLToPath(ROOT)).toLowerCase())) throw new Error("ORG_OUT is for the organisation page's repository, not this one.");
+      await open(false, (WIDTH - 2 * MARGIN) / CARD);
+      // Close the card under "Before the busy season.": its frame takes the cut's height, so its own border and rounded
+      // corners finish it, and the row's line sits under that border.
+      const cut = await cutBelow("Before the busy season.");
+      await js(`(() => { const f = document.querySelector(".frame"); f.style.boxSizing = "border-box"; f.style.height = "${cut + 0.5}px"; return true; })()`);
+      await sleep(300);
+      const card = await shot();
+      const w = Math.min(card.width, WIDTH - 2 * MARGIN), out = { width: WIDTH, height: card.height + 2 * MARGIN };
+      out.rgba = Buffer.alloc(out.width * out.height * 4);
+      for (let y = 0; y < card.height; y++) card.rgba.copy(out.rgba, ((y + MARGIN) * WIDTH + MARGIN) * 4, y * card.width * 4, (y * card.width + w) * 4);
+      const bytes = small(out);
+      writeFileSync(target, bytes); made.push([`${target} (${out.width} x ${out.height})`, bytes.length]);
+    }
+
     // The link-preview card: the name, the README's first line, and the whole first question.
     await open(false, 2);
     const whole = (await cdp("Page.captureScreenshot", { format: "png", clip: { ...(await frame()), scale: 1 } })).data;
@@ -374,8 +396,13 @@ async function main() {
     writeFileSync(new URL("site/og.png", ROOT), social); made.push(["../../site/og.png", social.length]);
   } finally {
     await close(); server?.close(); stop();
+    // Nothing of this script's may be left running, nor any of its folders
     const left = using(PROFILE);
-    if (left.length) console.log(`${left.length} browser processes are still running from this script: ${left.join(", ")}`);
+    for (const pid of left) kill(pid, true);
+    for (const name of readdirSync(tmpdir())) if (name.startsWith(PROFILE)) remove(join(tmpdir(), name));
+    const folders = readdirSync(tmpdir()).filter(n => n.startsWith(PROFILE)).length;
+    if (left.length || folders) { console.log(`Left running: ${left.length} browser processes, stopped now; ${folders} profile folders could not be removed.`); process.exitCode = 1; }
+    else console.log("Left running: none. No profile folders left.");
   }
   for (const [name, bytes] of made) console.log(`${name.padEnd(24)} ${(bytes / 1024).toFixed(0).padStart(5)} KB`);
 }
