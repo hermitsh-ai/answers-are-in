@@ -13,6 +13,7 @@
 // - it asks the person to tell Claude "answers are in", but not where a board shows it and says so, since the board does that;
 // - an answer given in another tab, or on a board, shows here by itself, and a note added here afterwards keeps it; words not
 //   saved yet from here stay;
+// - words just typed are saved at once when the person leaves the box, the tab or the page;
 // - the count is of the questions with options, as on the card: "Other" counts once something is written beside it, and boxes to
 //   write in count only when there is nothing else;
 // - a survey set up with an SVG, a web address, a picture with no words, or options half with pictures, says so and loads
@@ -139,6 +140,7 @@ try {
   const js = async expr => { const r = await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
   await cdp("Page.enable"); await cdp("Network.enable"); await cdp("Network.setCacheDisabled", { cacheDisabled: true });
   await cdp("Page.addScriptToEvaluateOnNewDocument", { source: STUB });
+  await cdp("Emulation.setFocusEmulationEnabled", { enabled: true });   // as the tab a person is in, so leaving a box is heard
   const load = async (path, w, h, mobile) => {
     await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 2, mobile });
     await cdp("Page.navigate", { url: base + path });
@@ -280,6 +282,14 @@ try {
   // A question's id may be any plain word
   await click('#q-constructor input[value="Marsh"]'); await sleep(300);
   ok((await sets("constructor")).pop()?.choice === "Marsh", 'a question called "constructor" saves like any other');
+
+  console.log("— left while still typing");
+  await load("/good/", 1280, 900, false);
+  for (const [how, leave] of [["another box", `document.querySelector('[data-note="else"]').focus()`], ["another tab", `dispatchEvent(new Event("blur"))`], ["the page", `dispatchEvent(new Event("pagehide"))`]]) {
+    const words = "On the way to " + how, was = (await sets("layout")).length;
+    await type("layout", words); const before = (await sets("layout")).length; await js(leave); await sleep(100);
+    ok(before === was && (await sets("layout")).pop()?.note === words, `leaving for ${how} saves what was just typed`);
+  }
 
   console.log("— what is counted");
   const count = () => js(`document.getElementById("count").textContent`);

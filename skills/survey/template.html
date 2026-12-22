@@ -357,11 +357,17 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
   })();
   // Start what is waiting to save, then give it that many tenths of a second. True once nothing is left.
   const saving = () => pending.size > 0 || Object.values(busy).some(Boolean);
+  const flush = () => { if (ready) for (const id of [...pending]) save(id); };
   const settle = async tenths => {
-    for (const id of [...pending]) save(id);
+    flush();
     for (let i = 0; i < tenths && saving(); i++) await new Promise(r => setTimeout(r, 100));
     return !saving();
   };
+  // Words are saved a moment after typing stops. Someone who leaves sooner, for another box, another tab or for good, is not
+  // made to wait for that.
+  form.addEventListener("focusout", flush);
+  for (const e of ["blur", "pagehide"]) addEventListener(e, flush);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
   $("done").addEventListener("click", async () => {
     const msg = $("donemsg");
     if (!ready) { msg.textContent = "Not saved: use “Copy my answers” at the top."; return; }
