@@ -1,6 +1,6 @@
 # Submission pack: Claude's Connectors Directory
 
-Everything the developer portal (https://claude.ai/directory/manage) asks for, ready to paste. Checked against Anthropic's submission page (claude.com/docs/connectors/building/submission) on 22 December 2026. Submitting needs the owner's Claude account on a paid plan and the owner's own agreement to the acknowledgments, so this file prepares everything and submits nothing.
+Everything the developer portal (https://claude.ai/directory/manage) asks for, ready to paste. Checked against Anthropic's submission page (claude.com/docs/connectors/building/submission) on 22 December 2026. **Submitted** by the owner and in review (shown as "In review" in the portal). The fields below are exactly what was submitted: keep this file in step with any edit made in the portal, since a new display name or a material change to the tool description means a re-review.
 
 `node directory/check.mjs` checks the lengths and the screenshots.
 
@@ -42,12 +42,14 @@ Claude can already ask a question or two with buttons. Answers Are In is for the
 
 An answer on the card is never the go-ahead for sending, spending, publishing, deleting or signing: Claude says in the chat what it is about to do and waits for you to type yes there.
 
-No account and no sign-in. The connector stores nothing from your questions or answers and writes no logs; it holds each request only while it answers. The card can keep your answers in your own browser while you work, and drops them the next time a card opens after 30 days unused. The one thing kept is what you choose to send through the feedback form, for up to a year.
+No account and no sign-in. The connector stores nothing from your questions or answers and writes no logs; it holds each request only while it answers. The card can keep your answers in your own browser while you work, and drops them the next time a card opens after 30 days unused. What is kept: a count of how many times each step happens, such as a card being shown, with nothing about who; and what you choose to send through the feedback form, for up to a year. The privacy page has the details.
 
 Free. Made by hermitsh (Woods LLC). The source is open.
+
+An independent app. Not made or endorsed by Anthropic. Claude is Anthropic's.
 ```
 
-**Categories** (one to five): Productivity. The portal's list of values is not published; add a second only if the portal offers one that fits plainly, such as Communication.
+**Categories** (one to five): Productivity.
 
 **Documentation URL:** `https://answers.hermitsh.ai` (setup, use, what it keeps; the full README is linked from it)
 
@@ -69,7 +71,8 @@ Free. Made by hermitsh (Woods LLC). The source is open.
 
 ## 5. Company
 
-- **Company:** Woods LLC (hermitsh), https://hermitsh.ai
+- **Company:** Woods LLC, https://hermitsh.ai
+- **Author shown on the listing:** hermitsh
 - **Primary contact for review updates:** the owner's own address. Not filled in here.
 
 ## 6. Authentication
