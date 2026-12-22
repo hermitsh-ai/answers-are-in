@@ -90,7 +90,7 @@ const STUB = `(() => {
   window.claude = { use: async kind => {
     if (kind === "db") return {
       collection: name => ({ get: async () => ({ docs: Object.entries(store).filter(([k]) => k.startsWith(name + "/")).map(([k, v]) => ({ id: k.slice(name.length + 1), data: () => v })) }) }),
-      doc: path => ({ set: async v => { store[path] = JSON.parse(JSON.stringify(v)); window.__calls.push(["set", path, store[path]]); } })
+      doc: path => ({ set: async v => { if (window.__hang) return new Promise(() => {}); store[path] = JSON.parse(JSON.stringify(v)); window.__calls.push(["set", path, store[path]]); } })
     };
     if (kind === "embed") return { input: () => null, fit: x => window.__calls.push(["fit", x]), emit: x => window.__calls.push(["emit", JSON.parse(JSON.stringify(x))]) };
     return null;
@@ -158,6 +158,15 @@ try {
     const emits = calls.filter(c => c[0] === "emit");
     ok(emits.length === 1 && JSON.stringify(emits[0][1]) === '{"answered":true}', `it tells the page around it { answered: true } and nothing else (${JSON.stringify(emits.map(e => e[1]))})`);
     ok(calls.some(c => c[0] === "fit" && c[1] === true), "shown in another page, it follows its own height");
+    // A save that never finishes: after five seconds it counts as not saved, so "Done" is never said early, and nothing is heard
+    await js("window.__hang = true");
+    await js(`(() => { const t = document.querySelector('[data-note="colour"]'); t.focus(); t.value = "Darker"; t.dispatchEvent(new Event("input", {bubbles: true})); })()`);
+    await click("#done");
+    for (let i = 0; i < 80 && !(await js(`/didn't save/.test(document.getElementById("donemsg").textContent)`)); i++) await sleep(100);
+    ok(await js(`document.getElementById("donemsg").textContent`) === "Some answers didn't save. Try again in a moment.", "an answer still saving after five seconds is not called done");
+    ok((await js("window.__calls")).filter(c => c[0] === "emit").length === 1, "and the page around it hears nothing more");
+    const foot = await js(`({text: document.querySelector(".foot").textContent, terms: document.querySelector('.foot a[href="https://hermitsh.ai/terms"]')?.textContent})`);
+    ok(foot.text === "Answers Are In, from hermitsh · Terms. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic’s." && foot.terms === "Terms", "the foot says whose it is, with the terms");
   }
 
   console.log("— set up wrong");

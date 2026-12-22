@@ -100,7 +100,6 @@ A question can also carry pictures to look at, with its options in words:
 - **On your machine:** nothing runs. Claude copies the page into a working folder, writes `survey.json` beside it and copies in any pictures you gave it.
 - **To claude.ai:** Claude publishes the page, `survey.json` and the pictures as an artifact through the artifacts connector, and declares a database for it with one collection, `answers`.
 - **From the page:** it reads `survey.json` and the pictures from the same artifact, and saves each answer into that database. It loads nothing from anywhere else: no fonts, no scripts, no analytics.
-- **Shown inside a Bridge board:** when you press "That's all", the page tells the board it is answered, and nothing more: not your answers, not your notes.
 - Your answers live in the artifact's own database on claude.ai, not in the plugin and not in any service of hermitsh's. The artifact starts private to you, and the skill never shares it. The database rule lets only the page's owner, and anyone the owner gives edit rights, read or change the answers.
 - If you share the page yourself, bear in mind it holds one person's answers: someone you give edit rights can see them and overwrite them.
 - The questions, their options and any pictures are part of the page, so they are uploaded to claude.ai when Claude publishes it. Tell Claude if something should stay out of a published page.

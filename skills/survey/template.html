@@ -88,7 +88,7 @@ button{font:500 .7rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercas
 <button type="button" id="done">That's all</button> <span id="donemsg" class="meta" aria-live="polite"></span>
 </div>
 <dialog id="big"><img id="bigimg" alt=""><p class="meta" id="bigcap"></p><button type="button" id="bigclose">Close</button></dialog>
-<p class="foot">Answers Are In, from <a href="https://hermitsh.ai" rel="noreferrer">hermitsh</a></p>
+<p class="foot">Answers Are In, from <a href="https://hermitsh.ai" rel="noreferrer">hermitsh</a> &middot; <a href="https://hermitsh.ai/terms" rel="noreferrer">Terms</a>. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 </main>
 <script>
 {
@@ -153,7 +153,7 @@ function check(spec) {
         }
         if (out.o.length < 2) problems.push(`${qName} needs at least 2 options in "o"; for a write-in question with no options, give "free": 1`);
         const withPic = out.o.filter(o => o.img).length;
-        if (withPic && withPic !== out.o.length) { problems.push(`${qName}: give every option a picture, or none; the ones without are shown without theirs`); out.o.forEach(o => { o.img = null; }); }
+        if (withPic && withPic !== out.o.length) { problems.push(`${qName}: give every option a picture, or none; these are shown as words`); out.o.forEach(o => { o.img = null; }); }
         else if (withPic > 4) { problems.push(`${qName}: at most 4 options can be pictures; these are shown as words`); out.o.forEach(o => { o.img = null; }); }
       }
       qs.push(out);
@@ -322,9 +322,11 @@ ${q.free ? "" : `<div class="other" hidden><input type="text" data-other="${esc(
     const msg = $("donemsg");
     if (!ready) { msg.textContent = "Not saved: use “Copy my answers” at the top."; return; }
     msg.textContent = "Saving…";
-    await Promise.all([...pending].map(id => save(id)));
-    for (let i = 0; i < 50 && Object.values(busy).some(Boolean); i++) await new Promise(r => setTimeout(r, 100));
-    if ([...document.querySelectorAll("[data-saved]")].some(m => m.textContent.startsWith("Not saved"))) { msg.textContent = "Some answers didn't save. Try again in a moment."; return; }
+    // Start what is waiting, then give it up to five seconds. Anything not through by then counts as not saved, so "Done"
+    // is never said early.
+    for (const id of [...pending]) save(id);
+    for (let i = 0; i < 50 && (pending.size || Object.values(busy).some(Boolean)); i++) await new Promise(r => setTimeout(r, 100));
+    if (pending.size || Object.values(busy).some(Boolean) || [...document.querySelectorAll("[data-saved]")].some(m => m.textContent.startsWith("Not saved"))) { msg.textContent = "Some answers didn't save. Try again in a moment."; return; }
     msg.textContent = "Done. Tell Claude “answers are in”.";
     try { embed?.emit?.({answered: true}); } catch (e) {}
   });
