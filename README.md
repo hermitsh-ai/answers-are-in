@@ -13,6 +13,8 @@
 
 In Claude's connectors directory. No new account. Free.
 
+New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/guides/add-an-app-to-claude)
+
 ## Say one of these
 
 - Plan a birthday dinner for ten next Saturday, about 40 a head. Draft it with your recommendations, then survey me on what's mine to decide.

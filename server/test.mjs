@@ -1034,4 +1034,11 @@ for (const p of ["/", "/help"]) {
     assert.doesNotMatch(text, /\b(disable|override|turn\s+off|switch\s+off)\s+(your|the|any|other)\s[^.]{0,40}\b(tool|connector|plugin|search|feature)s?\b/i, where + " tells Claude to switch off another tool");
   }
 }
+// For anyone new to connectors: hermitsh.ai's guide, in the wording check's words, on /help and in the README. It carries no
+// label, like the pages' other links to hermitsh.ai: the site counts nothing.
+{
+  const help = await (await get("/help")).text();
+  assert.ok(help.includes('<p class="label" id="setup">Set it up</p>\n<p class="small">New to this? <a href="https://hermitsh.ai/guides/add-an-app-to-claude" target="_blank" rel="noopener">How to add an app to Claude, with pictures</a></p>'), "/help links the guide at the start of Set it up");
+  assert.ok(file("../README.md").includes("New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/guides/add-an-app-to-claude)"), "the README links the guide");
+}
 console.log("ok: the connector answers as it should");
