@@ -16,6 +16,12 @@ Do it in a browser at claude.ai, on a phone too, or in the Claude desktop app. O
 
 By hand, the address is `https://answers.hermitsh.ai/mcp`. **Add it in Claude.** In a browser, open [Claude's connectors page](https://claude.ai/customize/connectors). In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.
 
+In Claude Code, run this in a terminal. Where no card shows, Claude is told to put the same thing in the chat.
+
+```
+claude mcp add --transport http --scope user answers-are-in https://answers.hermitsh.ai/mcp
+```
+
 To remove it, open [your connectors](https://claude.ai/customize/connectors/yours) in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.
 
 On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it. Using [Bridge](https://bridge.hermitsh.ai) too, or on the free plan? [Add both as one connector](https://connect.hermitsh.ai/add) instead of this one: it carries Answers Are In and Bridge together.

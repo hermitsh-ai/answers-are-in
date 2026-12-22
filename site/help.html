@@ -32,6 +32,7 @@ ol li::before { content: counter(n); position: absolute; left: 0; top: 1rem; wid
 ol b { display: block; font-weight: 400; font-size: 1.1875rem; }
 ol span { color: var(--secondary); }
 code { font: .8125rem/1.4 var(--mono); overflow-wrap: anywhere; }
+pre { margin: .5rem 0 0; padding: .5rem .75rem; border: 1px solid var(--rule); white-space: pre-wrap; user-select: all; -webkit-user-select: all; }
 .addr { display: flex; align-items: center; gap: .5rem; margin: .5rem 0 0; padding: .375rem .375rem .375rem .75rem; border: 1px solid var(--rule); color: var(--text); }
 .addr code, .addr .msg { flex: 1; user-select: all; -webkit-user-select: all; }
 .addr .msg { font-size: 1rem; line-height: 1.45; min-width: 0; overflow-wrap: anywhere; }
@@ -92,6 +93,10 @@ footer p { margin: 0 0 .375rem; }
 <li><b>Copy this address.</b><span>It is the connector: a small add-on that gives Claude one new thing it can do.</span><span class="addr"><code>{{ORIGIN}}/mcp</code><button type="button" data-copy="{{ORIGIN}}/mcp">Copy</button></span></li>
 <li><b>Add it in Claude.</b><span>In a browser, open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Claude&rsquo;s connectors page</a>. In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.</span></li>
 </ol>
+
+<p class="label" id="claude-code">In Claude Code</p>
+<p>In Claude Code, run this in a terminal. Where no card shows, Claude is told to put the same thing in the chat.</p>
+<pre><code>claude mcp add --transport http --scope user answers-are-in {{ORIGIN}}/mcp</code></pre>
 
 <p class="label" id="one-connector">With Bridge, or on the free plan</p>
 <p>Using Bridge too, or on the free plan? <a href="https://connect.hermitsh.ai/add" target="_blank" rel="noopener">Add both as one connector</a> instead of this one: it carries Answers Are In and Bridge together.</p>

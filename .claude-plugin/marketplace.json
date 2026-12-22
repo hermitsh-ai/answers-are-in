@@ -1,5 +1,5 @@
 {
-  "name": "hermitsh",
+  "name": "hermitsh-answers",
   "owner": { "name": "hermitsh.ai", "url": "https://hermitsh.ai" },
   "plugins": [
     { "name": "answers-are-in", "source": "./", "description": "When Claude needs several decisions from you, it asks them as a tap-to-answer survey instead of a list of questions in chat." }

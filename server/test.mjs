@@ -436,6 +436,8 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "Connect it in Claude under Settings, then Connectors.": "Connect it in Claude: in a browser, open https://claude.ai/customize/connectors; in the desktop app, choose Customize, then Connectors.",
     // The wording check: the answers let Claude carry on; they are not the go-ahead for anything
     "Your answers go into the chat as your own message, and Claude carries on.": "Your answers go into the chat as your own message, so Claude can carry on.",
+    // The marketplace's name: Claude Code holds one for each name, and Bridge's plugin has its own
+    "From GitHub, in Claude Code: /plugin marketplace add hermitsh-ai/answers-are-in, then /plugin install answers-are-in@hermitsh.": "From GitHub, in Claude Code: /plugin marketplace add hermitsh-ai/answers-are-in, then /plugin install answers-are-in@hermitsh-answers.",
     "Bridge, a live status board Claude keeps for any project.": null,             // the standard: no adverts for the other apps
     "And at hermitsh.ai: Mese, Quest and SHrimp, apps for humans and AI.": null
   };
@@ -644,6 +646,23 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(combinations > 20000, `every combination the demo allows: ${combinations}`);
   // A note on a question comes back too
   assert.ok(reply({ ...picks, venue: { chose: "The farmhouse", note: "Check the drive in winter." } }).includes("Your note on the venue: “Check the drive in winter.”"));
+}
+// The survey page's plugin: Claude Code holds one marketplace for each name, and Bridge's is "hermitsh-bridge", so this one is
+// "hermitsh-answers". The install line people copy and the files agree.
+{
+  const market = JSON.parse(file("../.claude-plugin/marketplace.json")), plugin = JSON.parse(file("../.claude-plugin/plugin.json"));
+  assert.equal(market.name, "hermitsh-answers", "the marketplace is called hermitsh-answers");
+  assert.deepEqual(market.plugins.map(p => p.name), [plugin.name], "it lists this plugin, by its own name");
+  const line = `/plugin install ${plugin.name}@${market.name}`;
+  assert.ok(file("../docs/survey-page.md").includes("`/plugin marketplace add hermitsh-ai/answers-are-in`, then `" + line + "`"), "docs/survey-page.md gives the install line that works: " + line);
+  for (const f of ["../README.md", "../docs/survey-page.md", "../docs/help.md", "../docs/developers.md", "../site/help.html", "../site/llms.txt", "../site/landing.html", "../skills/survey/SKILL.md"]) assert.doesNotMatch(file(f), /@hermitsh(?![-\w.])/, f.slice(3) + " installs from a marketplace called plain hermitsh");
+}
+// Claude Code has no cards: /help says how to add it there, in hermitsh's wording check's words, with the command under them
+{
+  const SAY = "In Claude Code, run this in a terminal. Where no card shows, Claude is told to put the same thing in the chat.";
+  const help = await (await get("/help")).text();
+  assert.ok(help.includes(`<p class="label" id="claude-code">In Claude Code</p>\n<p>${SAY}</p>\n<pre><code>claude mcp add --transport http --scope user answers-are-in https://x.test/mcp</code></pre>`), "/help says how to add it in Claude Code");
+  assert.ok(file("../docs/help.md").includes(SAY + "\n\n```\nclaude mcp add --transport http --scope user answers-are-in https://answers.hermitsh.ai/mcp\n```"), "docs/help.md says the same");
 }
 const head = await (await get("/")).text();
 for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
