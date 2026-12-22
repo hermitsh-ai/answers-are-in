@@ -10,6 +10,7 @@
 //   with the page around it scrolling, a picture still opens where the person is looking, with its Close button;
 // - Escape, which the page around it can't hear once the person clicks in the survey, is passed on as { close: true } and nothing
 //   else, after words just typed are saved; not with a picture open, for a held key, in text being composed, or once used;
+// - it asks the person to tell Claude "answers are in", but not where a board shows it and says so, since the board does that;
 // - an answer given in another tab, or on a board, shows here by itself, and a note added here afterwards keeps it; words not
 //   saved yet from here stay;
 // - a survey set up with an SVG, a web address, a picture with no words, or options half with pictures, says so and loads
@@ -115,7 +116,7 @@ const STUB = `(() => {
       collection: name => ({ get: async () => ({ docs: all(name) }), onSnapshot: fn => { told.push([name, fn]); setTimeout(() => fn({ docs: all(name), metadata: { fromCache: false, hasPendingWrites: false } }), 20); return () => {}; } }),
       doc: path => ({ set: async v => { if (window.__hang) return new Promise(() => {}); if (window.__fail) throw new Error("no"); store[path] = JSON.parse(JSON.stringify(v)); window.__calls.push(["set", path, store[path]]); tell(true); await new Promise(r => setTimeout(r, 30)); tell(false); } })
     };
-    if (kind === "embed") return { input: () => null, fit: x => window.__calls.push(["fit", x]), emit: x => { window.__calls.push(["emit", JSON.parse(JSON.stringify(x))]); if (location.search === "?framed") parent.postMessage({ emit: x }, "*"); } };
+    if (kind === "embed") return { input: () => ({ "?board": { board: true }, "?other": { board: "yes" } })[location.search] || null, fit: x => window.__calls.push(["fit", x]), emit: x => { window.__calls.push(["emit", JSON.parse(JSON.stringify(x))]); if (location.search === "?framed") parent.postMessage({ emit: x }, "*"); } };
     return null;
   } };
   // In the frame: its height goes to the page around it, and the check asks things of it by message
@@ -237,6 +238,14 @@ try {
     for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x: frame[0] + at[0], y: frame[1] + at[1], button: "left", clickCount: 1 });
     await sleep(200); await escape();
     ok(JSON.stringify(await js("heard")) === JSON.stringify(['{"close":true}']), `after a click in the survey, the page around it hears { close: true } and never the key (${JSON.stringify(await js("heard"))})`);
+  }
+
+  console.log("— on a board that says so");
+  for (const [query, next, done] of [["?board", "When you're done, press “That's all”.", "Done. Your answers are saved."], ["?other", "When you're done, tell Claude “answers are in”.", "Done. Tell Claude “answers are in”."], ["", "When you're done, tell Claude “answers are in”.", "Done. Tell Claude “answers are in”."]]) {
+    await load("/good/" + query, 1280, 900, false); await click("#done");
+    for (let i = 0; i < 30 && !(await js(`document.getElementById("donemsg").textContent.startsWith("Done")`)); i++) await sleep(100);
+    const said = await js(`[document.getElementById("next").textContent, document.getElementById("donemsg").textContent]`);
+    ok(said[0] === next && said[1] === done, `${query === "?board" ? "it leaves telling Claude to the board" : query ? "anything but true changes nothing" : "on its own, it says to tell Claude"} (${said[1]})`);
   }
 
   console.log("— answered somewhere else as well");
