@@ -139,11 +139,11 @@ To make them again: run `node server/local.mjs 8791`, start Edge or Chrome headl
 
 ## Three example prompts
 
-Each works on its own in a new chat and makes a card with Claude's picks (checked by a fresh agent against this server on 22 December 2026):
+Each works on its own in a new chat and makes a card with Claude's picks (checked by a fresh agent against this server on 22 December 2026, before the first and third had their "$"; the listing gets the "$" at its next edit):
 
-1. Plan a birthday dinner for ten next Saturday, about 40 a head. Draft it with your recommendations, then survey me on what's mine to decide.
+1. Plan a birthday dinner for ten next Saturday, about $40 a head. Draft it with your recommendations, then survey me on what's mine to decide.
 2. I'm moving flats in six weeks, from a one-bedroom across town, on my own. Make me a moving plan with your recommendations, then survey me on what's mine to decide.
-3. Help me choose a laptop for programming and photo editing, budget around 1,500. Give me your recommendations, then survey me on the choices that are mine.
+3. Help me choose a laptop for programming and photo editing, budget around $1,500. Give me your recommendations, then survey me on the choices that are mine.
 
 ## The card is self-contained
 

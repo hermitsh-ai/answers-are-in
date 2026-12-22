@@ -17,9 +17,9 @@ New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/gu
 
 ## Say one of these
 
-- Plan a birthday dinner for ten next Saturday, about 40 a head. Draft it with your recommendations, then survey me on what's mine to decide.
+- Plan a birthday dinner for ten next Saturday, about $40 a head. Draft it with your recommendations, then survey me on what's mine to decide.
 - I'm moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what's mine to decide.
-- Help me choose a laptop for photo editing, budget around 1,500. Give me your recommendations, then survey me on the choices that are mine.
+- Help me choose a laptop for photo editing, budget around $1,500. Give me your recommendations, then survey me on the choices that are mine.
 
 ## What it does
 

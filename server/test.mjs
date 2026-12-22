@@ -466,6 +466,7 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
   const docs = readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md")).map(f => file("../docs/" + f));
   const now = plain([file("../README.md"), ...docs].join("\n\n"));
   const replaced = {
+    "\"Plan a birthday dinner for ten next Saturday, about 40 a head.": "Plan a birthday dinner for ten next Saturday, about $40 a head.",   // no currency
     "Approve Claude's plan by exception.": "Claude makes the plan. You only touch the choices you'd change.",
     "For questions with pictures, see the survey page below.": "For questions with pictures, see the survey page.",
     "The terms for all hermitsh apps are at hermitsh.ai/terms.": "Terms. An independent app.",
@@ -789,7 +790,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
   // The Directory's documentation must say how it works, how to set it up, what to do when it goes wrong, and give three
   // working examples; and the wording check's line goes beside any Add button, its footer on every page
   assert.ok(body.includes('<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="small">Free, and you need a Claude account. In Claude&rsquo;s connectors directory. New and in beta.</p>'), "/help: the line beside the button");
-  for (const example of [FIRST_PROMPT.replace("'", "&#39;"), "I&#39;m moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what&#39;s mine to decide.", "Help me choose a laptop for photo editing, budget around 1,500. Give me your recommendations, then survey me on the choices that are mine."]) assert.ok(body.includes(`<span class="msg">${example}</span><button type="button" data-copy="${example}">Copy</button>`), "/help example: " + example.slice(0, 30));
+  for (const example of [FIRST_PROMPT.replace("'", "&#39;"), "I&#39;m moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what&#39;s mine to decide.", "Help me choose a laptop for photo editing, budget around $1,500. Give me your recommendations, then survey me on the choices that are mine."]) assert.ok(body.includes(`<span class="msg">${example}</span><button type="button" data-copy="${example}">Copy</button>`), "/help example: " + example.slice(0, 30));
   assert.ok(body.includes('<a class="btn" href="/start" target="_blank" rel="noopener">Open Claude with this message</a>'), "/help can open Claude with the first example");
   assert.ok(body.includes('To remove it, open <a href="https://claude.ai/customize/connectors/yours" target="_blank" rel="noopener">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.'), "/help says how to remove it, in steps a person can follow");
   assert.ok(body.includes('<li><b>Add it in Claude.</b><span>In a browser, open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Claude&rsquo;s connectors page</a>. In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.</span></li>'), "/help: adding by hand, as Claude's help pages put it");
@@ -981,6 +982,7 @@ for (const p of ["/", "/help"]) {
 {
   const now = (await Promise.all(["/", "/help", "/privacy"].map(async p => pageText(await (await get(p)).text()).join("\n")))).join("\n");
   const replacedOnLanding = {
+    "Plan a birthday dinner for ten next Saturday, about 40 a head.": "Plan a birthday dinner for ten next Saturday, about $40 a head.",   // no currency
     // In Claude's connectors directory: Add to Claude opens the listing, and with a listing the combined connector adds nothing
     "In Claude, tap Add, then Connect if it is shown.": "There, press the button at the top to add it, then Connect if it is shown.",
     "The button opens Claude in this browser: check it is signed in to the Claude account you want.": "Check it is signed in to the Claude account you want: signed out, the button at the top reads “Sign in to add”.",

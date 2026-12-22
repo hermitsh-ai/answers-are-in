@@ -30,7 +30,7 @@ On a free Claude plan you can add one custom connector. On a Team or Enterprise 
 
 Give Claude a plan to make and ask it to survey you:
 
-- "Plan a birthday dinner for ten next Saturday, about 40 a head. Draft it with your recommendations, then survey me on what's mine to decide."
+- "Plan a birthday dinner for ten next Saturday, about $40 a head. Draft it with your recommendations, then survey me on what's mine to decide."
 - "Review this plan and survey me on everything that's mine to decide."
 - "Survey me." (Claude asks what about.)
 
