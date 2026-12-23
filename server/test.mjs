@@ -554,6 +554,7 @@ const ogBytes = Buffer.from(await og.arrayBuffer());
 assert.equal(ogBytes.toString("latin1", 1, 4), "PNG");
 assert.deepEqual([ogBytes.readUInt32BE(16), ogBytes.readUInt32BE(20)], [1280, 640]);
 // The one the page names now, retaken: the older one stays at its address, where posts use it
+assert.deepEqual([FILES["/og-3.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-3.png", import.meta.url)))], ["../site/og-3.png", 1280, 640]);
 assert.deepEqual([FILES["/og-2.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-2.png", import.meta.url)))], ["../site/og-2.png", 1280, 640]);
 // The same route and headers as Bridge's (rpc.js is shared): a fixed file, kept a day, that can run nothing
 assert.equal(og.headers.get("x-content-type-options"), "nosniff");
@@ -639,12 +640,14 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.4.7.html") && card.includes('version: "0.4.7"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.4.8.html") && card.includes('version: "0.4.8"'), "the card's version moves");
   // The check list: each line is a button and says so, Change where there is an answer, Answer where there is none, Add for the
   // box to write in; the last screen's lines are not buttons and say none of it. Claude's picks for the rest is the boxed button,
   // and Skip beside it the plain one
   assert.ok(card.includes('live ? (done ? \'<span class="do">Change</span>\' : `<span class="do open">${q.free ? "Add" : "Answer"}</span>`) : ""'), "each line of the check list says what a tap does, and only there");
   assert.ok(card.includes('<button class="btn picks" data-act="picks">Use Claude\'s picks for the rest</button>') && card.includes('!q.free && picksLeft().length && !S.fromReview ? "skip" : ""'), "Claude's picks has the box, and Skip beside it is plain");
+  // A quick second tap: for a third of a second after a screen appears, nothing answers, opens a line or sends
+  assert.ok(card.includes('if ((act === "edit" || act === "send") && tooSoon()) return;') && card.includes("if (tooSoon()) return;") && (card.match(/fresh\(\);/g) || []).length === 3, "the guard on a screen that has only just appeared: on every step, after the picks, and when the card is opened again");
   // Beside the picks: what they leave alone. A real space before "Claude's pick" lets it wrap without taking the answer's last word
   assert.ok(card.includes('${picksLeft().length && !S.fromReview ? noPick() : ""}') && card.includes('" have no pick and stay"} yours to answer.</p>'), "the card says what the picks leave to the person");
   assert.ok(card.includes("' <span class=\"who\">Claude\\'s pick</span>'"), "a space before Claude's pick");
@@ -851,7 +854,7 @@ assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Co
   assert.ok(file("../README.md").includes("In Claude's connectors directory."), "the README says where it is");
 }
 const head = await (await get("/")).text();
-for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
+for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-3.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 // /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to
 {
   const help = await get("/help"), body = await help.text(), privacyPage = await get("/privacy");

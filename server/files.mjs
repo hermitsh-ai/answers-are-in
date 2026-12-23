@@ -29,6 +29,8 @@ export const FILES = {
   "/img/before-you-send-light.png": ["../site/img/before-you-send-light.png", "image/png"],
   "/img/before-you-send-dark.png": ["../site/img/before-you-send-dark.png", "image/png"],
   "/og-2.png": ["../site/og-2.png", "image/png"],
+  // From card 0.4.8: the link card as it is now
+  "/og-3.png": ["../site/og-3.png", "image/png"],
   // Card 0.4.6: each line of the check list says it can be changed
   "/img/before-you-send-2-light.png": ["../site/img/before-you-send-2-light.png", "image/png"],
   "/img/before-you-send-2-dark.png": ["../site/img/before-you-send-2-dark.png", "image/png"],

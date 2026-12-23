@@ -8,19 +8,19 @@
 //                               last question, "Anything else", says in the person's own words why they kept September,
 //                               as the plan has it now: the card marks only Claude's picks, so this is how the card itself
 //                               shows a choice made by hand.
-//   docs/img/hero-2-*.png       the first question, before anything is touched, cut at the card's line below "September"
-//   docs/img/check-2-*.png      the check screen, September chosen by hand and Claude's picks for the rest, cut below the
+//   docs/img/hero-3-*.png       the first question, before anything is touched, cut at the card's line below "September"
+//   docs/img/check-3-*.png      the check screen, September chosen by hand and Claude's picks for the rest, cut below the
 //                               third answer
-//   docs/img/walkthrough-3-*.gif  September chosen by hand on the first question; the next question, then "Use Claude's
+//   docs/img/walkthrough-4-*.gif  September chosen by hand on the first question; the next question, then "Use Claude's
 //                               picks for the rest" pressed (the card's own focus and hover look); the check screen; sent,
 //                               held for 2 seconds; 6 seconds, looping. It starts on the tap, not on the hero's picture, so
 //                               a reader whose GIFs are paused (GitHub follows the reduced-motion setting) sees something
 //                               new. Every frame is the same height, closed with the card's own border, at a height that
 //                               cuts no text on any frame and shows the picks link whole.
-// and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): hero-2-*.png,
-// main-3-*.png, walkthrough-3-*.gif and walkthrough-3-still-*.png, a still of the loop's first frame for the page to show until the loop
+// and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): hero-3-*.png,
+// main-3-*.png, walkthrough-4-*.gif and walkthrough-4-still-*.png, a still of the loop's first frame for the page to show until the loop
 // is on screen, and to anyone who asked for less motion;
-// docs/img/social-3.png, also site/og-2.png: the 1280 x 640 card for link previews, the name and the README's first line beside
+// docs/img/social-4.png, also site/og-3.png: the 1280 x 640 card for link previews, the name and the README's first line beside
 // the main photo; and docs/img/org-3.png, the same layout at 900 x 507 for the hermitsh organisation page, which keeps its
 // own copy under a new name there. FRAMES_OUT, if set, names a folder outside this repository for each frame of the light
 // loop as a PNG, to check them one by one.
@@ -54,7 +54,7 @@ const PROFILE = "answers-pictures-", RUN = "answers-pictures-run.json";
 let PORT;
 const CARD = 480, DENSITY = 1646 / 480;
 const ONLY_MAIN = process.argv.includes("--main");
-const MAIN = "3", STILL = "2", LOOP = "walkthrough-3", LINK = ["social-3.png", "og-2.png"], ORG = "org-3.png";
+const MAIN = "3", STILL = "3", LOOP = "walkthrough-4", LINK = ["social-4.png", "og-3.png"], ORG = "org-3.png";
 const SITE = new URL("site/img/", ROOT), SITE_WIDTH = 1040;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sleepNow = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);

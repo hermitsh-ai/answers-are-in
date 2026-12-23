@@ -1,7 +1,8 @@
 // What the stand-in chat (preview.html) sends the card: eight of the twelve questions on a card Claude really made, from the
 // main page's first message, on 22 December 2026 (all of it is in tools/birthday-card.json). The questions and their options are
-// word for word, but the two that only the person can answer come first, the dates are worked out from today, and the closing line
-// says what this page does next.
+// word for word, with one exception: the date question's two dates are worked out from today, so its reason and the small print
+// under its options are reworded to stay true. The two that only the person can answer come first, and the closing line says what
+// this page does next.
 (() => {
   // "Next Saturday" could be the coming one or the one after: both, as the real card wrote them. On a Saturday, the coming one is a week away
   const day = add => { const d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7) + add); return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); };
