@@ -38,7 +38,7 @@ In Claude Code, run this in a terminal. Where no card shows, Claude is told to p
 claude mcp add --transport http --scope user answers-are-in https://answers.hermitsh.ai/mcp
 ```
 
-To remove it, open [your connectors](https://claude.ai/customize/connectors/yours) in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.
+To remove it, open [your connectors](https://claude.ai/customize/connectors/yours) in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm. If it came with a plugin, such as Bridge's, remove the plugin.
 
 On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.
 
