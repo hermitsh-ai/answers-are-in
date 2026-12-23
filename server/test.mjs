@@ -917,6 +917,11 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
     ? `the plugin changed since ${version}: raise the version in .claude-plugin/plugin.json, then set LOCK to that version and sha256 "${now}"`
     : `plugin.json says ${version}: set LOCK to that version and sha256 "${now}"`);
 }
+// A process number is given out again once its process has ended, so no browser check may keep one to stop it by: all five start their browser
+// through tools/browser.mjs, which finds it by its own folder and stops it in the same moment
+for (const name of ["survey-page", "first-try", "quick-taps", "last-screen", "card-foot"]) { const t = file(`../tools/${name}.mjs`); assert.ok(t.includes('from "./browser.mjs"') && !/taskkill|Stop-Process|\.kill\(|\.pid\b/.test(t), name + " starts and stops its browser through tools/browser.mjs only"); }
+assert.ok(!/taskkill|proc\.pid/.test(file("../tools/browser.mjs")), "tools/browser.mjs stops nothing by a number it kept");
+
 // Claude Code has no cards: /help says how to add it there, in hermitsh's wording check's words, with the command under them
 {
   const SAY = "In Claude Code, run this in a terminal. Where no card shows, Claude is told to put the same thing in the chat.";
