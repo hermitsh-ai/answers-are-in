@@ -134,7 +134,9 @@ The description above is word for word what was submitted. These changes are owe
 
   Agents already report in one chat? Say there: "Put everything you need from me on one card."
 
-  No sign-in. The connector stores nothing from your answers; your browser keeps them for a while. More on the privacy page.
+  Your answers go into that chat as your message, not to the agents: pass them on, or ask Claude to where it can. The card doesn't read your other chats.
+
+  No sign-in. The connector stores nothing from your questions or answers; your browser keeps your answers for a while. More on the privacy page.
   ```
 
   Primary use cases: answering what several agents need from one person, at once; deciding the choices a plan or a long report leaves open; giving facts only the person can give.

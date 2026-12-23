@@ -40,7 +40,7 @@ Tell Claude what to gather:
 - "Review this plan and survey me on everything that's mine to decide."
 - "Survey me." (Claude asks what about.)
 
-After the first time, Claude offers a card on its own whenever three or more choices are open. For one or two quick questions it asks in chat.
+After the first time, Claude is told to offer a card on its own when three or more choices are open. For one or two quick questions it asks in chat.
 
 ## What the card does
 
