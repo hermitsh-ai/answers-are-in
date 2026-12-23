@@ -241,15 +241,17 @@ const started = await go("/start");
 assert.equal(started.status, 302);
 assert.equal(started.headers.get("location"), "https://claude.ai/new?q=" + encodeURIComponent(FIRST_PROMPT));
 await go("/preview");
+const tried = await go("/add/tried");   // the same button at the end of a finished try, counted apart
+assert.deepEqual([tried.status, tried.headers.get("location")], [302, "https://claude.ai/directory/answers-are-in"], "and it opens the same page in Claude");
 const mcp = body => go("/mcp", { method: "POST", body: JSON.stringify(body) });
 await mcp({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
 await mcp({ jsonrpc: "2.0", id: 2, method: "tools/list" });
 await mcp({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "ask", arguments: { title: "T", sections: [{ title: "S", qs: [{ id: "a", q: "A?", o: ["x", "y"] }] }] } } });
 await mcp({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "ask", arguments: { title: "T", sections: [] } } });
 await go("/add", { method: "HEAD" });
-assert.deepEqual(steps.map(p => p.blobs[0]), ["add", "custom", "start", "preview", "initialize", "card"], "one count per step; failed calls and HEAD are not counted");
+assert.deepEqual(steps.map(p => p.blobs[0]), ["add", "custom", "start", "preview", "add-tried", "initialize", "card"], "one count per step; failed calls and HEAD are not counted");
 for (const p of steps) assert.deepEqual(Object.keys(p).sort(), ["blobs", "doubles", "indexes"]), assert.equal(p.blobs.length, ["initialize", "card"].includes(p.blobs[0]) ? 2 : 3, "a count holds the step, where it came from and, for a browser, the label on the link: nothing else");
-assert.deepEqual(steps.map(p => p.blobs[1]), ["direct", "direct", "direct", "direct", "", ""], "browser steps say where they came from; Claude's steps leave it empty");
+assert.deepEqual(steps.map(p => p.blobs[1]), ["direct", "direct", "direct", "direct", "direct", "", ""], "browser steps say where they came from; Claude's steps leave it empty");
 
 // Page views: a person's browser counts once; crawlers, tools, link previews, prefetches and HEAD count nothing
 steps.length = 0;
@@ -479,7 +481,7 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude asks for a yes in the chat.": "Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude is told to ask for a yes in the chat.",
     // Corrected in the move: the button fills only questions with a pick; on GitHub, "this site" and "here" mean GitHub
     "\"Use Claude's picks for the rest\" fills every question you haven't answered with Claude's recommendation.": "\"Use Claude's picks for the rest\" fills every question you haven't answered, where Claude has a recommendation.",
-    "Counts: To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.": "Counts: To see where newcomers stop, hermitsh counts these steps: opening the main page of answers.hermitsh.ai, the card's preview, the privacy page or the feedback form there; pressing Add to Claude, or the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.",
+    "Counts: To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude; pressing Open Claude with this message; Claude connecting; and a card being shown.": "Counts: To see where newcomers stop, hermitsh counts these steps: opening the main page of answers.hermitsh.ai, the card's preview, the privacy page or the feedback form there; pressing Add to Claude, and whether that was at the end of a finished try of the card; pressing the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.",
     "When you open a page or press a button here, it also counts the full name of the site the link came from, such as news.example.com; \"direct\" when there was none; and \"other\" when it is not a public site: a file on your computer, or a name that only works inside a private network.": "When you open a page or press a button there, it also counts the full name of the site the link came from, such as news.example.com; \"direct\" when there was none; and \"other\" when it is not a public site: a file on your computer, or a name that only works inside a private network.",
     // The wording check: the phone note is an instruction, not a claim that the app cannot add it
     "Do it in a browser at claude.ai, on a phone too, or in the Claude desktop app; the Claude phone app can't add a custom connector.": "On a phone, use its browser for this step, not the Claude app.",
@@ -976,7 +978,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
 // llms.txt sets it up as Claude's help pages now put it
 { const llmsNow = await (await get("/llms.txt")).text(); assert.ok(llmsNow.includes("open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors.") && llmsNow.includes("- Help: https://x.test/help") && !/Settings, then Connectors|not the Claude phone app/.test(llmsNow), "llms.txt: adding by hand as Claude's help pages put it"); }
 // The counted steps cover both buttons that open Claude with the first message ("Open in Claude", "Open Claude with this message")
-for (const text of [await (await get("/privacy")).text(), file("../docs/what-it-keeps.md")]) assert.ok(text.includes("pressing Add to Claude, or the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.") && !text.includes("pressing Open Claude with this message"), "the counted steps name no one button");
+for (const text of [await (await get("/privacy")).text(), file("../docs/what-it-keeps.md")]) assert.ok(text.includes("pressing Add to Claude, and whether that was at the end of a finished try of the card; pressing the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.") && !text.includes("pressing Open Claude with this message"), "the counted steps name no one button");
 // The privacy page names who reads feedback (Claude, made by Anthropic), so it never says feedback is not shared
 assert.ok((await (await get("/privacy")).text()).includes("It is not sold, or given to anyone this page doesn&rsquo;t name.") && !/not sold or shared/.test(await (await get("/privacy")).text()), "the privacy page on who gets feedback");
 // The ways into Claude open a new tab, so the page with the first message is still there when the person comes back:
@@ -1031,7 +1033,7 @@ for (const p of ["/", "/help"]) {
     "It can do one thing only, show this card: it cannot read your chats or your files.": "It cannot read your chats or your files.",
     "Cloudflare, which runs it, records the time and address of each request, but not what it held. hermitsh can see each request in Cloudflare’s dashboard for about a month, with the IP address it came from, but not what it held.": "In Cloudflare’s dashboard, for about a month, hermitsh can see the requests to this site: the address asked for, the time, the IP address and country each came from, the kind of browser and device, and whether it failed.",
     "The one exception is the feedback form: what you choose to send there is kept, so hermitsh can read it.": "The feedback form is the one place anything you write is kept.",
-    "hermitsh counts how many people get to each step, from opening this page to seeing a first card: a step name, the time and the full name of the site you came from.": "To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude, or the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.",
+    "hermitsh counts how many people get to each step, from opening this page to seeing a first card: a step name, the time and the full name of the site you came from.": "To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude, and whether that was at the end of a finished try of the card; pressing the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.",
     "The counts hold nothing about who you are; Cloudflare’s request log, above, does.": "The counts hold nothing about who you are; Cloudflare’s own request log, below, does.",
     "All of it, in detail: privacy.": "The connector stores nothing from your questions or answers.",
     "Source and full instructions · Send feedback · Privacy · Terms · MIT licence": "Help · Privacy · Terms · Feedback · Source · More from hermitsh",

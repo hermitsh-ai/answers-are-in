@@ -152,7 +152,7 @@ async function read(request, max) {
 //          hermitsh's list, "other" for anything else after ?via=, or "none". Claude's steps have no blob3.
 // No address, no browser details, no text from a request. Without the EVENTS binding (tests, local runs) nothing
 // is written.
-export const STEPS = ["view", "preview", "privacy", "feedback", "add", "custom", "start", "initialize", "card"];
+export const STEPS = ["view", "preview", "privacy", "feedback", "add", "add-tried", "custom", "start", "initialize", "card"];
 export function count(env, step, from = "", label) {
   if (!STEPS.includes(step)) return;
   try { env?.EVENTS?.writeDataPoint({ blobs: label === undefined ? [step, from] : [step, from, label], doubles: [1], indexes: [step] }); } catch {}
@@ -229,7 +229,8 @@ export async function serve(request, s, env) {
       if (path === "/" && a.landing) return page(fill(a.landing), "text/html; charset=utf-8");
       // The buttons go through here so each press is counted, then on to Claude: Add to Claude to the app's page in Claude's
       // connectors directory when it has one (s.listing), else to the add dialog; /add/custom always to the add dialog.
-      if (path === "/add") { seen(env, request, "add", label); return away(s.listing || addLink(s.info.title, url.origin)); }
+      // /add/tried is the same button at the end of a finished try, on the preview, counted as its own step.
+      if (path === "/add" || path === "/add/tried") { seen(env, request, path === "/add" ? "add" : "add-tried", label); return away(s.listing || addLink(s.info.title, url.origin)); }
       if (path === "/add/custom") { seen(env, request, "custom", label); return away(addLink(s.info.title, url.origin)); }
       if (path === "/start" && s.firstPrompt) { seen(env, request, "start", label); return away(startLink(s.firstPrompt)); }
       if (path === "/preview" && a.preview) { seen(env, request, "preview", label); return page(fill(a.preview), "text/html; charset=utf-8"); }
