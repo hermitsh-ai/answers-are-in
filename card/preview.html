@@ -11,7 +11,7 @@
    connected. It is not a copy of any chat app. preview-data.js says what the card is sent and what comes back after
    Send. A stranger sees a plain page in the site's paper and their own light or dark; our tools (phone width, dark,
    start again, and what the card and the chat said to each other) come only at /preview?lab. */
-:root { color-scheme: light; --bg: #f5f2eb; --pane: #fff; --ink: #1c1c1c; --soft: #666; --line: #d8d3c8; --me: #e7e3d9; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:root { color-scheme: light; --bg: #f5f2eb; --pane: #fff; --ink: #1c1c1c; --soft: #666; --line: #d8d3c8; --me: #e7e3d9; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font: 17px/1.5 Charter, "Bitstream Charter", "Iowan Old Style", ui-serif, Georgia, serif; -webkit-font-smoothing: antialiased; }
 :root[data-theme="dark"] { color-scheme: dark; --bg: #171719; --pane: #1e1e1e; --ink: #ececec; --soft: #9a9a9a; --line: #353535; --me: #29292c; }
 body.lab { --bg: #ececec; --line: #d9d9d9; --me: #e4e4e4; }
 :root[data-theme="dark"] body.lab { --bg: #121212; --line: #353535; --me: #333; }
@@ -35,14 +35,14 @@ body.phone .chat { max-width: 24.5rem; }
 .msg.me pre { margin: 0.375rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.75rem/1.5 ui-monospace, Menlo, monospace; }
 .msg.next .again { display: block; margin: 0.625rem auto 0; font: inherit; font-size: 0.8125rem; color: var(--soft); background: none; border: 0; text-decoration: underline; cursor: pointer; }
 .msg.note { color: var(--soft); font-size: 0.8125rem; text-align: center; }
-/* The end of a finished try: what comes next, the button, and what a person wants to know before pressing it */
-.msg.next { align-self: stretch; border: 1px solid var(--line); border-radius: 12px; padding: 1.125rem 1.125rem 0.875rem; }
-.msg.next h2 { margin: 0; font: 400 1.375rem/1.25 ui-serif, Charter, Georgia, serif; }
-.msg.next p { margin: 0.4375rem 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--soft); }
-.msg.next .sub { margin: 0.25rem 0 0.875rem; font-size: 1rem; }
-.msg.next a + p { margin-top: 0.8125rem; }
-.only-phone { display: none; } html.phone .only-phone { display: block; }
-.msg.next a { display: block; text-align: center; padding: 0.75rem 1rem; border-radius: 8px; background: var(--ink); color: var(--pane); text-decoration: none; font-weight: 600; }
+/* The end of a finished try: what comes next, the button, and what a person wants to know before pressing it. The site's own look */
+.msg.next { align-self: stretch; border: 1px solid var(--line); border-radius: 14px; padding: 1.125rem 1.125rem 0.75rem; }
+.msg.next h2 { margin: 0 0 0.875rem; font-weight: 400; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; }
+.msg.next dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.4375rem 0.875rem; margin: 1rem 0 0; font-size: 0.9375rem; line-height: 1.4; }
+.msg.next dt { padding-top: 0.1875rem; font: 500 0.6875rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.msg.next dd { margin: 0; } .msg.next dd a { color: inherit; text-underline-offset: 3px; }
+.only-phone { display: none; } html.phone .only-phone { display: inline; }
+.msg.next .go { display: flex; align-items: center; justify-content: center; min-height: 3.125rem; background: var(--ink); color: var(--bg); font: 500 0.8125rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; }
 .frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--pane); }
 .frame iframe { display: block; width: 100%; height: 120px; border: 0; }
 .frame.full { position: fixed; inset: 0; z-index: 5; border-radius: 0; border: 0; }
@@ -55,14 +55,14 @@ body.phone .chat { max-width: 24.5rem; }
 <body>
 <p class="demo">A demo with made-up content. Nothing you tap or type on the card is sent anywhere. <a href="/{{VIA}}#add">Add it to Claude</a> · <a href="/{{VIA}}">About</a><br>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 <div class="chat" id="chat"></div>
-<template id="after-send"><div class="msg next"><h2>That is the whole card.</h2>
-<p class="sub">In Claude, the questions come from your own plan.</p>
-<a href="/add/tried{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
-<p>Opens its page in Claude, where you add it. Then ask Claude for a plan and say &ldquo;survey me on the choices&rdquo;. They come on a card in the chat.</p>
-<p class="only-phone">Use your phone&rsquo;s browser for this step, not the Claude app.</p>
-<p>You need a Claude account; the free plan is enough. At work, your plan&rsquo;s owner may have to add it first.</p>
-<p>It can&rsquo;t read the rest of your chat, or your files. It sees only what Claude puts on the card. Your answers go into your chat, not to hermitsh.</p>
-<p>Made by hermitsh, a small studio. Remove it any time, from your connectors in Claude.</p>
+<template id="after-send"><div class="msg next"><h2>Now your own plan.</h2>
+<a class="go" href="/add/tried{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
+<dl>
+<dt>Next</dt><dd>Its page opens in Claude. Add it, ask for a plan, and say &ldquo;survey me on the choices&rdquo;. <span class="only-phone">Use your phone&rsquo;s browser for this, not the Claude app.</span></dd>
+<dt>You need</dt><dd>A Claude account; the free plan is enough. At work, whoever runs Claude there may have to add it first.</dd>
+<dt>It sees</dt><dd>hermitsh gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</dd>
+<dt>Who</dt><dd>Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.</dd>
+</dl>
 <button type="button" class="again">Start again</button></div></template>
 <script src="preview-data.js"></script>
 <script>
