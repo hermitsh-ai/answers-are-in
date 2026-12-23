@@ -694,7 +694,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.5.5.html") && card.includes('version: "0.5.5"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.5.6.html") && card.includes('version: "0.5.6"'), "the card's version moves");
   // The board: every question under who asked it, one open at a time, in the chat behind "All" and in full screen at once. Each line is
   // a button that says what a tap does and whether it is open; a pick can be taken from its line without opening it. The last screen's
   // lines are no buttons. Beside a question on its own, Claude's picks for the rest has the box and Skip is plain
@@ -1142,7 +1142,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   // in a chat. Each is taken at the width it is shown at on a computer, so its letters are their real size
   assert.equal((front.match(/<img /g) || []).length, 2, "two pictures");
   for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) for (const one of src[1].split(", ")) assert.ok(Object.hasOwn(FILES, one.split(" ")[0]), "the main page shows only the site's own pictures: " + one);
-  for (const d of ["light", "dark"]) for (const [n, w, h] of [["survey-2-" + d, 704, 2940], ["survey-2-" + d + "-2x", 1408, 5880], ["card-chat-1-" + d, 760, 1018]]) assert.deepEqual(size(`/img/${n}.webp`), [w, h], n);
+  for (const d of ["light", "dark"]) for (const [n, w, h] of [["survey-2-" + d, 704, 2940], ["survey-2-" + d + "-2x", 1408, 5880], ["card-chat-2-" + d, 760, 1018]]) assert.deepEqual(size(`/img/${n}.webp`), [w, h], n);
   assert.ok(front.includes(' width="704" height="2940" alt="A whole survey') && front.includes(' width="760" height="1018" alt="The Answers Are In card in a chat'), "the page gives them their sizes");
   // The survey page is the plugin's; what "Add to Claude" adds is the card. A line at each picture says which is which, and only the card's opens the card's sample
   assert.ok(front.includes('<figure class="page"><figcaption>The survey page, with pictures. It comes with the <a href="https://github.com/hermitsh-ai/answers-are-in/blob/main/docs/survey-page.md">plugin</a>, in the Code tab of Claude&rsquo;s desktop app (paid plan).</figcaption>\n<picture>'), "the survey page's line, at its picture");

@@ -56,6 +56,8 @@ export const FILES = {
   "/img/survey-2-light-2x.webp": ["../site/img/survey-2-light-2x.webp", "image/webp"],
   "/img/card-chat-1-light.webp": ["../site/img/card-chat-1-light.webp", "image/webp"],
   "/img/card-chat-1-dark.webp": ["../site/img/card-chat-1-dark.webp", "image/webp"],
+  "/img/card-chat-2-light.webp": ["../site/img/card-chat-2-light.webp", "image/webp"],
+  "/img/card-chat-2-dark.webp": ["../site/img/card-chat-2-dark.webp", "image/webp"],
   "/img/survey-2-dark.webp": ["../site/img/survey-2-dark.webp", "image/webp"],
   "/img/survey-2-dark-2x.webp": ["../site/img/survey-2-dark-2x.webp", "image/webp"],
   "/img/best-1-light.webp": ["../site/img/best-1-light.webp", "image/webp"],

@@ -16,6 +16,7 @@
 // - answers that have just come up are faint until a tap on them counts;
 // - the arrow keys move among a question's answers and along the dots, each of them one Tab stop, and answer nothing by themselves;
 // - how many questions are the person's own keeps up while an answer is typed.
+// - a note asked for just after an answer, when the card has moved on by itself, goes to that answer, in the chat and on the board.
 // Exits 1 on any failure.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -198,6 +199,24 @@ try {
   const left = () => js(`(() => { const e = ${one(".left")}; return e && !e.hidden ? e.textContent : ""; })()`);
   await open(); await press(await at(opt(NO))); await sleep(900); went = [await left()]; await press(await see(opt("Other"))); await sleep(400); await type("Two clients"); await sleep(150); went.push(await left()); s = await now();
   check(went[0] === "The other one is yours to answer." && went[1] === "" && s.count === "2 of 8 decided", "typed beside Other: nothing is said to be left for the person any more", { went, s });
+
+  // A note comes after the answer, when the card has already moved on by itself: it belongs to that answer, never to the question that came up
+  const notes = () => js(`(() => { const w = ${W}, all = {}; for (const st of [w.localStorage, w.sessionStorage]) for (let i = 0; i < st.length; i++) { let v; try { v = JSON.parse(st.getItem(st.key(i))); } catch { continue; } for (const [k, a] of Object.entries(v?.a || {})) if (a?.note) all[k] = a.note; } return all; })()`);
+  const noteLink = () => js(`${one('[data-act="note"]')}?.textContent || ""`), WORDS = "Tell the two who asked";
+  for (const [width, height] of [[390, 844], [1280, 900]]) {
+    await cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 });
+    await open(); await press(await at(opt(NO))); await sleep(1200); s = { up: (await now()).q, link: await noteLink() };
+    await press(await see(one('[data-act="note"]'))); await sleep(500); await type(WORDS); await sleep(250); s.notes = await notes(); s.q = (await now()).q;
+    check(s.up === Q2 && JSON.stringify(s.notes) === JSON.stringify({ promised_date: WORDS }), `a note asked for a second after an answer goes to that answer (${width} wide)`, s);
+    check(s.q === Q1 && s.link.includes(NO), `its link names the answer, and its box opens at that answer's question (${width} wide)`, s);
+    await sleep(500); await press(await see(act("next"))); await sleep(700); s = await now(); check(s.q === Q2 && s.count === "1 of 8 decided", `and Next goes back to the question that had come up (${width} wide)`, s);
+    check((await noteLink()) === "Add a note", `come to by hand, a question's own note is its own (${width} wide)`, await noteLink());
+    await press(await see(one('[data-act="note"]'))); await sleep(500); await type("Mine"); await sleep(250); s = await notes(); check(s.promised_date === WORDS && s.who_agrees === "Mine", `and what is typed there stays there (${width} wide)`, s);
+  }
+  await open(); await press(await at(act("full"))); await sleep(900); if (!(await js(`${line(Q1)}.getAttribute("aria-expanded") === "true"`))) { await press(await see(line(Q1))); await sleep(700); }
+  await press(await see(opt(NO))); await sleep(1200); s = { link: await noteLink(), other: await js(`${line(Q2)}.getAttribute("aria-expanded")`) };
+  await press(await see(one('.ln.open [data-act="note"]'))); await sleep(600); await type(WORDS); await sleep(250); s.notes = await notes(); s.open = await js(`${line(Q1)}.getAttribute("aria-expanded")`);
+  check(s.other === "true" && s.link.includes(NO) && s.open === "true" && JSON.stringify(s.notes) === JSON.stringify({ promised_date: WORDS }), "on the board too, it goes to the answer just given", s);
   ws.close();
 } catch (e) { failed++; console.log("failed: " + (e.stack || e.message)); }
 console.log(failed ? `${failed} failed` : "ok: a first try goes as it should");
