@@ -56,7 +56,7 @@ footer p { margin: 0 0 .375rem; }
 <p class="small">Free, and you need a Claude account. In Claude&rsquo;s connectors directory. New and in beta.</p>
 
 <p class="label" id="how">How it works</p>
-<p>When a plan leaves you a dozen choices, Claude puts them all on one card in your chat, with its own picks marked. Accept the picks you agree with in one tap, change the few you don&rsquo;t, check the list, and send.</p>
+<p>When several agents need answers from you, or one long message is full of questions, Claude puts them all on one card in your chat, with its own picks marked. Accept the picks you agree with in one tap, change the few you don&rsquo;t, check the list, and send.</p>
 <p>Claude can already ask a question or two with buttons. This is for the longer list, and for after: once you send, the card gives you a dated record of what you decided, to keep.</p>
 
 <p class="label" id="setup">Set it up</p>
@@ -71,8 +71,12 @@ footer p { margin: 0 0 .375rem; }
 <p>Start with something real, so the first card has Claude&rsquo;s picks on it:</p>
 <p class="addr"><span class="msg">{{FIRST_PROMPT}}</span><button type="button" data-copy="{{FIRST_PROMPT}}">Copy</button></p>
 <a class="btn" href="/start" target="_blank" rel="noopener">Open Claude with this message</a>
-<p class="addr"><span class="msg">I&#39;m moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what&#39;s mine to decide.</span><button type="button" data-copy="I&#39;m moving flats in six weeks, on my own. Make me a plan with your recommendations, then survey me on what&#39;s mine to decide.">Copy</button></p>
-<p class="addr"><span class="msg">Help me choose a laptop for photo editing, budget around $1,500. Give me your recommendations, then survey me on the choices that are mine.</span><button type="button" data-copy="Help me choose a laptop for photo editing, budget around $1,500. Give me your recommendations, then survey me on the choices that are mine.">Copy</button></p>
+<p>In a chat your agents already report to:</p>
+<p class="addr"><span class="msg">Put everything you need from me on one card.</span><button type="button" data-copy="Put everything you need from me on one card.">Copy</button></p>
+<p>With a long report in the chat:</p>
+<p class="addr"><span class="msg">Read this report and put every decision it leaves to me on one card, with your picks.</span><button type="button" data-copy="Read this report and put every decision it leaves to me on one card, with your picks.">Copy</button></p>
+<p>The card holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, or what you pasted. It doesn&rsquo;t read your other chats. The card shows on claude.ai and in the Claude desktop app, its Code tab included.</p>
+<p>This card answers what your agents ask. To see where all of their work stands, hermitsh also makes <a href="https://bridge.hermitsh.ai/">Bridge</a>, a board in your chat. Each works without the other.</p>
 
 <p class="label" id="trouble">If something goes wrong</p>
 <ul>

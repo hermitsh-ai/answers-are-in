@@ -4,11 +4,11 @@
 
 import { isObj, one, text, cut, safeId, some, serve } from "./rpc.js";
 
-export const CARD_VERSION = "0.4.8";
+export const CARD_VERSION = "0.4.9";
 export const CARD_URI = `ui://answers-are-in/card-${CARD_VERSION}.html`;
 const TALK = "Let's talk about it";
-// The first message the pages suggest. It asks for a plan first, so the first card carries real picks.
-export const FIRST_PROMPT = "Plan a birthday dinner for ten next Saturday, about $40 a head. Draft it with your recommendations, then survey me on what's mine to decide.";
+// The first message the pages suggest. It works in an empty chat: Claude asks for the paste, then makes the card.
+export const FIRST_PROMPT = "I run several agents and can't keep up. I'll paste their latest messages. Put everything they need from me on one card, with your pick on each.";
 const MAX_SECTIONS = 12, MAX_QUESTIONS = 40, MAX_OPTIONS = 12;
 
 // Said to Claude wherever answers are mentioned: the instructions, and the result of every call that shows a card.
@@ -54,7 +54,7 @@ const ASK = {
       sections: {
         type: "array", minItems: 1, description: "Groups of questions with plain titles, usually one to three. Up to 40 questions in all, counting free ones. Where the order is free, start with the questions you have no pick for.",
         items: { type: "object", required: ["title", "qs"], properties: {
-          title: { type: "string" },
+          title: { type: "string", description: "What the group is about. When the questions come from several agents or chats, give each its own group and use its name here, so the person sees who asked." },
           qs: { type: "array", minItems: 1, items: { type: "object", required: ["id", "q"], properties: {
             id: { type: "string", pattern: "^[a-z0-9_-]{1,40}$", description: "Unique across the card." },
             q: { type: "string", description: "One decision, in plain words. Up to 400 characters." },

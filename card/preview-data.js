@@ -1,72 +1,66 @@
-// What the stand-in chat (preview.html) sends the card: eight of the twelve questions on a card Claude really made, from the
-// main page's first message, on 22 December 2026 (all of it is in tools/birthday-card.json). The questions and their options are
-// word for word, with one exception: the date question's two dates are worked out from today, so its reason and the small print
-// under its options are reworded to stay true. The two that only the person can answer come first, and the closing line says what
-// this page does next.
+// What the stand-in chat (preview.html) shows and sends the card: someone who runs four agents pastes their latest messages into one
+// chat and asks for everything on one card. The agents and their project are made up. The card, its closing line and the line under it
+// are a fresh Claude's, made from this very message on 22 December 2026 and kept word for word (tools/agents-card.json). How it was
+// made, and what Claude wrote back once it had the answers, is in tools/agents-runs.md.
 (() => {
-  // "Next Saturday" could be the coming one or the one after: both, as the real card wrote them. On a Saturday, the coming one is a week away
-  const day = add => { const d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7) + add); return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); };
-  const LATER = day(7), SOON = day(0);
   const survey = {
-    title: "Birthday dinner for ten",
-    lead: "The draft plan is in the chat; these are the parts only you can settle.",
-    end: "Next, you see the updated plan. Nothing is booked until you say yes in the chat.",
+    title: "What your four agents need from you",
+    lead: "The release agent's two questions have no pick because only you know the answers; the rest have mine marked.",
+    end: "I'll turn your answers into a short reply for each agent that you can paste.",
     sections: [
-      { title: "Only you know", qs: [
-        { id: "birthday", q: "Whose birthday is it?", why: "It changes the invitation, the toast and who gets a say in the menu.",
-          o: [ "Mine", "Someone else's, and they know about the dinner", { t: "Someone else's, and it's a surprise", d: "I'll add a cover story and an arrival plan" } ] },
-        { id: "guests", q: "Who are the ten?", why: "The draft assumes adults. Children would change the drinks, the timing and the amount of food.",
-          o: [ "All adults", "Mostly adults, with one to three children", "Four or more children" ] }
+      { title: "Release agent", qs: [
+        { id: "promised-date", q: "Has a customer been promised a launch date?", why: "The checklist is drafted and the rollback is tested, but the release agent can't set the launch date without knowing this.",
+          o: [ "No, nobody has been promised a date", { t: "Yes, a date this month", d: "Put the day in the note if you know it." }, { t: "Yes, a date next month", d: "Put the day in the note if you know it." } ] },
+        { id: "who-agrees", q: "Who else has to agree before it goes live?",
+          o: [ "Nobody else, just me", "My business partner", "A client", "Both my business partner and a client" ] }
       ] },
-      { title: "The plan", qs: [
-        { id: "date", q: "Which Saturday is the dinner?", why: "\"Next Saturday\" could mean either one.",
-          o: [ { t: LATER, d: "More time to invite people, order a cake and shop", pick: 1 }, { t: SOON, d: "Only days away: invite people today" } ] },
-        { id: "place", q: "Where should it be?",
-          o: [ { t: "At my home", d: "$400 covers dinner, wine and a cake", pick: 1 }, { t: "At a friend's or relative's home", d: "Same budget, but the food has to travel" }, { t: "At a restaurant", d: "About $30 each on the menu before tax and tip, and a table for ten to book right away" } ] },
-        { id: "diets", q: "Which allergies or diets do we need to cook around?", why: "The draft has one meat-free main. An allergy could change the whole menu.", multi: 1,
-          o: [ { t: "I'm not sure yet, so ask everyone in the invitation", pick: 1 }, "Vegetarian", "Vegan", "Gluten-free", "Nut allergy", "None, I've already checked" ] },
-        { id: "main", q: "What should the main dish be?",
-          o: [ { t: "Beef braised in red wine, with mashed potatoes", d: "About $75 for the beef; made the day before", pick: 1 }, { t: "Roast chickens with lemon and herbs", d: "About $45 for three; has to be cooked while guests are there" }, { t: "Slow-roasted pork tacos, build your own", d: "About $55 with toppings; relaxed and good for a buffet" }, { t: "Vegetable lasagna for everyone", d: "About $45 for two trays; no separate meat-free main needed" } ] },
-        { id: "cake", q: "What should we do for the cake?",
-          o: [ { t: "Order one from a bakery", d: "About $55, and one less job that week", pick: 1 }, { t: "Bake one at home", d: "About $15, and can be made the day before" }, { t: "Skip the cake and put candles in another dessert", d: "For someone who doesn't like cake" } ] },
-        { id: "time", q: "What time should it start?",
-          o: [ { t: "Arrive at 6:30 pm, eat at 7:30 pm", pick: 1 }, { t: "Arrive at 5:00 pm, eat at 6:00 pm", d: "Better if children are coming or people have a long drive home" }, { t: "Arrive at 7:30 pm, eat at 8:30 pm", d: "A later night, with more time to cook" } ] },
-        { id: "anything_else", q: "Anything else?", why: "For example, a favorite dish or cake flavor, something they can't stand, or a tradition to keep.", free: 1 }
+      { title: "Code agent", qs: [
+        { id: "old-bookings", q: "How many of the old bookings should move to the new system?", why: "They go back to 2019.",
+          o: [ { t: "The last 12 months of bookings", d: "Keeps the recent ones without the extra two days. The code agent would do this too.", pick: 1 }, { t: "All bookings, back to 2019", d: "Adds two days." }, { t: "No old bookings", d: "The new system starts without any past bookings." } ] },
+        { id: "old-login", q: "How long should the old login keep working after launch?",
+          o: [ { t: "30 days after launch", d: "Gives people time to switch. The code agent would do this too.", pick: 1 }, { t: "90 days after launch", d: "Means running both systems for that long." }, { t: "Stop it on launch day", d: "Brings support mail." } ] }
+      ] },
+      { title: "Design agent", qs: [
+        { id: "home-page", q: "Which of the two finished home pages should we use?",
+          o: [ { t: "The calendar home page", d: "Took fewer taps to book. The design agent would use it too.", pick: 1 }, { t: "The photo home page", d: "Looks better in screenshots." } ] },
+        { id: "blog-posts", q: "What should happen to the 31 old blog posts?", why: "They still get visits.",
+          o: [ { t: "Leave the posts where they are", d: "No work, and the visits keep coming. The design agent would do this too.", pick: 1, now: 1 }, "Move the posts into the help pages", { t: "Remove the posts", d: "Visitors would no longer find them." } ] }
+      ] },
+      { title: "Pricing agent", qs: [
+        { id: "free-limit", q: "How many bookings a month should the free plan allow?",
+          o: [ { t: "5 bookings a month", d: "The pricing agent thinks this feels stingy." }, { t: "10 bookings a month", d: "Enough to be useful, with a reason left to pay. The pricing agent would do this too.", pick: 1 }, { t: "25 bookings a month", d: "The pricing agent thinks this removes the reason to pay." } ] },
+        { id: "current-customers", q: "What should current customers pay once the new price starts?",
+          o: [ { t: "Their old price for a year, then the new price", d: "Gives them fair warning without two prices forever. The pricing agent would do this too.", pick: 1 }, "The new price at once", "Their old price for good" ] }
+      ] },
+      { title: "For any of them", qs: [
+        { id: "anything-else", q: "Anything else?", free: 1 }
       ] }
     ]
   };
-  // After Send: the plan as it now stands and the invitation, in plain words. Written beforehand for every answer the demo
-  // allows, so no Claude is asked and nothing goes anywhere. It reads the answers from the message the card sent, by each
-  // question's id, and says only what the demo's own questions say; the cost is the draft's $400 with their prices put in.
-  // Each question: its name in the reply, and what the card says about it, for someone who wants to talk it through.
-  const NAME = {
-    birthday: ["Whose birthday it is", "It changes the invitation, the toast and who gets a say in the menu."],
-    guests: ["Who the ten are", "Children would change the drinks, the timing and the amount of food."],
-    date: ["The date", "The later Saturday gives more time to invite people, order a cake and shop."],
-    place: ["The place", "At your home, $400 covers dinner, wine and a cake. A restaurant is about $30 each before tax and tip."],
-    diets: ["Allergies and diets", "An allergy could change the whole menu."],
-    main: ["The main dish", "The beef is about $75 and made the day before. The chickens are about $45 and cook while guests are there."],
-    cake: ["The cake", "One from a bakery is about $55. Baking is about $15, the day before."],
-    time: ["The time", "Earlier suits children and a long drive home. Later gives more time to cook."]
+  // After Send: one reply for each agent, ready to paste into its own chat, as the fresh Claudes wrote them. Written beforehand for
+  // every answer the demo allows, so no Claude is asked and nothing goes anywhere. It reads the answers from the message the card
+  // sent, by each question's id, and says only what the agents' messages and the card's own options say. Each question: what is open
+  // while it isn't settled, and what the person tells the agent for each option, in the options' own order.
+  const SAY = {
+    "promised-date": ["whether a customer has been promised a date", ["No customer has been promised a launch date. Suggest the earliest date you think is safe.", "A customer has been promised a date this month, so plan for that.", "A customer has been promised a date next month, so plan for that."]],
+    "who-agrees": ["who else has to agree", ["Nobody but me has to agree. Don't go live until I've said yes.", "My business partner has to agree too. Don't go live until we've both said yes.", "A client has to agree too. Don't go live until we've both said yes.", "My business partner and a client have to agree too. Don't go live until all of us have said yes."]],
+    "old-bookings": ["how many old bookings move", ["Move the last 12 months of bookings and leave the older ones out.", "Move all the bookings, back to 2019, even with the two extra days.", "Don't move any old bookings."]],
+    "old-login": ["how long the old login works", ["Keep the old login working for 30 days after launch, then stop it.", "Keep the old login working for 90 days after launch, then stop it.", "Stop the old login on launch day."]],
+    "home-page": ["which home page to use", ["Use the calendar home page.", "Use the photo home page."]],
+    "blog-posts": ["what happens to the 31 old blog posts", ["Leave the 31 old blog posts where they are.", "Move the 31 old blog posts into the help pages.", "Get the 31 old blog posts ready to remove, and ask me before you remove them."]],
+    "free-limit": ["what the free plan allows", ["The free plan allows 5 bookings a month.", "The free plan allows 10 bookings a month.", "The free plan allows 25 bookings a month."]],
+    "current-customers": ["what current customers pay", ["Current customers keep their old price for a year, then pay the new one.", "Current customers pay the new price at once.", "Current customers keep their old price for good, so the new price is for new customers only."]]
   };
-  // How each option reads in the plan, in the options' own order, and what it costs
-  const WHO = ["ten adults", "ten, one to three of them children", "ten, four or more of them children"];
-  const WHERE = ["at your home", "at a friend's or relative's home", "at a restaurant"], OURS = ["my place", "[address]", "[restaurant]"];
-  const DIETS = ["", "vegetarian", "vegan", "gluten-free", "nut allergy"];
-  const MAIN = [["beef braised in red wine, with mashed potatoes", 75], ["roast chickens with lemon and herbs", 45], ["slow-roasted pork tacos, build your own", 55], ["vegetable lasagna for everyone", 45]];
-  const CAKE = [["a cake from a bakery", 55], ["a cake baked at home", 15], ["candles in another dessert, not a cake", 0]];
-  const ASKED = survey.sections.flatMap(s => s.qs).filter(q => !q.free);
-  const options = q => q.o.map(o => typeof o === "string" ? { t: o } : o);
+  const options = q => q.o.map(o => typeof o === "string" ? o : o.t);
   const and = list => list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
   const quote = v => "“" + v + "”";
-  const low = s => s[0].toLowerCase() + s.slice(1);
   function read(text) {
     const got = {};
-    let id = "", open = false;
+    let id = "";
     for (const line of String(text).split("\n")) {
-      if (line === "Not answered:") { open = true; continue; }
+      if (line === "Not answered:") continue;
       const head = line.match(/^\d+\. \[([a-z0-9_-]+)\]/);
-      if (head) { id = head[1]; got[id] = { open }; continue; }
+      if (head) { id = head[1]; got[id] = {}; continue; }
       if (!id) continue;
       const g = got[id];
       let m;
@@ -78,67 +72,44 @@
     }
     return got;
   }
-  function plan(text) {
-    const got = read(text), set = {}, still = [], also = [], changed = [], say = [];
-    const away = !!got.place && got.place.chose === "At a restaurant";     // which settles the main dish by itself
-    for (const q of ASKED) {
-      const [name, why] = NAME[q.id], g = got[q.id] || {}, o = options(q);
-      if (g.note) also.push(`Your note on ${low(name)}: ${quote(g.note)}`);
-      if (away && q.id === "main") continue;
-      if (g.talk) { still.push(`${name}: to talk through. ${why}`); continue; }
-      if (g.chose === undefined) { still.push(`${name}: not answered yet.`); continue; }
-      // Each part is one of the demo's own options, or what they typed under Other, which runs to the end
-      const parts = g.chose.split("; "), at = parts.findIndex(p => p.startsWith("Other: "));
-      const known = (at < 0 ? parts : parts.slice(0, at)).map(p => o.findIndex(x => x.t === p)).filter(i => i >= 0);
-      if (at >= 0) still.push(`${name}: you wrote ${quote(parts.slice(at).join("; ").slice(7))}, to check before it goes in.`);
-      // "None" beside anything else can't both be so: say it, and leave it open
-      if (q.id === "diets" && known.length > 1 && known.includes(5)) { still.push(`${name}: you chose “none” and ${and(known.filter(i => i !== 5).map(i => DIETS[i] || "asking everyone"))}, to check.`); continue; }
-      if (!known.length) continue;
-      set[q.id] = q.multi ? known : known[0];
-      if (at < 0 && o.some(x => x.pick) && known.some(i => !o[i].pick)) changed.push(low(name));
+  // The replies as { to, say }, and plain lines around them
+  function replies(text) {
+    const got = read(text), out = [], open = [], talk = [];
+    for (const s of survey.sections) {
+      if (s.qs[0].free) continue;
+      const say = [];
+      for (const q of s.qs) {
+        const [what, says] = SAY[q.id], g = got[q.id] || {}, at = options(q).indexOf(g.chose), whose = `${what} (${s.title})`;
+        if (g.talk) talk.push(whose);
+        else if (at >= 0) say.push(says[at]);
+        else if (g.chose && g.chose.startsWith("Other: ")) say.push(`On ${what}: ${quote(g.chose.slice(7))}.`);
+        else open.push(whose);
+        if (g.note) say.push(`My note on ${what}: ${quote(g.note)}.`);
+      }
+      if (say.length) out.push({ to: s.title, say: say.join(" ") });
     }
-    const { birthday, guests, date, place, diets, main, cake, time } = set, is = v => v !== undefined;
-    const when = is(date) && [LATER, SOON][date], [, come, eat] = is(time) ? options(ASKED.find(q => q.id === "time"))[time].t.match(/^Arrive at (.*), eat at (.*)$/) : [];
-    // The plan
-    if (is(guests) || is(place) || when) say.push(`Dinner for ${is(guests) ? WHO[guests] : "ten"}${is(place) ? ", " + WHERE[place] : ""}${when ? ", on " + when : ""}.${come ? ` Arrive at ${come}, eat at ${eat}.` : ""}`);
-    else if (come) say.push(`Arrive at ${come}, eat at ${eat}.`);
-    if (guests > 0) say.push("With children coming, the drinks, the timing and the amount of food need another look.");
-    if (away) say.push("A restaurant is about $30 each on the menu before tax and tip, with a table for ten to book right away. The main dish drops out of the plan.");
-    const food = [!away && is(main) && MAIN[main][0], is(cake) && CAKE[cake][0]].filter(Boolean);
-    // The draft's $400 is built on the beef and the bakery's cake
-    const less = !away && is(place) && is(main) && is(cake) ? MAIN[0][1] - MAIN[main][1] + CAKE[0][1] - CAKE[cake][1] : undefined;
-    const cost = less ? ` That comes to about $${400 - less}, $${less} under the draft${cake === 2 ? ", before the other dessert" : ""}.` : less === 0 ? " That comes to about $400, as in the draft." : "";
-    if (food.length) say.push(`${away ? "To finish" : "On the table"}: ${food.join(", then ")}.${cost}`);
-    const invite = !!when || is(place);
-    if (diets) {
-      const list = diets.filter(i => i > 0 && i < 5).map(i => DIETS[i]), ask = diets.includes(0);
-      if (diets.includes(5)) say.push("No allergies or diets to cook around.");
-      else if (list.length) say.push(`To cook around: ${and(list)}. The menu gets checked against ${list.length > 1 ? "them" : "it"}${ask ? ", and the invitation asks everyone else" : ""}.`);
-      else if (!invite) say.push("The invitation asks everyone about allergies and diets.");     // otherwise the invitation below shows it
-    }
-    // What the first question says it changes: the toast, the menu and, below, the invitation
-    if (is(birthday)) say.push(["It's your birthday, so the menu is yours to say, and the toast is somebody else's job.", "They know about it, so ask them about the menu. You might plan a toast.", "It's a surprise, so the plan gets a cover story and an arrival plan, and the menu is yours to pick. You might plan a toast."][birthday]);
-    // The invitation, with a gap to fill where something isn't settled
-    if (invite) {
-      const whose = birthday === 0 ? "It's my birthday" : birthday === 1 ? "It's [name]'s birthday" : birthday === 2 ? "It's a surprise for [name]'s birthday" : "It's a birthday dinner";
-      const words = quote(`${whose}. Come to dinner at ${is(place) ? OURS[place] : "[the place]"} on ${when || "[the date]"}. ${come ? `Arrive at ${come}, and we eat at ${eat}.` : "Arrive at [the time]."}${diets && diets.includes(0) ? " Tell me about any allergies or diets." : ""}${birthday === 2 ? " Please keep it a secret." : ""}`);
-      say.push(words.includes("[") ? "The invitation. Fill the gaps and send it:" : "The invitation, for you to send:", words);
-    }
-    if (!say.length) say.push("Nothing in the plan is settled yet.");
-    if (changed.length) say.push(`Changed from the draft: ${and(changed)}.`);
-    if (still.length) say.push("Still to settle:", ...still);
-    if (got.anything_else && got.anything_else.wrote) also.push(`You also wrote: ${quote(got.anything_else.wrote)}`);
-    say.push(...also, "Nothing is booked until you say yes in the chat.");
-    return say;
+    const last = got["anything-else"];
+    if (last && last.wrote) out.push({ to: "All four agents", say: last.wrote });
+    if (out.length) out.unshift(out.length > 1 ? "Here is a reply for each agent, ready to paste into its own chat." : "Here is a reply, ready to paste.");
+    if (talk.length) out.push(`To talk through here first: ${and(talk)}.`);
+    if (open.length) out.push(`Still open: ${and(open)}.`);
+    out.push("I can't send these from here. In a chat that can reach your agents, ask Claude to pass them on.");
+    return out;
   }
   window.PREVIEW = {
     name: "Answers Are In",
     before: [
-      ["me", "Plan a birthday dinner for ten next Saturday, about $40 a head. Draft it with your recommendations, then survey me on what's mine to decide."],
-      ["ai", "Here's the draft: braised beef at your home, $400 in all. Two things only you know come first. I have a pick for the other six."]
+      ["me", [
+        "I run several agents and can't keep up. Here are their latest messages. Put everything they need from me on one card, with your pick on each.",
+        ["Release agent:", "The checklist is drafted and the rollback is tested. I can't set the launch date. Has a customer been promised one, this month or next? And who else has to agree before it goes live: nobody, your business partner, or a client?"],
+        ["Code agent:", "41 of 44 tickets are closed. The old bookings go back to 2019. I'd move the last 12 months. All of them adds two days, or we move none. I'd keep the old login for 30 days. 90 means running both systems, and stopping it on launch day brings support mail."],
+        ["Design agent:", "Both home pages are done. The calendar one took fewer taps to book, so I'd use it. The photo one looks better in screenshots. 31 old blog posts still get visits. I'd leave them where they are. They could move into the help pages, or go."],
+        ["Pricing agent:", "I'd allow 10 bookings a month on the free plan. 5 feels stingy, 25 removes the reason to pay. Current customers: I'd keep their old price for a year. Or the new price at once, or the old one for good."]
+      ]]
     ],
+    after: "The card is up, grouped by agent, with my pick marked on everything except the release agent's two questions, since only you know those answers.",
     toolInput: survey,
     toolResult: { content: [{ type: "text", text: "The card is showing 9 questions." }], structuredContent: { survey } },
-    onMessage: plan
+    onMessage: replies
   };
 })();

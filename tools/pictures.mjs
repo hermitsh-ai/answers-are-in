@@ -1,32 +1,21 @@
 // node tools/pictures.mjs — makes the README's pictures and the link-preview card from the real card, in /preview,
-// with the made-up questions in tools/offsite-data.js. Nothing here is a real person's answers.
+// with the sample it shows (card/preview-data.js): four made-up agents, and the card a fresh Claude made from their reports. Nothing
+// here is a real person's answers.
 //
 // It runs the connector in this process and starts a headless Edge or Chrome, each on a free port, drives the stand-in
 // chat over the DevTools protocol, and writes, light and dark:
-//   docs/img/main-3-*.png       the main photo: the whole card at the check screen, September chosen by hand and Claude's
-//                               picks for the rest, every decision on one surface, closed under the words below Send. The
-//                               last question, "Anything else", says in the person's own words why they kept September,
-//                               as the plan has it now: the card marks only Claude's picks, so this is how the card itself
-//                               shows a choice made by hand.
-//   docs/img/hero-3-*.png       the first question, before anything is touched, cut at the card's line below "September"
-//   docs/img/check-3-*.png      the check screen, September chosen by hand and Claude's picks for the rest, cut below the
-//                               third answer
-//   docs/img/walkthrough-4-*.gif  September chosen by hand on the first question; the next question, then "Use Claude's
-//                               picks for the rest" pressed (the card's own focus and hover look); the check screen; sent,
-//                               held for 2 seconds; 6 seconds, looping. It starts on the tap, not on the hero's picture, so
-//                               a reader whose GIFs are paused (GitHub follows the reduced-motion setting) sees something
-//                               new. Every frame is the same height, closed with the card's own border, at a height that
-//                               cuts no text on any frame and shows the picks link whole.
-// and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): hero-3-*.png,
-// main-3-*.png, walkthrough-4-*.gif and walkthrough-4-still-*.png, a still of the loop's first frame for the page to show until the loop
-// is on screen, and to anyone who asked for less motion;
-// docs/img/social-4.png, also site/og-3.png: the 1280 x 640 card for link previews, the name and the README's first line beside
-// the main photo; and docs/img/org-3.png, the same layout at 900 x 507 for the hermitsh organisation page, which keeps its
-// own copy under a new name there. FRAMES_OUT, if set, names a folder outside this repository for each frame of the light
-// loop as a PNG, to check them one by one.
+//   docs/img/main-4-*.png       the main photo: the whole card on the Code agent's first question, after the two only the person
+//                               can answer: the agent's name, Claude's pick, and "Use Claude's picks for the rest"
+//   docs/img/walkthrough-5-*.gif  the second answer given by hand; the Code agent's question, then "Use Claude's picks for the
+//                               rest" pressed (the card's own focus and hover look); the check list, by agent; sent, held for 2
+//                               seconds; 6 seconds, looping. Every frame is the question's height; a longer screen is closed with the
+//                               card's own border at the last line that fits and cuts no text.
+// and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): main-4-*.png;
+// docs/img/social-6.png, also site/og-5.png: the 1280 x 640 card for link previews, the name and the top line beside the main photo.
+// FRAMES_OUT, if set, names a folder outside this repository for each frame of the light loop as a PNG, to check them one by one.
 //
 // A picture already on main is never changed under its name, because its address is cached: changed pictures get new
-// names in MAIN, STILL, LOOP, LINK and ORG below, and the README and the site point at them. With --main it makes only the main
+// names in MAIN, LOOP and LINK below, and the README and the site point at them. With --main it makes only the main
 // photo and its site copies, and leaves the others as they are.
 //
 // The card is 480 pixels wide on screen, as the README standard asks, so its words stay readable in a phone's 309-pixel
@@ -53,8 +42,8 @@ const OUT = new URL("docs/img/", ROOT);
 const PROFILE = "answers-pictures-", RUN = "answers-pictures-run.json";
 let PORT;
 const CARD = 480, DENSITY = 1646 / 480;
-const ONLY_MAIN = process.argv.includes("--main");
-const MAIN = "3", STILL = "3", LOOP = "walkthrough-4", LINK = ["social-4.png", "og-3.png"], ORG = "org-3.png";
+const ONLY_MAIN = process.argv.includes("--main"), ONLY_LINK = process.argv.includes("--link");
+const MAIN = "4", LOOP = "walkthrough-5", LINK = ["social-6.png", "og-5.png"];
 const SITE = new URL("site/img/", ROOT), SITE_WIDTH = 1040;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sleepNow = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -169,7 +158,7 @@ async function connector() {
     try {
       const chunks = []; for await (const c of req) chunks.push(c);
       const body = req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks);
-      const assets = { card: text("card/card.html"), preview: text("card/preview.html"), previewData: text("tools/offsite-data.js"), landing: text("site/landing.html"), logo: text("site/logo.svg"), og: read("site/og.png"), llms: text("site/llms.txt"), feedback: text("site/feedback.html"), privacy: text("site/privacy.html") };
+      const assets = { card: text("card/card.html"), preview: text("card/preview.html"), previewData: text("card/preview-data.js"), landing: text("site/landing.html"), logo: text("site/logo.svg"), og: read("site/og.png"), llms: text("site/llms.txt"), feedback: text("site/feedback.html"), privacy: text("site/privacy.html") };
       const out = await handle(new Request(`http://127.0.0.1:${PORT}${req.url}`, { method: req.method, headers: req.headers, body }), assets, {});
       res.writeHead(out.status, Object.fromEntries(out.headers)); res.end(Buffer.from(await out.arrayBuffer()));
     } catch (e) { res.writeHead(500); res.end(String(e)); }
@@ -324,14 +313,17 @@ async function main() {
     const frame = () => js(`(() => { const r = document.querySelector(".frame").getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; })()`);
     const lines = () => js("cardLines()");
     const cutBelow = async text => { const end = await js(`textEnd(${JSON.stringify(text)})`); return (await lines()).find(y => y >= end); };
-    const shot = async height => { const f = await frame(); return decodePNG(Buffer.from((await cdp("Page.captureScreenshot", { format: "png", clip: { x: f.x, y: f.y, width: f.width, height: height ?? f.height, scale: 1 } })).data, "base64")); };
+    const shot = async height => { const f = await frame(); return decodePNG(Buffer.from((await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: f.x, y: f.y, width: f.width, height: height ?? f.height, scale: 1 } })).data, "base64")); };
     const save = (name, bytes) => { writeFileSync(new URL(name, OUT), bytes); made.push([name, bytes.length]); };
     const saveSite = (name, bytes) => { mkdirSync(SITE, { recursive: true }); writeFileSync(new URL(name, SITE), bytes); made.push(["../../site/img/" + name, bytes.length]); };
 
     async function open(dark, density = DENSITY) {
       await cdp("Emulation.setDeviceMetricsOverride", { width: CARD + 80, height: 1600, deviceScaleFactor: density, mobile: false });
       await cdp("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
-      await cdp("Page.navigate", { url: `http://127.0.0.1:${PORT}/preview?lab&pictures=${Date.now()}` });
+      // The page and the card remember an unsent card across a reload, so each picture starts from none
+      const at = `http://127.0.0.1:${PORT}/preview?lab&pictures=${Date.now()}`;
+      await cdp("Page.navigate", { url: at }); await sleep(300); await js("sessionStorage.clear(); localStorage.clear(); true").catch(() => {});
+      await cdp("Page.navigate", { url: at });
       await sleep(1500);
       await js(IN_PAGE);
       await js(`(() => { const s = document.createElement("style"); s.textContent = "html, body { background: transparent !important } .tools, .demo, .log { display: none !important } .chat { max-width: ${CARD}px !important; padding: 0 !important }"; document.head.append(s); return true; })()`);
@@ -340,7 +332,7 @@ async function main() {
       const f = await frame(); if (Math.round(f.width) !== CARD) throw new Error(`the card is ${f.width} wide, not ${CARD}`);
     }
     // The card's frame closed at height h, photographed, and opened again.
-    const closedShot = async h => { await js(`closeAt(${h})`); await sleep(250); const img = await shot(); await js("closeAt(0)"); return img; };
+    const closedShot = async h => { await js(`closeAt(${h})`); await sleep(250); await js(`document.querySelector("iframe").contentWindow.scrollTo(0, 0); true`); await sleep(100); const img = await shot(); await js("closeAt(0)"); return img; };
     // An element in the card shown in the card's own hover and keyboard-focus look, as when it is about to be pressed.
     const pressedLook = async sel => {
       const { root } = await cdp("DOM.getDocument", { depth: -1, pierce: true });
@@ -350,91 +342,53 @@ async function main() {
       await cdp("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["hover", "focus", "focus-visible"] });
       await sleep(250);
     };
-    // September chosen by hand: one tap answers and moves on; Back shows the tap's result.
-    const tapSeptember = async () => { await click('[data-opt="September"]', 1000); await press("Back"); };
-    // The main photo's moment: September by hand, Claude's picks for the rest, and the reason written in the last
-    // question, typed as a person would and taken back to the check screen.
-    const REASON = "Keep September: half the team is away in May.";
+    // The two only the person can answer, each with one tap that moves on by itself; back shows the second tap's result
+    const FIRST = "No, nobody has been promised a date", SECOND = "Nobody else, just me";
+    const opt = t => `[data-opt="${t}"]`;
     const toMain = async () => {
-      await tapSeptember(); await press("Next"); await click('[data-act="picks"]', 1000);
-      await click('[data-act="edit"][data-step="5"]', 900);
-      await js(`(() => { const t = ${card}.querySelector('[data-note="notes"]'); t.focus(); t.value = ${JSON.stringify(REASON)}; t.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
-      await press("Back to check", 1000);
-      if (!(await js(`${card}.body.textContent.includes(${JSON.stringify(REASON)})`))) throw new Error("The reason is not on the check screen.");
-    };
-    // The main photo's cut: under the two lines below Send answers, with the card's own margin, cutting no text
-    const mainCutAt = async () => {
-      const [, end] = await js(`elementSpan('.yes-first')`), { boxes } = await js("cardBoxes()"), cut = end + 14;
-      if (!boxes.every(([a, b]) => cut <= a - 2 || cut >= b)) throw new Error("The main photo's cut would cross text.");
-      return cut;
+      await click(opt(FIRST), 1100); await click(opt(SECOND), 1100);
+      if (!(await js(`${card}.querySelector(".where").textContent.includes("Code agent")`))) throw new Error("Not on the Code agent's question.");
     };
 
-    for (const dark of [false, true]) {
+    for (const dark of ONLY_LINK ? [] : [false, true]) {
       const theme = dark ? "dark" : "light";
-      if (ONLY_MAIN) {
+      if (!ONLY_MAIN) {
+        // The loop's height is the question's, whole. The check list and the last screen are longer: each is closed at its last line that
+        // fits and cuts no text, and what is left under it is see-through, so every frame is the same height.
         await open(dark); await toMain();
-        save(`main-${MAIN}-${theme}.png`, small(await closedShot(await mainCutAt())));
-        await open(dark, SITE_WIDTH / CARD); await toMain();
-        saveSite(`main-${MAIN}-${theme}.png`, small(await closedShot(await mainCutAt())));
-        continue;
-      }
-      // The hero: the first question, before anything is touched. Then the check screen, for the still and the loop's height.
-      await open(dark);
-      const heroCut = await cutBelow("September");
-      save(`hero-${STILL}-${theme}.png`, small(await shot(heroCut)));
-      const boxes = [];
-      await tapSeptember(); boxes.push(await js("cardBoxes()"));
-      await press("Next"); boxes.push(await js("cardBoxes()"));
-      const link = await js(`elementEnd('[data-act="picks"]')`);
-      await click('[data-act="picks"]', 1000); boxes.push(await js("cardBoxes()"));
-      const checkCut = await cutBelow("Two nights");
-      save(`check-${STILL}-${theme}.png`, small(await shot(checkCut)));
-      const checkLines = await lines();
-      await click('[data-act="send"]', 1500); boxes.push(await js("cardBoxes()"));
-      // The loop's height: the first line of the check screen below the picks link that cuts no text, tag or bordered
-      // button on any frame by 3 pixels. A frame shorter than that shows a little more of the card's own background.
-      const clear = h => boxes.every(f => f.boxes.every(([a, b]) => h <= a - 3 || h >= b + 3));
-      const loopCut = checkLines.find(h => h >= link + 4 && clear(h));
-      if (!loopCut) throw new Error("No height for the loop cuts no text on every frame.");
-      const loopFrames = async density => {
-        const frames = [], take = async ms => frames.push({ ...(await closedShot(loopCut)), ms });
-        await open(dark, density);
-        await tapSeptember(); await take(1000);
+        const tall = (await frame()).height, frames = [];
+        const take = async ms => {
+          const { boxes } = await js("cardBoxes()"), clear = h => boxes.every(([a, b]) => h <= a - 3 || h >= b + 3);
+          const h = (await frame()).height <= tall ? 0 : (await lines()).filter(h => h <= tall && clear(h)).at(-1);
+          const img = h ? await closedShot(h) : await shot(), rows = Math.round(tall * DENSITY), rgba = Buffer.alloc(img.width * rows * 4);
+          img.rgba.copy(rgba, 0, 0, Math.min(img.rgba.length, rgba.length)); frames.push({ width: img.width, height: rows, rgba, ms });
+        };
+        await open(dark);
+        await click(opt(FIRST), 1100); await click(opt(SECOND), 1100); await press("Back"); await take(1000);
         await press("Next"); await take(700);
         await pressedLook('[data-act="picks"]'); await take(900);
         await click('[data-act="picks"]', 1000); await take(1400);
         await click('[data-act="send"]', 1500); await take(2000);
-        return frames;
-      };
-      const frames = await loopFrames(DENSITY);
-      save(`${LOOP}-${theme}.gif`, encodeGIF(frames));
-      // The main photo: the whole card at its moment, closed under the words below Send
-      await open(dark); await toMain();
-      const mainCut = await mainCutAt();
-      save(`main-${MAIN}-${theme}.png`, small(await closedShot(mainCut)));
-      // The site's copies: the same pictures photographed at 1040 pixels wide
-      await open(dark, SITE_WIDTH / CARD);
-      saveSite(`hero-${STILL}-${theme}.png`, small(await shot(heroCut)));
-      await toMain();
-      saveSite(`main-${MAIN}-${theme}.png`, small(await closedShot(await mainCutAt())));
-      const siteFrames = await loopFrames(SITE_WIDTH / CARD);
-      saveSite(`${LOOP}-${theme}.gif`, encodeGIF(siteFrames));
-      saveSite(`${LOOP}-still-${theme}.png`, small(siteFrames[0]));
-      if (!dark && process.env.FRAMES_OUT) {
-        const dir = resolve(process.env.FRAMES_OUT);
-        if (dir.toLowerCase().startsWith(resolve(fileURLToPath(ROOT)).toLowerCase())) throw new Error("FRAMES_OUT is for a folder outside this repository.");
-        mkdirSync(dir, { recursive: true });
-        frames.forEach((f, i) => writeFileSync(join(dir, `answers-loop-frame-${i + 1}.png`), small(f)));
+        save(`${LOOP}-${theme}.gif`, encodeGIF(frames));
+        if (!dark && process.env.FRAMES_OUT) {
+          const dir = resolve(process.env.FRAMES_OUT);
+          if (dir.toLowerCase().startsWith(resolve(fileURLToPath(ROOT)).toLowerCase())) throw new Error("FRAMES_OUT is for a folder outside this repository.");
+          mkdirSync(dir, { recursive: true });
+          frames.forEach((f, i) => writeFileSync(join(dir, `answers-loop-frame-${i + 1}.png`), small(f)));
+        }
+        console.log(`${theme}: loop ${tall.toFixed(1)} high, frames ${frames.map(f => f.width + " x " + f.height).join(", ")}`);
       }
-      console.log(`${theme}: hero cut ${heroCut.toFixed(1)}, check cut ${checkCut.toFixed(1)}, main cut ${mainCut.toFixed(1)}, picks link ends ${link.toFixed(1)}, loop ${loopCut.toFixed(1)} high, frames ${frames.map(f => f.width + " x " + f.height).join(", ")}`);
+      // The main photo: the whole card at its moment, and the site's copy at 1040 pixels wide
+      await open(dark); await toMain();
+      save(`main-${MAIN}-${theme}.png`, small(await shot()));
+      await open(dark, SITE_WIDTH / CARD); await toMain();
+      saveSite(`main-${MAIN}-${theme}.png`, small(await shot()));
     }
 
-    // The link-preview card and the organisation page's picture: the name, the README's first line, and the main photo
-    // beside them, the whole card at its moment, closed under the words below Send.
+    // The link-preview card: the name, the top line, and the main photo beside them.
     if (ONLY_MAIN) return;
     await open(false, 2);
     await toMain();
-    await js(`closeAt(${await mainCutAt()})`); await sleep(250);
     const f = await frame(), whole = (await cdp("Page.captureScreenshot", { format: "png", clip: { ...f, scale: 1 } })).data, tall = f.height / f.width;
     await js("closeAt(0)");
     const logo = await (await fetch(`http://127.0.0.1:${PORT}/logo.svg`)).text();
@@ -452,10 +406,11 @@ async function main() {
         h1 { font-weight: 400; font-size: ${60 * k}px; line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 ${24 * k}px; }
         p { font-size: ${32 * k}px; line-height: 1.3; margin: 0; }
         .addr { margin-top: ${34 * k}px; font: 500 ${18 * k}px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: #8c2e26; }
+        .made { margin-top: ${26 * k}px; font-size: ${20 * k}px; color: #5c5a56; }
         .card { position: absolute; right: ${side}px; top: 50%; transform: translateY(-50%); width: ${cardW}px; filter: drop-shadow(0 ${16 * k}px ${36 * k}px rgba(0,0,0,.13)); }
       </style></head><body>
         <div class="text"><div class="mark">${logo.replace("<svg", '<svg aria-hidden="true"')}</div>
-          <h1>Answers Are In</h1><p>Claude makes the plan. You only touch the choices you&rsquo;d change.</p><div class="addr">answers.hermitsh.ai</div></div>
+          <h1>Answers Are In</h1><p>Your agents are waiting on you. Answer them on one card.</p><div class="addr">answers.hermitsh.ai</div><p class="made">Made-up content.</p></div>
         <img class="card" src="data:image/png;base64,${whole}" alt="">
       </body></html>` });
       await sleep(800);
@@ -465,7 +420,6 @@ async function main() {
     const social = await layout(1280, 640);
     save(LINK[0], social);
     writeFileSync(new URL("site/" + LINK[1], ROOT), social); made.push(["../../site/" + LINK[1], social.length]);
-    save(ORG, await layout(900, 507));
   } finally {
     await close(); server?.close(); stop();
     // Nothing of this run's may be left running, nor its folder. Other runs' are theirs.

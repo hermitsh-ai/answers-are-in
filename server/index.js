@@ -35,6 +35,15 @@ import before2Dark from "../site/img/before-you-send-2-dark.png";
 import dirQuestion3 from "../directory/next-edit/1-question-3.png";
 import dirNote3 from "../directory/next-edit/2-dark-note-3.png";
 import dirRecordDecided3 from "../directory/next-edit/4-record-decided-3.png";
+import main4light from "../site/img/main-4-light.png";
+import main4dark from "../site/img/main-4-dark.png";
+import before3Light from "../site/img/before-you-send-3-light.png";
+import before3Dark from "../site/img/before-you-send-3-dark.png";
+import og5 from "../site/og-5.png";
+import dirAgents1 from "../docs/img/main-4-light.png";
+import dirAgents2 from "../directory/next-edit/2-check-by-agent.png";
+import dirAgents3 from "../directory/next-edit/3-dark-note-by-agent.png";
+import dirAgents4 from "../directory/next-edit/4-record-by-agent.png";
 import dirMain3 from "../docs/img/main-3-light.png";
 import main3light from "../site/img/main-3-light.png";
 import main3dark from "../site/img/main-3-dark.png";
@@ -81,6 +90,15 @@ const files = {
   "/img/directory/1-question-3.png": { body: dirQuestion3, type: "image/png" },
   "/img/directory/2-dark-note-3.png": { body: dirNote3, type: "image/png" },
   "/img/directory/4-record-decided-3.png": { body: dirRecordDecided3, type: "image/png" },
+  "/img/main-4-light.png": { body: main4light, type: "image/png" },
+  "/img/main-4-dark.png": { body: main4dark, type: "image/png" },
+  "/img/before-you-send-3-light.png": { body: before3Light, type: "image/png" },
+  "/img/before-you-send-3-dark.png": { body: before3Dark, type: "image/png" },
+  "/og-5.png": { body: og5, type: "image/png" },
+  "/img/directory/main-4.png": { body: dirAgents1, type: "image/png" },
+  "/img/directory/2-check-by-agent.png": { body: dirAgents2, type: "image/png" },
+  "/img/directory/3-dark-note-by-agent.png": { body: dirAgents3, type: "image/png" },
+  "/img/directory/4-record-by-agent.png": { body: dirAgents4, type: "image/png" },
   "/img/directory/main-3.png": { body: dirMain3, type: "image/png" },
   "/img/main-3-light.png": { body: main3light, type: "image/png" },
   "/img/main-3-dark.png": { body: main3dark, type: "image/png" },

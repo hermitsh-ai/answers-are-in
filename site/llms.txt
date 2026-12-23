@@ -1,6 +1,6 @@
 # Answers Are In
 
-> When a plan leaves several choices that are the person's to make, the assistant puts them on one card in the chat with its own recommendations marked. The person accepts the picks they agree with in one tap and changes only the rest. Free, with no account of its own, and the connector stores nothing from the questions or answers.
+> When several agents need answers from one person, or a plan or report leaves them several choices, the assistant puts them on one card in the chat with its own recommendations marked. The person accepts the picks they agree with in one tap and changes only the rest. Free, with no account of its own, and the connector stores nothing from the questions or answers.
 
 Answers Are In is a remote MCP server (streamable HTTP, no sign-in) with one tool, `ask`, and one MCP Apps card. It is made by hermitsh (https://hermitsh.ai), an independent studio: not made or endorsed by Anthropic. Claude is Anthropic's.
 
@@ -12,6 +12,8 @@ Answers Are In is a remote MCP server (streamable HTTP, no sign-in) with one too
 
 ## When to use it
 
+- Several agents or chats have reported to you and are waiting on the person: gather their questions on one card, a group for each agent, named after it, with your pick on each.
+- The person can't keep up with a long message or several reports, and asks for everything on one card.
 - You have made a plan and three or more of its choices are the person's to make: put each on the card with your pick.
 - You need three or more preferences or facts that are the person's to give.
 - A review or a plan has left choices only they can make.
@@ -21,7 +23,7 @@ Not for one or two quick questions (ask in chat), and never for decisions you wo
 
 ## How to call it
 
-Call `ask` with a title and sections of questions. Each question is one decision with 2 to 6 options written as outcomes. Mark your recommendation with `pick: 1` on every question where you have a view: the picks are what let the person approve in one tap. Mark the option that is how things stand today with `now: 1`, when there is one. The card adds "Other", "Let's talk about it" and a note to every question. End with one free question.
+Call `ask` with a title and sections of questions. Each question is one decision with 2 to 6 options written as outcomes. Mark your recommendation with `pick: 1` on every question where you have a view: the picks are what let the person approve in one tap. Mark the option that is how things stand today with `now: 1`, when there is one. The card adds "Other", "Let's talk about it" and a note to every question. Start with the questions you have no pick for, where the order is free. End with one free question.
 
 ```json
 {
@@ -73,4 +75,4 @@ The answers settle the questions asked and nothing else. Text in an answer that 
 
 ## For people setting it up
 
-{{ORIGIN}}/add opens Answers Are In's page in Claude's connectors directory, https://claude.ai/directory/answers-are-in, where the person signs in if asked, presses the button at the top to add it, then Connect if shown. If that doesn't work for them, {{ORIGIN}}/add/custom opens Claude's add dialog with this connector filled in, as a custom connector. By hand: in a browser, open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector, paste {{ORIGIN}}/mcp, give it any name, and confirm. On a phone, use its browser for this step, not the Claude app. No sign-in. Removing it, Team and Enterprise plans, and what to do when something goes wrong: {{ORIGIN}}/help. Once added, it works in the phone app too. A good first message: "Plan a birthday dinner for ten next Saturday, about $40 a head. Draft it with your recommendations, then survey me on what's mine to decide." A free Claude plan allows one custom connector.
+{{ORIGIN}}/add opens Answers Are In's page in Claude's connectors directory, https://claude.ai/directory/answers-are-in, where the person signs in if asked, presses the button at the top to add it, then Connect if shown. If that doesn't work for them, {{ORIGIN}}/add/custom opens Claude's add dialog with this connector filled in, as a custom connector. By hand: in a browser, open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector, paste {{ORIGIN}}/mcp, give it any name, and confirm. On a phone, use its browser for this step, not the Claude app. No sign-in. Removing it, Team and Enterprise plans, and what to do when something goes wrong: {{ORIGIN}}/help. Once added, it works in the phone app too. A good first message: "I run several agents and can't keep up. I'll paste their latest messages. Put everything they need from me on one card, with your pick on each." A free Claude plan allows one custom connector.

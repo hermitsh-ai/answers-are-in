@@ -2,7 +2,11 @@
 
 ## What it is for
 
-When a plan leaves you several choices, Claude puts them all on one card in your chat, with its own picks marked. You accept the picks you agree with in one tap, change the few you don't, check the list and send. Your answers go into the chat as your own message, so Claude can carry on. After you send, the card gives you a dated record of what you decided, to keep in your notes.
+When several agents need answers from you, or one long message is full of questions, Claude puts them all on one card in your chat, with its own picks marked. You accept the picks you agree with in one tap, change the few you don't, check the list and send. Your answers go into the chat as your own message, so Claude can carry on. After you send, the card gives you a dated record of what you decided, to keep in your notes.
+
+The card holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, or what you pasted. It doesn't read your other chats. The card shows on claude.ai and in the Claude desktop app, its Code tab included.
+
+This card answers what your agents ask. To see where all of their work stands, hermitsh also makes [Bridge](https://bridge.hermitsh.ai/), a board in your chat. Each works without the other.
 
 Claude can already ask a question or two with buttons. The card is for the longer list: up to 40 questions, Claude's recommendation and how things stand today marked where either applies, and a last look before anything is sent.
 
@@ -28,16 +32,19 @@ On a free Claude plan you can add one custom connector. On a Team or Enterprise 
 
 ## Using it
 
-Give Claude a plan to make and ask it to survey you:
+Tell Claude what to gather:
 
-- "Plan a birthday dinner for ten next Saturday, about $40 a head. Draft it with your recommendations, then survey me on what's mine to decide."
+- "I run several agents and can't keep up. I'll paste their latest messages. Put everything they need from me on one card, with your pick on each."
+- In a chat your agents already report to: "Put everything you need from me on one card."
+- "Read this report and put every decision it leaves to me on one card, with your picks."
 - "Review this plan and survey me on everything that's mine to decide."
 - "Survey me." (Claude asks what about.)
 
-After the first time, Claude offers a card on its own whenever a plan leaves three or more choices open. For one or two quick questions it asks in chat.
+After the first time, Claude offers a card on its own whenever three or more choices are open. For one or two quick questions it asks in chat.
 
 ## What the card does
 
+- When several agents asked, each one's name stands above its questions, and on the check list too.
 - One question at a time, with Claude's pick and how things are today marked. One tap answers and moves on.
 - "Use Claude's picks for the rest" fills every question you haven't answered, where Claude has a recommendation. Those answers are marked "Accepted Claude's pick" in what is sent, so Claude knows you accepted them rather than chose them.
 - "Other" with a write-in, "Let's talk about it" and a note on every question.

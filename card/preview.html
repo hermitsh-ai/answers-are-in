@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Try Answers Are In: a decision card for Claude</title>
-<meta name="description" content="Try the card before you add it: eight made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send.">
-<meta name="claude:search" content="Try the card before you add it: eight made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send. This is a demo: the page writes the reply, not Claude. Nothing you tap or type on the card is sent anywhere.">
+<meta name="description" content="Try the card before you add it: four made-up agents ask for eight decisions, with Claude's picks marked. Change any you like, keep the rest, and see where the answers go.">
+<meta name="claude:search" content="Try the card before you add it: four made-up agents ask for eight decisions, with Claude's picks marked. Change any you like, keep the rest, and see where the answers go. This is a demo: the page writes the reply, not Claude. Nothing you tap or type on the card is sent anywhere.">
 <style>
 /* A stand-in chat that plays the chat app's side of the card protocol, so the real card can be tried with nothing
    connected. It is not a copy of any chat app. preview-data.js says what the card is sent and what comes back after
@@ -30,11 +30,15 @@ body.phone .chat { max-width: 24.5rem; }
 .msg.ai { color: var(--ink); overflow-wrap: anywhere; }
 .msg.ai p { margin: 0 0 0.5rem; }
 .msg.ai p:last-child { margin: 0; }
+.msg.me.long { max-width: 100%; } .msg.me p { margin: 0 0 0.5rem; } .msg.me p:last-child { margin: 0; }
+.reply { display: grid; grid-template-columns: 1fr auto; gap: 0.125rem 0.75rem; align-items: baseline; margin: 0 0 0.625rem; padding: 0.625rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; }
+.reply p { grid-column: 1 / -1; margin: 0; }
+.reply button { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); background: none; border: 1px solid var(--ink); padding: 0.4375rem 0.625rem; min-width: 5.5rem; cursor: pointer; }
 .msg.me details { margin-top: 0.25rem; white-space: normal; }
 .msg.me summary { cursor: pointer; color: var(--soft); font-size: 0.8125rem; }
 .msg.me pre { margin: 0.375rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.75rem/1.5 ui-monospace, Menlo, monospace; }
 .msg.next .again { display: block; margin: 0.625rem auto 0; font: inherit; font-size: 0.8125rem; color: var(--soft); background: none; border: 0; text-decoration: underline; cursor: pointer; }
-@media (max-width: 30rem) { .chat { padding-top: 0.25rem; gap: 0.75rem; } .msg { font-size: 0.9375rem; line-height: 1.45; } .msg.next, .msg.next .again { font-size: 1rem; } }
+@media (max-width: 30rem) { .msg.long { font-size: 0.875rem !important; line-height: 1.4 !important; } .chat { padding-top: 0.25rem; gap: 0.75rem; } .msg { font-size: 0.9375rem; line-height: 1.45; } .msg.next, .msg.next .again { font-size: 1rem; } }
 /* The card once its answers are handed over: its head, with the list folded away, so the plan is what comes next */
 .unfold { align-self: center; font: inherit; font-size: 0.8125rem; color: var(--soft); background: none; border: 0; padding: 0.25rem 0.5rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .land { scroll-margin-top: 0.75rem; }
@@ -57,19 +61,19 @@ body.phone .chat { max-width: 24.5rem; }
 </style>
 </head>
 <body>
-<p class="demo">A demo with a made-up dinner. Nothing you tap or type on the card is sent anywhere.</p>
+<p class="demo">A demo with four made-up agents. Nothing you tap or type on the card is sent anywhere.</p>
 <div class="chat" id="chat"></div>
 <p class="demo foot"><a href="/{{VIA}}#add">Add it to Claude</a> · <a href="/{{VIA}}">About</a><br>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
-<template id="after-send"><div class="msg next"><h2>Now your own plan.</h2>
+<template id="after-send"><div class="msg next"><h2>Now your own agents.</h2>
 <a class="go" href="/add/tried{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
 <dl>
-<dt>Next</dt><dd>Its page opens in Claude. Add it, ask for a plan, and say &ldquo;survey me on the choices&rdquo;. <span class="only-phone">Use your phone&rsquo;s browser for this, not the Claude app.</span></dd>
+<dt>Next</dt><dd>Its page opens in Claude. Add it, then tell Claude: &ldquo;Put everything you need from me on one card.&rdquo; <span class="only-phone">Use your phone&rsquo;s browser for this, not the Claude app.</span></dd>
 <dt>You need</dt><dd>A Claude account; the free plan is enough. At work, whoever runs Claude there may have to add it first.</dd>
 <dt>It sees</dt><dd>hermitsh gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</dd>
 <dt>Who</dt><dd>Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.</dd>
 </dl>
 <button type="button" class="again">Start again</button></div></template>
-<script src="preview-data.js?v=4f7a2b78"></script>
+<script src="preview-data.js?v=961a5573"></script>
 <script>
 (() => {
   "use strict";
@@ -92,7 +96,28 @@ body.phone .chat { max-width: 24.5rem; }
 
   const log = (dir, m) => { if (logEl) logEl.textContent += `${dir} ${m.method || (m.error ? "error" : "result")} ${JSON.stringify(m.params ?? m.result ?? m.error ?? {}).slice(0, 300)}\n`; };
   const send = m => { log("chat →", m); iframe.contentWindow.postMessage({ jsonrpc: "2.0", ...m }, "*"); };
-  const add = (cls, text) => { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; chat.appendChild(d); d.scrollIntoView({ block: "nearest", behavior: "smooth" }); return d; };
+  // One paragraph of a message: a line, or [who, what they said] with the name in bold. Text only, never markup
+  const line = t => { const p = document.createElement("p"), [who, said] = Array.isArray(t) ? t : ["", t]; if (who) { const b = document.createElement("b"); b.textContent = who; p.append(b, " "); } p.append(said); return p; };
+  // One agent's reply, with its own Copy. Where the browser can't copy, Copy selects the words instead
+  const reply = ({ to, say }) => {
+    const d = document.createElement("div"), who = document.createElement("b"), words = document.createElement("p"), copy = document.createElement("button");
+    d.className = "reply"; who.textContent = to; words.textContent = say; copy.type = "button"; copy.textContent = "Copy"; copy.setAttribute("aria-label", "Copy the reply for " + to);
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(say); copy.textContent = "Copied"; }
+      catch (e) { const r = document.createRange(), s = getSelection(); r.selectNodeContents(words); s.removeAllRanges(); s.addRange(r); copy.textContent = "Selected"; }
+      setTimeout(() => { copy.textContent = "Copy"; }, 2500);
+    });
+    d.append(who, copy, words); return d;
+  };
+  // still: the messages the page opens with, which it doesn't scroll to, so a person starts at the top
+  const add = (cls, text, still) => {
+    const d = document.createElement("div"); d.className = "msg " + cls;
+    // A long message comes as paragraphs, each a line or [who, what they said]; the rest as one text
+    if (Array.isArray(text)) { d.classList.add("long"); for (const t of text) d.append(line(t)); }
+    else d.textContent = text;
+    chat.appendChild(d); if (!still) d.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    return d;
+  };
   // What the card sent, as the person's message: its first line, and the whole of it folded under that
   const sent = text => {
     const d = add("me", ""), first = document.createElement("div"), more = document.createElement("details"), s = document.createElement("summary"), pre = document.createElement("pre");
@@ -115,7 +140,7 @@ body.phone .chat { max-width: 24.5rem; }
   const answer = out => {
     const top = add("note", "This page put this reply together from words written beforehand. Claude didn't write it. In Claude, your answers go into the chat and your own Claude decides what to do.");
     const d = add("ai", "");
-    for (const t of [].concat(out)) { const p = document.createElement("p"); p.textContent = t; d.appendChild(p); }
+    for (const t of out) d.appendChild(t.to ? reply(t) : line(t));
     top.classList.add("land");
     return top;
   };
@@ -124,7 +149,7 @@ body.phone .chat { max-width: 24.5rem; }
     // A second Send, after changing an answer: its reply goes above the next step, which stays last
     const had = chat.querySelector(".next"); if (had) had.remove();
     const n = document.getElementById("after-send").content.firstElementChild.cloneNode(true);
-    n.querySelector(".again").addEventListener("click", () => { P.reset?.(); start(); scrollTo({ top: 0 }); });
+    n.querySelector(".again").addEventListener("click", () => { P.reset?.(); remember(0); start(); scrollTo({ top: 0 }); });
     chat.appendChild(n); top.scrollIntoView({ block: "start" });
     // The page lands on the start of the reply, with the next step under it. The card may still change height for a moment, which
     // moves what is under it: stay there until that has settled, or until the person scrolls or presses anything
@@ -133,17 +158,22 @@ body.phone .chat { max-width: 24.5rem; }
     for (const e of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(e, leave, { once: true, passive: true });
   };
   let call = 0;
+  // Which card this is, kept for this tab until it is sent or started again: after a reload the card finds the answers it kept in
+  // the browser, as it does when a chat is opened again
+  const CALL = "answers-preview-call";
+  const recall = () => { try { return Number(sessionStorage.getItem(CALL)) || 0; } catch (e) { return 0; } };
+  const remember = n => { try { n ? sessionStorage.setItem(CALL, n) : sessionStorage.removeItem(CALL); } catch (e) {} };
   const context = () => ({ toolInfo: { id: "preview-" + call }, theme, displayMode: frame.classList.contains("full") ? "fullscreen" : "inline", availableDisplayModes: ["inline", "fullscreen"], containerDimensions: { height: innerHeight, width: iframe.clientWidth }, safeAreaInsets: { top: 0, right: 0, bottom: 0, left: 0 } });
 
   function start() {
-    call = Date.now();          // each run is a new tool call, so the card starts fresh
+    call = recall() || Date.now(); remember(call);          // each run is a new tool call, so the card starts fresh; a reload is the same run
     chat.innerHTML = ""; tall = 0; folded = null;
     if (logEl) logEl.textContent = "";
-    P.before.forEach(([who, text]) => add(who, text));
+    P.before.forEach(([who, text]) => add(who, text, true));
     frame = document.createElement("div"); frame.className = "frame";
-    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=00045597";
+    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=22a20423";
     frame.appendChild(iframe); chat.appendChild(frame);
-    if (P.after) add("ai", P.after);
+    if (P.after) add("ai", P.after, true);
   }
 
   addEventListener("message", async e => {
@@ -174,9 +204,9 @@ body.phone .chat { max-width: 24.5rem; }
       case "ui/message": {
         const text = (p.content || []).map(c => c.text || "").join("\n");
         if (frame.classList.contains("full")) { frame.classList.remove("full"); send({ method: "ui/notifications/host-context-changed", params: context() }); }
-        unfold(); sent(text);
+        unfold(); sent(text); remember(0);
         reply({});
-        setTimeout(() => { fold(); next(answer(P.onMessage ? P.onMessage(text) : "Claude would answer here.")); }, 700);
+        setTimeout(() => { fold(); next(answer(P.onMessage(text))); }, 700);
         break;
       }
       case "tools/call": {
@@ -196,7 +226,7 @@ body.phone .chat { max-width: 24.5rem; }
     const toggle = (id, fn) => document.getElementById(id).addEventListener("click", e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); fn(on); });
     toggle("t-phone", on => document.body.classList.toggle("phone", on));
     toggle("t-dark", on => { theme = on ? "dark" : "light"; document.documentElement.dataset.theme = theme; send({ method: "ui/notifications/host-context-changed", params: context() }); });
-    document.getElementById("t-reset").addEventListener("click", () => { P.reset?.(); start(); });
+    document.getElementById("t-reset").addEventListener("click", () => { P.reset?.(); remember(0); start(); });
     if (matchMedia("(max-width: 30rem)").matches) document.getElementById("t-phone").hidden = true;
   } else {
     // A stranger's page follows their own light or dark, and tells the card when it changes

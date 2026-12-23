@@ -112,16 +112,42 @@ The description above is word for word what was submitted. These changes are owe
 - **Documentation URL** becomes `https://answers.hermitsh.ai/help`, once it is live: how it works, setting it up, three examples, what to do when something goes wrong, and removing it.
 - In Compliance, the answer on financial transactions becomes: "None. An answer on the card isn't the yes for spending or sending; Claude is told to ask for a typed yes in the chat."
 - **Screenshots:** four go in: `1-question.png`, `2-dark-note.png`, `4-record.png` and the main photo (`docs/img/main-light.png`), which shows what the card is for: several decisions on one card, most of them Claude's picks, and one button that sends them all. `3-check.png` comes out: under Send answers it shows the demo's earlier closing line, which said Claude books what is settled. A retaken check screen would show the new one. The editor takes addresses, so the site serves the four as fixed files: `https://answers.hermitsh.ai/img/directory/main.png`, `…/1-question.png`, `…/2-dark-note.png` and `…/4-record.png`, each with the prompt "Here's our plan for the team offsite. Survey me on what's mine to decide."
-- **Next edit:** all four pictures, retaken (three with card version 0.4.6; the record with 0.4.7, whose line after sending is new), at new addresses and with the same prompt. On the card, the box to write in now stands apart from the questions the count is about, and the budget is in dollars. The older ones showed "5 of 5 answered" over six rows and "450" with no currency.
+- **Next edit, the words:** the listing is for someone whose agents all need something from them. Held until the pages say the same.
 
-  | In place of | New address, under `https://answers.hermitsh.ai/img/directory/` | File | Pixels |
-  | --- | --- | --- | --- |
-  | `main.png` | `main-3.png` | `docs/img/main-3-light.png` | 1646 × 2458 |
-  | `1-question.png` | `1-question-3.png` | `directory/next-edit/1-question-3.png` | 1513 × 1030 |
-  | `2-dark-note.png` | `2-dark-note-3.png` | `directory/next-edit/2-dark-note-3.png` | 1513 × 986 |
-  | `4-record.png` | `4-record-decided-3.png` | `directory/next-edit/4-record-decided-3.png` | 1513 × 1608 |
+  The line:
 
-  `4-record-decided.png`, made for this edit earlier, is no longer needed. Every older address keeps serving its picture.
+  ```
+  Answer your agents' questions, all on one card
+  ```
+
+  The description:
+
+  ```
+  When several agents need answers from you, or one long message is full of questions, Claude puts them on one card in your chat, with its picks marked.
+
+  Say: "I run several agents and can't keep up. I'll paste their latest messages. Put everything they need from me on one card, with your pick on each."
+
+  • See which agent asked, above each question
+  • Keep the picks you agree with in one tap
+  • Change any answer, write your own, or add a note
+  • Check every answer on one screen, then send them together
+
+  Agents already report in one chat? Say there: "Put everything you need from me on one card."
+
+  No sign-in. The connector stores nothing from your answers; your browser keeps them for a while. More on the privacy page.
+  ```
+
+  Primary use cases: answering what several agents need from one person, at once; deciding the choices a plan or a long report leaves open; giving facts only the person can give.
+
+  The prompt for every picture: Put everything you need from me on one card.
+- **Next edit, the pictures:** four, all of the card a fresh Claude made from four agents' messages (`tools/agents-runs.md`), on card 0.4.9, at new addresses. Every older address keeps serving its picture.
+
+  | # | Address, under `https://answers.hermitsh.ai/img/directory/` | File | Pixels | What it shows |
+  | --- | --- | --- | --- | --- |
+  | 1 | `main-4.png` | `docs/img/main-4-light.png` | 1646 × 2057 | The Code agent's question, with Claude's pick and the button that takes the rest |
+  | 2 | `2-check-by-agent.png` | `directory/next-edit/2-check-by-agent.png` | 1513 × 2256 | The check list, by agent: your answers and Claude's picks, each with Change |
+  | 3 | `3-dark-note-by-agent.png` | `directory/next-edit/3-dark-note-by-agent.png` | 1513 × 1114 | The dark card, with a note being written |
+  | 4 | `4-record-by-agent.png` | `directory/next-edit/4-record-by-agent.png` | 1513 × 2120 | After sending: the dated record to keep |
 
 ## Screenshots
 
@@ -139,7 +165,7 @@ To make them again: run `node server/local.mjs 8791`, start Edge or Chrome headl
 
 ## Three example prompts
 
-Each works on its own in a new chat and makes a card with Claude's picks (checked by a fresh agent against this server on 22 December 2026, before the first and third had their "$"; the listing gets the "$" at its next edit):
+These are for a reviewer, who needs messages that work alone; the listing's own words are under "Next edit, the words". Each works on its own in a new chat and makes a card with Claude's picks (checked by a fresh agent against this server on 22 December 2026, before the first and third had their "$"; the listing gets the "$" at its next edit):
 
 1. Plan a birthday dinner for ten next Saturday, about $40 a head. Draft it with your recommendations, then survey me on what's mine to decide.
 2. I'm moving flats in six weeks, from a one-bedroom across town, on my own. Make me a moving plan with your recommendations, then survey me on what's mine to decide.

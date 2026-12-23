@@ -65,6 +65,8 @@ try {
       inside: r.top >= 0 && r.bottom <= view + 1 && r.bottom <= frame.height + 1, scripts: d.querySelectorAll("script").length, styles: d.querySelectorAll("style").length };
   })()`);
   for (const [what, end] of Object.entries(ENDS)) for (const state of ["the check screen", "full screen", "the chat refusing the answers"]) {
+    // The page and the card remember an unsent card across a reload, so each case starts from none
+    await cdp("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/preview?lab&foot=${Date.now()}` }); await js("sessionStorage.clear(); localStorage.clear(); true").catch(() => {});
     await cdp("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/preview?lab&foot=${Date.now()}` });
     for (let i = 0; i < 100; i++) { if (await js(`!!document.querySelector("iframe")?.contentDocument?.querySelector("[data-act]")`).catch(() => false)) break; await sleep(100); }
     await js(`document.getElementById("t-phone").click(); true`);

@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Answers Are In: make decisions with Claude on one card</title>
-<meta name="description" content="When a plan leaves you several choices, Claude puts them on one card in the chat with its picks marked. Accept the picks you agree with in one tap and change the rest.">
+<title>Answers Are In: what your Claude agents need from you, on one card</title>
+<meta name="description" content="When several Claude agents need answers, or one long message is full of questions, Claude puts them on one card in the chat with its picks marked. Accept the picks you agree with in one tap and change the rest.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="{{ORIGIN}}/">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="For AI assistants">
-<meta property="og:title" content="Answers Are In: Claude makes the plan. You only touch the choices you'd change.">
-<meta property="og:description" content="When a plan leaves you several choices, Claude puts them on one card in the chat with its picks marked. Accept the picks you agree with in one tap and change the rest. Free, no new account, and nothing from your questions or answers is kept on the server.">
+<meta property="og:title" content="Answers Are In: Your agents are waiting on you. Answer them on one card.">
+<meta property="og:description" content="When several Claude agents need answers, or one long message is full of questions, Claude puts them on one card in the chat with its picks marked. Accept the picks you agree with in one tap and change the rest. Free, no new account, and nothing from your questions or answers is kept on the server.">
 <meta property="og:url" content="{{ORIGIN}}/">
-<meta property="og:image" content="{{ORIGIN}}/og-3.png">
+<meta property="og:image" content="{{ORIGIN}}/og-5.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="Answers Are In: Claude makes the plan. You only touch the choices you&rsquo;d change. Beside it, the card before sending: five made-up decisions, four marked as Claude&rsquo;s pick.">
+<meta property="og:image:alt" content="Answers Are In: Your agents are waiting on you. Answer them on one card. Beside it, the card with a made-up Code agent&rsquo;s question and Claude&rsquo;s pick marked.">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Answers Are In", "url": "{{ORIGIN}}/", "description": "When a plan leaves you several choices, Claude puts them on one card in the chat with its picks marked. Accept the picks you agree with in one tap and change the rest. Free, no new account, and nothing from your questions or answers is kept on the server.", "applicationCategory": "ProductivityApplication", "operatingSystem": "Any (inside Claude and other chat apps that support MCP Apps)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "hermitsh", "url": "https://hermitsh.ai"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Answers Are In", "url": "{{ORIGIN}}/", "description": "When several Claude agents need answers, or one long message is full of questions, Claude puts them on one card in the chat with its picks marked. Accept the picks you agree with in one tap and change the rest. Free, no new account, and nothing from your questions or answers is kept on the server.", "applicationCategory": "ProductivityApplication", "operatingSystem": "Any (inside Claude and other chat apps that support MCP Apps)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "hermitsh", "url": "https://hermitsh.ai"}}</script>
 <style>
 :root { color-scheme: light dark; --paper: #f5f2eb; --text: #141414; --secondary: #4d4d4d; --muted: #666; --rule: rgba(0,0,0,.15); --red: #8c2e26; --bubble: #e7e3d9;
   --serif: Charter, "Bitstream Charter", "Iowan Old Style", ui-serif, Georgia, serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
@@ -64,23 +64,22 @@ footer { margin-top: 1rem; } footer.last { margin-top: 3rem; font-size: .875rem;
 <header><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#f3efe6"/><g transform="translate(-6.0 0)"><rect x="98" y="118" width="64" height="64" rx="3" fill="#8a2b22" stroke="#8a2b22" stroke-width="22" stroke-linejoin="round"/><circle cx="130" cy="256" r="32" fill="#151515" stroke="#151515" stroke-width="22"/><circle cx="130" cy="362" r="32" fill="none" stroke="#151515" stroke-width="22"/><path d="M230 150H426" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 256H382" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 362H338" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/></g></svg><span>Answers Are In</span></header>
 <section class="top">
 <div>
-<h1>Claude makes the plan. You only touch the choices you&rsquo;d change.</h1>
-<p class="lead">Claude asks what you might forget, on one card. Accept its picks in one tap, change a few.</p>
+<h1>Your agents are waiting on you. Answer them on one card.</h1>
+<p class="lead">Paste their messages into one chat, or ask where they report. Claude puts what&rsquo;s open on a card, its picks marked.</p>
 <a class="btn primary" href="/preview{{VIA}}">Try a sample card</a>
 <a class="btn" href="/add{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
-<p class="under">The sample needs no sign-in.</p>
-<p class="under">To use it, you need a Claude account; the free plan is enough. Made by hermitsh.</p>
-<p class="under">It sees only what Claude puts on the card, not the rest of your chat. Remove it any time.</p>
+<p class="under">Needs a Claude account; the free plan is enough.</p>
+<p class="under">hermitsh, a small studio, gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>
 </div>
-<figure class="card"><a href="/preview{{VIA}}"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-3-dark.png"><img src="/img/main-3-light.png" width="1040" height="1553" alt="The card before sending: five decisions for a made-up team offsite. Four are Claude's picks; the month, September, was chosen by hand, and the last row says why. Each line can be changed, and one button sends them all."></picture></a><figcaption>Made-up content.</figcaption></figure>
+<figure class="card"><a href="/preview{{VIA}}"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-4-dark.png"><img src="/img/main-4-light.png" width="1040" height="1300" alt="The card on question 3 of 8, from the Code agent: how many of the old bookings should move to the new system? Three choices, the last 12 months marked as Claude's pick, and a button that takes Claude's picks for the rest."></picture></a><figcaption>Made-up content.</figcaption></figure>
 </section>
 <ol>
-<li><h2>Add it</h2><p>In Claude&rsquo;s <a href="/add{{VIA}}" target="_blank" rel="noopener">connectors directory</a>, sign in if it asks, add it, then Connect if shown. At work, whoever runs Claude there may have to add it first.</p><p class="note">Or <a href="/help{{VIA}}#by-hand">add it by hand</a>.</p><p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p></li>
-<li><h2>Say this</h2><p class="msg" id="msg">{{FIRST_PROMPT}}</p><div class="two"><a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a><button class="btn copy" type="button" data-copy="msg">Copy</button></div><p class="note">If Claude asks to use it, tap Allow once. No card? <a href="/help{{VIA}}#no-card">Help</a></p></li>
-<li><h2>Check, then send</h2><p>See every answer in words before it goes.</p>
-<figure class="ways" role="img" aria-label="An example reply typed in a chat, mostly by number: your picks for 1, 4, 5, 6, 7, 9, 11 and 12; 2: someone else&rsquo;s, and they know; 3: all adults; 8: the roast chickens; 10: b. Below it, four of the same answers on the card, each in words under its question, two of them marked as Claude&rsquo;s pick."><div aria-hidden="true"><p class="way">Typed in the chat</p><p class="msg">Your picks for 1, 4, 5, 6, 7, 9, 11 and 12. 2: someone else&rsquo;s, and they know. 3: all adults. 8: the roast chickens. 10: b.</p><p class="way">On a card Claude made from step 2</p><picture><source media="(prefers-color-scheme: dark)" srcset="/img/before-you-send-2-dark.png"><img loading="lazy" src="/img/before-you-send-2-light.png" width="750" height="566" alt=""></picture></div></figure><p class="note">Both replies are made up.</p></li>
+<li><h2>Add it</h2><p>In Claude&rsquo;s <a href="/add{{VIA}}" target="_blank" rel="noopener">connectors directory</a>, sign in if it asks, add it, then Connect if shown. Works on claude.ai and in the desktop app, Code tab included.</p><p class="note">Or <a href="/help{{VIA}}#by-hand">add it by hand</a>.</p><p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p></li>
+<li><h2>Say this</h2><p class="msg" id="msg">{{FIRST_PROMPT}}</p><div class="two"><a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a><button class="btn copy" type="button" data-copy="msg">Copy</button></div><p class="note">In a chat they report to, say: &ldquo;Put everything you need from me on one card.&rdquo;</p><p class="note">If Claude asks to use it, tap Allow once. No card? <a href="/help{{VIA}}#no-card">Help</a></p></li>
+<li><h2>Check, then send</h2><p>See every answer before it goes.</p>
+<figure class="ways" role="img" aria-label="An example reply typed in a chat, agent by agent in short words. Below it, four of the same answers on the card, under the Design agent&rsquo;s and the Pricing agent&rsquo;s names, each in words under its question. Three are marked as Claude&rsquo;s pick, with its reason, one as your answer, and each has Change beside it."><div aria-hidden="true"><p class="way">Typed in the chat</p><p class="msg">Release: no, and only me. Code: 12 months, 30 days. Design: calendar, leave the posts. Pricing: 10, and old price for good.</p><p class="way">On a card Claude made from their messages</p><picture><source media="(prefers-color-scheme: dark)" srcset="/img/before-you-send-3-dark.png"><img loading="lazy" src="/img/before-you-send-3-light.png" width="750" height="806" alt=""></picture></div></figure><p class="note">Both replies are made up.</p></li>
 </ol>
-<p class="last">New and in beta. hermitsh, a small studio, stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>
+<p class="last">New and in beta. <a href="/privacy">Privacy</a></p>
 <footer>
 <p><a href="/help{{VIA}}">Help</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a> · <a href="/feedback">Feedback</a> · <a href="https://github.com/hermitsh-ai/answers-are-in">Source</a> · <a href="https://hermitsh.ai/">More from hermitsh</a></p>
 <p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
