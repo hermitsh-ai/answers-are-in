@@ -516,7 +516,13 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     // and as Claude's help pages now put adding by hand and plans
     "By hand: on claude.ai or in the Claude desktop app, open Settings, then Connectors, choose Add, then Add custom connector, give it any name and paste https://answers.hermitsh.ai/mcp.": "In the Claude desktop app, choose Customize, then Connectors.",
     "On a Team or Enterprise plan, only an owner can add one.": "On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it.",
-    "Connect it in Claude under Settings, then Connectors.": "Connect it in Claude: in a browser, open https://claude.ai/customize/connectors; in the desktop app, choose Customize, then Connectors.",
+    // The page's tools come with the desktop app: there is no connector of that name to connect
+    "Connect it in Claude under Settings, then Connectors.": null,
+    "The claude.ai artifacts connector.": "The Code tab of Claude's desktop app, where Claude has the tools to make such a page.",
+    "Claude Code with the claude.ai artifacts connector connected has both.": null,
+    "To claude.ai: Claude publishes the page, survey.json and the pictures as an artifact through the artifacts connector, and declares a database for it with one collection, answers.": "To claude.ai: Claude publishes the page, survey.json and the pictures as an artifact, and declares a database for it with one collection, answers.",
+    "Connect the connector, or use a session that has both.": "Use the Code tab of Claude's desktop app.",
+    "The session is missing the claude.ai artifacts connector, or Claude can't write files there.": "Claude has no tools for claude.ai pages in that session, or can't write files there.",
     // The wording check: the answers let Claude carry on; they are not the go-ahead for anything
     "Your answers go into the chat as your own message, and Claude carries on.": "Your answers go into the chat as your own message, so Claude can carry on.",
     // The marketplace's name: Claude Code holds one for each name, and Bridge's plugin has its own

@@ -6,10 +6,10 @@ The page is a private claude.ai artifact. Every answer saves the moment you pick
 
 ## What it needs
 
-- **The claude.ai artifacts connector.** The skill uses its tools `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` to publish the page, give it a database and read your answers. Connect it in Claude: in a browser, open https://claude.ai/customize/connectors; in the desktop app, choose Customize, then Connectors.
+- **The Code tab of Claude's desktop app,** where Claude has the tools to make such a page. The skill uses its tools `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` to publish the page, give it a database and read your answers.
 - **A way to write and copy files**, to put the page's few files in a folder before publishing them.
 
-Claude Code with the claude.ai artifacts connector connected has both. Where either is missing, Claude says the survey page can't run in that session and asks the same questions in chat instead.
+Where either is missing, Claude says the survey page can't run in that session and asks the same questions in chat instead.
 
 The skill runs no program and installs nothing: it is instructions for Claude and one web page. (`card/`, `server/` and `site/` are the connector and are left out of the plugin's zip.)
 
@@ -100,7 +100,7 @@ A question can also carry pictures to look at, with its options in words:
 ## What it runs, sends and keeps
 
 - **On your machine:** nothing runs. Claude copies the page into a working folder, writes `survey.json` beside it and copies in any pictures you gave it.
-- **To claude.ai:** Claude publishes the page, `survey.json` and the pictures as an artifact through the artifacts connector, and declares a database for it with one collection, `answers`.
+- **To claude.ai:** Claude publishes the page, `survey.json` and the pictures as an artifact, and declares a database for it with one collection, `answers`.
 - **From the page:** it reads `survey.json` and the pictures from the same artifact, and saves each answer into that database. It loads nothing from anywhere else: no fonts, no scripts, no analytics.
 - **Shown inside a Bridge board:** the page tells the board two things: that you pressed "That's all", and that you pressed Escape, so the board can close it. Nothing more: not your answers, not your notes.
 - Your answers live in the artifact's own database on claude.ai, not in the plugin and not in any service of hermitsh's. The artifact starts private to you, and the skill never shares it. The database rule lets only the page's owner, and anyone the owner gives edit rights, read or change the answers.
@@ -110,7 +110,7 @@ A question can also carry pictures to look at, with its options in words:
 
 ## If the page goes wrong
 
-- **Claude says the survey can't run here.** The session is missing the claude.ai artifacts connector, or Claude can't write files there. Connect the connector, or use a session that has both. Claude asks the questions in chat in the meantime.
+- **Claude says the survey can't run here.** Claude has no tools for claude.ai pages in that session, or can't write files there. Use the Code tab of Claude's desktop app. Claude asks the questions in chat in the meantime.
 - **The page says "Not saving", or "Answers can't be saved on this copy".** You are looking at a copy of the page that isn't the claude.ai artifact, such as a local file or a preview, or the page's saved answers couldn't be reached. Open the claude.ai link Claude gave you. If you already answered on the copy, press "Copy my answers" there and paste the text into the chat.
 - **Claude says some answers are missing.** The same cause, usually. Paste the "Copy my answers" text, or answer the missing questions on the claude.ai page and say "answers are in" again.
 - **The page says "This survey was set up with a mistake".** Tell Claude what the box lists. Claude corrects the questions file and publishes it again; answers you already gave stay.
