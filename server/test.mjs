@@ -165,7 +165,13 @@ for (const p of ["/nope", "/img/nope.png", "/help/x", "/img", "/constructor", "/
 // Privacy: what it comes to in five lines, first, the log with IP addresses among them; what most people do not need is folded under its name, whole
 { const p = file("../site/privacy.html"), top = p.slice(p.indexOf("<h1>"), p.indexOf("<p class=\"label\">The connector</p>")); assert.equal((top.match(/<li>/g) || []).length, 5, "five lines on top"); assert.ok(top.includes("<li>Cloudflare, which hosts it, logs each request. hermitsh can see that log, with IP addresses, for about a month.</li>"), "the one thing about the reader hermitsh can see"); assert.deepEqual([...p.matchAll(/<details><summary>([^<]+)<\/summary>/g)].map(m => m[1]), ["In your own browser", "The feedback form", "Counts", "Cloudflare"], "what is folded"); assert.equal((p.match(/<\/details>/g) || []).length, 4); }
 // Where the card shows is said one way: where someone has seen it, and the phone apps, as Anthropic's help pages say
-for (const f of ["../site/help.html", "../README.md", "../docs/help.md"]) assert.ok(file(f).includes("The card shows on claude.ai, in the Claude desktop app, its Code tab included, and in the Claude phone app."), f + ": where the card shows");
+assert.ok(file("../README.md").includes("The card shows on claude.ai, in the Claude desktop app, its Code tab included, and in the Claude phone app."), "the README: where the card shows");
+// Help has it as a list of places, each with how it is known; what a late agent and other chats mean for the card is open, not folded, and no page says a chat can send the card anything
+{ const help = file("../site/help.html"), md = file("../docs/help.md"), open = help.replace(/<details[\s\S]*?<\/details>/g, "");
+  assert.deepEqual([...open.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>(Yes|No)<\/td><td>([^<]+)<\/td><\/tr>/g)].map(m => m[1] + ": " + m[2]), ["claude.ai, in a browser: Yes", "Claude desktop app, chat: Yes", "Its Code tab: Yes", "Claude phone app: Yes", "Claude Code in a terminal: No"], "where the card shows");
+  for (const row of ["| claude.ai, in a browser | Yes |", "| Its Code tab | Yes | Seen by hermitsh", "| Claude Code in a terminal | No |"]) assert.ok(md.includes(row), "docs/help.md: " + row);
+  for (const say of ["This card doesn't collect from other chats.", "A card doesn't change once it is in the chat."]) assert.ok(open.includes(say.replace("'", "&rsquo;")) && md.includes(say), "Help says it openly: " + say);
+  for (const f of ["../site/help.html", "../docs/help.md", "../site/landing.html", "../card/preview.html"]) assert.doesNotMatch(file(f), /other chats sent/, f + ": no chat sends the card anything"); }
 assert.ok(file("../site/privacy.html").includes("<p>So whatever Claude writes into a question passes through hermitsh&rsquo;s server, a client&rsquo;s name included. If something shouldn&rsquo;t, tell Claude to leave it out of the questions.</p>"), "what that means for a name, near the top");
 // Feedback: kept only when the human check passes
 const rows = [];
@@ -468,8 +474,9 @@ assert.ok(file("../docs/what-it-keeps.md").includes("can see in Cloudflare's das
 // Whose address it is depends on the Claude app; the feedback form is the one place words are kept,
 // not the one thing (counts are kept too); the landing page's counts point to Cloudflare's log
 const privacyNow = await (await get("/privacy")).text();
-assert.ok(privacyNow.includes("The <a href=\"/feedback\">feedback form</a> is the one place anything you write is kept."));
-assert.ok(file("../docs/what-it-keeps.md").includes("is the one place your words are kept"));
+assert.ok(privacyNow.includes("The <a href=\"/feedback\">feedback form</a> is the one place on this site where anything you write is kept."));
+assert.ok(privacyNow.includes("A message there goes to the owner&rsquo;s own mailbox, which Microsoft hosts, and stays until the owner deletes it. The owner may use Claude to help answer. <a href=\"https://hermitsh.ai/privacy\">hermitsh.ai&rsquo;s privacy page</a> has the rest."), "mail is kept too, and the page says where");
+assert.ok(file("../docs/what-it-keeps.md").includes("is the one place on answers.hermitsh.ai where your words are kept"));
 for (const p of ["/", "/privacy", "/feedback", "/llms.txt"]) {
   const body = await (await get(p)).text();
   assert.doesNotMatch(body, /Claude(&rsquo;|')s own apps call|one place anything is kept|from, nothing about who/, p + " uses a sentence that was corrected");
@@ -521,6 +528,8 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "A last look at every answer, then \"Send answers\": they go into the chat as your own message, starting \"Answers are in:\".": "Every answer to check on the board, then \"Send answers\": they go into the chat as your own message, starting \"Answers are in:\".",
     "\"Keep a record\" after sending: the title, the date, each question and what you decided, as plain text to copy.": "After sending, a postmark with the date and time, and \"Keep a record\": the title, the date, each question and what you decided, as plain text to copy.",
     "Full screen shows every question down one column.": "In full screen on a computer each agent has a column.",
+    // The wording check: mail is kept too, so the form is the one place on this site
+    "The feedback form at /feedback is the one place your words are kept: the kind, your words, an address if you give one, and the time, behind a human check.": "The feedback form at /feedback is the one place on answers.hermitsh.ai where your words are kept: the kind, your words, an address if you give one, and the time, behind a human check.",
     "Claude can already ask a question or two with buttons.": null,                 // no comparison with a tool of Claude's own, which can change any day
     "Using Bridge too, or on the free plan?": null,
     "Add both as one connector instead of this one: it carries Answers Are In and Bridge together.": null,
@@ -669,7 +678,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.5.2.html") && card.includes('version: "0.5.2"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.5.3.html") && card.includes('version: "0.5.3"'), "the card's version moves");
   // The board: every question under who asked it, one open at a time, in the chat behind "All" and in full screen at once. Each line is
   // a button that says what a tap does and whether it is open; a pick can be taken from its line without opening it. The last screen's
   // lines are no buttons. Beside a question on its own, Claude's picks for the rest has the box and Skip is plain
@@ -709,10 +718,11 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(card.includes("@media (hover: hover) { .opt:hover .ring") && !/\.opt:hover \{/.test(card), "the fill means answered, never only under the pointer");
   // A question that has only just come up takes no tap: it was meant for the one before. By a clock nobody can set back; a key press is exempt
   assert.ok(card.includes("const READ = 450; let came = 0;") && card.includes('e.detail && e.target.closest("[data-opt]") && performance.now() - came < READ') && card.includes("if (moved && drawn !== -2) came = performance.now();") && card.includes("if (unread(e)) return sayQuick("), "nobody answers a question they haven't seen");
+  assert.ok(card.includes('const soon = () => performance.now() - came < READ ? " soon" : "";') && card.includes('?.classList.remove("soon"), Math.max(0, READ - (performance.now() - came)))') && card.includes(".soon .opts { opacity: 0.4; }"), "and until then its answers look it, with or without motion");
   // Whoever asked is named wherever there are several, escaped: over a question's marks, over the board's lanes and in the record
   assert.ok(card.includes('<span class="nm" aria-hidden="true">${esc(names[k])}</span>') && card.includes('<h3 class="lane-h"><span>${esc(t)}</span>') && card.includes('(g.length > 1 ? `<p class="label grp">${esc(t)}</p>` : "")'), "grouped by who asked, the name escaped");
   // Beside the picks: what they leave alone. A real space before "Claude's pick" lets it wrap without taking the answer's last word
-  assert.ok(card.includes('${picksLeft().length ? noPick() : ""}') && card.includes('"The other one is" : `The other ${n} are`} yours to answer.</p>'), "the card says what the picks leave to the person");
+  assert.ok(card.includes('<p class="left" ${noPick() ? "" : "hidden"}>${noPick()}</p>') && card.includes('"The other one is" : `The other ${n} are`} yours to answer.`') && card.includes('lf.textContent = noPick(); lf.hidden = !noPick();'), "the card says what the picks leave to the person");
   assert.ok(card.includes("' <span class=\"who\">Claude\\'s pick</span>'") && card.includes("' <span class=\"who mine\">Your answer</span>'"), "a space before whose answer it is");
   // The last screen, once the answers are handed over: each decision on one line, and a postmark with what the person decided and when, made by
   // the card from the answers alone. tools/last-screen.mjs checks it in a real browser.
@@ -1101,8 +1111,8 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
     '<a class="btn primary" href="/preview">Try a sample</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="under">Free on any Claude plan. Running agents needs a paid one. A Team or Enterprise <a href="/help#plans">owner adds it first</a>.</p>\n<p class="under">hermitsh, a small studio, gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>',
-    '<a href="/add" target="_blank" rel="noopener">Open its page</a> in Claude&rsquo;s connectors directory.', '<p class="note">One card covers one chat.</p>',
-    '<p class="for">Up to 40 questions, and a dated record.</p>',
+    '<a href="/add" target="_blank" rel="noopener">Open its page</a> in Claude&rsquo;s connectors directory.',
+    '<a href="/help#chats">Agents in different chats?</a>', '<p class="under">Anthropic checks apps like this automatically, but doesn&rsquo;t verify them. <a href="https://github.com/hermitsh-ai/answers-are-in">Open source</a>.</p></div>',
     '<figure class="card"><a href="/preview"><picture><source media="(min-width: 48rem) and (prefers-color-scheme: dark)" srcset="/img/board-1-dark.png 1040w, /img/board-1-dark-2x.png 2080w"', '<source media="(max-width: 47.99rem)" srcset="/img/phone-1-light.png" width="' + size("/img/phone-1-light.png").join('" height="') + '"', '<img src="/img/board-1-light.png" width="' + size("/img/board-1-light.png").join('" height="') + '"',
     '<section class="case"><h2>Eight questions, four taps.</h2>', '<img loading="lazy" src="/img/done-1-light.png" width="' + size("/img/done-1-light.png").join('" height="') + '"', '<li id="add"><h2>Add it</h2>',
     '<figcaption>A made-up example.</figcaption>',
@@ -1113,7 +1123,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
     '<img loading="lazy" src="/img/sent-1-light.png" width="' + size("/img/sent-1-light.png").join('" height="') + '"',
     '<p>New and in beta. © 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>',
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
-  for (const link of ["/help", "/privacy", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the footer links " + link);
+  for (const link of ["/help", "/privacy", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the main page links " + link);
   assert.doesNotMatch(front, /choose Always allow|can.t add|keeps nothing|no logs|no tracking/i, "the main page says nothing the wording check replaced");
   // The space between the two buttons on the first screen is theirs alone
   assert.ok(front.includes(".top .btn + .btn { margin-top") && !/(^|\n)\.btn \+ \.btn/.test(front), "only the first screen's buttons are stacked");
@@ -1133,7 +1143,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !/^\/img\/(directory|post)\//.test(p))) assert.ok(size(p)[0] <= (/-2x\.png$/.test(p) ? 2080 : 1040), p + " is a narrow copy for the site, or its double for a sharp screen");
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/post/"))) assert.ok(size(p).join() === "1080,1350" && readFileSync(new URL(FILES[p][0], import.meta.url)).length < 1e6 && !front.includes(p), p + " fits a feed, and no page shows it");
   // Who it is for, the reason (no scrolling back, no typing), and where the card shows: only the places someone has seen it
-  for (const t of ["Agents back with questions, or a long report full of decisions? Claude puts them on one card, its picks marked."]) assert.ok(front.includes(t), "the main page: " + t);
+  for (const t of ["One card for all the agents one chat runs, or for a long report, Claude&rsquo;s picks marked."]) assert.ok(front.includes(t), "the main page: " + t);
   assert.doesNotMatch(front, /everything your agents|reads your (other )?chats|all your chats/i, "it never says the card sees more than its own chat");
   const words = pageText(front.replace(/<p class="msg"[^>]*>[\s\S]*?<\/p>|<figure class="ways">[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
   assert.ok(words <= 200, `the main page is ${words} words to read, over the standard's 200`);
@@ -1207,7 +1217,7 @@ for (const p of ["/", "/help"]) {
     "It does see what Claude sends it, for as long as it takes to answer.": "It holds each request in memory only while it answers, usually a few milliseconds.",
     "It can do one thing only, show this card: it cannot read your chats or your files.": "It cannot read your chats or your files.",
     "Cloudflare, which runs it, records the time and address of each request, but not what it held. hermitsh can see each request in Cloudflare’s dashboard for about a month, with the IP address it came from, but not what it held.": "In Cloudflare’s dashboard, for about a month, hermitsh can see the requests to this site: the address asked for, the time, the IP address and country each came from, the kind of browser and device, and whether it failed.",
-    "The one exception is the feedback form: what you choose to send there is kept, so hermitsh can read it.": "The feedback form is the one place anything you write is kept.",
+    "The one exception is the feedback form: what you choose to send there is kept, so hermitsh can read it.": "The feedback form is the one place on this site where anything you write is kept.",
     "hermitsh counts how many people get to each step, from opening this page to seeing a first card: a step name, the time and the full name of the site you came from.": "To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude, and whether that was at the end of a finished try of the card; pressing the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.",
     "The counts hold nothing about who you are; Cloudflare’s request log, above, does.": "The counts hold nothing about who you are; Cloudflare’s own request log, below, does.",
     "All of it, in detail: privacy.": "It stores nothing from your questions or answers.",

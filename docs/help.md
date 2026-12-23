@@ -4,7 +4,19 @@
 
 Claude runs your agents, or does some long work, and comes back with more questions than you want to type answers to. It puts them all on one card in that chat, with its own picks marked. You accept the picks you agree with in one tap, change the few you don't, check the list and send. Your answers go into the chat as your own message, so Claude can carry on. After you send, the card gives you a dated record of what you decided, to keep in your notes.
 
-One card per chat. It holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, and what you two are working on. It doesn't read your other chats. The card shows on claude.ai, in the Claude desktop app, its Code tab included, and in the Claude phone app.
+One card per chat. It holds what the Claude in that chat knows is open: what its own agents reported back, and what you two are working on. It doesn't read your other chats.
+
+**My agents are in different chats.** This card doesn't collect from other chats. Each chat makes its own, for the agents it ran, and your answers go back into that chat. To see the work of several chats in one place, hermitsh makes [Bridge's board page](https://github.com/hermitsh-ai/bridge/blob/main/docs/board-page.md#several-chats-one-board): a private page in your own Claude account that one of your chats keeps. That chat needs Bridge's plugin and the claude.ai artifacts connector, and your replies go to it.
+
+**An agent comes back late.** A card doesn't change once it is in the chat. Send it with what you have: it can go with questions left open. When the late agent is back, say the same thing again, and Claude makes a new card. Anything you tapped but didn't send stays on the old one.
+
+| Where the card shows | | How hermitsh knows |
+| --- | --- | --- |
+| claude.ai, in a browser | Yes | Anthropic says so. Not checked by hermitsh |
+| Claude desktop app, chat | Yes | Anthropic says so. Not checked by hermitsh |
+| Its Code tab | Yes | Seen by hermitsh, 23 December 2026 |
+| Claude phone app | Yes | Anthropic says so. Not checked by hermitsh |
+| Claude Code in a terminal | No | Not checked by hermitsh. Tell Claude you see no card, and it asks in the chat |
 
 This card answers what your agents ask. To see where all of their work stands, hermitsh also makes [Bridge](https://bridge.hermitsh.ai/), a board in your chat. Each works without the other.
 

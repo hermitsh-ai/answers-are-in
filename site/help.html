@@ -49,6 +49,7 @@ summary::after { content: "+"; font: 400 1.125rem/1 var(--mono); color: var(--re
 details[open] { padding-bottom: 1rem; } details .addr { margin-bottom: 1.25rem; }
 ul { margin: 0; padding-left: 1.2rem; } ul li { margin-bottom: .375rem; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+table { width: 100%; border-collapse: collapse; } th, td { text-align: left; vertical-align: top; padding: .625rem 1rem .625rem 0; border-top: 1px solid var(--rule); font-weight: 400; } tr:last-child > * { border-bottom: 1px solid var(--rule); } td + td { padding-right: 0; color: var(--secondary); }
 footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--muted); }
 footer p { margin: 0 0 .375rem; }
 </style>
@@ -64,6 +65,22 @@ footer p { margin: 0 0 .375rem; }
 <li><b>The card says some questions were set up with a mistake.</b> Tell Claude what the box lists; it sends the card again.</li>
 <li><b>Not in the phone app yet?</b> Sign out of the app and in again.</li>
 </ul>
+
+<p class="label" id="chats">My agents are in different chats</p>
+<p>This card doesn&rsquo;t collect from other chats. Each chat makes its own, for the agents it ran, and your answers go back into that chat.</p>
+<p>To see the work of several chats in one place, hermitsh makes <a href="https://github.com/hermitsh-ai/bridge/blob/main/docs/board-page.md#several-chats-one-board">Bridge&rsquo;s board page</a>: a private page in your own Claude account that one of your chats keeps. That chat needs Bridge&rsquo;s plugin and the claude.ai artifacts connector, and your replies go to it.</p>
+
+<p class="label" id="late">An agent comes back late</p>
+<p>A card doesn&rsquo;t change once it is in the chat. Send it with what you have: it can go with questions left open. When the late agent is back, say the same thing again, and Claude makes a new card. Anything you tapped but didn&rsquo;t send stays on the old one.</p>
+
+<p class="label" id="where">Where the card shows</p>
+<table>
+<tr><th scope="row">claude.ai, in a browser</th><td>Yes</td><td>Anthropic says so. Not checked by hermitsh</td></tr>
+<tr><th scope="row">Claude desktop app, chat</th><td>Yes</td><td>Anthropic says so. Not checked by hermitsh</td></tr>
+<tr><th scope="row">Its Code tab</th><td>Yes</td><td>Seen by hermitsh, 23 December 2026</td></tr>
+<tr><th scope="row">Claude phone app</th><td>Yes</td><td>Anthropic says so. Not checked by hermitsh</td></tr>
+<tr><th scope="row">Claude Code in a terminal</th><td>No</td><td>Not checked by hermitsh. Tell Claude you see no card, and it asks in the chat</td></tr>
+</table>
 
 <p class="label" id="setup">Set it up</p>
 <p class="small">New to this? <a href="https://hermitsh.ai/guides/add-an-app-to-claude" target="_blank" rel="noopener">How to add an app to Claude, with pictures</a></p>
@@ -85,7 +102,7 @@ footer p { margin: 0 0 .375rem; }
 <details id="how"><summary>How it works</summary>
 <p>Claude runs your agents, or does some long work, and comes back with more questions than you want to type answers to. It puts them all on one card in that chat, with its own picks marked. Accept the picks you agree with in one tap, change the few you don&rsquo;t, check the list, and send.</p>
 <p>It is for the longer list, up to 40 questions, and for after: once you send, the card gives you a dated record of what you decided, to keep.</p>
-<p>One card per chat. It holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, and what you two are working on. It doesn&rsquo;t read your other chats. The card shows on claude.ai, in the Claude desktop app, its Code tab included, and in the Claude phone app.</p>
+<p>One card per chat. It holds what the Claude in that chat knows is open: what its own agents reported back, and what you two are working on. It doesn&rsquo;t read your other chats.</p>
 <p>This card answers what your agents ask. To see where all of their work stands, hermitsh also makes <a href="https://bridge.hermitsh.ai/">Bridge</a>, a board in your chat. Each works without the other.</p>
 </details>
 <details id="more-to-say"><summary>One more thing to say</summary>

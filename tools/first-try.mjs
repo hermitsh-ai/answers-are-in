@@ -12,6 +12,9 @@
 // - two taps on the same spot half a second apart never answer a question nobody has read;
 // - on the board a question's mark, its dot and the count agree while the answer is still being typed;
 // - on a phone the last question's way on is a row of its own.
+// - answers that have just come up are faint until a tap on them counts;
+// - the arrow keys move among a question's answers and along the dots, each of them one Tab stop, and answer nothing by themselves;
+// - how many questions are the person's own keeps up while an answer is typed.
 // Exits 1 on any failure.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -168,6 +171,24 @@ try {
   await open(); for (let i = 0; i < 8; i++) { await press(await see(act("next"))); await sleep(600); } s = await now();
   const row = await js(`(() => { const f = ${one(".foot")}, r = e => e && e.getBoundingClientRect(), b = r(f.querySelector('[data-act="go"]')), p = r(f.querySelector(".picks")), n = r(f.querySelector('[data-act="next"]')), w = r(f); return { under: n.top >= b.bottom && n.top >= p.bottom, wide: n.width > w.width - 40, beside: Math.abs(b.top - p.top) < 4 }; })()`);
   check(s.q === "Anything else?" && row.under && row.wide && row.beside, "on a phone the last question's way on is a whole row, under the others", { s, row });
+
+  // What a person who runs agents all day ran into
+  const key = async (k, code = k) => { const n = { Tab: 9, Enter: 13, " ": 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[k], text = k === "Enter" ? "\r" : k === " " ? " " : undefined; await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: n, ...(text ? { text } : {}) }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: n }); await sleep(60); };
+  const has = () => js(`(() => { const e = ${D}.activeElement; return e.dataset.opt || (e.dataset.tick ? "dot " + e.dataset.tick : e.dataset.act || e.tagName); })()`);
+  const faint = () => js(`Number(${W}.getComputedStyle(${one(".pane .opts")}).opacity)`);
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  await open(); s = { first: await faint() }; await js(`(() => { const d = ${D}, w = ${W}; w.seen = []; new w.MutationObserver(() => { if (d.querySelector("h2")?.textContent.startsWith("Who else") && !w.seen.length) for (const t of [30, 200, 700]) w.setTimeout(() => w.seen.push(Number(w.getComputedStyle(d.querySelector(".pane .opts")).opacity)), t); }).observe(d.getElementById("app"), { childList: true }); })(); true`);
+  await press(await at(opt(NO))); await sleep(1500); s.seen = await js(`${W}.seen`);
+  check(s.first === 1 && s.seen[0] < 0.5 && s.seen[1] < 0.6 && s.seen[2] === 1, "answers that have just come up are faint, and plain once a tap on them counts", s);
+  await open(); await js(`${W}.focus(); ${opt(NO)}.focus(); true`); let went = [await has()];
+  for (const k of ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "ArrowLeft"]) { await key(k); went.push(await has()); } s = await now();
+  check(went[0] === NO && new Set(went.slice(0, 3)).size === 3 && went[3] === went[1] && went[4] === NO && went[5] === TALK && s.checked === "" && s.q === Q1, "the arrow keys move among the answers, round the end too, and answer nothing", { went, s });
+  await js(`${opt(NO)}.focus(); true`); await key(" ", "Space"); await sleep(800); s = await now(); check(s.q === Q2 && s.count === "1 of 8 decided", "Space answers, and the card moves on", s);
+  await js(`${one("[data-tick]")}.focus(); true`); went = []; await key("ArrowRight"); went.push(await has()); await key("ArrowRight"); went.push(await has()); s = await now(); check(went.join() === "dot 1,dot 2" && s.q === Q2, "they move along the dots, and open nothing by themselves", { went, s });
+  s = await js(`(() => { const d = ${D}, n = l => [...d.querySelectorAll(l)].filter(e => e.tabIndex === 0).length; return { answers: n('.pane [role="radio"]'), dots: n("[data-tick]") }; })()`); check(s.answers === 1 && s.dots === 1, "a question's answers are one Tab stop, and so are the dots", s);
+  const left = () => js(`(() => { const e = ${one(".left")}; return e && !e.hidden ? e.textContent : ""; })()`);
+  await open(); await press(await at(opt(NO))); await sleep(900); went = [await left()]; await press(await see(opt("Other"))); await sleep(400); await type("Two clients"); await sleep(150); went.push(await left()); s = await now();
+  check(went[0] === "The other one is yours to answer." && went[1] === "" && s.count === "2 of 8 decided", "typed beside Other: nothing is said to be left for the person any more", { went, s });
   ws.close();
 } catch (e) { failed++; console.log("failed: " + (e.stack || e.message)); }
 console.log(failed ? `${failed} failed` : "ok: a first try goes as it should");

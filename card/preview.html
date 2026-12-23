@@ -83,6 +83,7 @@ body.phone .chat { max-width: 24.5rem; }
 <header class="top"><a href="/{{VIA}}"><img src="/logo.svg" width="26" height="26" alt="">Answers Are In</a><a href="/{{VIA}}#add">Add it</a></header>
 <p class="demo">A demo with four made-up agents. Nothing you tap or type on the card is sent anywhere.</p>
 <div class="chat" id="chat"></div>
+<p class="demo late">An agent comes back late? Send what you have. Then say the same thing again, and Claude makes a new card. <a href="/help{{VIA}}#late">More</a></p>
 <p class="demo foot"><a href="/{{VIA}}#add">Add it to Claude</a> · <a href="/{{VIA}}">About</a><br>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 <template id="after-send"><div class="msg next"><h2>Now your own agents.</h2>
 <a class="go" href="/add/tried{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
@@ -200,7 +201,7 @@ body.phone .chat { max-width: 24.5rem; }
     if (logEl) logEl.textContent = "";
     P.before.forEach(([who, text]) => add(who, text, true));
     frame = document.createElement("div"); frame.className = "frame";
-    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=4e5fd4fa";
+    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=fb26662d";
     frame.appendChild(iframe); chat.appendChild(frame);
     if (P.after) add("ai", P.after, true);
   }

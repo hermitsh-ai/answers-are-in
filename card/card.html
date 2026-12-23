@@ -222,8 +222,11 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
 .full .head h1 { font-size: 1.5rem; }
 .full .ln { scroll-margin: 4rem 0; }
 .full .end { max-width: 36rem; margin-top: 1.75rem; }
+/* A question that has just come up: its answers are faint until a tap on them counts */
+.soon .opts { opacity: 0.4; }
 /* Ink runs into what was just answered, one line after another; when the answers have gone, the postmark lands */
 @media (prefers-reduced-motion: no-preference) {
+  .opts { transition: opacity 0.12s; }
   .fresh .mk { animation: ink 0.24s ease-out calc(var(--i) * 70ms) backwards; }
   .fresh .rowb > :not(.mk):not(.q) { animation: run 0.34s ease-out calc(var(--i) * 70ms) backwards; }
   .fresh .opt[aria-checked="true"] .ring::after { animation: run 0.16s ease-out 0.04s backwards; }
@@ -388,7 +391,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const nDone = () => tally().done;
   const any = () => S.all.some(answered);
   // Questions Claude has no pick for: the picks leave them open, and the card says so beside the button
-  const noPick = () => { const n = S.all.filter(q => !q.free && !answered(q) && !q.o.some(o => o.pick)).length; return n ? `<p class="left">${n === 1 ? "The other one is" : `The other ${n} are`} yours to answer.</p>` : ""; };
+  const noPick = () => { const n = S.all.filter(q => !q.free && !answered(q) && !q.o.some(o => o.pick)).length; return n ? `${n === 1 ? "The other one is" : `The other ${n} are`} yours to answer.` : ""; };
   const picksLeft = () => S.all.filter(q => !q.free && !answered(q) && q.o.some(o => o.pick));
   const title = () => S.spec?.title || "Your answers";
   // The stamp on the last screen: "Decided" when every decision has an answer that isn't "talk about it", how many when some do, none when none do
@@ -490,13 +493,15 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     const n = S.all.length, c = counted(), g = groups(), names = shorter(g.map(([t]) => t));
     const here = S.step >= n, rev = `<button class="rev ${here ? "here" : ""}" data-act="${here ? "back" : "go"}" data-step="${n}" aria-label="${here ? "Back to the question" : `All ${c.length} questions`}">${here ? "Back" : `All ${c.length}`}</button>`;
     if (c.length > MANY) return `<div class="ticks"><div class="meter" role="img" aria-label="${nDone()} of ${c.length} decided"><i style="width:${(nDone() / c.length * 100).toFixed(1)}%"></i></div>${rev}</div>`;
-    const at = S.all[S.step], tick = q => { const i = S.all.indexOf(q); return `<button ${i === S.step ? 'aria-current="step"' : ""} aria-label="Question ${place(q).split(" ")[0]}, ${esc(q.section)}${answered(q) ? ", answered" : ""}" class="${tickClass(q, i)}" data-tick="${i}" data-act="go" data-step="${i}"></button>`; };
+    const at = S.all[S.step], one = c.includes(at) ? at : c[0], tick = q => { const i = S.all.indexOf(q); return `<button ${i === S.step ? 'aria-current="step"' : ""} ${q === one ? "" : 'tabindex="-1"'} aria-label="Question ${place(q).split(" ")[0]}, ${esc(q.section)}${answered(q) ? ", answered" : ""}" class="${tickClass(q, i)}" data-tick="${i}" data-act="go" data-step="${i}"></button>`; };
     return `<div class="ticks" role="group" aria-label="Questions">${g.map(([, l], k) => `<div class="team ${l.includes(at) ? "here" : ""}" style="flex-grow:${l.length}">${g.length > 1 && g.length < 7 ? `<span class="nm" aria-hidden="true">${esc(names[k])}</span>` : ""}<div class="dots">${l.map(tick).join("")}</div></div>`).join("")}${rev}</div>`;
   }
 
+  // One Tab stop for a question's answers: the one given, or the first. The arrow keys move among them, and Space or Enter answers
+  const stop = q => [...q.o.map(o => o.t), OTHER, TALK].find(t => chosen(q, t)) ?? q.o[0].t;
   function optRow(q, o, cls = "") {
     const on = chosen(q, o.t);
-    return `<button class="opt ${cls}" role="${q.multi ? "checkbox" : "radio"}" aria-checked="${on}" data-q="${esc(q.id)}" data-opt="${esc(o.t)}"><span class="ring"></span><span class="t">${esc(o.t)}${o.pick ? ` <span class="tag pick">Claude's pick</span>` : ""}${o.now ? ' <span class="tag">as it is now</span>' : ""}${o.d ? ` <small>${esc(o.d)}</small>` : ""}</span></button>`;
+    return `<button class="opt ${cls}" ${q.multi || o.t === stop(q) ? "" : 'tabindex="-1"'} role="${q.multi ? "checkbox" : "radio"}" aria-checked="${on}" data-q="${esc(q.id)}" data-opt="${esc(o.t)}"><span class="ring"></span><span class="t">${esc(o.t)}${o.pick ? ` <span class="tag pick">Claude's pick</span>` : ""}${o.now ? ' <span class="tag">as it is now</span>' : ""}${o.d ? ` <small>${esc(o.d)}</small>` : ""}</span></button>`;
   }
 
   // The answer that asked for the note now open, if that is why it is open
@@ -515,6 +520,9 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     </div>${other}${note}`;
   }
 
+  // Answers that have just come up are faint until a tap on them counts (READ), however often the card is drawn meanwhile
+  let ready = null;
+  const soon = () => performance.now() - came < READ ? " soon" : "";
   const asked = q => `${q.why ? `<p class="why">${esc(q.why)}</p>` : ""}
       ${q.multi ? '<p class="many label">Pick as many as apply</p>' : ""}
       ${fields(q)}`;
@@ -538,7 +546,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     return `<div class="ln ${open ? "open" : ""} ${state(q)} ${at < 0 ? "" : "fresh"}" ${at < 0 ? "" : `style="--i:${at}"`} id="b-${id}">
       <button class="rowb" data-act="edit" data-q="${id}" aria-expanded="${open}"><span class="mk" aria-hidden="true"></span><span class="q">${esc(q.q)}</span>${open ? "" : says}${!open && !q.free && filled(a.note) ? `<span class="n">${esc(a.note.trim())}</span>` : ""}<span class="do">${open ? (done ? "Done" : "Close") : done ? "Change" : q.free ? "Add" : picks.length ? "" : "Answer"}</span></button>
       ${!open && picks.length ? `<button class="use" data-act="use" data-q="${id}" aria-label="Use Claude's pick: ${esc(q.q)}">Use it</button>` : ""}
-      ${open ? `<div class="in">${asked(q)}</div>` : ""}
+      ${open ? `<div class="in${soon()}">${asked(q)}</div>` : ""}
     </div>`;
   }
   // As many columns as there is room for, filled in order; opening a line never moves another one across
@@ -619,13 +627,13 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       return after(moved);
     }
     const q = S.all[S.step];
-    app.innerHTML = bar() + ticks() + (S.step === 0 ? warn() : "") + `<div class="pane ${S.fresh.includes(q.id) ? "fresh" : ""}">${question(q)}</div>
+    app.innerHTML = bar() + ticks() + (S.step === 0 ? warn() : "") + `<div class="pane ${S.fresh.includes(q.id) ? "fresh" : ""}${soon()}">${question(q)}</div>
       <div class="foot">
         <button class="btn quiet" data-act="go" data-step="${S.step - 1}" ${S.step ? "" : "disabled"}>Back</button>
         <span class="grow"></span>
         ${picksLeft().length ? `<button class="btn picks" data-act="picks">Use Claude's picks for the rest</button>` : ""}
         ${asking(q) ? "" : `<button class="btn ${answered(q) ? "primary" : !q.free && picksLeft().length ? "skip" : ""} ${S.step === n - 1 ? "last" : ""}" data-act="next">${nextLabel(q)}</button>`}
-        ${picksLeft().length ? noPick() : ""}
+        ${picksLeft().length ? `<p class="left" ${noPick() ? "" : "hidden"}>${noPick()}</p>` : ""}
       </div>`;
     after(moved);
   }
@@ -635,6 +643,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   function after(moved) {
     for (const t of app.querySelectorAll("textarea:not(.copybox)")) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
     if (moved && document.hasFocus()) app.querySelector("h2")?.focus({ preventScroll: S.mode !== "inline" });
+    clearTimeout(ready); ready = setTimeout(() => app.querySelector(".soon")?.classList.remove("soon"), Math.max(0, READ - (performance.now() - came)));
     S.fresh = []; S.landing = false; noteSpots(); sized();
   }
 
@@ -651,6 +660,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     const sb = app.querySelector('[data-act="send"]'); if (sb) { sb.textContent = sendLabel(); sb.disabled = !any() || S.sending; }
     const g = app.querySelector("[data-gaps]"); if (g) g.innerHTML = gaps();
     const nx2 = app.querySelector("[data-next]"); if (nx2) nx2.textContent = sub();
+    const lf = app.querySelector(".left"); if (lf) { lf.textContent = noPick(); lf.hidden = !noPick(); }
     const hint = app.querySelector("[data-hint]"); if (hint && filled(ans(q.id).other)) hint.remove();
     keep();
     stale();
@@ -763,7 +773,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // An answer on the board closes its line. The next one still open for an answer opens by itself, unless this was only a change
   function settled(q, was) {
     const rest = S.all.slice(S.all.indexOf(q) + 1).find(x => !x.free && !answered(x));
-    show(was || !rest ? "" : rest.id, q.id); came = performance.now();
+    came = performance.now(); show(was || !rest ? "" : rest.id, q.id);
   }
 
   // An option that asks for a note, or a question that does unless the answer is no, or "Let's talk about it": the note opens, and nothing moves on by itself
@@ -922,6 +932,13 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   });
   // A hand on a text box means they are still on this question: don't move on under them.
   app.addEventListener("focusin", e => { if (e.target.matches?.("input, textarea")) clearTimeout(hop); });
+  // The arrow keys move among a question's answers, and along the dots. They only move: an answer moves the card on, so it takes a press
+  app.addEventListener("keydown", e => {
+    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], from = by && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.target.closest('[role="radio"], [data-tick]');
+    if (!from) return;
+    const l = [...from.closest(".opts, .ticks").querySelectorAll('[role="radio"], [data-tick]')], to = l[(l.indexOf(from) + by + l.length) % l.length];
+    e.preventDefault(); for (const b of l) b.tabIndex = b === to ? 0 : -1; to.focus();
+  });
   // Somebody who starts typing while a box is open means the box, wherever the keyboard was: the words go there, from the first letter
   addEventListener("keydown", e => {
     if (S.sent || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.key.length !== 1 || e.key === " " || e.target.matches?.("input, textarea")) return;
@@ -941,7 +958,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   });
   on("ui/notifications/tool-cancelled", () => lost("The questions were cancelled before they arrived. Ask Claude to try again."));
   on("ui/notifications/host-context-changed", applyHost);
-  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.5.2" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
+  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.5.3" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
     .then(init => {
       applyHost(init?.hostContext || {});
       notify("ui/notifications/initialized");
