@@ -49,7 +49,13 @@ button:disabled { cursor: default; opacity: 0.4; }
 .count { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.06em; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 21rem) { .count i { display: none; } }
 .count i { font-style: normal; }
-.icon-btn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; color: var(--secondary); }
+.icon-btn { position: relative; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; color: var(--secondary); }
+/* On a card as wide as a computer's, the way to the whole board says so; on a phone it is the corner's icon, named for a screen reader */
+.icon-btn .wide { display: none; } .icon-btn .thin { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 34rem) {
+  .icon-btn.open { display: flex; align-items: center; gap: 0.5rem; width: auto; padding: 0 0.625rem; font-size: 0.875rem; white-space: nowrap; }
+  .icon-btn.open .wide { display: inline; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; } .icon-btn.open .thin { display: none; }
+}
 .icon-btn svg { width: 1.0625rem; height: 1.0625rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Who is asking: a name for each, and a small mark for each of its questions. Ink once answered, a red ring on the one in view */
@@ -80,7 +86,8 @@ h2:focus { outline: 0; }
 /* Options: rows between hairlines, a ring that fills */
 .opts { margin: 0.75rem 0 0; border-top: 0.5px solid var(--rule); }
 .opt { display: flex; width: 100%; gap: 0.625rem; align-items: flex-start; padding: 0.625rem 0.5rem 0.625rem 0.375rem; border-bottom: 0.5px solid var(--rule); min-height: 2.75rem; }
-.opt:hover { background: var(--fill); }
+/* Under a mouse the ring darkens. The fill is kept for the answer given, and a finger leaves nothing behind on the next question */
+@media (hover: hover) { .opt:hover .ring { border-color: var(--text); box-shadow: 0 0 0 3px var(--fill); } button.rowb:hover { background: var(--fill); } }
 .opt[aria-checked="true"] { background: var(--fill); box-shadow: inset 2px 0 0 var(--text); }
 .ring { flex: none; width: 1rem; height: 1rem; margin-top: 0.21875rem; border: 1px solid var(--secondary); border-radius: 50%; display: grid; place-items: center; }
 .multi .ring { border-radius: 3px; }
@@ -145,7 +152,6 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 .rowb { display: block; width: 100%; padding: 0.5rem 0.25rem; }
 button.rowb { position: relative; min-height: 2.75rem; padding: 0.5rem 0.5rem 0.5rem 1.5rem; }
 button.rowb > .a, button.rowb > .d, button.rowb > .n, .ln.open .q { padding-right: 3.5rem; }
-button.rowb:hover { background: var(--fill); }
 .ln.open .rowb { padding-bottom: 0.125rem; } .ln.open .rowb:hover { background: none; }
 .mk { position: absolute; left: 0.5rem; top: 0.875rem; width: 0.4375rem; height: 0.4375rem; border: 1px solid var(--muted); border-radius: 50%; }
 .ln.set .mk { background: var(--text); border-color: var(--text); }
@@ -466,7 +472,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
 
   function bar() {
     const full = S.mode === "fullscreen";
-    const sizer = S.canFull ? `<button class="icon-btn" data-act="${full ? "inline" : "full"}" aria-label="${full ? "Back to the chat" : "Open full screen"}">${full ? I_SMALL : I_FULL}</button>` : "";
+    const c = counted().length, all = c > 1 && !S.sent && groups().length > 1 ? `See all ${c} side by side` : "Full screen";
+    const sizer = !S.canFull ? "" : full ? `<button class="icon-btn" data-act="inline" aria-label="Back to the chat">${I_SMALL}</button>` : `<button class="icon-btn open" data-act="full"><span class="wide">${all}</span><span class="thin">Open full screen</span>${I_FULL}</button>`;
     return `<div class="bar"><span class="brand">${MARK}Answers Are In</span><span class="count" aria-live="polite">${countText()}</span>${sizer}</div>`;
   }
 
@@ -704,6 +711,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
         if (typeof d.t === "number" && d.t > 0) S.sentAt = d.t;
         else if (typeof d.at === "number" && d.at > 0) S.sentAt = d.at;
       }
+      // Come back to with answers already given, it opens at the first question still open, or on the list when none is
+      else if (any()) { const i = S.all.findIndex(q => !answered(q) && counted().includes(q)); S.step = i < 0 ? S.all.length : i; S.from = S.all.length - 1; }
     } catch (e) {}
   }
 

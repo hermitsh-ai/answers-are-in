@@ -5,6 +5,9 @@
 // - "Anything else?" opens ready to write in, and letters typed while any box is open go into it, wherever the keyboard was;
 // - after Send the page stops at the card, with its stamp and "Your answers went to the chat" on the screen, and stays there;
 // - "Keep a record" shows the card from its top, with nothing cut in half.
+// - on a computer the way to the whole board says "See all 8 side by side", and on a phone it is the corner's icon, named;
+// - an answer moves the page on without leaving the next question's option looking chosen under a finger;
+// - come back to with some answers given, the card opens at the first question still open, and on the list when none is.
 // Exits 1 on any failure.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -121,6 +124,25 @@ try {
     check(!first.cut && !copy.cut && await js(`${W}.scrollY === 0 && ${one("#app")}.scrollTop === 0`), `Keep a record: the card is whole from its top to the end of the record (${width} wide)`, { first, copy });
   }
 
+
+  // The way to the whole board
+  for (const [width, words] of [[1280, "See all 8 side by side"], [390, ""]]) {
+    await cdp("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 500 }); await open();
+    const seen = await js(`(() => { const b = ${act("full")}, w = b.querySelector(".wide"), t = b.querySelector(".thin"); return { words: w.getClientRects().length ? w.textContent : "", named: b.innerText.trim() || t.textContent, wide: document.documentElement.scrollWidth }; })()`);
+    check(seen.words === words && seen.named && seen.wide <= width, `the way to the whole board ${words ? "says so" : "is an icon with a name"} (${width} wide)`, seen);
+  }
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false }); await open(); await press(await at(act("full"))); await sleep(900);
+  check(await js(`${D}.documentElement.dataset.mode === "fullscreen" && ${D}.querySelectorAll(".col").length === 4`), "and it opens the board, four side by side", await now());
+  // A mouse resting where the next question's option comes up darkens its ring, and only an answer has the fill
+  await open(); { const p = await at(opt(NO)); await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: p.x, y: p.y }); await press(p); await sleep(700); await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: p.x + 1, y: p.y }); await sleep(150); }
+  const fills = await js(`[...${D}.querySelectorAll(".opt")].filter(o => ${W}.getComputedStyle(o).backgroundColor !== "rgba(0, 0, 0, 0)").length`); check((await now()).q === Q2 && fills === 0, "nothing on the next question looks chosen", { fills });
+
+  // Come back to
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await open(); await press(await at(opt(NO))); await sleep(700); await press(await see(opt("Nobody else, just me"))); await sleep(700); await open(false); s = await now();
+  check(s.q === "How many of the old bookings should move to the new site?" && s.count === "2 of 8 decided", "after a reload it opens at the first question still open", s);
+  await press(await see(act("picks"))); await sleep(900); await cdp("Page.navigate", { url: origin + "/preview" }); await sleep(2200); s = await now();
+  check(s.q === "Booking site launch decisions" && s.count === "8 of 8 decided", "and on the list when nothing is open", s);
   ws.close();
 } catch (e) { failed++; console.log("failed: " + (e.stack || e.message)); }
 console.log(failed ? `${failed} failed` : "ok: a first try goes as it should");

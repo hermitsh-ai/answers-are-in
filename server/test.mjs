@@ -686,6 +686,9 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(card.includes("q.o.map(o => o.t === at ? optRow(q, o, \"asks\") + here : optRow(q, o)).join(\"\")") && card.includes("${asking(q) ? \"\" : `<button class=\"btn ") && card.includes("[role=\"radio\"][aria-checked=\"true\"]')) return;"), "the note is where the tap was");
   // Send and Claude's picks are the only buttons that act on many answers at once, and the note's own button is neither
   assert.ok(card.includes('else if (act === "done" && of) { if (onBoard()) settled(of, S.first === of.id && S.was); else onward(); }'), "Done and Next beside a note only move on");
+  // Come back to, it opens where something is still open; what it keeps for that is what it kept before
+  assert.ok(card.includes("else if (any()) { const i = S.all.findIndex(q => !answered(q) && counted().includes(q)); S.step = i < 0 ? S.all.length : i; S.from = S.all.length - 1; }") && (card.match(/setItem\(/g) || []).length === 1, "a card come back to opens at the first question still open");
+  assert.ok(card.includes("@media (hover: hover) { .opt:hover .ring") && !/\.opt:hover \{/.test(card), "the fill means answered, never only under the pointer");
   // Whoever asked is named wherever there are several, escaped: over a question's marks, over the board's lanes and in the record
   assert.ok(card.includes('<span class="nm" aria-hidden="true">${esc(names[k])}</span>') && card.includes('<h3 class="lane-h"><span>${esc(t)}</span>') && card.includes('(g.length > 1 ? `<p class="label grp">${esc(t)}</p>` : "")'), "grouped by who asked, the name escaped");
   // Beside the picks: what they leave alone. A real space before "Claude's pick" lets it wrap without taking the answer's last word
