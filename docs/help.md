@@ -4,7 +4,7 @@
 
 Claude runs your agents, or does some long work, and comes back with more questions than you want to type answers to. It puts them all on one card in that chat, with its own picks marked. You accept the picks you agree with in one tap, change the few you don't, check the list and send. Your answers go into the chat as your own message, so Claude can carry on. After you send, the card gives you a dated record of what you decided, to keep in your notes.
 
-The card holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, and what you two are working on. It doesn't read your other chats. The card shows on claude.ai and in the Claude desktop app, its Code tab included.
+One card per chat. It holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, and what you two are working on. It doesn't read your other chats. The card shows on claude.ai, in the Claude desktop app, its Code tab included, and in the Claude phone app.
 
 This card answers what your agents ask. To see where all of their work stands, hermitsh also makes [Bridge](https://bridge.hermitsh.ai/), a board in your chat. Each works without the other.
 

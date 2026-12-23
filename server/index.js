@@ -10,6 +10,7 @@ import llms from "../site/llms.txt";
 import feedback from "../site/feedback.html";
 import privacy from "../site/privacy.html";
 import help from "../site/help.html";
+import notFound from "../site/not-found.html";
 import favicon from "../site/favicon.ico";
 import favicon32 from "../site/favicon-32.png";
 import touchIcon from "../site/apple-touch-icon.png";
@@ -165,6 +166,6 @@ const files = {
 };
 
 export default {
-  fetch: (request, env) => handle(request, { card, preview, previewData, landing, logo, og, llms, feedback, privacy, files }, env),
+  fetch: (request, env) => handle(request, { card, preview, previewData, landing, logo, og, llms, feedback, privacy, notFound, files }, env),
   scheduled: (controller, env, ctx) => ctx.waitUntil(prune(env, controller.scheduledTime))
 };

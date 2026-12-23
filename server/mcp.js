@@ -150,8 +150,17 @@ function ask(args) {
   return { content: [{ type: "text", text: said.join(" ") }], structuredContent: { survey } };
 }
 
+// A browser that asks for a page that isn't there gets one that says so, with the way home, and still the answer 404. Anything else, a
+// program or a missing picture, gets the plain answer it always had. The page is served as every other page is
+async function orLost(request, assets, answer) {
+  const r = await answer(request, assets);
+  if (r.status !== 404 || request.method !== "GET" || !assets.notFound || !(request.headers.get("accept") || "").includes("text/html")) return r;
+  const lost = await answer(new Request(new URL("/not-found", request.url)), { ...assets, files: { "/not-found": { body: assets.notFound, type: "text/html; charset=utf-8" } } });
+  return new Response(lost.body, { status: 404, headers: lost.headers });
+}
+
 /** The connector's endpoint. `assets` holds the card's page and the pages that introduce it, as text. */
-export const handle = (request, assets, env) => serve(request, {
+export const handle = (request, assets, env) => orLost(request, assets, (request, assets) => serve(request, {
   assets,
   info: { name: "answers-are-in", title: "Answers Are In", version: CARD_VERSION, websiteUrl: "https://hermitsh.ai" },
   instructions: INSTRUCTIONS,
@@ -164,4 +173,4 @@ export const handle = (request, assets, env) => serve(request, {
   // Its page in Claude's connectors directory, where Add to Claude goes: it works signed in and signed out
   listing: "https://claude.ai/directory/answers-are-in",
   maxBytes: 200000
-}, env);
+}, env));

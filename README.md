@@ -21,7 +21,7 @@ New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/gu
 - To start: Send out agents to look into it, then put every question they have for me on one card, with your pick on each.
 - Read this report and put every decision it leaves to me on one card, with your picks.
 
-The card shows on claude.ai and in the Claude desktop app, its Code tab included. Where no card shows, Claude is told to ask the same questions in the chat.
+The card shows on claude.ai, in the Claude desktop app, its Code tab included, and in the Claude phone app. Elsewhere, Claude is told to ask the same questions in the chat.
 
 ## What it does
 

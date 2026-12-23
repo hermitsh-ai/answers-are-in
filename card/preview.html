@@ -66,7 +66,7 @@ body.phone .chat { max-width: 24.5rem; }
 .msg.next h2 { margin: 0 0 0.875rem; font-weight: 400; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; }
 .msg.next dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.4375rem 0.875rem; margin: 1rem 0 0; font-size: 0.9375rem; line-height: 1.4; }
 .msg.next dt { padding-top: 0.1875rem; font: 500 0.6875rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
-.msg.next dd { margin: 0; } .msg.next dd a { color: inherit; text-underline-offset: 3px; }
+.msg.next dd { margin: 0; } .msg.next ol { margin: 0; padding-left: 1.125rem; } .msg.next li + li { margin-top: 0.25rem; } .msg.next dd a { color: inherit; text-underline-offset: 3px; }
 .only-phone { display: none; } html.phone .only-phone { display: inline; }
 .msg.next .go { display: flex; align-items: center; justify-content: center; min-height: 3.125rem; background: var(--ink); color: var(--bg); font: 500 0.8125rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; }
 .frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--pane); }
@@ -86,7 +86,7 @@ body.phone .chat { max-width: 24.5rem; }
 <template id="after-send"><div class="msg next"><h2>Now your own agents.</h2>
 <a class="go" href="/add/tried{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
 <dl>
-<dt>Next</dt><dd>Its page opens in Claude. Add it. Then, in the chat that runs your agents, say: &ldquo;Put everything you need from me on one card, with your pick on each.&rdquo; <span class="only-phone">Use your phone&rsquo;s browser for this, not the Claude app.</span></dd>
+<dt>Next</dt><dd><ol><li>Its page opens in Claude&rsquo;s connectors directory. Sign in to Claude if it asks.</li><li>Press the button at the top to add it, then Connect if it shows. <span class="only-phone">Add it in your phone&rsquo;s browser, not the Claude app.</span></li><li>In the chat that ran your agents, say: &ldquo;Put everything you need from me on one card, with your pick on each.&rdquo;</li></ol></dd>
 <dt>You need</dt><dd>A Claude account, on any plan. Claude&rsquo;s Code tab, where it runs agents, needs a paid one. At work, whoever runs Claude there may have to add it first.</dd>
 <dt>It sees</dt><dd>hermitsh gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</dd>
 <dt>Who</dt><dd>Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.</dd>
