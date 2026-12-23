@@ -8,7 +8,7 @@ The card is 480 pixels wide on screen, so its words stay readable in a phone's 3
 
 ## Alt text
 
-**main-2-light.png, main-2-dark.png** (1646 wide; the site's copies in site/img, 1040 wide): The card before sending: five decisions for a made-up team offsite. Four are Claude's picks; the month, September, was chosen by hand, and the last row says why. One button sends them all. Its caption: “Five decisions: four are Claude's picks, one was chosen by hand. Made-up content.” The main photo: the whole card at its check screen, every decision on one surface, most already answered by Claude's picks. The README and the landing page show it first.
+**main-3-light.png, main-3-dark.png** (1646 wide; the site's copies in site/img, 1040 wide): The card before sending: five decisions for a made-up team offsite. Four are Claude's picks; the month, September, was chosen by hand, and the last row says why. Each line can be changed, and one button sends them all. Its caption: “Five decisions: four are Claude's picks, one was chosen by hand. Made-up content.” The main photo: the whole card at its check screen, every decision on one surface, most already answered by Claude's picks. The README and the landing page show it first. `node tools/pictures.mjs --main` makes this one alone. It is from card 0.4.6; the other pictures here are from 0.4.4, before each line said Change, and `main-2-*` stays for whoever still asks for it.
 
 **social-3.png**, also `site/og-2.png` (1280 by 640): Answers Are In: Claude makes the plan. You only touch the choices you'd change. Beside it, the card before sending: five made-up decisions, four marked as Claude's pick.
 
@@ -41,7 +41,7 @@ If the loop is ever retaken, keep the sent screen's line "If they are waiting in
 
 ## The site's copies
 
-The same run writes narrower copies for answers.hermitsh.ai into `site/img`, at most 1040 pixels wide, the most its page column needs: `main-2-*.png`, `hero-2-*.png`, `walkthrough-3-*.gif`, and `walkthrough-3-still-*.png`, a still of the loop's first frame. The page shows the still until the loop is on screen, keeps it for anyone who asked for less motion or less data, and has Pause under the loop. A rerun's byte differences there are discarded the same way: `git checkout -- site/img`.
+The same run writes narrower copies for answers.hermitsh.ai into `site/img`, at most 1040 pixels wide, the most its page column needs: `main-3-*.png`, `hero-2-*.png`, `walkthrough-3-*.gif`, and `walkthrough-3-still-*.png`, a still of the loop's first frame. The page shows the still until the loop is on screen, keeps it for anyone who asked for less motion or less data, and has Pause under the loop. A rerun's byte differences there are discarded the same way: `git checkout -- site/img`.
 
 `before-you-send-*.png` (750 by 531), in step 3 of the front page, are four rows of a real card's check screen, cut on its own lines. A fresh Claude made the card from the page's first message on 22 December 2026; its questions, word for word, are in `tools/birthday-card.json`. They were answered by hand: Claude's picks, then "Someone else's, and they know about the dinner", "All adults", "Roast chickens with lemon and herbs" and "Bake one at home". The front page no longer shows the loop; its files stay, for the README and for whoever still asks for them.
 

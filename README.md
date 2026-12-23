@@ -3,8 +3,8 @@
 **Claude makes the plan. You only touch the choices you'd change.** Several decisions on one card, with Claude's picks marked.
 
 <p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/main-2-dark.png">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/main-2-light.png" alt="The card before sending: five decisions for a made-up team offsite. Four are Claude's picks; the month, September, was chosen by hand, and the last row says why. One button sends them all." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/main-3-dark.png">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/main-3-light.png" alt="The card before sending: five decisions for a made-up team offsite. Four are Claude's picks; the month, September, was chosen by hand, and the last row says why. Each line can be changed, and one button sends them all." width="100%">
 </picture></p>
 
 <p><sub>Five decisions: four are Claude's picks, one was chosen by hand. Made-up content.</sub></p>

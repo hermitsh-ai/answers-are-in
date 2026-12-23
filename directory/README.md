@@ -116,7 +116,7 @@ The description above is word for word what was submitted. These changes are owe
 
   | In place of | New address, under `https://answers.hermitsh.ai/img/directory/` | File | Pixels |
   | --- | --- | --- | --- |
-  | `main.png` | `main-2.png` | `docs/img/main-2-light.png` | 1646 × 2124 |
+  | `main.png` | `main-3.png` | `docs/img/main-3-light.png` | 1646 × 2458 |
   | `1-question.png` | `1-question-2.png` | `directory/next-edit/1-question-2.png` | 1335 × 1030 |
   | `2-dark-note.png` | `2-dark-note-2.png` | `directory/next-edit/2-dark-note-2.png` | 1335 × 986 |
   | `4-record.png` | `4-record-decided-2.png` | `directory/next-edit/4-record-decided-2.png` | 1335 × 1692 |

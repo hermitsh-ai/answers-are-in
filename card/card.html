@@ -105,7 +105,9 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.375rem 1rem 0.875rem; }
 .foot .grow { flex: 1; }
 /* On a phone its words take two lines, so that Skip stays beside it */
-.foot .link { flex: 1 1 8rem; max-width: max-content; text-align: right; }
+.foot .picks { flex: 1 1 6.5rem; max-width: max-content; font: inherit; font-size: 0.875rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: normal; padding: 0.25rem 0.625rem; }
+.foot .skip { border-color: transparent; padding: 0 0.375rem; color: var(--secondary); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; }
+.foot .skip:hover { color: var(--text); }
 .btn { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; text-align: center; padding: 0 1rem; min-height: 2.75rem; border: 1px solid var(--text); color: var(--text); white-space: nowrap; }
 .btn.primary { background: var(--text); color: var(--paper); }
 .btn.quiet { border-color: var(--rule); color: var(--secondary); }
@@ -119,6 +121,10 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 .rowb .q { display: block; color: var(--muted); font-size: 0.84375rem; line-height: 1.3; }
 .rowb .a { display: block; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
 .rowb .a.none { color: var(--muted); font-style: italic; }
+/* On the check list each line says it can be changed: it is one button, and this is its word */
+button.rowb { position: relative; padding-right: 4.5rem; }
+.rowb .do { position: absolute; right: 0.25rem; bottom: 0.5rem; font-size: 0.875rem; line-height: 1.35; color: var(--secondary); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.rowb:hover .do, .rowb .do.open { color: var(--text); text-decoration-color: currentColor; }
 .rowb .a.talk { color: var(--red); }
 .rowb .n { display: block; color: var(--secondary); font-size: 0.875rem; font-style: italic; }
 .after { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.84375rem; line-height: 1.4; }
@@ -414,7 +420,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       const a = ans(q.id), done = answered(q), i = S.all.indexOf(q);
       const cls = !done ? "none" : isTalk(q) ? "talk" : "";
       const tag = live ? "button" : "div";
-      return `<${tag} class="rowb" ${live ? `data-act="edit" data-step="${i}"` : ""}><span class="q">${esc(live ? q.q : asLine(q.q))}</span><span class="a ${cls}">${done ? esc(words(q)) : place(q) ? "Not answered" : "Left blank"}${done && S.picked[q.id] ? '<span class="who">Claude\'s pick</span>' : ""}</span>${!q.free && filled(a.note) ? `<span class="n">${esc(a.note.trim())}</span>` : ""}</${tag}>`;
+      return `<${tag} class="rowb" ${live ? `data-act="edit" data-step="${i}"` : ""}><span class="q">${esc(live ? q.q : asLine(q.q))}</span><span class="a ${cls}">${done ? esc(words(q)) : place(q) ? "Not answered" : "Left blank"}${done && S.picked[q.id] ? '<span class="who">Claude\'s pick</span>' : ""}</span>${!q.free && filled(a.note) ? `<span class="n">${esc(a.note.trim())}</span>` : ""}${live ? (done ? '<span class="do">Change</span>' : `<span class="do open">${q.free ? "Add" : "Answer"}</span>`) : ""}</${tag}>`;
     };
     const own = S.all.filter(q => !place(q));
     return `<div class="rows">${counted().map(row).join("")}</div>${own.length ? `<p class="label own">${OWN}</p><div class="rows">${own.map(row).join("")}</div>` : ""}`;
@@ -465,8 +471,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       <div class="foot">
         <button class="btn quiet" data-act="go" data-step="${S.step - 1}" ${S.step ? "" : "disabled"}>Back</button>
         <span class="grow"></span>
-        ${picksLeft().length && !S.fromReview ? `<button class="link" data-act="picks">Use Claude's picks for the rest</button>` : ""}
-        <button class="btn ${answered(q) ? "primary" : ""}" data-act="next">${nextLabel(q)}</button>
+        ${picksLeft().length && !S.fromReview ? `<button class="btn picks" data-act="picks">Use Claude's picks for the rest</button>` : ""}
+        <button class="btn ${answered(q) ? "primary" : !q.free && picksLeft().length && !S.fromReview ? "skip" : ""}" data-act="next">${nextLabel(q)}</button>
       </div>`;
     after(moved);
   }
@@ -702,7 +708,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   });
   on("ui/notifications/tool-cancelled", () => lost("The questions were cancelled before they arrived. Ask Claude to try again."));
   on("ui/notifications/host-context-changed", applyHost);
-  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.4.5" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
+  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.4.6" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
     .then(init => {
       applyHost(init?.hostContext || {});
       notify("ui/notifications/initialized");

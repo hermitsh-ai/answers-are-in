@@ -639,7 +639,12 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.4.5.html") && card.includes('version: "0.4.5"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.4.6.html") && card.includes('version: "0.4.6"'), "the card's version moves");
+  // The check list: each line is a button and says so, Change where there is an answer, Answer where there is none, Add for the
+  // box to write in; the last screen's lines are not buttons and say none of it. Claude's picks for the rest is the boxed button,
+  // and Skip beside it the plain one
+  assert.ok(card.includes('live ? (done ? \'<span class="do">Change</span>\' : `<span class="do open">${q.free ? "Add" : "Answer"}</span>`) : ""'), "each line of the check list says what a tap does, and only there");
+  assert.ok(card.includes('<button class="btn picks" data-act="picks">Use Claude\'s picks for the rest</button>') && card.includes('!q.free && picksLeft().length && !S.fromReview ? "skip" : ""'), "Claude's picks has the box, and Skip beside it is plain");
   // The last screen, once the answers are handed over: each decision on one line, and a stamp for what the person decided, made by
   // the card from the answers alone. tools/last-screen.mjs checks it in a real browser.
   assert.ok(card.includes("<span class=\"label\">Handed to the chat</span>${stamp()}</div>"), "the stamp sits beside \"Handed to the chat\"");
@@ -895,6 +900,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
     // The last screen as it is since card 0.4.3, retaken from the live card: a new address, and the old one stays
     ["/img/directory/4-record-decided.png", "../directory/next-edit/4-record-decided.png", [1335, 1560]],
     // All four as card 0.4.4 shows them, for the next edit of the listing
+    ["/img/directory/main-3.png", "../docs/img/main-3-light.png", [1646, 2458]],
     ["/img/directory/main-2.png", "../docs/img/main-2-light.png", [1646, 2124]],
     ["/img/directory/1-question-2.png", "../directory/next-edit/1-question-2.png", [1335, 1030]],
     ["/img/directory/2-dark-note-2.png", "../directory/next-edit/2-dark-note-2.png", [1335, 986]],
@@ -961,7 +967,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
   for (const bit of [
     '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">The sample opens here, no sign-in.</p>\n<p class="under">To use it, you need a Claude account; the free plan is enough. Made by hermitsh.</p>\n<p class="under">It sees only what Claude puts on the card, not the rest of your chat. Remove it any time.</p>',
     'In Claude&rsquo;s <a href="/add" target="_blank" rel="noopener">connectors directory</a>, sign in if it asks,',
-    '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-2-dark.png"><img src="/img/main-2-light.png" width="' + size("/img/main-2-light.png").join('" height="') + '"',
+    '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-3-dark.png"><img src="/img/main-3-light.png" width="' + size("/img/main-3-light.png").join('" height="') + '"',
     '<figcaption>Made-up content.</figcaption>',
     `<p class="msg" id="msg">${FIRST_PROMPT.replace("'", "&#39;")}</p>`, '<a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a>', 'data-copy="msg">Copy</button>',
     '<p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p>',

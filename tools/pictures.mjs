@@ -3,8 +3,8 @@
 //
 // It runs the connector in this process and starts a headless Edge or Chrome, each on a free port, drives the stand-in
 // chat over the DevTools protocol, and writes, light and dark:
-//   docs/img/main-2-*.png       the main photo: the whole card at the check screen, September chosen by hand and Claude's
-//                               picks for the rest, every decision on one surface, closed just under Send answers. The
+//   docs/img/main-3-*.png       the main photo: the whole card at the check screen, September chosen by hand and Claude's
+//                               picks for the rest, every decision on one surface, closed under the words below Send. The
 //                               last question, "Anything else", says in the person's own words why they kept September,
 //                               as the plan has it now: the card marks only Claude's picks, so this is how the card itself
 //                               shows a choice made by hand.
@@ -18,7 +18,7 @@
 //                               new. Every frame is the same height, closed with the card's own border, at a height that
 //                               cuts no text on any frame and shows the picks link whole.
 // and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): hero-2-*.png,
-// main-2-*.png, walkthrough-3-*.gif and walkthrough-3-still-*.png, a still of the loop's first frame for the page to show until the loop
+// main-3-*.png, walkthrough-3-*.gif and walkthrough-3-still-*.png, a still of the loop's first frame for the page to show until the loop
 // is on screen, and to anyone who asked for less motion;
 // docs/img/social-3.png, also site/og-2.png: the 1280 x 640 card for link previews, the name and the README's first line beside
 // the main photo; and docs/img/org-3.png, the same layout at 900 x 507 for the hermitsh organisation page, which keeps its
@@ -26,7 +26,8 @@
 // loop as a PNG, to check them one by one.
 //
 // A picture already on main is never changed under its name, because its address is cached: changed pictures get new
-// names in STILL, LOOP, LINK and ORG below, and the README and the site point at them.
+// names in MAIN, STILL, LOOP, LINK and ORG below, and the README and the site point at them. With --main it makes only the main
+// photo and its site copies, and leaves the others as they are.
 //
 // The card is 480 pixels wide on screen, as the README standard asks, so its words stay readable in a phone's 309-pixel
 // column; it is photographed at 1646 / 480 = 3.43 times, so it is sharp at the 823-pixel column on a laptop too. The
@@ -52,7 +53,8 @@ const OUT = new URL("docs/img/", ROOT);
 const PROFILE = "answers-pictures-", RUN = "answers-pictures-run.json";
 let PORT;
 const CARD = 480, DENSITY = 1646 / 480;
-const STILL = "2", LOOP = "walkthrough-3", LINK = ["social-3.png", "og-2.png"], ORG = "org-3.png";
+const ONLY_MAIN = process.argv.includes("--main");
+const MAIN = "3", STILL = "2", LOOP = "walkthrough-3", LINK = ["social-3.png", "og-2.png"], ORG = "org-3.png";
 const SITE = new URL("site/img/", ROOT), SITE_WIDTH = 1040;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sleepNow = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -360,15 +362,22 @@ async function main() {
       await press("Back to check", 1000);
       if (!(await js(`${card}.body.textContent.includes(${JSON.stringify(REASON)})`))) throw new Error("The reason is not on the check screen.");
     };
-    // The main photo's cut: 4 pixels under Send answers, cutting no text
+    // The main photo's cut: under the two lines below Send answers, with the card's own margin, cutting no text
     const mainCutAt = async () => {
-      const [, sendEnd] = await js(`elementSpan('[data-act="send"]')`), { boxes } = await js("cardBoxes()"), cut = sendEnd + 4;
+      const [, end] = await js(`elementSpan('.yes-first')`), { boxes } = await js("cardBoxes()"), cut = end + 14;
       if (!boxes.every(([a, b]) => cut <= a - 2 || cut >= b)) throw new Error("The main photo's cut would cross text.");
       return cut;
     };
 
     for (const dark of [false, true]) {
       const theme = dark ? "dark" : "light";
+      if (ONLY_MAIN) {
+        await open(dark); await toMain();
+        save(`main-${MAIN}-${theme}.png`, small(await closedShot(await mainCutAt())));
+        await open(dark, SITE_WIDTH / CARD); await toMain();
+        saveSite(`main-${MAIN}-${theme}.png`, small(await closedShot(await mainCutAt())));
+        continue;
+      }
       // The hero: the first question, before anything is touched. Then the check screen, for the still and the loop's height.
       await open(dark);
       const heroCut = await cutBelow("September");
@@ -399,15 +408,15 @@ async function main() {
       };
       const frames = await loopFrames(DENSITY);
       save(`${LOOP}-${theme}.gif`, encodeGIF(frames));
-      // The main photo: the whole card at its moment, closed just under Send answers
+      // The main photo: the whole card at its moment, closed under the words below Send
       await open(dark); await toMain();
       const mainCut = await mainCutAt();
-      save(`main-${STILL}-${theme}.png`, small(await closedShot(mainCut)));
+      save(`main-${MAIN}-${theme}.png`, small(await closedShot(mainCut)));
       // The site's copies: the same pictures photographed at 1040 pixels wide
       await open(dark, SITE_WIDTH / CARD);
       saveSite(`hero-${STILL}-${theme}.png`, small(await shot(heroCut)));
       await toMain();
-      saveSite(`main-${STILL}-${theme}.png`, small(await closedShot(await mainCutAt())));
+      saveSite(`main-${MAIN}-${theme}.png`, small(await closedShot(await mainCutAt())));
       const siteFrames = await loopFrames(SITE_WIDTH / CARD);
       saveSite(`${LOOP}-${theme}.gif`, encodeGIF(siteFrames));
       saveSite(`${LOOP}-still-${theme}.png`, small(siteFrames[0]));
@@ -421,7 +430,8 @@ async function main() {
     }
 
     // The link-preview card and the organisation page's picture: the name, the README's first line, and the main photo
-    // beside them, the whole card at its moment, closed just under Send answers.
+    // beside them, the whole card at its moment, closed under the words below Send.
+    if (ONLY_MAIN) return;
     await open(false, 2);
     await toMain();
     await js(`closeAt(${await mainCutAt()})`); await sleep(250);
