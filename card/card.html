@@ -467,9 +467,16 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     return S.problems.length ? `<div class="warn"><b>Some questions were set up with a mistake and aren't shown.</b> Tell Claude:<ul>${S.problems.slice(0, 8).map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>` : "";
   }
 
+  // Since when what is on screen has a Send on it: the check list, or the full view
+  let sendOn = "", sendSince = 0;
+  function noteSend() {
+    const on = S.spec && S.all.length && !S.sent && (S.mode === "fullscreen" || S.step >= S.all.length) ? S.mode + " " + S.key : "";
+    if (on !== sendOn) { sendOn = on; sendSince = performance.now(); }
+  }
+
   let drawn = -2;
   function render() {
-    root.dataset.mode = S.mode;
+    root.dataset.mode = S.mode; noteSend();
     const moved = drawn !== S.step;
     drawn = S.step;
     if (!S.spec) { app.innerHTML = '<p class="wait">Loading the questions…</p>'; return sized(); }
@@ -602,13 +609,17 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     S.tap = e.detail ? now : null;
     return !!(e.detail && last && S.mode === "inline" && now.at - last.at < DOUBLE && last.showing !== now.showing && Math.hypot(now.x - last.x, now.y - last.y) < NEAR);
   }
+  // The check list comes up by itself after the last answer, or after a change, so a press meant for another answer can land on
+  // Send. Nobody reads the list that fast: until it has been up this long, a tap on Send or on Claude's picks does nothing
+  const LIST = 600;
+  const tooEarly = e => !!(e.detail && sendOn && performance.now() - sendSince < LIST && e.target.closest('[data-act="send"], [data-act="picks"]'));
   // A tap that was left out says so, where the person is looking, for a moment
   let quickly = null;
-  function sayQuick() {
+  function sayQuick(text = "That second tap didn't count. Tap again.") {
     clearTimeout(quickly); app.querySelector(".quick")?.remove();
-    const p = document.createElement("p"); p.className = "quick"; p.setAttribute("role", "status"); p.textContent = "That second tap didn't count. Tap again.";
+    const p = document.createElement("p"); p.className = "quick"; p.setAttribute("role", "status"); p.textContent = text;
     (app.querySelector('[data-act="send"]') || app.querySelector(".foot") || app.lastElementChild)?.after(p); sized();
-    quickly = setTimeout(() => { p.remove(); sized(); }, 2500);
+    quickly = setTimeout(() => { p.remove(); sized(); }, text.length > 50 ? 5000 : 2500);
   }
   const step = to => { clearTimeout(hop); S.step = Math.max(0, Math.min(S.all.length, to)); if (S.step >= S.all.length) S.fromReview = false; render(); };
   const onward = () => step(S.fromReview ? S.all.length : S.step + 1);
@@ -708,6 +719,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
 
   app.addEventListener("click", e => {
     const o = e.target.closest("[data-opt]"), twice = second(e);
+    if (tooEarly(e)) return sayQuick("That tap didn't count: this list had only just come up. Check it, then tap again.");
     if (twice && e.target.closest('[data-opt], [data-act]:not([data-act="next"], [data-act="go"])')) return sayQuick();
     if (o) { const q = S.all.find(x => x.id === o.dataset.q); if (q) choose(q, o.dataset.opt); return; }
     const b = e.target.closest("[data-act]");
