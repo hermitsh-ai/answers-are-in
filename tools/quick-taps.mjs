@@ -9,11 +9,10 @@
 // - a box says when it is nearly full and when it is full, and nothing typed is cut without a word;
 // - after a reload the answers are still there, a sent card is still sent, and Start again starts afresh.
 // Exits 1 on any failure.
-import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { browser } from "./browser.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -32,16 +31,7 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 
 // A browser of its own, stopped by its own profile folder when this ends
-const profile = mkdtempSync(join(tmpdir(), "answers-quick-taps-"));
-const exe = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find(existsSync);
-if (!exe) { console.log("No Edge or Chrome found."); process.exit(1); }
-const proc = spawn(exe, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
-const ours = () => process.platform !== "win32" ? [] : execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Get-CimInstance Win32_Process | ForEach-Object { [string]$_.ProcessId + ' ' + $_.CommandLine }"], { encoding: "utf8", maxBuffer: 64 << 20 }).split(/\r?\n/).map(l => l.trim().match(/^(\d+) (.*)$/)).filter(m => m && m[2].toLowerCase().includes(profile.toLowerCase())).map(m => m[1]);
-const stop = () => {
-  for (const pid of [String(proc.pid), ...ours()]) { try { if (process.platform === "win32") execFileSync("taskkill", ["/PID", pid, "/T", "/F"], { stdio: "ignore" }); else process.kill(Number(pid)); } catch {} }
-  for (let i = 0; i < 20; i++) { try { rmSync(profile, { recursive: true, force: true }); break; } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250); } }
-};
-process.on("exit", stop);
+const { profile } = browser("answers-quick-taps-");
 
 let failed = 0;
 try {

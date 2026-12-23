@@ -17,12 +17,13 @@
 // - the arrow keys move among a question's answers and along the dots, each of them one Tab stop, and answer nothing by themselves;
 // - how many questions are the person's own keeps up while an answer is typed.
 // - a note asked for just after an answer, when the card has moved on by itself, goes to that answer, in the chat and on the board.
+// Its four parts don't need each other: node tools/first-try.mjs 1, 2, 3 or 4 runs one alone, so two can run side by side; 3 has
+// presses timed to a twentieth of a second, so give it the computer to itself. Without a number, all.
 // Exits 1 on any failure.
-import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { browser } from "./browser.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -37,16 +38,7 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 
 // A browser of its own, stopped by its own profile folder when this ends
-const profile = mkdtempSync(join(tmpdir(), "answers-first-try-"));
-const exe = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find(existsSync);
-if (!exe) { console.log("No Edge or Chrome found."); process.exit(1); }
-const proc = spawn(exe, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
-const ours = () => process.platform !== "win32" ? [] : execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Get-CimInstance Win32_Process | ForEach-Object { [string]$_.ProcessId + ' ' + $_.CommandLine }"], { encoding: "utf8", maxBuffer: 64 << 20 }).split(/\r?\n/).map(l => l.trim().match(/^(\d+) (.*)$/)).filter(m => m && m[2].toLowerCase().includes(profile.toLowerCase())).map(m => m[1]);
-const stop = () => {
-  for (const pid of [String(proc.pid), ...ours()]) { try { if (process.platform === "win32") execFileSync("taskkill", ["/PID", pid, "/T", "/F"], { stdio: "ignore" }); else process.kill(Number(pid)); } catch {} }
-  for (let i = 0; i < 20; i++) { try { rmSync(profile, { recursive: true, force: true }); break; } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250); } }
-};
-process.on("exit", stop);
+const { profile } = browser("answers-first-try-");
 
 let failed = 0;
 try {
@@ -86,8 +78,10 @@ try {
   const line = q => `[...${D}.querySelectorAll(".rowb")].find(r => r.textContent.includes(${JSON.stringify(q)}))`;
   const see = async sel => { await js(`${sel}.scrollIntoView({ block: "center" }); true`); await sleep(250); return at(sel); };
   const THIS = "Yes, a date this month", NEXT = "Yes, a date next month", NO = "No, nobody has been promised a date", Q1 = "Has a customer already been promised a launch date?", Q2 = "Who else has to agree before the site goes live?";
+  const asked = process.argv.slice(2).map(Number).filter(Boolean), part = n => !asked.length || asked.includes(n);
   let s;
 
+  if (part(1)) {
   for (const height of [844, 600]) {
     await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height, deviceScaleFactor: 1, mobile: true });
     await open(); await js(`document.querySelector("iframe").scrollIntoView({ block: "start" }); true`); await sleep(200);
@@ -110,6 +104,9 @@ try {
   }
   await sleep(600); await press(await at(opt(NO))); await sleep(700); s = await now(); check(s.q === Q2 && s.count === "1 of 8 decided", "changed to one that asks for nothing, it moves on", s);
 
+  }
+
+  if (part(2)) {
   // On the list: the same rule, and the box at the end
   await open(); await press(await at(act("picks"))); await sleep(900);
   await press(await see(line(Q1))); await sleep(700); await press(await see(opt(THIS))); await sleep(700); s = await now();
@@ -153,6 +150,9 @@ try {
   await press(await see(act("picks"))); await sleep(900); await cdp("Page.navigate", { url: origin + "/preview" }); await sleep(2200); s = await now();
   check(s.q === "Booking site launch decisions" && s.count === "8 of 8 decided", "and on the list when nothing is open", s);
 
+  }
+
+  if (part(3)) {
   // What the third first try ran into
   const TALK = "Let's talk about it", OLD = "How many of the old bookings should move to the new site?";
   await open(); await press(await at(opt(NO))); await sleep(900); await press(await see(opt("Nobody else, just me"))); await sleep(900); await press(await see(opt(TALK))); await sleep(700); s = await now();
@@ -182,6 +182,10 @@ try {
   const row = await js(`(() => { const f = ${one(".foot")}, r = e => e && e.getBoundingClientRect(), b = r(f.querySelector('[data-act="go"]')), p = r(f.querySelector(".picks")), n = r(f.querySelector('[data-act="next"]')), w = r(f); return { under: n.top >= b.bottom && n.top >= p.bottom, wide: n.width > w.width - 40, beside: Math.abs(b.top - p.top) < 4 }; })()`);
   check(s.q === "Anything else?" && row.under && row.wide && row.beside, "on a phone the last question's way on is a whole row, under the others", { s, row });
 
+  }
+
+  if (part(4)) {
+  const TALK = "Let's talk about it";
   // What a person who runs agents all day ran into
   const key = async (k, code = k) => { const n = { Tab: 9, Enter: 13, " ": 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[k], text = k === "Enter" ? "\r" : k === " " ? " " : undefined; await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: n, ...(text ? { text } : {}) }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: n }); await sleep(60); };
   const has = () => js(`(() => { const e = ${D}.activeElement; return e.dataset.opt || (e.dataset.tick ? "dot " + e.dataset.tick : e.dataset.act || e.tagName); })()`);
@@ -217,6 +221,7 @@ try {
   await press(await see(opt(NO))); await sleep(1200); s = { link: await noteLink(), other: await js(`${line(Q2)}.getAttribute("aria-expanded")`) };
   await press(await see(one('.ln.open [data-act="note"]'))); await sleep(600); await type(WORDS); await sleep(250); s.notes = await notes(); s.open = await js(`${line(Q1)}.getAttribute("aria-expanded")`);
   check(s.other === "true" && s.link.includes(NO) && s.open === "true" && JSON.stringify(s.notes) === JSON.stringify({ promised_date: WORDS }), "on the board too, it goes to the answer just given", s);
+  }
   ws.close();
 } catch (e) { failed++; console.log("failed: " + (e.stack || e.message)); }
 console.log(failed ? `${failed} failed` : "ok: a first try goes as it should");
