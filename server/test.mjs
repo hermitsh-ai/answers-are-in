@@ -1091,6 +1091,9 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   // the count: two answers, Claude's picks for the rest, and Send
   { const wall = [...front.slice(front.indexOf('<ol class="q">'), front.indexOf("</ol>", front.indexOf('<ol class="q">'))).matchAll(/<li>(.*?)<\/li>/g)].map(m => m[1]), card8 = JSON.parse(file("../tools/agents-card.json")).sections.flatMap(s => s.qs).filter(q => !q.free);
     assert.equal(wall.length, card8.length, "as many questions as the card has"); assert.equal(card8.length, 8); assert.equal(card8.filter(q => !q.o.some(o => o.pick)).length + 2, 4, "four taps");
+    // Four only for somebody who takes every pick, so the page says so, with the number the card has; and the box asks for answers, not for eight of them
+    const six = card8.filter(q => q.o.some(o => o.pick)).length; assert.equal(six, 6);
+    assert.ok(front.includes("<p class=\"under\">The same made-up example. Four taps, if you go with Claude&rsquo;s six picks.</p>") && front.includes("<p class=\"box\">Type your answers&hellip;</p>") && !/type eight/i.test(front), "what the four taps take");
     const key = ["promised", "agree", "old bookings", "old login", "home page", "31 old blog posts", "free plan", "current customers"]; key.forEach((k, i) => assert.ok(wall[i].includes(k) && card8[i].q.includes(k), "question " + (i + 1) + " is the card's: " + k)); }
   for (const t of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-3-${t}.gif`), size(`/img/walkthrough-3-still-${t}.png`), "the loop and its still are one size");
   // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for, and /img/post/
