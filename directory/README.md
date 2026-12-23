@@ -157,7 +157,7 @@ The description above is word for word what was submitted. These changes are owe
 
   | # | Address, under `https://answers.hermitsh.ai/img/directory/` | File | Pixels | What it shows |
   | --- | --- | --- | --- | --- |
-  | 1 | `board-2.png` | `docs/img/board-2-light.png` | 1646 × 993 | The whole card in full screen: a column for each agent, eight questions, six decided, one open |
+  | 1 | `board-2.png` | `docs/img/board-2-light.png` | 1646 × 993 | The whole card in full screen, a column for each agent. Eight questions: six decided and two open, one of them unfolded with Claude's pick marked |
   | 2 | `2-question-7.png` | `docs/img/main-7-light.png` | 1646 × 1673 | One question in the chat, from the Code agent, with Claude's pick and the button that takes the rest |
   | 3 | `3-dark-note-7.png` | `directory/next-edit/3-dark-note-7.png` | 1646 × 1687 | The dark card, with a note being written |
   | 4 | `4-postmark-record-2.png` | `directory/next-edit/4-postmark-record-2.png` | 1646 × 1738 | After sending: the postmark, and the dated record to keep |

@@ -10,7 +10,7 @@ Show each picture at about its real size, so the card never looks blown up: the 
 
 ## Alt text
 
-**board-2-light.png, board-2-dark.png** (1646 by 993, from a window 1280 wide): The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions, six decided, and one open with Claude's pick marked. Its caption: "Four made-up agents. A fresh Claude made this card."
+**board-2-light.png, board-2-dark.png** (1646 by 993, from a window 1280 wide): The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions: six decided and two open, one of them unfolded with Claude's pick marked. Its caption: "Four made-up agents. A fresh Claude made this card."
 
 **main-7-light.png, main-7-dark.png** (1646 by 1673), for the Directory's listing: The card on question 3 of 8, from Code: how many of the old bookings should move to the new site? Three choices, the last 12 months marked as Claude's pick, and a button that takes Claude's picks for the rest.
 

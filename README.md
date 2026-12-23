@@ -4,7 +4,7 @@
 
 <p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-2-dark.png">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-2-light.png" alt="The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions, six decided, and one open with Claude's pick marked." width="100%">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-2-light.png" alt="The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions: six decided and two open, one of them unfolded with Claude's pick marked." width="100%">
 </picture></p>
 
 <p><sub>Four made-up agents. A fresh Claude made this card.</sub></p>
