@@ -1032,11 +1032,11 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-5.pn
     '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-4-dark.png"><img src="/img/main-4-light.png" width="' + size("/img/main-4-light.png").join('" height="') + '"',
     '<figcaption>Made-up content.</figcaption>',
     `<p class="msg" id="msg">${FIRST_PROMPT.replaceAll("'", "&#39;")}</p>`, '<a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a>', 'data-copy="msg">Copy</button>',
-    '<p class="only-phone note">Use your phone&rsquo;s browser, not the Claude app.</p>',
+    '<p class="only-phone note">Add it in your phone&rsquo;s browser, not the Claude app.</p>',
     'If Claude asks to use it, tap Allow once. No card? <a href="/help#no-card">Help</a>',
     '<li><h2>Check, then send</h2><p>See every answer before it goes into this chat. From there, you or Claude pass it on.</p>',
     'srcset="/img/before-you-send-3-dark.png"><img loading="lazy" src="/img/before-you-send-3-light.png" width="' + size("/img/before-you-send-3-light.png").join('" height="') + '"',
-    '<p class="note">Both replies are made up.</p>',
+    '<p class="note">Made-up replies.</p>',
     '<p class="last">New and in beta. <a href="/privacy">Privacy</a></p>',
     '<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
@@ -1050,7 +1050,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-5.pn
   // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !p.startsWith("/img/directory/"))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
   // Who it is for, how the pile gets there, and where the card shows: only the places someone has seen it
-  for (const t of ["Paste their messages into one chat, or ask where they report. Claude puts what&rsquo;s open on a card, its picks marked.", "Where they report: &ldquo;Put everything you need from me on one card.&rdquo;", "Works on claude.ai and the desktop app, Code tab included."]) assert.ok(front.includes(t), "the main page: " + t);
+  for (const t of ["Paste their messages into one chat, or ask where they report. Claude puts what&rsquo;s open on a card, its picks marked.", "Or, where they report: &ldquo;Put everything you need from me on one card.&rdquo;", "Works on claude.ai and the desktop app, Code tab included."]) assert.ok(front.includes(t), "the main page: " + t);
   assert.doesNotMatch(front, /everything your agents|reads your (other )?chats|all your chats/i, "it never says the card sees more than its own chat");
   const words = pageText(front.replace(/<p class="msg" id="msg">[\s\S]*?<\/p>|<figure class="ways" role="img"[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
   assert.ok(words <= 200, `the main page is ${words} words to read, over the standard's 200`);
