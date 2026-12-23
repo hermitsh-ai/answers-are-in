@@ -1,6 +1,6 @@
 # Answers Are In
 
-**Your agents have questions. Answer them all on one card.** Claude runs the agents, then puts what they need from you on one card, its picks marked. No scrolling back, no typing: tap, and send once.
+**Your agents have questions. Answer them all on one card.** Agents back with questions, or a long report full of decisions? Claude puts them on one card, its picks marked.
 
 <p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-1-dark.png">
@@ -17,9 +17,9 @@ New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/gu
 
 ## Say one of these
 
-- In the chat that ran your agents: Put everything you need from me on one card, with your pick on each.
+- After agents: Put everything you need from me on one card, with your pick on each.
 - To start: Send out agents to look into it, then put every question they have for me on one card, with your pick on each.
-- Read this report and put every decision it leaves to me on one card, with your picks.
+- With a long report: Read this report and put every decision it leaves to me on one card, with your picks.
 
 The card shows on claude.ai, in the Claude desktop app, its Code tab included, and in the Claude phone app. Elsewhere, Claude is told to ask the same questions in the chat.
 

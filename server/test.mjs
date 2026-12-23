@@ -162,6 +162,8 @@ for (const p of ["/nope", "/img/nope.png", "/help/x", "/img", "/constructor", "/
   for (const [p, accept, method] of [["/nope", "*/*"], ["/img/nope.png", "image/*"], ["/not-found", "*/*"], ["/nope", "text/html", "HEAD"], ["/nope", "text/html", "POST"]]) { const r = await ask(p, accept, method); assert.ok(r.status === 404 && !(await r.text()).includes("<h1>"), p + " " + accept + " " + (method || "GET") + ": the plain answer"); }
   assert.ok((await ask("/help", "text/html")).status === 200 && (await ask("/mcp", "text/html")).status === 405, "nothing else changes");
 }
+// Privacy: what it comes to in five lines, first, the log with IP addresses among them; what most people do not need is folded under its name, whole
+{ const p = file("../site/privacy.html"), top = p.slice(p.indexOf("<h1>"), p.indexOf("<p class=\"label\">The connector</p>")); assert.equal((top.match(/<li>/g) || []).length, 5, "five lines on top"); assert.ok(top.includes("<li>Cloudflare, which hosts it, logs each request. hermitsh can see that log, with IP addresses, for about a month.</li>"), "the one thing about the reader hermitsh can see"); assert.deepEqual([...p.matchAll(/<details><summary>([^<]+)<\/summary>/g)].map(m => m[1]), ["In your own browser", "The feedback form", "Counts", "Cloudflare"], "what is folded"); assert.equal((p.match(/<\/details>/g) || []).length, 4); }
 // Where the card shows is said one way: where someone has seen it, and the phone apps, as Anthropic's help pages say
 for (const f of ["../site/help.html", "../README.md", "../docs/help.md"]) assert.ok(file(f).includes("The card shows on claude.ai, in the Claude desktop app, its Code tab included, and in the Claude phone app."), f + ": where the card shows");
 assert.ok(file("../site/privacy.html").includes("<p>So whatever Claude writes into a question passes through hermitsh&rsquo;s server, a client&rsquo;s name included. If something shouldn&rsquo;t, tell Claude to leave it out of the questions.</p>"), "what that means for a name, near the top");
@@ -421,7 +423,7 @@ const front = await (await go("/")).text();
 for (const bit of ["href=\"/add\"", FIRST_PROMPT.replaceAll("'", "&#39;")]) assert.ok(front.includes(bit), bit);
 // The edge cases may be on the main page or on /help
 const frontOrHelp = front + await (await go("/help")).text();
-for (const bit of ["On a phone, use its browser for this step, not the Claude app.", "signed in to the Claude account you want", "an owner adds it for the organization", "https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp"]) assert.ok(frontOrHelp.includes(bit), bit);
+for (const bit of ["Use your phone&rsquo;s browser, not the Claude app.", "to the Claude account you want", "an owner adds it for the organization", "https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp"]) assert.ok(frontOrHelp.includes(bit), bit);
 assert.ok(!front.includes("{{"), "every placeholder is filled");
 assert.equal((front.match(/class="btn primary"/g) || []).length, 1, "one main button");
 // The combined connector is offered as a quiet line, never a second button
@@ -514,7 +516,8 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "From GitHub, in Claude Code: /plugin marketplace add hermitsh-ai/answers-are-in, then /plugin install answers-are-in@hermitsh.": "From GitHub, in Claude Code: /plugin marketplace add hermitsh-ai/answers-are-in, then /plugin install answers-are-in@hermitsh-answers.",
     // In Claude's connectors directory: Add to Claude opens the listing, and with a listing the combined connector adds nothing
     "Add to Claude opens Claude's add dialog with the name and address filled in.": "Add to Claude opens Answers Are In in Claude's connectors directory.",
-    "Tap Add, then Connect if it is shown.": "Sign in there if it asks, press the button at the top to add it, then Connect if it is shown.",
+    "Tap Add, then Connect if it is shown.": "Press the button at the top, then Connect if it shows.",
+    "It opens Claude in the browser you are using, so check it is signed in to the Claude account you want.": "Sign in if it asks, to the Claude account you want.",
     "A last look at every answer, then \"Send answers\": they go into the chat as your own message, starting \"Answers are in:\".": "Every answer to check on the board, then \"Send answers\": they go into the chat as your own message, starting \"Answers are in:\".",
     "\"Keep a record\" after sending: the title, the date, each question and what you decided, as plain text to copy.": "After sending, a postmark with the date and time, and \"Keep a record\": the title, the date, each question and what you decided, as plain text to copy.",
     "Full screen shows every question down one column.": "In full screen on a computer each agent has a column.",
@@ -749,7 +752,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   const end = (bare.match(/<template id="after-send">([\s\S]*?)<\/template>/) || [])[1] || "";
   assert.ok(end.includes('<a class="go" href="/add/tried" target="_blank" rel="noopener">Add to Claude, free</a>') && !/href="\/(#|")/.test(end), "after the plan, the next step: add it, in Claude");
   assert.ok((await (await get("/preview?via=itch")).text()).includes('<a class="go" href="/add/tried?via=itch" target="_blank"'), "and it carries a label on the list");
-  for (const line of ["Its page opens in Claude&rsquo;s connectors directory. Sign in to Claude if it asks.", "A Claude account, on any plan. Claude&rsquo;s Code tab, where it runs agents, needs a paid one.", "hermitsh gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.", 'Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.']) assert.ok(end.includes(line), "the end of the try says: " + line);
+  for (const line of ["Its page opens in Claude&rsquo;s connectors directory. Sign in if it asks.", "A Claude account, on any plan. Claude&rsquo;s Code tab, where it runs agents, needs a paid one.", "hermitsh gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files.", 'Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.']) assert.ok(end.includes(line), "the end of the try says: " + line);
   assert.ok(html.includes("Nothing you tap or type on the card is sent anywhere.") && !/fetch\(|sendBeacon|XMLHttpRequest/.test(html), "and nothing tapped or typed is sent, a finished try included");
   // The reply, for every combination of answers the demo allows. The message is built as the card builds it.
   const win = {};
@@ -914,8 +917,9 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 assert.ok(front.includes("<p><a href=\"/add\" target=\"_blank\" rel=\"noopener\">Open its page</a> in Claude&rsquo;s connectors directory. Sign in if it asks. Press the button at the top, then Connect if it shows.</p><p class=\"only-phone note\">Use your phone&rsquo;s browser, not the Claude app.</p>"), "step 1 says what adding asks of a person; the steps by hand, with the free plan's limit, are in Help");
 assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Connect") && !fs_landing().includes(".draw "), "step 1 shows no drawing of Claude's old add dialog: people land on the directory page now, whose button may read otherwise");
   assert.ok(help.includes("<a href=\"/add/custom\" target=\"_blank\" rel=\"noopener\">Add it as a custom connector</a>: this opens Claude&rsquo;s add dialog with it filled in. A free Claude plan has room for one connector you add yourself. Or step by step:"), "/help offers it too, beside the steps by hand, with the free plan's limit");
-  assert.ok(help.includes("It opens Answers Are In&rsquo;s page in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Check it is signed in to the Claude account you want: signed out, the button at the top reads &ldquo;Sign in to add&rdquo;.") && help.includes("<b>There, press the button at the top to add it, then Connect if it is shown.</b>"), "/help says what the listing page shows, and names no button it hasn't seen");
-  assert.ok(file("../docs/help.md").includes("**[Add to Claude](https://answers.hermitsh.ai/add)** opens Answers Are In in Claude's connectors directory. Sign in there if it asks, press the button at the top to add it, then Connect if it is shown.") && file("../docs/help.md").includes("If that doesn't work for you, [add it as a custom connector](https://answers.hermitsh.ai/add/custom) instead: it opens Claude's add dialog with the name and address filled in. A free Claude plan has room for one connector you add yourself."), "docs/help.md says the same");
+  // One wording for the steps, on the front page, at the end of the sample, in Help and in docs/help.md
+  assert.ok(help.includes("<span>Its page opens in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Sign in if it asks, to the Claude account you want.</span>") && help.includes("<b>Press the button at the top, then Connect if it shows.</b>") && file("../card/preview.html").includes("<li>Its page opens in Claude&rsquo;s connectors directory. Sign in if it asks.</li><li>Press the button at the top, then Connect if it shows. ") && front.includes("Sign in if it asks. Press the button at the top, then Connect if it shows."), "the steps for adding it are said one way");
+  assert.ok(file("../docs/help.md").includes("**[Add to Claude](https://answers.hermitsh.ai/add)** opens Answers Are In in Claude's connectors directory. Sign in if it asks, to the Claude account you want. Press the button at the top, then Connect if it shows. On a Team or Enterprise plan, an owner adds it first.") && file("../docs/help.md").includes("If that doesn't work for you, [add it as a custom connector](https://answers.hermitsh.ai/add/custom) instead: it opens Claude's add dialog with the name and address filled in. A free Claude plan has room for one connector you add yourself."), "docs/help.md says the same");
   assert.ok((await (await get("/llms.txt")).text()).includes("https://x.test/add opens Answers Are In's page in Claude's connectors directory, https://claude.ai/directory/answers-are-in, where the person signs in if asked, presses the button at the top to add it, then Connect if shown."), "llms.txt says the same");
   for (const t of [front, help]) assert.doesNotMatch(t, /class="(under|small)">[^<]*room for one/, "the free plan's limit isn't beside the main button: it belongs to the custom connector");
   assert.ok((await (await get("/?via=itch")).text()).includes('href="/help?via=itch#no-card"') && (await (await get("/help?via=itch")).text()).includes('href="/add/custom?via=itch"'), "the way by hand carries a label too");
@@ -942,7 +946,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   assert.ok(!body.includes('href="/start"'), "no page opens an empty chat for it: it is said in the chat that ran the agents");
   assert.ok(body.includes('To remove it, open <a href="https://claude.ai/customize/connectors/yours" target="_blank" rel="noopener">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.'), "/help says how to remove it, in steps a person can follow");
   assert.ok(body.includes('<li><b>Add it in Claude.</b><span>In a browser, open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Claude&rsquo;s connectors page</a>. In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.</span></li>'), "/help: adding by hand, as Claude's help pages put it");
-  assert.ok(body.includes("On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.") && body.includes("<li><b>Not in the phone app yet?</b> Sign out of the app and in again.</li>") && body.includes("On a phone, use its browser for this step, not the Claude app."), "/help: plans, the phone app, and the phone line for any reader");
+  assert.ok(body.includes("On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.") && body.includes("<li><b>Not in the phone app yet?</b> Sign out of the app and in again.</li>") && body.includes("Use your phone&rsquo;s browser, not the Claude app.") && body.includes('On a Team or Enterprise plan, <a href="#plans">an owner adds it first</a>.') && body.includes("Could you add Answers Are In to our Claude organization?"), "/help: plans, with a message for an owner, the phone app, and the phone line for any reader");
   for (const text of [body, file("../README.md"), ...readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md")).map(f => file("../docs/" + f))]) assert.doesNotMatch(text, /Settings, then Connectors|only an owner can add one/, "the old way to the connectors, or the old plan line");
   assert.ok(body.includes("If Claude asks to use it, tap Allow once. The choice is yours each time.") && !/Always allow|can.t add a custom connector/.test(body), "/help: the wording check's permission line, and no claim about the Claude app");
   assert.ok(body.includes('<p><a href="/help">Help</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a></p>\n<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'), "/help: the footer");
@@ -1096,13 +1100,13 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
 {
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
-    '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">Any Claude plan. Running agents in its Code tab needs a paid one.</p>\n<p class="under">hermitsh, a small studio, gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>',
-    '<a href="/add" target="_blank" rel="noopener">Open its page</a> in Claude&rsquo;s connectors directory.', '<p class="note">One card covers one chat, not all of them.</p>',
-    '<p class="for">For long lists: up to 40 questions, and a dated record.</p>',
+    '<a class="btn primary" href="/preview">Try a sample</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">Any Claude plan. Running agents needs a paid one. On Team or Enterprise, <a href="/help#plans">an owner adds it first</a>.</p>\n<p class="under">hermitsh, a small studio, gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>',
+    '<a href="/add" target="_blank" rel="noopener">Open its page</a> in Claude&rsquo;s connectors directory.', '<p class="note">One card covers one chat.</p>',
+    '<p class="for">Up to 40 questions, and a dated record.</p>',
     '<figure class="card"><a href="/preview"><picture><source media="(min-width: 48rem) and (prefers-color-scheme: dark)" srcset="/img/board-1-dark.png 1040w, /img/board-1-dark-2x.png 2080w"', '<source media="(max-width: 47.99rem)" srcset="/img/phone-1-light.png" width="' + size("/img/phone-1-light.png").join('" height="') + '"', '<img src="/img/board-1-light.png" width="' + size("/img/board-1-light.png").join('" height="') + '"',
     '<section class="case"><h2>Eight questions, four taps.</h2>', '<img loading="lazy" src="/img/done-1-light.png" width="' + size("/img/done-1-light.png").join('" height="') + '"', '<li id="add"><h2>Add it</h2>',
     '<figcaption>A made-up example.</figcaption>',
-    `<p class="msg" id="msg">${FIRST_PROMPT.replaceAll("'", "&#39;")}</p>`, '<h2>Say this in the chat that ran them</h2>', '<button class="btn copy" type="button" data-copy="msg">Copy</button>',
+    `<p class="msg" id="msg">${FIRST_PROMPT.replaceAll("'", "&#39;")}</p>`, '<h2>Say this in that chat</h2>', '<p class="when">With a long report:</p><div class="two"><p class="msg" id="msg-2">Read this report and put every decision it leaves to me on one card, with your picks.</p><button class="btn copy" type="button" data-copy="msg-2">Copy</button></div>', '<button class="btn copy" type="button" data-copy="msg">Copy</button>',
     '<p class="only-phone note">Use your phone&rsquo;s browser, not the Claude app.</p>',
     'If Claude asks to use it, tap Allow once. No card? <a href="/help#no-card">Help</a>',
     '<li><h2>Tap, check, send</h2><p>Your answers go into that chat.</p>',
@@ -1129,11 +1133,11 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !/^\/img\/(directory|post)\//.test(p))) assert.ok(size(p)[0] <= (/-2x\.png$/.test(p) ? 2080 : 1040), p + " is a narrow copy for the site, or its double for a sharp screen");
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/post/"))) assert.ok(size(p).join() === "1080,1350" && readFileSync(new URL(FILES[p][0], import.meta.url)).length < 1e6 && !front.includes(p), p + " fits a feed, and no page shows it");
   // Who it is for, the reason (no scrolling back, no typing), and where the card shows: only the places someone has seen it
-  for (const t of ["Claude runs the agents, then puts what they need from you on one card, its picks marked. No scrolling back, no typing: tap, and send once."]) assert.ok(front.includes(t), "the main page: " + t);
+  for (const t of ["Agents back with questions, or a long report full of decisions? Claude puts them on one card, its picks marked."]) assert.ok(front.includes(t), "the main page: " + t);
   assert.doesNotMatch(front, /everything your agents|reads your (other )?chats|all your chats/i, "it never says the card sees more than its own chat");
-  const words = pageText(front.replace(/<p class="msg" id="msg">[\s\S]*?<\/p>|<figure class="ways">[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  const words = pageText(front.replace(/<p class="msg"[^>]*>[\s\S]*?<\/p>|<figure class="ways">[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
   assert.ok(words <= 200, `the main page is ${words} words to read, over the standard's 200`);
-  const below = pageText(front.slice(front.indexOf('<section class="case">')).replace(/<p class="msg" id="msg">[\s\S]*?<\/p>|<figure class="ways">[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  const below = pageText(front.slice(front.indexOf('<section class="case">')).replace(/<p class="msg"[^>]*>[\s\S]*?<\/p>|<figure class="ways">[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
   assert.ok(below <= 120, `${below} words below the first screen: at most about 120, each section a picture or a thing to use, and a line`);
 }
 // llms.txt sets it up as Claude's help pages now put it
@@ -1164,7 +1168,7 @@ for (const p of ["/", "/help"]) {
   const replacedOnLanding = {
     // The pages are for someone whose agents all need something from them, not for planning a dinner
     "Claude makes the plan.": "Your agents have questions. Answer them all on one card.",
-    "Start with something real, so the first card has Claude’s picks on it:": "In the chat that ran your agents, or did the work:",
+    "Start with something real, so the first card has Claude’s picks on it:": "After agents:",
     "Open Claude with this message": null,                                           // it is said in the chat that ran the agents, not in an empty one
     "Or add it by hand": "Adding it by hand",
     "Claude can already ask a question or two with buttons.": null,
@@ -1174,12 +1178,12 @@ for (const p of ["/", "/help"]) {
     "Plan a birthday dinner for ten next Saturday, about 40 a head.": null,
     "Draft it with your recommendations, then survey me on what's mine to decide.": null,
     // In Claude's connectors directory: Add to Claude opens the listing, and with a listing the combined connector adds nothing
-    "In Claude, tap Add, then Connect if it is shown.": "There, press the button at the top to add it, then Connect if it is shown.",
-    "The button opens Claude in this browser: check it is signed in to the Claude account you want.": "Check it is signed in to the Claude account you want: signed out, the button at the top reads “Sign in to add”.",
+    "In Claude, tap Add, then Connect if it is shown.": "Press the button at the top, then Connect if it shows.",
+    "The button opens Claude in this browser: check it is signed in to the Claude account you want.": "Sign in if it asks, to the Claude account you want.",
     "Using Bridge too, or on the free plan?": null,
     "Add both as one connector instead of this one: it carries Answers Are In and Bridge together.": null,
     // The wording check: an instruction for phones, a permission line that offers Allow once, and removal in plain steps
-    "Do this step in your phone’s browser at claude.ai, not in the Claude app.": "On a phone, use its browser for this step, not the Claude app.",
+    "Do this step in your phone’s browser at claude.ai, not in the Claude app.": "Use your phone’s browser, not the Claude app.",
     "Claude will ask to use it: choose Always allow.": "If Claude asks to use it, tap Allow once. The choice is yours each time.",
     "To remove it: Settings, Connectors, then remove.": "Open its three-dot menu, choose Remove, and confirm.",
     // As Claude's help pages now put adding by hand and plans
@@ -1189,10 +1193,10 @@ for (const p of ["/", "/help"]) {
     "On a Team or Enterprise plan, only an owner can add one.": "On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it.",
     // The rebuild to the landing standard: the page keeps its first screen and three steps; what it said about keeping is
     // the privacy page's, in its own settled words; the rest moved to /help
-    "Then start your first card below.": "Say this in the chat that ran them",
+    "Then start your first card below.": "Say this in that chat",
     "Nothing to sign up for here, nothing to pay.": "Free, and you need a Claude account.",
-    "Then, in Claude": "Say this in the chat that ran them",
-    "See the card first, in a stand-in chat with made-up questions.": "Try a sample card",
+    "Then, in Claude": "Say this in that chat",
+    "See the card first, in a stand-in chat with made-up questions.": "Try a sample",
     "New and in beta: expect a few rough edges, and say what you find.": "New and in beta.",
     "What it keeps": "It stores nothing from your questions or answers.",
     "Nothing on the server.": "It stores nothing from your questions or answers.",

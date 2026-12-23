@@ -14,7 +14,7 @@ The card is for the longer list: up to 40 questions, Claude's recommendation and
 
 Try it without adding anything: [answers.hermitsh.ai/preview](https://answers.hermitsh.ai/preview) is the real card in a stand-in chat.
 
-**[Add to Claude](https://answers.hermitsh.ai/add)** opens Answers Are In in Claude's connectors directory. Sign in there if it asks, press the button at the top to add it, then Connect if it is shown. It opens Claude in the browser you are using, so check it is signed in to the Claude account you want. There is no sign-in here and nothing to pay.
+**[Add to Claude](https://answers.hermitsh.ai/add)** opens Answers Are In in Claude's connectors directory. Sign in if it asks, to the Claude account you want. Press the button at the top, then Connect if it shows. On a Team or Enterprise plan, an owner adds it first. There is no sign-in here and nothing to pay.
 
 Do it in a browser at claude.ai, on a phone too, or in the Claude desktop app. On a phone, use its browser for this step, not the Claude app. After that it works in the phone app as well.
 
@@ -46,7 +46,8 @@ After the first time, Claude is told to offer a card on its own when three or mo
 
 - One question at a time, with Claude's pick and how things are today marked. One tap answers and moves on. Above it, who is asking: a name for each agent and a mark for each of its questions.
 - "All" shows every question on one board, under the agent that asked. A tap opens a line where it stands and closes the one before; "Use it" takes Claude's pick from its line. In full screen on a computer each agent has a column.
-- Where an option asks for a note, the note opens and the card waits for it.
+- Where an option asks for a note, the note opens and the card waits for it. "Let's talk about it" opens one too, for what about.
+- A question that has only just come up takes no tap for a moment, so a second tap can't answer what nobody has read.
 - The card counts one way: decided, to discuss, and open.
 - "Use Claude's picks for the rest" fills every question you haven't answered, where Claude has a recommendation. Those answers are marked "Accepted Claude's pick" in what is sent, so Claude knows you accepted them rather than chose them.
 - "Other" with a write-in, "Let's talk about it" and a note on every question.

@@ -44,7 +44,7 @@ ol { list-style: none; margin: 3rem 0 0; padding: 0; counter-reset: n; display: 
 main > ol > li { counter-increment: n; min-width: 0; } li h2::before { content: counter(n) "  "; white-space: pre; color: var(--red); }
 li p { color: var(--secondary); font-size: 1rem; }
 .msg { background: var(--bubble); border-radius: 14px 14px 4px 14px; padding: .75rem .875rem; margin: .5rem 0 .75rem; font-size: 1rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
-.two { display: grid; grid-template-columns: 1fr auto; gap: .5rem; } .two .copy { width: auto; padding: 0 1rem; }
+.two { display: grid; grid-template-columns: 1fr auto; gap: .5rem; } .two .copy { width: auto; padding: 0 .75rem; } .two .msg { margin: 0; } .when { margin: .75rem 0 .375rem; }
 .note { margin-top: .625rem; }
 .edge img, .edge video { border: 1px solid var(--rule); border-radius: 14px; }
 .way { margin: 0 0 .5rem; font: 500 .75rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -71,15 +71,15 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule);
 <header><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#f3efe6"/><g transform="translate(-6.0 0)"><rect x="98" y="118" width="64" height="64" rx="3" fill="#8a2b22" stroke="#8a2b22" stroke-width="22" stroke-linejoin="round"/><circle cx="130" cy="256" r="32" fill="#151515" stroke="#151515" stroke-width="22"/><circle cx="130" cy="362" r="32" fill="none" stroke="#151515" stroke-width="22"/><path d="M230 150H426" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 256H382" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 362H338" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/></g></svg><span>Answers Are In</span></header>
 <section class="top">
 <div><h1>Your agents have questions. Answer them all on one card.</h1>
-<p class="lead">Claude runs the agents, then puts what they need from you on one card, its picks marked. No scrolling back, no typing: tap, and send once.</p></div>
-<div><a class="btn primary" href="/preview{{VIA}}">Try a sample card</a>
+<p class="lead">Agents back with questions, or a long report full of decisions? Claude puts them on one card, its picks marked.</p></div>
+<div><a class="btn primary" href="/preview{{VIA}}">Try a sample</a>
 <a class="btn" href="/add{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
-<p class="under">Any Claude plan. Running agents in its Code tab needs a paid one.</p>
-<p class="under">hermitsh, a small studio, gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</p></div>
+<p class="under">Any Claude plan. Running agents needs a paid one. On Team or Enterprise, <a href="/help{{VIA}}#plans">an owner adds it first</a>.</p>
+<p class="under">hermitsh, a small studio, gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files.</p></div>
 <figure class="card"><a href="/preview{{VIA}}"><picture><source media="(min-width: 48rem) and (prefers-color-scheme: dark)" srcset="/img/board-1-dark.png 1040w, /img/board-1-dark-2x.png 2080w" sizes="(min-width: 68rem) 64rem, calc(100vw - 4rem)"><source media="(min-width: 48rem)" srcset="/img/board-1-light.png 1040w, /img/board-1-light-2x.png 2080w" sizes="(min-width: 68rem) 64rem, calc(100vw - 4rem)"><source media="(prefers-color-scheme: dark)" srcset="/img/phone-1-dark.png" width="692" height="1218"><source media="(max-width: 47.99rem)" srcset="/img/phone-1-light.png" width="692" height="1218"><img src="/img/board-1-light.png" width="1040" height="917" alt="The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions, six decided: two answered by hand, four with Claude's pick and its reason. One is open, which home page to use, with Claude's pick marked. Under them, a button to send."></picture></a><figcaption>A made-up example.</figcaption></figure>
 </section>
 <section class="case"><h2>Eight questions, four taps.</h2>
-<p class="for">For long lists: up to 40 questions, and a dated record.</p>
+<p class="for">Up to 40 questions, and a dated record.</p>
 <figure class="ways"><div class="wall" role="img" aria-label="The same eight questions as a list in a chat, two from each agent, each with its choices in the sentence, and under them an empty box to type your answers in."><div aria-hidden="true"><p class="way">In the chat</p><ol class="q">
 <li>Has a customer already been promised a launch date? No, this month, or next month?</li>
 <li>Who else has to agree before the site goes live? Nobody else, your business partner, a client, or both?</li>
@@ -93,7 +93,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule);
 <div class="tap"><p class="way" aria-hidden="true">On the card</p><picture><source media="(prefers-color-scheme: dark)" srcset="/img/done-1-dark.png"><img loading="lazy" src="/img/done-1-light.png" width="692" height="1262" alt="The card after three taps, two answers and one for Claude's picks: 8 of 8 decided, a Send answers button at the top, and under it the answers to check, Release's first."></picture><p class="under">The same made-up example. Four taps, if you go with Claude&rsquo;s six picks.</p></div></figure></section>
 <ol>
 <li id="add"><h2>Add it</h2><p><a href="/add{{VIA}}" target="_blank" rel="noopener">Open its page</a> in Claude&rsquo;s connectors directory. Sign in if it asks. Press the button at the top, then Connect if it shows.</p><p class="only-phone note">Use your phone&rsquo;s browser, not the Claude app.</p></li>
-<li><h2>Say this in the chat that ran them</h2><p class="msg" id="msg">{{FIRST_PROMPT}}</p><button class="btn copy" type="button" data-copy="msg">Copy</button><p class="note">One card covers one chat, not all of them.</p><p class="note">If Claude asks to use it, tap Allow once. No card? <a href="/help{{VIA}}#no-card">Help</a></p></li>
+<li><h2>Say this in that chat</h2><p class="when">After agents:</p><div class="two"><p class="msg" id="msg">{{FIRST_PROMPT}}</p><button class="btn copy" type="button" data-copy="msg">Copy</button></div><p class="when">With a long report:</p><div class="two"><p class="msg" id="msg-2">Read this report and put every decision it leaves to me on one card, with your picks.</p><button class="btn copy" type="button" data-copy="msg-2">Copy</button></div><p class="note">One card covers one chat.</p><p class="note">If Claude asks to use it, tap Allow once. No card? <a href="/help{{VIA}}#no-card">Help</a></p></li>
 <li><h2>Tap, check, send</h2><p>Your answers go into that chat.</p>
 <figure class="sent"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/sent-1-dark.png"><img loading="lazy" src="/img/sent-1-light.png" width="692" height="988" alt="The card after sending: a red postmark that says Decided, with the date and time, over a record of each question and its answer."></picture></figure></li>
 </ol>

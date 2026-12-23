@@ -70,13 +70,15 @@ footer p { margin: 0 0 .375rem; }
 <a class="btn primary" href="/add{{VIA}}" target="_blank" rel="noopener">Add to Claude</a>
 <p class="small">Free, and you need a Claude account. In Claude&rsquo;s connectors directory. New and in beta.</p>
 <ol>
-<li id="account"><b>Tap Add to Claude.</b><span>It opens Answers Are In&rsquo;s page in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Check it is signed in to the Claude account you want: signed out, the button at the top reads &ldquo;Sign in to add&rdquo;.</span></li>
-<li><b>There, press the button at the top to add it, then Connect if it is shown.</b><span id="phone">On a phone, use its browser for this step, not the Claude app. After that it works in the app.</span></li>
-<li><b>Say one of the examples below, in the chat it belongs to.</b><span>If Claude asks to use it, tap Allow once. The choice is yours each time.</span></li>
+<li id="account"><b>Tap Add to Claude.</b><span>Its page opens in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Sign in if it asks, to the Claude account you want.</span></li>
+<li><b>Press the button at the top, then Connect if it shows.</b><span id="phone">Use your phone&rsquo;s browser, not the Claude app. After that it works in the app. On a Team or Enterprise plan, <a href="#plans">an owner adds it first</a>.</span></li>
+<li><b>Say this in that chat.</b><span>If Claude asks to use it, tap Allow once. The choice is yours each time.</span></li>
 </ol>
 <div id="examples">
-<p>In the chat that ran your agents, or did the work:</p>
+<p>After agents:</p>
 <p class="addr"><span class="msg">{{FIRST_PROMPT}}</span><button type="button" data-copy="{{FIRST_PROMPT}}">Copy</button></p>
+<p>With a long report:</p>
+<p class="addr"><span class="msg">Read this report and put every decision it leaves to me on one card, with your picks.</span><button type="button" data-copy="Read this report and put every decision it leaves to me on one card, with your picks.">Copy</button></p>
 </div>
 
 <p class="label">More</p>
@@ -86,11 +88,9 @@ footer p { margin: 0 0 .375rem; }
 <p>One card per chat. It holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, and what you two are working on. It doesn&rsquo;t read your other chats. The card shows on claude.ai, in the Claude desktop app, its Code tab included, and in the Claude phone app.</p>
 <p>This card answers what your agents ask. To see where all of their work stands, hermitsh also makes <a href="https://bridge.hermitsh.ai/">Bridge</a>, a board in your chat. Each works without the other.</p>
 </details>
-<details id="more-to-say"><summary>Two more things to say</summary>
+<details id="more-to-say"><summary>One more thing to say</summary>
 <p>To start something new, where Claude can run agents:</p>
 <p class="addr"><span class="msg">Send out agents to look into it, then put every question they have for me on one card, with your pick on each.</span><button type="button" data-copy="Send out agents to look into it, then put every question they have for me on one card, with your pick on each.">Copy</button></p>
-<p>With a long report in the chat:</p>
-<p class="addr"><span class="msg">Read this report and put every decision it leaves to me on one card, with your picks.</span><button type="button" data-copy="Read this report and put every decision it leaves to me on one card, with your picks.">Copy</button></p>
 </details>
 <details id="by-hand"><summary>Adding it by hand</summary>
 <p><a href="/add/custom{{VIA}}" target="_blank" rel="noopener">Add it as a custom connector</a>: this opens Claude&rsquo;s add dialog with it filled in. A free Claude plan has room for one connector you add yourself. Or step by step:</p>
@@ -109,6 +109,8 @@ footer p { margin: 0 0 .375rem; }
 </details>
 <details id="plans"><summary>Plans</summary>
 <p>On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.</p>
+<p>To ask an owner:</p>
+<p class="addr"><span class="msg">Could you add Answers Are In to our Claude organization? It is here: {{ORIGIN}}/add What it sees and keeps is here: {{ORIGIN}}/privacy</span><button type="button" data-copy="Could you add Answers Are In to our Claude organization? It is here: {{ORIGIN}}/add What it sees and keeps is here: {{ORIGIN}}/privacy">Copy</button></p>
 </details>
 <details id="remove"><summary>Removing it</summary>
 <p>To remove it, open <a href="https://claude.ai/customize/connectors/yours" target="_blank" rel="noopener">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.</p>

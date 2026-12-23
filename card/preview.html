@@ -43,6 +43,7 @@ body.phone .chat { max-width: 24.5rem; }
 .pile summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
 .pile summary i, .does i { font: 500 0.75rem/1.2 var(--mono); font-style: normal; color: var(--red); white-space: nowrap; }
 .pile details[open] summary span { visibility: hidden; }
+.pile > summary.all { display: none; } @media (max-width: 30rem) { .pile > summary.all { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .pile > summary.all b { font-weight: 600; } .pile[open] > summary.all { border-bottom: 1px solid var(--line); } .pile:not([open]) { border-bottom: 1px solid var(--line); } }
 .pile details p { margin: 0 0 0.75rem; }
 .pile mark { background: none; color: inherit; box-shadow: inset 0 -0.5em 0 rgba(140, 46, 38, 0.16); } :root[data-theme="dark"] .pile mark { box-shadow: inset 0 -0.5em 0 rgba(220, 130, 121, 0.28); }
 /* After Send: what each agent is on now. The mark beats while it works */
@@ -86,9 +87,9 @@ body.phone .chat { max-width: 24.5rem; }
 <template id="after-send"><div class="msg next"><h2>Now your own agents.</h2>
 <a class="go" href="/add/tried{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
 <dl>
-<dt>Next</dt><dd><ol><li>Its page opens in Claude&rsquo;s connectors directory. Sign in to Claude if it asks.</li><li>Press the button at the top to add it, then Connect if it shows. <span class="only-phone">Add it in your phone&rsquo;s browser, not the Claude app.</span></li><li>In the chat that ran your agents, say: &ldquo;Put everything you need from me on one card, with your pick on each.&rdquo;</li></ol></dd>
-<dt>You need</dt><dd>A Claude account, on any plan. Claude&rsquo;s Code tab, where it runs agents, needs a paid one. At work, whoever runs Claude there may have to add it first.</dd>
-<dt>It sees</dt><dd>hermitsh gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</dd>
+<dt>Next</dt><dd><ol><li>Its page opens in Claude&rsquo;s connectors directory. Sign in if it asks.</li><li>Press the button at the top, then Connect if it shows. <span class="only-phone">Use your phone&rsquo;s browser, not the Claude app.</span></li><li>In the chat that ran your agents, say: &ldquo;Put everything you need from me on one card, with your pick on each.&rdquo;</li></ol></dd>
+<dt>You need</dt><dd>A Claude account, on any plan. Claude&rsquo;s Code tab, where it runs agents, needs a paid one. On Team or Enterprise, an owner adds it first.</dd>
+<dt>It sees</dt><dd>hermitsh gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files.</dd>
 <dt>Who</dt><dd>Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.</dd>
 </dl>
 <button type="button" class="again">Start again</button></div></template>
@@ -120,7 +121,9 @@ body.phone .chat { max-width: 24.5rem; }
   // What the agents reported, folded: a name, how it starts, and how many questions are in it. Opened, the whole of it with those
   // questions marked. Text only
   const pile = list => {
-    const d = document.createElement("div"); d.className = "pile";
+    const d = document.createElement("details"), top = document.createElement("summary"), names = document.createElement("b"), all = document.createElement("i"); d.className = "pile";
+    names.textContent = list.map(([who]) => who).join(", "); all.textContent = list.reduce((n, [, , asks]) => n + asks.length, 0) + " questions"; top.className = "all"; top.append(names, all); d.append(top);
+    d.open = !matchMedia("(max-width: 30rem)").matches;
     for (const [who, said, asks] of list) {
       const x = document.createElement("details"), s = document.createElement("summary"), b = document.createElement("b"), t = document.createElement("span"), i = document.createElement("i"), p = document.createElement("p");
       b.textContent = who; t.textContent = said; i.textContent = asks.length + " questions";
