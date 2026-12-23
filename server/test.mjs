@@ -899,7 +899,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 // a hash of what the plugin gives: plugin.json without its version, and everything in skills/, line endings made LF.
 {
   const { createHash } = await import("node:crypto");
-  const LOCK = { version: "0.3.0", sha256: "a01503c1b38c621a8d2b7d29dc45a2e6f3f980076c2b52938aa79bab81e57ed2" }, root = new URL("../", import.meta.url), h = createHash("sha256");
+  const LOCK = { version: "0.3.1", sha256: "8588abb02115b406b5ecb8aeb763fa25ec28adf887a931617ef66cee72e6dc7c" }, root = new URL("../", import.meta.url), h = createHash("sha256");
   const under = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(dir + e.name + "/") : [dir + e.name]);
   for (const f of [".claude-plugin/plugin.json", ...under("skills/").sort()]) {
     let t = readFileSync(new URL(f, root), "utf8").replace(/\r\n/g, "\n");

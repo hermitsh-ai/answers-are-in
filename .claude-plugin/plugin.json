@@ -1,8 +1,8 @@
 {
   "name": "answers-are-in",
   "displayName": "Answers Are In",
-  "version": "0.3.0",
-  "description": "When Claude needs several decisions from you, it builds a tap-to-answer survey page instead of a list of questions in chat. The page is a private claude.ai artifact that saves each answer as you go; say \"answers are in\" and Claude reads them back. Needs the claude.ai artifacts connector.",
+  "version": "0.3.1",
+  "description": "When Claude needs several decisions from you, it builds a tap-to-answer survey page instead of a list of questions in chat. The page is a private claude.ai artifact that saves each answer as you go; say \"answers are in\" and Claude reads them back. Needs Claude's artifact tools, which the Code tab of Claude's desktop app has.",
   "author": { "name": "hermitsh.ai", "url": "https://hermitsh.ai" },
   "homepage": "https://github.com/hermitsh-ai/answers-are-in",
   "repository": "https://github.com/hermitsh-ai/answers-are-in",
