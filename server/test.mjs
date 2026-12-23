@@ -666,7 +666,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.5.1.html") && card.includes('version: "0.5.1"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.5.2.html") && card.includes('version: "0.5.2"'), "the card's version moves");
   // The board: every question under who asked it, one open at a time, in the chat behind "All" and in full screen at once. Each line is
   // a button that says what a tap does and whether it is open; a pick can be taken from its line without opening it. The last screen's
   // lines are no buttons. Beside a question on its own, Claude's picks for the rest has the box and Skip is plain
@@ -704,6 +704,8 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   // Come back to, it opens where something is still open; what it keeps for that is what it kept before
   assert.ok(card.includes("else if (any()) { const i = S.all.findIndex(q => !answered(q) && counted().includes(q)); S.step = i < 0 ? S.all.length : i; S.from = S.all.length - 1; }") && (card.match(/setItem\(/g) || []).length === 1, "a card come back to opens at the first question still open");
   assert.ok(card.includes("@media (hover: hover) { .opt:hover .ring") && !/\.opt:hover \{/.test(card), "the fill means answered, never only under the pointer");
+  // A question that has only just come up takes no tap: it was meant for the one before. By a clock nobody can set back; a key press is exempt
+  assert.ok(card.includes("const READ = 450; let came = 0;") && card.includes('e.detail && e.target.closest("[data-opt]") && performance.now() - came < READ') && card.includes("if (moved && drawn !== -2) came = performance.now();") && card.includes("if (unread(e)) return sayQuick("), "nobody answers a question they haven't seen");
   // Whoever asked is named wherever there are several, escaped: over a question's marks, over the board's lanes and in the record
   assert.ok(card.includes('<span class="nm" aria-hidden="true">${esc(names[k])}</span>') && card.includes('<h3 class="lane-h"><span>${esc(t)}</span>') && card.includes('(g.length > 1 ? `<p class="label grp">${esc(t)}</p>` : "")'), "grouped by who asked, the name escaped");
   // Beside the picks: what they leave alone. A real space before "Claude's pick" lets it wrap without taking the answer's last word

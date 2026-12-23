@@ -1,6 +1,7 @@
 // node tools/quick-taps.mjs — checks in a real browser, with real mouse presses, that the card keeps what a person gives it. It
 // runs the connector in this process and a headless Edge or Chrome, and plays the sample at /preview at phone width:
-// - a quick person, who answers the next question as soon as it appears, is heard, at every speed;
+// - a tap on a question that came up less than 450 ms ago was meant for the one before it: it does nothing and says so. After that, a quick
+//   person is heard;
 // - the second half of a double tap, on the same spot of a screen that has just changed, does nothing and says so;
 // - a quick correction of the last answer, landing on Send as the board comes up or its lines move, sends nothing and says so;
 // - on the board one line is open at a time, a pick is taken from its line in one tap, and the next open question opens by itself;
@@ -73,16 +74,18 @@ try {
 
   // The next question's third choice sits where the first one's first choice was; its last choice is somewhere else
   const FIRST = "No, nobody has been promised a date", NEXT = "A client", AWAY = "Both my business partner and a client";
-  for (const [wait, to] of [[0, AWAY], [60, AWAY], [170, NEXT], [170, AWAY], [300, NEXT], [600, NEXT]]) {
+  const NEW = "That tap didn't count: this question had only just come up. Tap again.";
+  for (const [wait, to] of [[0, AWAY], [60, NEXT], [170, NEXT], [170, AWAY], [300, NEXT], [500, NEXT], [500, AWAY], [700, NEXT]]) {
     await open(); await press(await at(opt(FIRST)));
     for (let i = 0; i < 100 && !(await at(opt(to))); i++) await sleep(10);
     await sleep(wait); await press(await at(opt(to))); await sleep(700);
-    const s = await see(); check(s.count === "2 of 8 decided", `a quick answer ${wait} ms after the next question appears, ${to === NEXT ? "on the same spot" : "somewhere else"}, is counted`, s);
+    const s = await see(), late = wait >= 500; check(late ? s.count === "2 of 8 decided" : s.count === "1 of 8 decided" && s.quick === NEW, `an answer ${wait} ms after the next question comes up, ${to === NEXT ? "on the same spot" : "somewhere else"}, ${late ? "is counted" : "is not, and the card says so"}`, s);
+    if (!late) { await press(await at(opt(to))); await sleep(700); check((await see()).count === "2 of 8 decided", "and pressed again, it counts", await see()); }
   }
   for (const gap of [90, 180, 320, 390]) {        // the card's own limit is 450 ms, and a press takes a moment to arrive
     await open(); const p = await at(opt(FIRST)); await press(p); await sleep(gap); await press(p); await sleep(500);
     const s = await see(); check(s.count === "1 of 8 decided" && s.q === "Who else has to agree before the site goes live?" && s.on === "", `a double tap ${gap} ms apart answers one question, not two`, s);
-    if (gap > 380) check(s.quick === "That second tap didn't count. Tap again.", "and the second tap says it didn't count", s);
+    if (gap > 380) check(s.quick === NEW, "and the second tap says it didn't count", s);
   }
   await open(); const picks = await at(act("picks")); await press(picks); await sleep(120); await press(picks); await sleep(250);
   let s = await see(); check(s.count === "6 of 8 decided" && !s.sent && s.q === "Booking site launch decisions", "a double tap on Claude's picks opens nothing and sends nothing", s);
@@ -100,7 +103,7 @@ try {
   const toLast = async () => { await press(await at(act("picks"))); await sleep(900); };
   endsOnChoices = true;
   for (const ms of [320, 420, 600, 800]) {
-    await open(); for (const o of [FIRST, NEXT, "Move all bookings, back to 2019", "90 days after launch", "The home page with the big photo", "Remove the 31 posts", "5 bookings a month"]) { await press(await at(opt(o))); await sleep(700); }
+    await open(); for (const o of [FIRST, NEXT, "Move all bookings, back to 2019", "90 days after launch", "The home page with the big photo", "Remove the 31 posts", "5 bookings a month"]) { await press(await at(opt(o))); await sleep(900); }
     await correct(LAST, ms, "the last question answered");
   }
   await sleep(1000); await press(await at(act("send"))); await sleep(900); s = await see(); check(s.sent, "and Send, pressed once the list has been up for a second, sends", s);

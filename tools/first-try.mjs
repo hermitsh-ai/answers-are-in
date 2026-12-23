@@ -8,6 +8,10 @@
 // - on a computer the way to the whole board says "See all 8 side by side", and on a phone it is the corner's icon, named;
 // - an answer moves the page on without leaving the next question's option looking chosen under a finger;
 // - come back to with some answers given, the card opens at the first question still open, and on the list when none is.
+// - "Let's talk about it" has a box for what about, and what is typed straight away goes into it;
+// - two taps on the same spot half a second apart never answer a question nobody has read;
+// - on the board a question's mark, its dot and the count agree while the answer is still being typed;
+// - on a phone the last question's way on is a row of its own.
 // Exits 1 on any failure.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -143,6 +147,27 @@ try {
   check(s.q === "How many of the old bookings should move to the new site?" && s.count === "2 of 8 decided", "after a reload it opens at the first question still open", s);
   await press(await see(act("picks"))); await sleep(900); await cdp("Page.navigate", { url: origin + "/preview" }); await sleep(2200); s = await now();
   check(s.q === "Booking site launch decisions" && s.count === "8 of 8 decided", "and on the list when nothing is open", s);
+
+  // What the third first try ran into
+  const TALK = "Let's talk about it", OLD = "How many of the old bookings should move to the new site?";
+  await open(); await press(await at(opt(NO))); await sleep(900); await press(await see(opt("Nobody else, just me"))); await sleep(900); await press(await see(opt(TALK))); await sleep(700); s = await now();
+  check(s.q === OLD && s.checked === TALK && s.here === 1, "Let's talk about it opens a box and waits", s);
+  await type("the two extra days"); await sleep(150); await press(await see(one('.notebox [data-act="done"]'))); await sleep(700); s = await now();
+  check(s.q !== OLD && s.kept.includes("the two extra days") && s.count === "2 of 8 decided", "what about is typed straight away, kept, and Next moves on", s);
+  for (const gap of [450, 500, 600, 700]) { await open(); await press(await at(opt(NO))); await sleep(900); const p = await see(opt("Nobody else, just me")); await press(p); await sleep(gap); await press(p); await sleep(700); s = await now(); check(s.count === "2 of 8 decided" && s.q === OLD, `two taps on the same spot ${gap} ms apart don't answer the question that came up between them`, s); }
+
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false }); await open(); await press(await at(act("full"))); await sleep(900);
+  if (!(await js(`${line(Q1)}.getAttribute("aria-expanded") === "true"`))) { await press(await see(line(Q1))); await sleep(700); }
+  await press(await see(opt("Other"))); await sleep(500); await type("The second week of January"); await sleep(200);
+  const agree = () => js(`(() => { const d = ${card}; return { count: d.querySelector(".count").textContent, dots: d.querySelectorAll(".lane-h .marks i.done").length, line: d.getElementById("b-promised_date").className, does: d.querySelector("#b-promised_date .do").textContent, send: d.querySelector('[data-act="send"]').textContent }; })()`);
+  s = await agree(); check(s.count === "1 of 8 decided" && s.dots === 1 && s.line === "ln open set" && s.does === "Done" && s.send === "Send 1, leave 7 open", "typed beside Other on the board: the count, the dot, the mark and Send agree", s);
+  for (let i = 0; i < 26; i++) { await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 }); } await sleep(200);
+  s = await agree(); check(s.count === "0 of 8 decided" && s.dots === 0 && s.line === "ln open you" && s.does === "Close", "and taken out again, they agree too", s);
+
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await open(); for (let i = 0; i < 8; i++) { await press(await see(act("next"))); await sleep(600); } s = await now();
+  const row = await js(`(() => { const f = ${one(".foot")}, r = e => e && e.getBoundingClientRect(), b = r(f.querySelector('[data-act="go"]')), p = r(f.querySelector(".picks")), n = r(f.querySelector('[data-act="next"]')), w = r(f); return { under: n.top >= b.bottom && n.top >= p.bottom, wide: n.width > w.width - 40, beside: Math.abs(b.top - p.top) < 4 }; })()`);
+  check(s.q === "Anything else?" && row.under && row.wide && row.beside, "on a phone the last question's way on is a whole row, under the others", { s, row });
   ws.close();
 } catch (e) { failed++; console.log("failed: " + (e.stack || e.message)); }
 console.log(failed ? `${failed} failed` : "ok: a first try goes as it should");
