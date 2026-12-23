@@ -1,5 +1,5 @@
 // node tools/pictures.mjs — makes the README's pictures and the link-preview card from the real card, in /preview,
-// with the made-up questions in card/preview-data.js. Nothing here is a real person's answers.
+// with the made-up questions in tools/offsite-data.js. Nothing here is a real person's answers.
 //
 // It runs the connector in this process and starts a headless Edge or Chrome, each on a free port, drives the stand-in
 // chat over the DevTools protocol, and writes, light and dark:
@@ -169,7 +169,7 @@ async function connector() {
     try {
       const chunks = []; for await (const c of req) chunks.push(c);
       const body = req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks);
-      const assets = { card: text("card/card.html"), preview: text("card/preview.html"), previewData: text("card/preview-data.js"), landing: text("site/landing.html"), logo: text("site/logo.svg"), og: read("site/og.png"), llms: text("site/llms.txt"), feedback: text("site/feedback.html"), privacy: text("site/privacy.html") };
+      const assets = { card: text("card/card.html"), preview: text("card/preview.html"), previewData: text("tools/offsite-data.js"), landing: text("site/landing.html"), logo: text("site/logo.svg"), og: read("site/og.png"), llms: text("site/llms.txt"), feedback: text("site/feedback.html"), privacy: text("site/privacy.html") };
       const out = await handle(new Request(`http://127.0.0.1:${PORT}${req.url}`, { method: req.method, headers: req.headers, body }), assets, {});
       res.writeHead(out.status, Object.fromEntries(out.headers)); res.end(Buffer.from(await out.arrayBuffer()));
     } catch (e) { res.writeHead(500); res.end(String(e)); }

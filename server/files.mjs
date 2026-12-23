@@ -34,6 +34,7 @@ export const FILES = {
   "/img/before-you-send-2-dark.png": ["../site/img/before-you-send-2-dark.png", "image/png"],
   "/img/directory/1-question-3.png": ["../directory/next-edit/1-question-3.png", "image/png"],
   "/img/directory/2-dark-note-3.png": ["../directory/next-edit/2-dark-note-3.png", "image/png"],
+  "/img/directory/4-record-decided-3.png": ["../directory/next-edit/4-record-decided-3.png", "image/png"],
   "/img/directory/main-3.png": ["../docs/img/main-3-light.png", "image/png"],
   "/img/main-3-light.png": ["../site/img/main-3-light.png", "image/png"],
   "/img/main-3-dark.png": ["../site/img/main-3-dark.png", "image/png"],

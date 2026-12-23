@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Try Answers Are In: a decision card for Claude</title>
-<meta name="description" content="Try the card before you add it: five made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send.">
-<meta name="claude:search" content="Try the card before you add it: five made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send. This is a demo: the page writes the reply, not Claude. Nothing you tap or type on the card is sent anywhere.">
+<meta name="description" content="Try the card before you add it: eight made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send.">
+<meta name="claude:search" content="Try the card before you add it: eight made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send. This is a demo: the page writes the reply, not Claude. Nothing you tap or type on the card is sent anywhere.">
 <style>
 /* A stand-in chat that plays the chat app's side of the card protocol, so the real card can be tried with nothing
    connected. It is not a copy of any chat app. preview-data.js says what the card is sent and what comes back after
@@ -21,10 +21,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); }
 .tools b { margin-right: auto; font-weight: 600; }
 .tools button { font: inherit; color: inherit; background: var(--pane); border: 1px solid var(--line); border-radius: 6px; padding: 0.3125rem 0.625rem; cursor: pointer; }
 .tools button[aria-pressed="true"] { background: var(--ink); color: var(--pane); border-color: var(--ink); }
-.chat { margin: 0 auto; max-width: 46rem; padding: 1rem 0.75rem 4rem; display: flex; flex-direction: column; gap: 0.875rem; transition: max-width 0.2s; }
+.chat { margin: 0 auto; max-width: 46rem; padding: 1rem 0.75rem 2rem; display: flex; flex-direction: column; gap: 0.875rem; transition: max-width 0.2s; }
 body.phone .chat { max-width: 24.5rem; }
 .demo { margin: 0; padding: 0.625rem 0.75rem; text-align: center; font-size: 0.8125rem; color: var(--soft); }
-.demo a { color: var(--ink); }
+.demo a { color: var(--ink); } .foot { padding-bottom: 2rem; }
 .msg { max-width: 100%; }
 .msg.me { align-self: flex-end; max-width: 85%; background: var(--me); border-radius: 14px; padding: 0.5rem 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg.ai { color: var(--ink); overflow-wrap: anywhere; }
@@ -34,6 +34,10 @@ body.phone .chat { max-width: 24.5rem; }
 .msg.me summary { cursor: pointer; color: var(--soft); font-size: 0.8125rem; }
 .msg.me pre { margin: 0.375rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.75rem/1.5 ui-monospace, Menlo, monospace; }
 .msg.next .again { display: block; margin: 0.625rem auto 0; font: inherit; font-size: 0.8125rem; color: var(--soft); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+@media (max-width: 30rem) { .chat { padding-top: 0.25rem; gap: 0.75rem; } .msg { font-size: 0.9375rem; line-height: 1.45; } .msg.next, .msg.next .again { font-size: 1rem; } }
+/* The card once its answers are handed over: its head, with the list folded away, so the plan is what comes next */
+.unfold { align-self: center; font: inherit; font-size: 0.8125rem; color: var(--soft); background: none; border: 0; padding: 0.25rem 0.5rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.land { scroll-margin-top: 0.75rem; }
 .msg.note { color: var(--soft); font-size: 0.8125rem; text-align: center; }
 /* The end of a finished try: what comes next, the button, and what a person wants to know before pressing it. The site's own look */
 .msg.next { align-self: stretch; border: 1px solid var(--line); border-radius: 14px; padding: 1.125rem 1.125rem 0.75rem; }
@@ -53,8 +57,9 @@ body.phone .chat { max-width: 24.5rem; }
 </style>
 </head>
 <body>
-<p class="demo">A demo with made-up content. Nothing you tap or type on the card is sent anywhere. <a href="/{{VIA}}#add">Add it to Claude</a> · <a href="/{{VIA}}">About</a><br>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
+<p class="demo">A demo with a made-up dinner. Nothing you tap or type on the card is sent anywhere.</p>
 <div class="chat" id="chat"></div>
+<p class="demo foot"><a href="/{{VIA}}#add">Add it to Claude</a> · <a href="/{{VIA}}">About</a><br>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 <template id="after-send"><div class="msg next"><h2>Now your own plan.</h2>
 <a class="go" href="/add/tried{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
 <dl>
@@ -64,7 +69,7 @@ body.phone .chat { max-width: 24.5rem; }
 <dt>Who</dt><dd>Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.</dd>
 </dl>
 <button type="button" class="again">Start again</button></div></template>
-<script src="preview-data.js"></script>
+<script src="preview-data.js?v=eabebe09"></script>
 <script>
 (() => {
   "use strict";
@@ -73,7 +78,7 @@ body.phone .chat { max-width: 24.5rem; }
   const P = window.PREVIEW;
   const lab = new URLSearchParams(location.search).has("lab");
   const chat = document.getElementById("chat");
-  let frame, iframe, theme = "light", logEl = null;
+  let frame, iframe, theme = "light", logEl = null, tall = 0, folded = null;
   // Our tools, only at ?lab: the bar, and what the card and the chat said to each other
   if (lab) {
     document.body.classList.add("lab");
@@ -94,23 +99,36 @@ body.phone .chat { max-width: 24.5rem; }
     first.textContent = text.split("\n")[0]; s.textContent = "What went into the chat"; pre.textContent = text;
     more.append(s, pre); d.append(first, more);
   };
+  // After Send, the card keeps its head and folds its list of answers away, under a button that shows them again. Not at ?lab,
+  // where our pictures and checks need the whole card
+  const unfold = () => { if (!folded) return; folded.remove(); folded = null; if (tall) iframe.style.height = tall + "px"; };
+  const fold = () => {
+    const list = iframe.contentDocument?.querySelector(".sent .rows");
+    if (!list || folded || lab) return;
+    folded = document.createElement("button"); folded.type = "button"; folded.className = "unfold"; folded.textContent = "Show the answers you sent";
+    folded.addEventListener("click", unfold);
+    iframe.style.height = Math.round(list.getBoundingClientRect().top) + "px";
+    frame.after(folded);
+  };
   // The reply after Send: the plan as it now stands, put together by the page from words written beforehand (preview-data.js),
   // and said so, in hermitsh's wording check's words
   const answer = out => {
-    add("note", "This page put this reply together from words written beforehand. Claude didn't write it. In Claude, your answers go into the chat and your own Claude decides what to do.");
+    const top = add("note", "This page put this reply together from words written beforehand. Claude didn't write it. In Claude, your answers go into the chat and your own Claude decides what to do.");
     const d = add("ai", "");
     for (const t of [].concat(out)) { const p = document.createElement("p"); p.textContent = t; d.appendChild(p); }
-    d.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    top.classList.add("land");
+    return top;
   };
   // Where the demo leads once the card has been sent: the next step, and a way to start again, once per run
-  const next = () => {
-    if (chat.querySelector(".next")) return;
+  const next = top => {
+    // A second Send, after changing an answer: its reply goes above the next step, which stays last
+    const had = chat.querySelector(".next"); if (had) had.remove();
     const n = document.getElementById("after-send").content.firstElementChild.cloneNode(true);
     n.querySelector(".again").addEventListener("click", () => { P.reset?.(); start(); scrollTo({ top: 0 }); });
-    chat.appendChild(n); n.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    // The card takes its last height a moment after Send, which moves what is under it: stay with the end of the try until that
-    // has settled, or until the person scrolls or presses anything
-    const stay = new ResizeObserver(() => n.scrollIntoView({ block: "nearest" })), leave = () => stay.disconnect();
+    chat.appendChild(n); top.scrollIntoView({ block: "start" });
+    // The page lands on the start of the reply, with the next step under it. The card may still change height for a moment, which
+    // moves what is under it: stay there until that has settled, or until the person scrolls or presses anything
+    const stay = new ResizeObserver(() => top.scrollIntoView({ block: "start" })), leave = () => stay.disconnect();
     stay.observe(chat); setTimeout(leave, 3000);
     for (const e of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(e, leave, { once: true, passive: true });
   };
@@ -119,11 +137,11 @@ body.phone .chat { max-width: 24.5rem; }
 
   function start() {
     call = Date.now();          // each run is a new tool call, so the card starts fresh
-    chat.innerHTML = "";
+    chat.innerHTML = ""; tall = 0; folded = null;
     if (logEl) logEl.textContent = "";
     P.before.forEach(([who, text]) => add(who, text));
     frame = document.createElement("div"); frame.className = "frame";
-    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html";
+    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=e8900fc8";
     frame.appendChild(iframe); chat.appendChild(frame);
     if (P.after) add("ai", P.after);
   }
@@ -144,10 +162,11 @@ body.phone .chat { max-width: 24.5rem; }
         send({ method: "ui/notifications/tool-result", params: P.toolResult });
         break;
       case "ui/notifications/size-changed":
-        if (!frame.classList.contains("full") && p.height) iframe.style.height = p.height + "px";
+        if (p.height) tall = p.height;
+        if (!frame.classList.contains("full") && !folded && p.height) iframe.style.height = p.height + "px";
         break;
       case "ui/request-display-mode":
-        frame.classList.toggle("full", p.mode === "fullscreen");
+        unfold(); frame.classList.toggle("full", p.mode === "fullscreen");
         if (p.mode !== "fullscreen") iframe.style.height = "120px";
         reply({ mode: p.mode });
         send({ method: "ui/notifications/host-context-changed", params: context() });
@@ -155,9 +174,9 @@ body.phone .chat { max-width: 24.5rem; }
       case "ui/message": {
         const text = (p.content || []).map(c => c.text || "").join("\n");
         if (frame.classList.contains("full")) { frame.classList.remove("full"); send({ method: "ui/notifications/host-context-changed", params: context() }); }
-        sent(text);
+        unfold(); sent(text);
         reply({});
-        setTimeout(() => { answer(P.onMessage ? P.onMessage(text) : "Claude would answer here."); next(); }, 700);
+        setTimeout(() => { fold(); next(answer(P.onMessage ? P.onMessage(text) : "Claude would answer here.")); }, 700);
         break;
       }
       case "tools/call": {

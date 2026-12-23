@@ -112,14 +112,14 @@ The description above is word for word what was submitted. These changes are owe
 - **Documentation URL** becomes `https://answers.hermitsh.ai/help`, once it is live: how it works, setting it up, three examples, what to do when something goes wrong, and removing it.
 - In Compliance, the answer on financial transactions becomes: "None. An answer on the card isn't the yes for spending or sending; Claude is told to ask for a typed yes in the chat."
 - **Screenshots:** four go in: `1-question.png`, `2-dark-note.png`, `4-record.png` and the main photo (`docs/img/main-light.png`), which shows what the card is for: several decisions on one card, most of them Claude's picks, and one button that sends them all. `3-check.png` comes out: under Send answers it shows the demo's earlier closing line, which said Claude books what is settled. A retaken check screen would show the new one. The editor takes addresses, so the site serves the four as fixed files: `https://answers.hermitsh.ai/img/directory/main.png`, `…/1-question.png`, `…/2-dark-note.png` and `…/4-record.png`, each with the prompt "Here's our plan for the team offsite. Survey me on what's mine to decide."
-- **Next edit:** all four pictures, retaken (three with card version 0.4.6, the record with 0.4.4, which it still matches), at new addresses and with the same prompt. On the card, the box to write in now stands apart from the questions the count is about, and the budget is in dollars. The older ones showed "5 of 5 answered" over six rows and "450" with no currency.
+- **Next edit:** all four pictures, retaken (three with card version 0.4.6; the record with 0.4.7, whose line after sending is new), at new addresses and with the same prompt. On the card, the box to write in now stands apart from the questions the count is about, and the budget is in dollars. The older ones showed "5 of 5 answered" over six rows and "450" with no currency.
 
   | In place of | New address, under `https://answers.hermitsh.ai/img/directory/` | File | Pixels |
   | --- | --- | --- | --- |
   | `main.png` | `main-3.png` | `docs/img/main-3-light.png` | 1646 × 2458 |
   | `1-question.png` | `1-question-3.png` | `directory/next-edit/1-question-3.png` | 1513 × 1030 |
   | `2-dark-note.png` | `2-dark-note-3.png` | `directory/next-edit/2-dark-note-3.png` | 1513 × 986 |
-  | `4-record.png` | `4-record-decided-2.png` | `directory/next-edit/4-record-decided-2.png` | 1335 × 1692 |
+  | `4-record.png` | `4-record-decided-3.png` | `directory/next-edit/4-record-decided-3.png` | 1513 × 1608 |
 
   `4-record-decided.png`, made for this edit earlier, is no longer needed. Every older address keeps serving its picture.
 

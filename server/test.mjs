@@ -568,7 +568,7 @@ assert.ok((await (await get("/preview")).text()).includes("<title>Try Answers Ar
 {
   // Its description in search results, and the longer line for Claude's search, which says the reply is the page's, as the wording check passed them
   const tryIt = await (await get("/preview")).text();
-  const D = "Try the card before you add it: five made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send.";
+  const D = "Try the card before you add it: eight made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send.";
   assert.ok(tryIt.includes(`<meta name="description" content="${D}">`), "the try-it page's description");
   assert.ok(tryIt.includes(`<meta name="claude:search" content="${D} This is a demo: the page writes the reply, not Claude. Nothing you tap or type on the card is sent anywhere.">`), "the try-it page's line for Claude's search");
   assert.doesNotMatch(tryIt, /mock conversation|Plain grey chat/, "the old line for developers");
@@ -639,12 +639,15 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.4.6.html") && card.includes('version: "0.4.6"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.4.7.html") && card.includes('version: "0.4.7"'), "the card's version moves");
   // The check list: each line is a button and says so, Change where there is an answer, Answer where there is none, Add for the
   // box to write in; the last screen's lines are not buttons and say none of it. Claude's picks for the rest is the boxed button,
   // and Skip beside it the plain one
   assert.ok(card.includes('live ? (done ? \'<span class="do">Change</span>\' : `<span class="do open">${q.free ? "Add" : "Answer"}</span>`) : ""'), "each line of the check list says what a tap does, and only there");
   assert.ok(card.includes('<button class="btn picks" data-act="picks">Use Claude\'s picks for the rest</button>') && card.includes('!q.free && picksLeft().length && !S.fromReview ? "skip" : ""'), "Claude's picks has the box, and Skip beside it is plain");
+  // Beside the picks: what they leave alone. A real space before "Claude's pick" lets it wrap without taking the answer's last word
+  assert.ok(card.includes('${picksLeft().length && !S.fromReview ? noPick() : ""}') && card.includes('" have no pick and stay"} yours to answer.</p>'), "the card says what the picks leave to the person");
+  assert.ok(card.includes("' <span class=\"who\">Claude\\'s pick</span>'"), "a space before Claude's pick");
   // The last screen, once the answers are handed over: each decision on one line, and a stamp for what the person decided, made by
   // the card from the answers alone. tools/last-screen.mjs checks it in a real browser.
   assert.ok(card.includes("<span class=\"label\">Handed to the chat</span>${stamp()}</div>"), "the stamp sits beside \"Handed to the chat\"");
@@ -686,7 +689,9 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(html.includes("Nothing you tap or type on the card is sent anywhere.") && !/fetch\(|sendBeacon|XMLHttpRequest/.test(html), "and nothing tapped or typed is sent, a finished try included");
   // The reply, for every combination of answers the demo allows. The message is built as the card builds it.
   const win = {};
-  new Function("window", file("../card/preview-data.js"))(win);
+  // On a day of our choosing: the dates in the first question are worked out from today
+  const on = (y, m, d) => { const w = {}; new Function("window", "Date", file("../card/preview-data.js"))(w, class extends Date { constructor(...a) { a.length ? super(...a) : super(y, m - 1, d, 12); } }); return w.PREVIEW; };
+  win.PREVIEW = on(2026, 12, 22);
   const P = win.PREVIEW, S = P.toolInput, qs = S.sections.flatMap(s => s.qs);
   const message = answers => {
     const lines = [`Answers are in: ${JSON.stringify(S.title)}`, ""], none = [];
@@ -704,37 +709,75 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   };
   const LAST = "Nothing is booked until you say yes in the chat.";
   const reply = answers => { const out = P.onMessage(message(answers)); assert.ok(Array.isArray(out) && out.every(p => typeof p === "string" && p.trim()), "the reply is paragraphs"); return out; };
-  // Two answers, word for word: Claude's picks throughout, and the main photo's (September kept, with a reason)
-  const picks = { month: { chose: "May", picked: 1 }, venue: { chose: "The lakeside lodge", picked: 1 }, nights: { chose: "Two nights", picked: 1 }, extras: { chose: "A group dinner; A half-day walk", picked: 1 }, budget: { chose: "$450", picked: 1 } };
-  assert.deepEqual(reply(picks), ["The offsite: two nights in May at the lakeside lodge, with a group dinner and a half-day walk, at most $450 a head.", "Changed from the plan as it stood: May, not September.", LAST]);
-  assert.deepEqual(reply({ ...picks, month: { chose: "September" }, notes: { wrote: "Keep September: half the team is away in May." } }), ["The offsite: two nights in September at the lakeside lodge, with a group dinner and a half-day walk, at most $450 a head.", "You also wrote: “Keep September: half the team is away in May.”", LAST]);
-  const TALK = { talk: 1 }, NONE = {};
-  const MONTHS = ["May", "September", "November", "Other: early June"], VENUES = ["The lakeside lodge", "The farmhouse", "Other: my cousin's barn"];
-  const NIGHTS = ["One night", "Two nights", "Three nights", "Other: four nights"], BUDGETS = ["$350", "$450", "$600", "Other: $500"];
-  const EXTRAS = ["A group dinner", "A half-day walk", "An outside speaker", "A group dinner; A half-day walk", "A group dinner; An outside speaker", "A half-day walk; An outside speaker", "A group dinner; A half-day walk; An outside speaker", "Other: a boat trip", "A group dinner; Other: a boat trip; with a band"];
-  const ways = list => [...list.map(chose => ({ chose })), TALK, NONE];
-  const SAY = { "May": "May", "September": "September", "November": "November", "The lakeside lodge": "the lakeside lodge", "The farmhouse": "the farmhouse", "One night": "one night", "Two nights": "two nights", "Three nights": "three nights", "A group dinner": "a group dinner", "A half-day walk": "a half-day walk", "An outside speaker": "an outside speaker", "$350": "at most $350 a head", "$450": "at most $450 a head", "$600": "at most $600 a head" };
-  let combinations = 0;
-  for (const month of ways(MONTHS)) for (const venue of ways(VENUES)) for (const nights of ways(NIGHTS)) for (const extras of ways(EXTRAS)) for (const budget of ways(BUDGETS)) for (const notes of [NONE, { wrote: "Can we bring partners?" }]) {
-    const answers = { month, venue, nights, extras, budget, notes };
-    if (![month, venue, nights, extras, budget].some(a => a.chose || a.talk) && !notes.wrote) continue;   // the card can't send nothing
-    combinations++;
-    const out = reply(answers), all = out.join("\n");
+  // The questions are eight of the twelve on the card Claude made from the main page's first message (tools/birthday-card.json),
+  // word for word but for the two dates; the two that only the person can answer come first; the chat opens with that message
+  const real = JSON.parse(file("../tools/birthday-card.json")), plain = q => ({ ...q, o: q.o && q.o.map(o => typeof o === "string" ? { t: o } : o) });
+  const its = new Map(real.sections.flatMap(s => s.qs).map(q => [q.id, plain(q)])), opts = q => q.o.map(o => typeof o === "string" ? { t: o } : o), pickOf = q => opts(q).filter(o => o.pick).map(o => o.t).join("; ");
+  assert.equal(P.before[0][1], FIRST_PROMPT, "the sample's chat opens with the main page's message");
+  assert.deepEqual([S.title, S.lead], [real.title, real.lead]);
+  for (const q of qs) if (q.id !== "date") assert.deepEqual(plain(q), its.get(q.id), "a question of the real card, word for word: " + q.id);
+  const asked = qs.filter(q => !q.free);
+  assert.deepEqual([[...its.values()].filter(q => !q.free).length, asked.length, asked.map(q => !!pickOf(q))], [12, 8, [false, false, true, true, true, true, true, true]], "eight of twelve: two with no pick first, then six with one, as the chat above the card says");
+  assert.ok(html.includes(`<p class="demo">A demo with a made-up dinner. Nothing you tap or type on the card is sent anywhere.</p>`));
+  assert.ok(P.before[1][1].endsWith("Two things only you know come first. I have a pick for the other six."));
+  assert.equal(P.toolResult.content[0].text, "The card is showing 9 questions.");
+  // The dates: the Saturday after the coming one, then the coming one, whatever the day, and never today
+  const dates = P => opts(P.toolInput.sections[1].qs[0]).map(o => o.t);
+  assert.deepEqual(dates(P), opts(its.get("date")).map(o => o.t), "on the day the real card was made, its own two dates");
+  assert.deepEqual([dates(on(2026, 12, 25)), dates(on(2026, 12, 26)), dates(on(2027, 2, 21))], [["Saturday, January 2", "Saturday, December 26"], ["Saturday, January 9", "Saturday, January 2"], ["Saturday, March 6", "Saturday, February 27"]]);
+  // Two replies, word for word: Claude's picks and the two only the person knows; then two changes, a note and their own words
+  const picks = Object.fromEntries(asked.filter(pickOf).map(q => [q.id, { chose: pickOf(q), picked: 1 }]));
+  const full = { ...picks, birthday: { chose: "Someone else's, and they know about the dinner" }, guests: { chose: "All adults" } };
+  const HEAD = "Dinner for ten adults, at your home, on Saturday, January 2. Arrive at 6:30 pm, eat at 7:30 pm.", INVITE = ["They know about it, so ask them about the menu. You might plan a toast.", "The invitation. Fill the gaps and send it:", "“It's [name]'s birthday. Come to dinner at my place on Saturday, January 2. Arrive at 6:30 pm, and we eat at 7:30 pm. Tell me about any allergies or diets.”"];
+  assert.deepEqual(reply(full), [HEAD, "On the table: beef braised in red wine, with mashed potatoes, then a cake from a bakery. That comes to about $400, as in the draft.", ...INVITE, LAST]);
+  assert.deepEqual(reply({ ...full, main: { chose: "Roast chickens with lemon and herbs", note: "Two without garlic." }, cake: { chose: "Bake one at home" }, anything_else: { wrote: "She loves lemon cake." } }), [HEAD, "On the table: roast chickens with lemon and herbs, then a cake baked at home. That comes to about $330, $70 under the draft.", ...INVITE, "Changed from the draft: the main dish and the cake.", "Your note on the main dish: “Two without garlic.”", "You also wrote: “She loves lemon cake.”", LAST]);
+  // The costs are the real card's own prices
+  for (const [id, prices] of [["main", [75, 45, 55, 45]], ["cake", [55, 15]]]) prices.forEach((n, i) => assert.ok(opts(its.get(id))[i].d.startsWith("About $" + n + " ") || opts(its.get(id))[i].d.startsWith("About $" + n + ","), id + " " + n));
+  // With nothing left to fill in, the invitation is ready as it is
+  assert.ok(reply({ ...full, birthday: { chose: "Mine" } }).includes("The invitation, for you to send:"));
+  // One tap, and nothing else: the two only the person knows are still to settle
+  assert.deepEqual(reply(picks).slice(-4), ["Still to settle:", "Whose birthday it is: not answered yet.", "Who the ten are: not answered yet.", LAST]);
+  // At a restaurant the main dish drops out, whatever was picked for it, and so does the cost of cooking it
+  { const all = reply({ ...full, place: { chose: "At a restaurant" }, main: { talk: 1 } }).join("\n"); assert.ok(all.includes("The main dish drops out of the plan.") && !/beef|to talk through|comes to about/.test(all), all); }
+  // "None" beside a diet is left open, not planned for; a surprise stays one
+  assert.ok(reply({ ...full, diets: { chose: "Vegan; None, I've already checked" } }).includes("Allergies and diets: you chose “none” and vegan, to check."));
+  assert.ok(reply({ ...full, birthday: { chose: "Someone else's, and it's a surprise" } }).join("\n").includes("Please keep it a secret.”"));
+  // Every way of answering each question, alone, with everything else picked, and beside every way of answering each other one;
+  // then twenty thousand whole cards, the same ones every run
+  const TALK = { talk: 1 }, NONE = {}, subsets = l => l.reduce((a, x) => [...a, ...a.map(y => [...y, x])], [[]]).filter(x => x.length);
+  const ways = q => [...(q.multi ? subsets(opts(q).map(o => o.t)).map(x => x.join("; ")) : opts(q).map(o => o.t)), "Other: something else; with a twist", ...(q.multi ? [opts(q)[1].t + "; Other: something else; with a twist"] : [])].map(chose => ({ chose })).concat(TALK, NONE);
+  let tried = 0;
+  const check = answers => {
+    if (!asked.some(q => answers[q.id]?.chose || answers[q.id]?.talk) && !answers.anything_else?.wrote) return;   // the card can't send nothing
+    tried++;
+    const out = reply(answers), all = out.join("\n"), away = answers.place?.chose === "At a restaurant";
     assert.equal(out[out.length - 1], LAST, "every reply ends on nothing being booked");
-    assert.doesNotMatch(all, /Accepted Claude's pick|Chose:|Wants to talk about it|Not answered:|\[[a-z]+\]|Claude would now act|Answers are in:|undefined|null/, "the reply is written for a person, not a machine");
-    for (const a of [month, venue, nights, extras, budget]) {
-      if (!a.chose) continue;
-      for (const part of a.chose.split("; ")) if (SAY[part]) assert.ok(all.includes(SAY[part]), "a settled answer is in the plan: " + part);
-      const other = a.chose.match(/Other: (.*)$/);
-      if (other) assert.ok(all.includes("“" + other[1] + "”"), "what was typed is quoted, whole: " + other[1]);
+    assert.doesNotMatch(all, /Accepted Claude's pick|Chose:|Wants to talk about it|Not answered:|\[(birthday|guests|date|place|diets|main|cake|time|anything_else)\]|Claude would now act|Answers are in:|undefined|null|;;|: \.|\.\.| ,|\$-|  /, "the reply is written for a person, not a machine");
+    for (const q of asked) {
+      if (away && q.id === "main") continue;
+      const a = answers[q.id] || {}, open = !a.chose || /Other: /.test(a.chose);
+      if (open) assert.ok(out.includes("Still to settle:"), "what isn't settled is said to be still to settle: " + q.id);
+      if (/Other: /.test(a.chose || "")) assert.ok(all.includes("“something else; with a twist”"), "what was typed is quoted, whole");
     }
-    if ([month, venue, nights, extras, budget].some(a => a.talk || (!a.chose && !a.talk) || /Other: /.test(a.chose || ""))) assert.ok(out.includes("Still to settle:"), "what isn't settled is said to be still to settle");
-    if (notes.wrote) assert.ok(all.includes("“Can we bring partners?”"), "what they wrote at the end is in the reply");
-    assert.deepEqual(P.onMessage(message(answers)), out, "the same answers, the same reply");
+    if (answers.anything_else?.wrote) assert.ok(all.includes("“" + answers.anything_else.wrote + "”"), "what they wrote at the end is in the reply");
+  };
+  const said = new Map();
+  for (const q of asked) for (const w of ways(q)) {
+    check({ ...full, [q.id]: w });
+    const all = reply({ ...full, [q.id]: w }).join("\n"), key = q.id + "\n" + all; assert.ok(!said.has(key), "two different answers read the same: " + q.id + " " + JSON.stringify(w)); said.set(key, 1);
+    for (const r of asked) if (r.id !== q.id) for (const x of ways(r)) check({ ...full, [q.id]: w, [r.id]: x });
   }
-  assert.ok(combinations > 20000, `every combination the demo allows: ${combinations}`);
-  // A note on a question comes back too
-  assert.ok(reply({ ...picks, venue: { chose: "The farmhouse", note: "Check the drive in winter." } }).includes("Your note on the venue: “Check the drive in winter.”"));
+  let seed = 22; const roll = n => (seed = (seed * 48271) % 2147483647) % n;
+  for (let i = 0; i < 20000; i++) { const a = {}; for (const q of asked) { const w = ways(q); a[q.id] = w[roll(w.length)]; } if (roll(2)) a.anything_else = { wrote: "Can we bring partners?" }; check(a); }
+  assert.ok(tried > 25000, "ways of answering tried: " + tried);
+  // After Send the page lands on the reply, with the card's list folded away above it; full screen, a second Send and Start again
+  // all open it first, so the card is never left at the folded height
+  assert.ok(html.includes('top.scrollIntoView({ block: "start" })') && html.includes("fold(); next(answer(") && html.includes("unfold(); sent(text);") && html.includes('unfold(); frame.classList.toggle("full"') && html.includes("tall = 0; folded = null;") && html.includes("if (!list || folded || lab) return;"), "the folded card");
+  // The page asks for its two files by what is in them, so nobody sees a new page with old questions, or the other way round
+  const { createHash } = await import("node:crypto");
+  const v = f => createHash("sha256").update(file("../card/" + f)).digest("hex").slice(0, 8);
+  assert.ok(html.includes(`<script src="preview-data.js?v=${v("preview-data.js")}"></script>`) && html.includes(`iframe.src = "card.html?v=${v("card.html")}";`), "card/preview.html: put in ?v=" + v("preview-data.js") + " for preview-data.js and ?v=" + v("card.html") + " for card.html");
+  assert.equal((await get("/preview-data.js?v=" + v("preview-data.js"))).status, 200); assert.equal((await get("/card.html?v=" + v("card.html"))).status, 200);
 }
 // The survey page's plugin: Claude Code holds one marketplace for each name, and Bridge's is "hermitsh-bridge", so this one is
 // "hermitsh-answers". The install line people copy and the files agree.
@@ -791,7 +834,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 {
   const front = await (await get("/")).text(), help = await (await get("/help")).text();
   const fs_landing = () => readFileSync(new URL("../site/landing.html", import.meta.url), "utf8");
-assert.ok(front.includes("<p>In Claude&rsquo;s <a href=\"/add\" target=\"_blank\" rel=\"noopener\">connectors directory</a>, sign in if it asks, add it, then Connect if shown. At work, whoever runs Claude there may have to add it first.</p><p class=\"note\">No luck? <a href=\"/help#by-hand\">Add it by hand</a>.</p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
+assert.ok(front.includes("<p>In Claude&rsquo;s <a href=\"/add\" target=\"_blank\" rel=\"noopener\">connectors directory</a>, sign in if it asks, add it, then Connect if shown. At work, whoever runs Claude there may have to add it first.</p><p class=\"note\">Or <a href=\"/help#by-hand\">add it by hand</a>.</p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
 assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Connect") && !fs_landing().includes(".draw "), "step 1 shows no drawing of Claude's old add dialog: people land on the directory page now, whose button may read otherwise");
   assert.ok(help.includes("<a href=\"/add/custom\" target=\"_blank\" rel=\"noopener\">Add it as a custom connector</a>: this opens Claude&rsquo;s add dialog with it filled in. A free Claude plan has room for one connector you add yourself. Or step by step:"), "/help offers it too, beside the steps by hand, with the free plan's limit");
   assert.ok(help.includes("It opens Answers Are In&rsquo;s page in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Check it is signed in to the Claude account you want: signed out, the button at the top reads &ldquo;Sign in to add&rdquo;.") && help.includes("<b>There, press the button at the top to add it, then Connect if it is shown.</b>"), "/help says what the listing page shows, and names no button it hasn't seen");
@@ -901,6 +944,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
     ["/img/directory/4-record-decided.png", "../directory/next-edit/4-record-decided.png", [1335, 1560]],
     // All four as card 0.4.4 shows them, for the next edit of the listing
     ["/img/directory/main-3.png", "../docs/img/main-3-light.png", [1646, 2458]],
+    ["/img/directory/4-record-decided-3.png", "../directory/next-edit/4-record-decided-3.png", [1513, 1608]],
     ["/img/directory/1-question-3.png", "../directory/next-edit/1-question-3.png", [1513, 1030]],
     ["/img/directory/2-dark-note-3.png", "../directory/next-edit/2-dark-note-3.png", [1513, 986]],
     ["/img/directory/main-2.png", "../docs/img/main-2-light.png", [1646, 2124]],
@@ -967,7 +1011,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
 {
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
-    '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">The sample opens here, no sign-in.</p>\n<p class="under">To use it, you need a Claude account; the free plan is enough. Made by hermitsh.</p>\n<p class="under">It sees only what Claude puts on the card, not the rest of your chat. Remove it any time.</p>',
+    '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">The sample needs no sign-in.</p>\n<p class="under">To use it, you need a Claude account; the free plan is enough. Made by hermitsh.</p>\n<p class="under">It sees only what Claude puts on the card, not the rest of your chat. Remove it any time.</p>',
     'In Claude&rsquo;s <a href="/add" target="_blank" rel="noopener">connectors directory</a>, sign in if it asks,',
     '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-3-dark.png"><img src="/img/main-3-light.png" width="' + size("/img/main-3-light.png").join('" height="') + '"',
     '<figcaption>Made-up content.</figcaption>',

@@ -1,6 +1,6 @@
 # Pictures
 
-Made by `node tools/pictures.mjs` from the real card in the stand-in chat at `/preview`, with the made-up offsite questions in `card/preview-data.js`. No real person's answers appear in any of them. Run the script again after a change to the card; it needs Edge or Chrome and nothing else. Run one at a time: runs started close together no longer stop each other, but they write the same files. Update a checkout before making pictures: an older checkout still has the old start-up sweep, which stops any run's browser, a newer run's included. With `ORG_OUT` naming a file outside this repository, a run also makes the hermitsh organisation page's picture: the top of the light hero, 900 pixels wide.
+Made by `node tools/pictures.mjs` from the real card in the stand-in chat at `/preview`, with the made-up offsite questions in `tools/offsite-data.js`. No real person's answers appear in any of them. Run the script again after a change to the card; it needs Edge or Chrome and nothing else. Run one at a time: runs started close together no longer stop each other, but they write the same files. Update a checkout before making pictures: an older checkout still has the old start-up sweep, which stops any run's browser, a newer run's included. With `ORG_OUT` naming a file outside this repository, a run also makes the hermitsh organisation page's picture: the top of the light hero, 900 pixels wide.
 
 A rerun can change a picture's bytes when nothing in the card changed, and the tests then fail, because a published picture never changes under its name. Discard such a difference with `git checkout -- docs/img site/og-2.png`. If the card really changed, give each changed picture a new name (at the top of the script) and point the README and the site at it.
 
@@ -20,7 +20,7 @@ The card is 480 pixels wide on screen, so its words stay readable in a phone's 3
 
 **walkthrough-3-light.gif, walkthrough-3-dark.gif** (5 frames of one height, 6 seconds, the last held for 2, looping): The card in use: September is chosen by hand, then Use Claude's picks for the rest is pressed and fills in the other four decisions, the last screen lists each answer, and the answers are handed to the chat.
 
-If the loop is ever retaken, keep the sent screen's line "If they are waiting in your message box, or the chat asks first, send or allow them there." in frame.
+If the loop is ever retaken, keep the sent screen's line "If you don't see them there, look in your message box, or allow them if the chat asks." in frame.
 
 **The same names without a number, or with a lower one** (`main-*.png`, `hero-*.png`, `check-*.png`, `walkthrough-2-*.gif`, `social-2.png`, `org-2.png`, and `site/og.png`): the card before version 0.4.4. Its list of six rows stood under "5 of 5 answered", and the budget had no currency. The README and the site no longer show them. They stay, because listings, posts and saved pages may still ask for them.
 

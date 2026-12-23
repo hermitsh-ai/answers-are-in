@@ -4,7 +4,7 @@
 
 import { isObj, one, text, cut, safeId, some, serve } from "./rpc.js";
 
-export const CARD_VERSION = "0.4.6";
+export const CARD_VERSION = "0.4.7";
 export const CARD_URI = `ui://answers-are-in/card-${CARD_VERSION}.html`;
 const TALK = "Let's talk about it";
 // The first message the pages suggest. It asks for a plan first, so the first card carries real picks.
@@ -52,7 +52,7 @@ const ASK = {
       lead: { type: "string", description: "One sentence shown above the questions in full screen only; the inline card does not show it." },
       end: { type: "string", description: "What happens after they answer, in one sentence." },
       sections: {
-        type: "array", minItems: 1, description: "Groups of questions with plain titles, usually one to three. Up to 40 questions in all, counting free ones.",
+        type: "array", minItems: 1, description: "Groups of questions with plain titles, usually one to three. Up to 40 questions in all, counting free ones. Where the order is free, start with the questions you have no pick for.",
         items: { type: "object", required: ["title", "qs"], properties: {
           title: { type: "string" },
           qs: { type: "array", minItems: 1, items: { type: "object", required: ["id", "q"], properties: {
