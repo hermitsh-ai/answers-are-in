@@ -75,38 +75,44 @@ button:disabled { cursor: default; opacity: 0.4; }
 .meter { flex: 1; height: 2px; margin-bottom: 1.3125rem; background: var(--tick); }
 .meter i { display: block; height: 100%; background: var(--text); }
 
-.pane { padding: 0.75rem 1rem 0.25rem; }
-.where { display: flex; gap: 0.5rem; align-items: baseline; margin: 0.25rem 0 0.375rem; }
+.pane { padding: 0.625rem 1rem 0; }
+.where { display: flex; gap: 0.5rem; align-items: baseline; margin: 0 0 0.25rem; }
+/* Named in the strip already, in red: kept for a screen reader */
+.where.told { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .where .label + .label { flex: none; margin-left: auto; white-space: nowrap; }
-h2 { font: 400 1.3125rem/1.25 var(--serif); letter-spacing: -0.005em; margin: 0; }
+h2 { font: 400 1.1875rem/1.25 var(--serif); letter-spacing: -0.005em; margin: 0; }
 h2:focus { outline: 0; }
-.why { margin: 0.3125rem 0 0; color: var(--secondary); font-size: 0.9375rem; font-style: italic; }
+.why { margin: 0.125rem 0 0; color: var(--secondary); font-size: 0.875rem; line-height: 1.35; font-style: italic; }
 .many { margin: 0.375rem 0 0; }
 
 /* Options: rows between hairlines, a ring that fills */
-.opts { margin: 0.75rem 0 0; border-top: 0.5px solid var(--rule); }
-.opt { display: flex; width: 100%; gap: 0.625rem; align-items: flex-start; padding: 0.625rem 0.5rem 0.625rem 0.375rem; border-bottom: 0.5px solid var(--rule); min-height: 2.75rem; }
+.opts { margin: 0.4375rem 0 0; border-top: 0.5px solid var(--rule); }
+.opt { display: flex; width: 100%; gap: 0.625rem; align-items: center; padding: 0.3125rem 0.5rem 0.3125rem 0.375rem; border-bottom: 0.5px solid var(--rule); min-height: 2.75rem; }
 /* Under a mouse the ring darkens. The fill is kept for the answer given, and a finger leaves nothing behind on the next question */
 @media (hover: hover) { .opt:hover .ring { border-color: var(--text); box-shadow: 0 0 0 3px var(--fill); } button.rowb:hover { background: var(--fill); } }
 .opt[aria-checked="true"] { background: var(--fill); box-shadow: inset 2px 0 0 var(--text); }
-.ring { flex: none; width: 1rem; height: 1rem; margin-top: 0.21875rem; border: 1px solid var(--secondary); border-radius: 50%; display: grid; place-items: center; }
+.ring { flex: none; width: 1rem; height: 1rem; border: 1px solid var(--secondary); border-radius: 50%; display: grid; place-items: center; }
 .multi .ring { border-radius: 3px; }
 .opt[aria-checked="true"] .ring { border-color: var(--text); background: var(--text); }
 .opt[aria-checked="true"] .ring::after { content: ""; width: 0.28125rem; height: 0.53125rem; margin-top: -2px; border: solid var(--paper); border-width: 0 1.25px 1.25px 0; transform: rotate(45deg); }
-.opt .t { flex: 1; font-size: 1.03125rem; line-height: 1.35; overflow-wrap: anywhere; }
-.opt small { display: block; color: var(--muted); font-size: 0.875rem; margin-top: 0.125rem; }
+.opt .t { flex: 1; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+.opt small { display: block; color: var(--muted); font-size: 0.875rem; }
+/* Where there is room, an option's detail stands on its line */
+@media (min-width: 34rem) { html:not([data-mode="fullscreen"]) .opt small, .full[data-n="1"] .opt small { display: inline; margin-left: 0.375rem; } }
 .tag { display: inline-block; font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 0.1875rem 0.3125rem; margin-left: 0.125rem; border: 1px solid var(--rule); color: var(--muted); vertical-align: 0.125rem; white-space: nowrap; }
 .tag.pick { border-color: var(--red); color: var(--red); }
 .opt.aside .t { color: var(--secondary); font-style: italic; font-size: 0.96875rem; }
 .pair { display: flex; flex-wrap: wrap; }
 .pair .opt { flex: 1 1 5.5rem; }
-.pair .opt + .opt { flex-basis: 11.5rem; }
+.pair .opt + .opt { flex-basis: 10.25rem; }
 .pair .opt + .opt { border-left: 0.5px solid var(--rule); }
-input[type="text"], textarea { display: block; width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--secondary); border-radius: 0; padding: 0.5rem 0.125rem; font-size: 1rem; line-height: 1.4; resize: none; }
+input[type="text"], textarea { display: block; width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--secondary); border-radius: 0; padding: 0.375rem 0.125rem; font-size: 1rem; line-height: 1.4; resize: none; }
 input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(--red); }
 ::placeholder { color: var(--muted); opacity: 1; }
-.write { margin: 0.5rem 0 0; }
-.link { color: var(--secondary); font-size: 0.875rem; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; padding: 0.5rem 0; min-height: 2.75rem; }
+/* A box grows with its words, so it never needs a scrollbar */
+textarea:not(.copybox) { overflow: hidden; }
+.write { margin: 0.375rem 0 0; }
+.link { color: var(--secondary); font-size: 0.875rem; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; padding: 0.375rem 0; min-height: 2.25rem; }
 /* An answer that asks for a note has it right under it, where the tap was, with the way on beside it */
 .opt.asks { border-bottom: 0; padding-bottom: 0.125rem; }
 .notebox { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 0.75rem; margin: 0; padding: 0 0.5rem 0.625rem 2rem; border-bottom: 0.5px solid var(--rule); background: var(--fill); box-shadow: inset 2px 0 0 var(--text); }
@@ -119,7 +125,7 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 .link:hover { color: var(--text); }
 
 /* Foot: back, a shortcut, next */
-.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.375rem 1rem 0.875rem; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; padding: 0.4375rem 1rem 0.625rem; }
 .foot .grow { flex: 1; }
 /* On a phone its words take two lines, so that Skip stays beside it */
 .foot .picks { flex: 1000 1 6.5rem; max-width: max-content; text-wrap: balance; font: inherit; font-size: 0.875rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: normal; padding: 0.25rem 0.625rem; }
@@ -142,7 +148,7 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 
 /* The board: a heading on a rule for each that asked, one line for each question, one open at a time */
 .board { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 1.5rem; align-items: start; }
-.lane { margin: 1.125rem 0 0; }
+.lane { margin: 0.75rem 0 0; }
 .lane-h { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0 0 0.4375rem; border-bottom: 1px solid var(--text); font: 500 0.75rem/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
 .marks { display: inline-flex; flex: none; gap: 0.25rem; margin-left: auto; }
 .lane.you .lane-h { color: var(--red); border-color: var(--red); }
@@ -151,11 +157,11 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 .ln { position: relative; border-bottom: 0.5px solid var(--rule); }
 .ln.you, .ln.open { background: var(--wash); box-shadow: inset 2px 0 0 var(--red); }
 .ln.open { background: var(--card); box-shadow: inset 2px 0 0 var(--text), 0 1px 2px rgba(0, 0, 0, 0.14), 0 0.5rem 1rem -0.5rem rgba(0, 0, 0, 0.3); z-index: 1; }
-.rowb { display: block; width: 100%; padding: 0.5rem 0.25rem; }
-button.rowb { position: relative; min-height: 2.75rem; padding: 0.5rem 0.5rem 0.5rem 1.5rem; }
+.rowb { display: block; width: 100%; padding: 0.3125rem 0.25rem; }
+button.rowb { position: relative; min-height: 2.75rem; padding: 0.3125rem 0.5rem 0.3125rem 1.5rem; }
 button.rowb > .a, button.rowb > .d, button.rowb > .n, .ln.open .q { padding-right: 3.5rem; }
 .ln.open .rowb { padding-bottom: 0.125rem; } .ln.open .rowb:hover { background: none; }
-.mk { position: absolute; left: 0.5rem; top: 0.875rem; width: 0.4375rem; height: 0.4375rem; border: 1px solid var(--muted); border-radius: 50%; }
+.mk { position: absolute; left: 0.5rem; top: 0.6875rem; width: 0.4375rem; height: 0.4375rem; border: 1px solid var(--muted); border-radius: 50%; }
 .ln.set .mk { background: var(--text); border-color: var(--text); }
 .ln.talks .mk { background: var(--red); border-color: var(--red); }
 .ln.you .mk { background: var(--red); border-color: var(--red); border-radius: 0; }
@@ -167,10 +173,10 @@ button.rowb > .a, button.rowb > .d, button.rowb > .n, .ln.open .q { padding-righ
 .rowb .a.still .who { font-style: normal; }
 .rowb .a.none { color: var(--muted); font-style: italic; font-size: 0.9375rem; } .rowb .a.gap { color: var(--red); }
 .rowb .do, .use { position: absolute; right: 0.5rem; font-size: 0.875rem; line-height: 1.35; color: var(--secondary); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
-.rowb .do { bottom: 0.5rem; } .ln.open .do { bottom: auto; top: 0.625rem; }
+.rowb .do { bottom: 0.3125rem; } .ln.open .do { bottom: auto; top: 0.4375rem; }
 .rowb:hover .do, .ln.you .do { color: var(--text); text-decoration-color: currentColor; }
 /* One tap takes Claude's pick from its line; the line itself opens */
-.use { right: 0; bottom: 0; min-width: 4rem; min-height: 2.75rem; padding: 0 0.5rem 0.5rem 0; display: flex; align-items: flex-end; justify-content: flex-end; color: var(--text); text-decoration-color: currentColor; }
+.use { right: 0; bottom: 0; min-width: 4rem; min-height: 2.75rem; padding: 0 0.5rem 0.3125rem 0; display: flex; align-items: flex-end; justify-content: flex-end; color: var(--text); text-decoration-color: currentColor; }
 .use:hover { color: var(--red); }
 .in { padding: 0 0.5rem 0.25rem 1.5rem; }
 .full:not([data-n="1"]) .pair .opt + .opt { border-left: 0; }
@@ -180,18 +186,17 @@ button.rowb > .a, button.rowb > .d, button.rowb > .n, .ln.open .q { padding-righ
 /* Why Claude picked it, whole */
 .rowb .d { display: block; color: var(--muted); font-size: 0.875rem; line-height: 1.35; }
 .rowb .n { display: block; color: var(--secondary); font-size: 0.875rem; font-style: italic; }
-.end { margin: 1.125rem 0 0; } .end.first { margin-top: 0.875rem; }
+.end { margin: 0.75rem 0 0; } .end.first { margin-top: 0.625rem; }
 /* The record after sending, under the same names */
 .rows { border-top: 0.5px solid var(--rule); margin-top: 0.625rem; }
 .rows .rowb { border-bottom: 0.5px solid var(--rule); }
-.own.label { margin: 1.125rem 0 0; }
-.rows .grp { margin: 0; padding: 0.875rem 0.25rem 0; }
-.rows .grp:first-child { padding-top: 0.75rem; }
+.own.label { margin: 0.75rem 0 0; }
+.rows .grp { margin: 0; padding: 0.5rem 0.25rem 0; }
 .after { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.84375rem; line-height: 1.4; }
 /* Written by the card, never by Claude: under Send on every card, whatever the closing line above it says */
 .went { margin: 0 0 0.625rem; color: var(--text); font-size: 0.9375rem; }
 .yes-first { margin: 0.25rem 0 0; color: var(--secondary); font-size: 0.84375rem; line-height: 1.4; }
-.said { margin: 0.375rem 0 0; font-size: 0.875rem; color: var(--red); min-height: 1.2em; }
+.said { margin: 0.375rem 0 0; font-size: 0.875rem; color: var(--red); } .said:empty { margin: 0; }
 .sent h2 { font-size: 1.1875rem; }
 /* Handed over: each decision reads as one line, the question then the answer, and a stamp says what the person decided */
 .sent .rowb .q, .sent .rowb .a { display: inline; font-size: 0.9375rem; }
@@ -205,7 +210,7 @@ button.rowb > .a, button.rowb > .d, button.rowb > .n, .ln.open .q { padding-righ
 .post text { font-family: var(--mono); font-weight: 600; text-anchor: middle; text-transform: uppercase; }
 .post .r { font-size: 8.5px; letter-spacing: 0.11em; text-anchor: start; } .post .w { font-size: 15.5px; letter-spacing: 0; } .post .d { font-size: 10.5px; font-weight: 500; }
 .sent h2 { padding-right: 9.25rem; min-height: 4.75rem; }
-.keep { margin: 0.75rem 0 1rem; }
+.keep { margin: 0.5rem 0 0.625rem; }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.25rem 0 0; }
 .keep .after { margin-bottom: 0.5rem; }
 .copybox { margin-top: 0.5rem; font: 0.75rem/1.4 var(--mono); border: 1px solid var(--rule); padding: 0.5rem; height: 11rem; }
@@ -218,7 +223,7 @@ button.rowb > .a, button.rowb > .d, button.rowb > .n, .ln.open .q { padding-righ
 html[data-mode="fullscreen"], html[data-mode="fullscreen"] body { height: var(--card-h, 100vh); overflow: hidden; }
 html[data-mode="fullscreen"] #app { position: fixed; inset: 0 0 auto 0; height: var(--card-h, 100vh); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(4rem + var(--safe-bottom, 0px)); }
 html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 0.5px solid var(--rule); }
-.full { max-width: 40rem; margin: 0 auto; padding: 1rem 1rem 0; }
+.full { max-width: 40rem; margin: 0 auto; padding: 0.625rem 1rem 0; }
 .full[data-n="2"] { max-width: 56rem; } .full[data-n="3"], .full[data-n="4"] { max-width: 80rem; }
 .full .head h1 { font-size: 1.5rem; }
 .full .ln { scroll-margin: 4rem 0; }
@@ -530,7 +535,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       ${q.multi ? '<p class="many label">Pick as many as apply</p>' : ""}
       ${fields(q)}`;
   function question(q) {
-    return `<div class="where"><span class="label">${esc(place(q) ? q.section : OWN)}</span></div>
+    const g = groups(), told = place(q) && g.length > 1 && g.length < 7 && shorter(g.map(([t]) => t)).every(n => n.length <= 9);
+    return `<div class="where${told ? " told" : ""}"><span class="label">${esc(place(q) ? q.section : OWN)}</span></div>
       <h2 tabindex="-1" id="h-${esc(q.id)}">${esc(q.q)}</h2>
       ${asked(q)}`;
   }
@@ -965,7 +971,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   });
   on("ui/notifications/tool-cancelled", () => lost("The questions were cancelled before they arrived. Ask Claude to try again."));
   on("ui/notifications/host-context-changed", applyHost);
-  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.5.4" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
+  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.5.5" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
     .then(init => {
       applyHost(init?.hostContext || {});
       notify("ui/notifications/initialized");

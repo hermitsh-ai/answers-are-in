@@ -694,7 +694,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.5.4.html") && card.includes('version: "0.5.4"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.5.5.html") && card.includes('version: "0.5.5"'), "the card's version moves");
   // The board: every question under who asked it, one open at a time, in the chat behind "All" and in full screen at once. Each line is
   // a button that says what a tap does and whether it is open; a pick can be taken from its line without opening it. The last screen's
   // lines are no buttons. Beside a question on its own, Claude's picks for the rest has the box and Skip is plain
@@ -905,7 +905,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 // a hash of what the plugin gives: plugin.json without its version, and everything in skills/, line endings made LF.
 {
   const { createHash } = await import("node:crypto");
-  const LOCK = { version: "0.3.1", sha256: "8588abb02115b406b5ecb8aeb763fa25ec28adf887a931617ef66cee72e6dc7c" }, root = new URL("../", import.meta.url), h = createHash("sha256");
+  const LOCK = { version: "0.3.2", sha256: "d359ae376908159fcfa687b333e1a95a1c03c719da53882446715a0017b0618e" }, root = new URL("../", import.meta.url), h = createHash("sha256");
   const under = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(dir + e.name + "/") : [dir + e.name]);
   for (const f of [".claude-plugin/plugin.json", ...under("skills/").sort()]) {
     let t = readFileSync(new URL(f, root), "utf8").replace(/\r\n/g, "\n");
@@ -1131,20 +1131,22 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   const size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".webp") ? webp(b) : p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
     '<h1>Your agents have questions. Answer them all on one card.</h1>\n<p class="lead">One card for all the agents one chat runs, Claude&rsquo;s picks marked.</p>\n<div class="go"><div class="do"><a class="btn primary" href="/preview">Try a sample</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude</a></div>\n<p class="say">Then say: &ldquo;' + FIRST_PROMPT + '&rdquo;</p></div>\n',
-    "<p>Free on any Claude plan. Running agents needs a paid one. New and in beta. The survey shown is made up.</p>",
+    "<p>Free on any Claude plan. Running agents needs a paid one. New and in beta. The questions shown are made up.</p>",
     "<p>hermitsh, a small studio, gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files. Anthropic checks apps like this automatically, but doesn&rsquo;t verify them.</p>",
     "<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>",
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
   for (const link of ["/help", "/privacy", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the main page links " + link);
   assert.doesNotMatch(front, /choose Always allow|can.t add|keeps nothing|no logs|no tracking/i, "the main page says nothing the wording check replaced");
   assert.doesNotMatch(front, /everything your agents|reads your (other )?chats|all your chats/i, "it never says the card sees more than its own chat");
-  // One picture, the site's own, light and dark, at the size the page gives it, so nothing jumps: a real survey page, whole, with nothing laid over it
-  assert.equal((front.match(/<img /g) || []).length, 1, "one picture");
+  // Two pictures, the site's own, light and dark, at the size the page gives them, so nothing jumps: the survey page, whole, and the card
+  // in a chat. Each is taken at the width it is shown at on a computer, so its letters are their real size
+  assert.equal((front.match(/<img /g) || []).length, 2, "two pictures");
   for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) for (const one of src[1].split(", ")) assert.ok(Object.hasOwn(FILES, one.split(" ")[0]), "the main page shows only the site's own pictures: " + one);
-  for (const d of ["light", "dark"]) assert.deepEqual(size(`/img/survey-1-${d}.webp`), [960, 6599]);
-  assert.ok(front.includes('<img src="/img/survey-1-light.webp" width="960" height="6599"'), "the page gives it its size");
-  // It shows the survey page, which is the plugin's; what this site adds is the card. The page says so beside it
-  assert.ok(front.includes("Shown is the survey page, which comes with the <a href=\"https://github.com/hermitsh-ai/answers-are-in/blob/main/docs/survey-page.md\">plugin</a>, for Claude&rsquo;s Code tab. Added here, Claude asks the same way on a card in the chat, without pictures."), "what is shown, and what is added");
+  for (const d of ["light", "dark"]) for (const [n, w, h] of [["survey-2-" + d, 704, 2940], ["survey-2-" + d + "-2x", 1408, 5880], ["card-chat-1-" + d, 760, 1018]]) assert.deepEqual(size(`/img/${n}.webp`), [w, h], n);
+  assert.ok(front.includes(' width="704" height="2940" alt="A whole survey') && front.includes(' width="760" height="1018" alt="The Answers Are In card in a chat'), "the page gives them their sizes");
+  // The survey page is the plugin's; what "Add to Claude" adds is the card. A line at each picture says which is which, and only the card's opens the card's sample
+  assert.ok(front.includes('<figure class="page"><figcaption>The survey page, with pictures. It comes with the <a href="https://github.com/hermitsh-ai/answers-are-in/blob/main/docs/survey-page.md">plugin</a>, in the Code tab of Claude&rsquo;s desktop app.</figcaption>\n<picture>'), "the survey page's line, at its picture");
+  assert.ok(front.includes('<figure class="card"><figcaption>The card, in your chat. &ldquo;Add to Claude&rdquo; gives you this.</figcaption>\n<a href="/preview"><picture>'), "the card's line, at its picture");
   for (const n of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-3-${n}.gif`), size(`/img/walkthrough-3-still-${n}.png`), "the loop and its still are one size");
   // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for, and /img/post/
   // the ones for posts, upright for a phone's feed and under 1 MB

@@ -166,7 +166,7 @@ try {
     await load("/good/", w, h, mobile);
     const tiles = await js(`[...document.querySelectorAll("#q-layout .tile")].map(t => { const b = t.getBoundingClientRect(), i = t.querySelector("img"); return {top: Math.round(b.top), w: Math.round(b.width), loaded: i.complete && i.naturalWidth > 0, alt: i.alt, label: t.querySelector("label").textContent}; })`);
     ok(tiles.length === 3, `three pictures to choose between (${tiles.length})`);
-    ok(tiles.filter(t => t.top === tiles[0].top).length === (label === "phone" ? 2 : 3), label === "phone" ? "they go two to a row" : "they sit in one row");
+    ok(tiles.filter(t => t.top === tiles[0].top).length === 3, "they sit in one row");
     ok(tiles.every(t => t.loaded), "each picture loads");
     ok(tiles.every(t => t.alt.length >= 3) && tiles[1].alt === "B: a grid of six", "each has words for its alt, its label when it gives none");
     ok(await js(`!!document.querySelector("#q-layout .tile .tag.pick")`), "Claude's pick is marked on its picture");

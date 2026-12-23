@@ -48,6 +48,12 @@ import before4Dark from "../site/img/before-you-send-4-dark.png";
 import og6 from "../site/og-6.png";
 import survey1Light from "../site/img/survey-1-light.webp";
 import survey1Dark from "../site/img/survey-1-dark.webp";
+import survey2Light from "../site/img/survey-2-light.webp";
+import survey2Light2x from "../site/img/survey-2-light-2x.webp";
+import cardChat1Light from "../site/img/card-chat-1-light.webp";
+import cardChat1Dark from "../site/img/card-chat-1-dark.webp";
+import survey2Dark from "../site/img/survey-2-dark.webp";
+import survey2Dark2x from "../site/img/survey-2-dark-2x.webp";
 import best1Light from "../site/img/best-1-light.webp";
 import best1Light2x from "../site/img/best-1-light-2x.webp";
 import best1Dark from "../site/img/best-1-dark.webp";
@@ -135,6 +141,12 @@ const files = {
   "/og-6.png": { body: og6, type: "image/png" },
   "/img/survey-1-light.webp": { body: survey1Light, type: "image/webp" },
   "/img/survey-1-dark.webp": { body: survey1Dark, type: "image/webp" },
+  "/img/card-chat-1-light.webp": { body: cardChat1Light, type: "image/webp" },
+  "/img/card-chat-1-dark.webp": { body: cardChat1Dark, type: "image/webp" },
+  "/img/survey-2-light.webp": { body: survey2Light, type: "image/webp" },
+  "/img/survey-2-light-2x.webp": { body: survey2Light2x, type: "image/webp" },
+  "/img/survey-2-dark.webp": { body: survey2Dark, type: "image/webp" },
+  "/img/survey-2-dark-2x.webp": { body: survey2Dark2x, type: "image/webp" },
   "/img/best-1-light.webp": { body: best1Light, type: "image/webp" },
   "/img/best-1-light-2x.webp": { body: best1Light2x, type: "image/webp" },
   "/img/best-1-dark.webp": { body: best1Dark, type: "image/webp" },
