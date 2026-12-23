@@ -12,10 +12,10 @@ One card per chat. It holds what the Claude in that chat knows is open: what its
 
 | Where the card shows | | How hermitsh knows |
 | --- | --- | --- |
-| claude.ai, in a browser | Yes | Anthropic says so. Not checked by hermitsh |
-| Claude desktop app, chat | Yes | Anthropic says so. Not checked by hermitsh |
-| Its Code tab | Yes | Seen by hermitsh, 23 December 2026 |
-| Claude phone app | Yes | Anthropic says so. Not checked by hermitsh |
+| claude.ai, in a browser | Yes | Seen by hermitsh |
+| Claude desktop app, chat | Yes | Seen by hermitsh |
+| Its Code tab | Yes | Seen by hermitsh |
+| Claude phone app | Yes | Seen by hermitsh |
 | Claude Code in a terminal | No | Not checked by hermitsh. Tell Claude you see no card, and it asks in the chat |
 
 This card answers what your agents ask. To see where all of their work stands, hermitsh also makes [Bridge](https://bridge.hermitsh.ai/), a board in your chat. Each works without the other.

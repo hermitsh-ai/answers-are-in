@@ -21,7 +21,7 @@ New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/gu
 - To start: Send out agents to look into it, then put every question they have for me on one card, with your pick on each.
 - With a long report: Read this report and put every decision it leaves to me on one card, with your picks.
 
-The card shows in the Code tab of Claude's desktop app, where hermitsh has seen it. Anthropic says that it shows on claude.ai, in the desktop app's chat and in the Claude phone app too. Elsewhere, Claude is told to ask the same questions in the chat.
+The card shows on claude.ai, in the chat and the Code tab of Claude's desktop app, and in the Claude phone app. hermitsh has seen it in each. Elsewhere, Claude is told to ask the same questions in the chat.
 
 ## What it does
 
