@@ -134,20 +134,24 @@ The description above is word for word what was submitted. These changes are owe
 
   Your answers go into that chat as your message, so Claude can carry on. The card doesn't read your other chats.
 
-  No sign-in. The connector stores nothing from your questions or answers; your browser keeps your answers for a while. More on the privacy page.
+  An answer on the card is never the go-ahead for sending, spending, publishing, deleting or signing: Claude is told to say in the chat what it is about to do, and to wait for you to type yes there.
+
+  No account and no sign-in. The connector stores nothing from your questions or answers; your browser can keep your answers while you work. What is kept: a count of how many times each step happens, with nothing about who; and what you send through the feedback form, for up to a year. The privacy page has the details.
+
+  Free. Made by hermitsh (Woods LLC). The source is open. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic's.
   ```
 
   Primary use cases: answering what your Claude's agents need from you, at once; deciding the choices a plan or a long report leaves open; giving facts only the person can give.
 
   The prompt for every picture: Put everything you need from me on one card, with your pick on each.
-- **Next edit, the pictures:** four, all of the card a fresh Claude made from four agents' messages (`tools/agents-runs.md`), on card 0.4.9, at new addresses. Every older address keeps serving its picture.
+- **Next edit, the pictures:** four, all of the card a fresh Claude made in the chat its four agents reported to (`tools/agents-runs.md`), on card 0.5.0, at new addresses. Every older address keeps serving its picture.
 
   | # | Address, under `https://answers.hermitsh.ai/img/directory/` | File | Pixels | What it shows |
   | --- | --- | --- | --- | --- |
-  | 1 | `main-4.png` | `docs/img/main-4-light.png` | 1646 × 2057 | The Code agent's question, with Claude's pick and the button that takes the rest |
-  | 2 | `2-check-by-agent.png` | `directory/next-edit/2-check-by-agent.png` | 1513 × 2256 | The check list, by agent: your answers and Claude's picks, each with Change |
-  | 3 | `3-dark-note-by-agent.png` | `directory/next-edit/3-dark-note-by-agent.png` | 1513 × 1114 | The dark card, with a note being written |
-  | 4 | `4-record-by-agent.png` | `directory/next-edit/4-record-by-agent.png` | 1513 × 2120 | After sending: the dated record to keep |
+  | 1 | `board-1.png` | `docs/img/board-1-light.png` | 1646 × 1452 | The whole card in full screen: a column for each agent, eight questions, six decided, one open |
+  | 2 | `2-question-6.png` | `docs/img/main-6-light.png` | 1646 × 2013 | One question in the chat, from the Code agent, with Claude's pick and the button that takes the rest |
+  | 3 | `3-dark-note-6.png` | `directory/next-edit/3-dark-note-2026-12-23.png` | 1646 × 2020 | The dark card, with a note being written |
+  | 4 | `4-postmark-record.png` | `directory/next-edit/4-postmark-record.png` | 1646 × 1862 | After sending: the postmark, and the dated record to keep |
 
 ## Screenshots
 

@@ -58,6 +58,11 @@ import main6dark from "../site/img/main-6-dark.png";
 import og7 from "../site/og-7.png";
 import sent1Light from "../site/img/sent-1-light.png";
 import sent1Dark from "../site/img/sent-1-dark.png";
+import dirBoard1 from "../docs/img/board-1-light.png";
+import dirQuestion6 from "../docs/img/main-6-light.png";
+import dirDarkNote6 from "../directory/next-edit/3-dark-note-2026-12-23.png";
+import dirPostmark from "../directory/next-edit/4-postmark-record.png";
+import postReport from "../site/img/post/report-to-card.png";
 import postPile from "../site/img/post/pile-to-card.png";
 import dirAgents1 from "../docs/img/main-4-light.png";
 import dirAgents2 from "../directory/next-edit/2-check-by-agent.png";
@@ -132,6 +137,11 @@ const files = {
   "/og-7.png": { body: og7, type: "image/png" },
   "/img/sent-1-light.png": { body: sent1Light, type: "image/png" },
   "/img/sent-1-dark.png": { body: sent1Dark, type: "image/png" },
+  "/img/directory/board-1.png": { body: dirBoard1, type: "image/png" },
+  "/img/directory/2-question-6.png": { body: dirQuestion6, type: "image/png" },
+  "/img/directory/3-dark-note-6.png": { body: dirDarkNote6, type: "image/png" },
+  "/img/directory/4-postmark-record.png": { body: dirPostmark, type: "image/png" },
+  "/img/post/report-to-card.png": { body: postReport, type: "image/png" },
   "/img/post/pile-to-card.png": { body: postPile, type: "image/png" },
   "/img/directory/main-4.png": { body: dirAgents1, type: "image/png" },
   "/img/directory/2-check-by-agent.png": { body: dirAgents2, type: "image/png" },

@@ -18,6 +18,12 @@ for (const [heading, max] of [["**Server name**", 100], ["**One-liner**", 200], 
   check(n <= max, `${heading.replaceAll("*", "")}: ${n} of ${max} characters`);
 }
 
+// The next edit's line and description fit too, and the description keeps what the submitted one promises: an answer is never the
+// yes, what is kept and counted, who makes it, and that Anthropic doesn't
+const [line, next] = [...pack.slice(pack.indexOf("**Next edit, the words:**")).matchAll(/ {2}```\n([\s\S]*?)\n {2}```/g)].map(m => m[1].replace(/^ {2}/gm, ""));
+check(line.length <= 200 && next.length <= 2000, `the next edit: ${line.length} of 200 and ${next.length} of 2000 characters`);
+for (const s of ["An answer on the card is never the go-ahead for sending, spending, publishing, deleting or signing", "No account and no sign-in.", "What is kept: a count of how many times each step happens, with nothing about who; and what you send through the feedback form, for up to a year.", "Made by hermitsh (Woods LLC).", "Not made or endorsed by Anthropic."]) check(next.includes(s), `the next description keeps: ${s.slice(0, 60)}`);
+
 const shots = readdirSync(new URL("screenshots/", dir)).filter(f => f.endsWith(".png")).sort();
 check(shots.length >= 3 && shots.length <= 5, `${shots.length} screenshots (3 to 5)`);
 for (const f of shots) {
