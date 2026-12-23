@@ -1056,6 +1056,10 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-8.pn
     ["/img/directory/4-record-decided.png", "../directory/next-edit/4-record-decided.png", [1335, 1560]],
     // All four as card 0.4.4 shows them, for the next edit of the listing
     ["/img/directory/main-4.png", "../docs/img/main-4-light.png", [1646, 2057]],
+    ["/img/directory/board-2.png", "../docs/img/board-2-light.png", [1646, 993]],
+    ["/img/directory/2-question-7.png", "../docs/img/main-7-light.png", [1646, 1673]],
+    ["/img/directory/3-dark-note-7.png", "../directory/next-edit/3-dark-note-7.png", [1646, 1687]],
+    ["/img/directory/4-postmark-record-2.png", "../directory/next-edit/4-postmark-record-2.png", [1646, 1738]],
     ["/img/directory/board-1.png", "../docs/img/board-1-light.png", [1646, 1452]],
     ["/img/directory/2-question-6.png", "../docs/img/main-6-light.png", [1646, 2013]],
     ["/img/directory/3-dark-note-6.png", "../directory/next-edit/3-dark-note-2026-12-23.png", [1646, 2020]],

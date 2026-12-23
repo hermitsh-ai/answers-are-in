@@ -153,6 +153,14 @@ The description above is word for word what was submitted. These changes are owe
   | 2 | `2-question-6.png` | `docs/img/main-6-light.png` | 1646 × 2013 | One question in the chat, from the Code agent, with Claude's pick and the button that takes the rest |
   | 3 | `3-dark-note-6.png` | `directory/next-edit/3-dark-note-2026-12-23.png` | 1646 × 2020 | The dark card, with a note being written |
   | 4 | `4-postmark-record.png` | `directory/next-edit/4-postmark-record.png` | 1646 × 1862 | After sending: the postmark, and the dated record to keep |
+- **The edit after that, the pictures:** the same four moments on card 0.5.6, which takes less height, at new addresses.
+
+  | # | Address, under `https://answers.hermitsh.ai/img/directory/` | File | Pixels | What it shows |
+  | --- | --- | --- | --- | --- |
+  | 1 | `board-2.png` | `docs/img/board-2-light.png` | 1646 × 993 | The whole card in full screen: a column for each agent, eight questions, six decided, one open |
+  | 2 | `2-question-7.png` | `docs/img/main-7-light.png` | 1646 × 1673 | One question in the chat, from the Code agent, with Claude's pick and the button that takes the rest |
+  | 3 | `3-dark-note-7.png` | `directory/next-edit/3-dark-note-7.png` | 1646 × 1687 | The dark card, with a note being written |
+  | 4 | `4-postmark-record-2.png` | `directory/next-edit/4-postmark-record-2.png` | 1646 × 1738 | After sending: the postmark, and the dated record to keep |
 
 ## Screenshots
 
