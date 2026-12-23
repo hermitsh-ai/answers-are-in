@@ -455,7 +455,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // What is left for the person to do, in one line: said by the card, from what is on it
   function next() {
     const c = counted(), left = c.filter(q => !q.free && !answered(q)), picks = left.filter(q => q.o.some(o => o.pick)).length, yours = left.length - picks;
-    if (!left.length) return any() ? (S.mode === "inline" ? "Everything is answered. Check it below, then send." : "Everything is answered. Check it, then send.") : "";
+    // Send may stand above the list, so the line over it says how many of the answers the person took from Claude without choosing them
+    if (!left.length) { const taken = c.filter(q => S.picked[q.id]).length; return any() ? `${taken ? `${number(taken)} of the answers ${taken === 1 ? "is Claude's pick" : "are Claude's picks"}. Check them` : "Everything is answered. Check it"}${S.mode === "inline" ? " below" : ""}, then send.` : ""; }
     return [picks ? `${number(picks)} ${picks === 1 ? "has" : "have"} Claude's pick.` : "", yours ? `${number(yours)} ${yours === 1 ? "is" : "are"} yours to answer.` : ""].filter(Boolean).join(" ");
   }
 

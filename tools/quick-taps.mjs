@@ -125,7 +125,7 @@ try {
   await press2(use(LOGIN)); s = await see(); check(s.open === "" && s.count === "1 of 8 decided" && s.left === "Five have Claude's pick. Two are yours to answer.", "Use it takes that one pick and opens nothing", s);
   await press2(line(PROMISED)); await press2(opt(FIRST)); s = await see(); check(s.open === AGREE && s.count === "2 of 8 decided", "an answer closes its line and opens the next one still to answer", s);
   await press2(opt(NEXT)); s = await see(); check(s.open === "How many of the old bookings should move to the new site?", "and the one after that", s);
-  await press2(act("picks")); s = await see(); check(s.open === "" && s.count === "8 of 8 decided" && s.left === "Everything is answered. Check it below, then send." && s.gaps === "", "the picks button takes the rest, and the card says what is left to do", s);
+  await press2(act("picks")); s = await see(); check(s.open === "" && s.count === "8 of 8 decided" && s.left === "Six of the answers are Claude's picks. Check them below, then send." && s.gaps === "", "the picks button takes the rest, and the card says what is left to do", s);
   { const p = await at(line(HOME)); await press(p); await sleep(150); await press(p); await sleep(500); s = await see(); check(s.open === HOME && s.quick === "", "a double tap on a line opens it once", s); }
 
   // Back from the board goes to the question it was opened from; once nothing is open, Send comes before the list, with the list under it

@@ -671,6 +671,8 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(card.includes("const ROOM = { other: 1500, note: 1500, free: 4000 }, NEARLY = 200;") && (card.match(/maxlength="/g) || []).length === 3 && (card.match(/maxlength="\$\{ROOM\.(other|note|free)\}"/g) || []).length === 3 && (card.match(/\$\{roomLine\(q, "/g) || []).length === 3, "every box has its limit and its line");
   // On a line: whose answer it is, why Claude picked it, a pick still to be taken, and what is the person's to answer; above Send, what is open
   assert.ok(card.includes('<span class="who mine">Your answer</span>') && card.includes("Claude's pick</span> ${esc(d)}</span>") && card.includes('<span class="a still">${esc(picks.join("; "))} <span class="who">Claude\'s pick</span></span>') && card.includes('q.free ? "Left blank" : "Yours to answer"') && card.includes('${here ? "Back" : `All ${c.length}`}</button>'), "what a line says");
+  // Over Send, once nothing is open: how many of the answers are Claude's picks, taken without being chosen
+  assert.ok(card.includes("const taken = c.filter(q => S.picked[q.id]).length;") && card.includes('of the answers ${taken === 1 ? "is Claude\'s pick" : "are Claude\'s picks"}. Check them'), "the line over Send counts Claude's picks");
   // From the board, Back goes to the question the board was opened from
   assert.ok(card.includes("if (S.step < S.all.length) S.from = S.step; step(Number(b.dataset.step));") && card.includes('else if (act === "back") step(Math.min(S.from, S.all.length - 1));'), "Back goes where they were");
   // The dated record is on the last screen, above the list
@@ -1069,12 +1071,12 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
     '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">Any Claude plan. Running agents in its Code tab needs a paid one.</p>\n<p class="under">hermitsh, a small studio, gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>',
     'In Claude&rsquo;s <a href="/add" target="_blank" rel="noopener">connectors directory</a>. If it shows Connect, press that too. It works on claude.ai, the desktop app and the phone app.',
     '<figure class="card"><a href="/preview"><picture><source media="(min-width: 48rem) and (prefers-color-scheme: dark)" srcset="/img/board-1-dark.png 1040w, /img/board-1-dark-2x.png 2080w"', '<source media="(max-width: 47.99rem)" srcset="/img/phone-1-light.png" width="' + size("/img/phone-1-light.png").join('" height="') + '"', '<img src="/img/board-1-light.png" width="' + size("/img/board-1-light.png").join('" height="') + '"',
-    '<section class="case"><h2>Eight answers to type, or four taps.</h2>', '<img loading="lazy" src="/img/done-1-light.png" width="' + size("/img/done-1-light.png").join('" height="') + '"', '<li id="add"><h2>Add it</h2>',
+    '<section class="case"><h2>Eight questions, four taps.</h2>', '<img loading="lazy" src="/img/done-1-light.png" width="' + size("/img/done-1-light.png").join('" height="') + '"', '<li id="add"><h2>Add it</h2>',
     '<figcaption>A made-up example.</figcaption>',
     `<p class="msg" id="msg">${FIRST_PROMPT.replaceAll("'", "&#39;")}</p>`, '<h2>Say this in the chat that ran them</h2>', '<button class="btn copy" type="button" data-copy="msg">Copy</button>',
     '<p class="only-phone note">Add it in your phone&rsquo;s browser, not the Claude app.</p>',
     'If Claude asks to use it, tap Allow once. No card? <a href="/help#no-card">Help</a>',
-    '<li><h2>Tap, check, send</h2><p>See every answer before any goes. Your answers go into that chat. Keep a dated record.</p>',
+    '<li><h2>Tap, check, send</h2><p>Check every answer before you send. Your answers go into that chat. Keep a dated record.</p>',
     '<img loading="lazy" src="/img/sent-1-light.png" width="' + size("/img/sent-1-light.png").join('" height="') + '"',
     '<p class="last">New and in beta. <a href="/privacy">Privacy</a></p>',
     '<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'
