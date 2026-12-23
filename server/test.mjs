@@ -538,6 +538,8 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "A last look at every answer, then \"Send answers\": they go into the chat as your own message, starting \"Answers are in:\".": "Every answer to check on the board, then \"Send answers\": they go into the chat as your own message, starting \"Answers are in:\".",
     "\"Keep a record\" after sending: the title, the date, each question and what you decided, as plain text to copy.": "After sending, a postmark with the date and time, and \"Keep a record\": the title, the date, each question and what you decided, as plain text to copy.",
     "Full screen shows every question down one column.": "In full screen on a computer each agent has a column.",
+    // The time they were sent is kept beside the answers, and both stay after sending
+    "It keeps your answers in your own browser while you work, where the chat app allows it, so a card the chat redraws comes back as you left it; where the chat app does not allow it, a half-answered card starts again.": "It keeps your answers, and when you sent them, in your own browser, where the chat app allows it, so a card the chat redraws comes back as you left it; where the chat app does not allow it, a half-answered card starts again.",
     // The wording check: mail is kept too, so the form is the one place on this site
     "The feedback form at /feedback is the one place your words are kept: the kind, your words, an address if you give one, and the time, behind a human check.": "The feedback form at /feedback is the one place on answers.hermitsh.ai where your words are kept: the kind, your words, an address if you give one, and the time, behind a human check.",
     "Claude can already ask a question or two with buttons.": null,                 // no comparison with a tool of Claude's own, which can change any day
@@ -1227,7 +1229,7 @@ for (const p of ["/", "/help"]) {
     "Nothing on the server.": "It stores nothing from your questions or answers.",
     "The connector has no accounts, stores nothing from your questions or answers, and writes no logs of its own.": "There are no accounts and no cookies, and it writes no logs of its own.",
     "Claude sends it the questions, it hands back the card, and your answers go from the card into your chat and nowhere else.": "They never reach hermitsh.",
-    "The card may keep your answers in your own browser while you work, where the chat app allows it, so a card the chat redraws comes back as you left it.": "Where the chat app allows it, the card keeps your answers in your browser’s storage while you work, so a card the chat redraws comes back as you left it.",
+    "The card may keep your answers in your own browser while you work, where the chat app allows it, so a card the chat redraws comes back as you left it.": "Where the chat app allows it, the card keeps your answers, and when you sent them, in your browser’s storage, so a card the chat redraws comes back as you left it.",
     "They stay on your device, and are dropped the next time a card opens after 30 days unused.": "Once it has gone unused for 30 days, it is dropped the next time a card opens in that browser.",
     "It does see what Claude sends it, for as long as it takes to answer.": "It holds each request in memory only while it answers, usually a few milliseconds.",
     "It can do one thing only, show this card: it cannot read your chats or your files.": "It cannot read your chats or your files.",
