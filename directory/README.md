@@ -131,6 +131,7 @@ The description above is word for word what was submitted. These changes are owe
   • Keep the picks you agree with in one tap
   • Change any answer, write your own, or add a note
   • Check every answer on one screen, then send them together
+  • Get a dated record of what you decided
 
   Your answers go into that chat as your message, so Claude can carry on. The card doesn't read your other chats.
 
