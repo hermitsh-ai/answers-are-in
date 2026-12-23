@@ -639,7 +639,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.4.4.html") && card.includes('version: "0.4.4"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.4.5.html") && card.includes('version: "0.4.5"'), "the card's version moves");
   // The last screen, once the answers are handed over: each decision on one line, and a stamp for what the person decided, made by
   // the card from the answers alone. tools/last-screen.mjs checks it in a real browser.
   assert.ok(card.includes("<span class=\"label\">Handed to the chat</span>${stamp()}</div>"), "the stamp sits beside \"Handed to the chat\"");
@@ -673,8 +673,12 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   // (Start again comes after the plan, in the template, for anyone who wants another go)
   for (const t of ['class="tools"', "<details", 'id="log"', "<button"]) assert.ok(!bare.replace(/<template\b[\s\S]*?<\/template>/g, "").includes(t), "and its markup holds none of them: " + t);
   assert.match(html, /new URLSearchParams\(location\.search\)\.has\("lab"\)/, "our tools come only at /preview?lab");
-  assert.ok(bare.includes('<template id="after-send"><div class="msg next"><a href="/#add">That is all of it. Add it to Claude</a>'), "after the plan, the next step: Add it to Claude");
-  assert.ok((await (await get("/preview?via=itch")).text()).includes('<a href="/?via=itch#add">That is all of it. Add it to Claude</a>'), "and it carries a label on the list");
+  // The end of a finished try: straight to Claude, never back to the main page, with what a person wants to know under the button
+  const end = (bare.match(/<template id="after-send">([\s\S]*?)<\/template>/) || [])[1] || "";
+  assert.ok(end.includes('<a href="/add/tried" target="_blank" rel="noopener">Add to Claude, free</a>') && !/href="\/(#|")/.test(end), "after the plan, the next step: add it, in Claude");
+  assert.ok((await (await get("/preview?via=itch")).text()).includes('<a href="/add/tried?via=itch" target="_blank"'), "and it carries a label on the list");
+  for (const line of ["Opens its page in Claude, where you add it.", "You need a Claude account; the free plan is enough.", "It sees only what Claude puts on the card.", "Made by hermitsh, a small studio. Remove it any time, from your connectors in Claude."]) assert.ok(end.includes(line), "the end of the try says: " + line);
+  assert.ok(html.includes("Nothing you tap or type here is sent anywhere.") && !/fetch\(|sendBeacon|XMLHttpRequest/.test(html), "and nothing tapped or typed is sent, a finished try included");
   // The reply, for every combination of answers the demo allows. The message is built as the card builds it.
   const win = {};
   new Function("window", file("../card/preview-data.js"))(win);
@@ -782,7 +786,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 {
   const front = await (await get("/")).text(), help = await (await get("/help")).text();
   const fs_landing = () => readFileSync(new URL("../site/landing.html", import.meta.url), "utf8");
-assert.ok(front.includes("<p>Tap <a href=\"/add\" target=\"_blank\" rel=\"noopener\">Add to Claude</a>. In Claude&rsquo;s connectors directory, sign in if it asks, add it, then Connect if shown.</p><p class=\"note\">No luck? <a href=\"/help#by-hand\">Add it by hand</a>.</p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
+assert.ok(front.includes("<p>Tap <a href=\"/add\" target=\"_blank\" rel=\"noopener\">Add to Claude</a>. In Claude&rsquo;s connectors directory, sign in if it asks, add it, then Connect if shown. At work, your plan&rsquo;s owner may have to add it first.</p><p class=\"note\">No luck? <a href=\"/help#by-hand\">Add it by hand</a>.</p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
 assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Connect") && !fs_landing().includes(".draw "), "step 1 shows no drawing of Claude's old add dialog: people land on the directory page now, whose button may read otherwise");
   assert.ok(help.includes("<a href=\"/add/custom\" target=\"_blank\" rel=\"noopener\">Add it as a custom connector</a>: this opens Claude&rsquo;s add dialog with it filled in. A free Claude plan has room for one connector you add yourself. Or step by step:"), "/help offers it too, beside the steps by hand, with the free plan's limit");
   assert.ok(help.includes("It opens Answers Are In&rsquo;s page in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Check it is signed in to the Claude account you want: signed out, the button at the top reads &ldquo;Sign in to add&rdquo;.") && help.includes("<b>There, press the button at the top to add it, then Connect if it is shown.</b>"), "/help says what the listing page shows, and names no button it hasn't seen");
@@ -948,21 +952,23 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
   assert.deepEqual(iconSteps, [], "fetching the icons, even from a person's browser, is never counted");
 }
 // The main page to the landing standard (hermitsh's standard for app pages): the first screen holds the headline, the line,
-// the button with the wording check's three sentences under it, and the card, which opens the demo; then three steps, the
-// first message exactly as /start opens it, the loop, one true line beside Privacy, and the footer. 200 words at most.
+// two buttons (try a sample first, add second) with the wording check's lines under them, and the card, which opens the demo;
+// then three steps, the first message exactly as /start opens it, the loop, one true line beside Privacy, and the footer.
+// 200 words to read at most: the message to copy is for Claude to read.
 {
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
-    '<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="under">Free, and you need a Claude account. In Claude&rsquo;s connectors directory. New and in beta.</p>',
+    '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">The sample opens here, with no sign-in.</p>\n<p class="under">To use it, you need a Claude account; the free plan is enough.</p>\n<p class="under">It sees only what Claude puts on the card, not the rest of your chat. Remove it any time.</p>',
+    "In Claude&rsquo;s connectors directory, sign in if it asks,",
     '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-2-dark.png"><img src="/img/main-2-light.png" width="' + size("/img/main-2-light.png").join('" height="') + '"',
-    '<figcaption>Five decisions: four are Claude&rsquo;s picks, one was chosen by hand. Made-up content. <a href="/preview">Try the card here first</a>.</figcaption>',
+    '<figcaption>Made-up content.</figcaption>',
     `<p class="msg" id="msg">${FIRST_PROMPT.replace("'", "&#39;")}</p>`, '<a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a>', 'data-copy="msg">Copy</button>',
     '<p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p>',
-    'If Claude asks to use it, tap Allow once, or Always allow to stop it asking. No card? <a href="/help#no-card">Help</a>',
+    'If Claude asks to use it, tap Allow once. No card? <a href="/help#no-card">Help</a>',
     'srcset="/img/walkthrough-3-still-dark.png"><img loading="lazy" src="/img/walkthrough-3-still-light.png" width="' + size("/img/walkthrough-3-still-light.png").join('" height="') + '"',
     '<figcaption class="bar"><span>Made-up content.</span><button type="button" hidden>Pause</button></figcaption>',
     'matchMedia("(prefers-reduced-motion: reduce)")',
-    '<p class="last">The connector stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>',
+    '<p class="last">New and in beta. The connector stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>',
     '<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
   for (const link of ["/help", "/privacy", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the footer links " + link);
@@ -972,8 +978,8 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
   for (const t of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-3-${t}.gif`), size(`/img/walkthrough-3-still-${t}.png`), "the loop and its still are one size");
   // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !p.startsWith("/img/directory/"))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
-  const words = pageText(front).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
-  assert.ok(words <= 200, `the main page is ${words} words, over the standard's 200`);
+  const words = pageText(front.replace(/<p class="msg" id="msg">[\s\S]*?<\/p>/, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  assert.ok(words <= 200, `the main page is ${words} words to read, over the standard's 200`);
 }
 // llms.txt sets it up as Claude's help pages now put it
 { const llmsNow = await (await get("/llms.txt")).text(); assert.ok(llmsNow.includes("open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors.") && llmsNow.includes("- Help: https://x.test/help") && !/Settings, then Connectors|not the Claude phone app/.test(llmsNow), "llms.txt: adding by hand as Claude's help pages put it"); }
@@ -1021,7 +1027,7 @@ for (const p of ["/", "/help"]) {
     "Then start your first card below.": "Say this",
     "Nothing to sign up for here, nothing to pay.": "Free, and you need a Claude account.",
     "Then, in Claude": "Say this",
-    "See the card first, in a stand-in chat with made-up questions.": "Made-up content. Try the card here first.",
+    "See the card first, in a stand-in chat with made-up questions.": "Try a sample card",
     "New and in beta: expect a few rough edges, and say what you find.": "New and in beta.",
     "What it keeps": "The connector stores nothing from your questions or answers.",
     "Nothing on the server.": "It stores nothing from your questions or answers.",
