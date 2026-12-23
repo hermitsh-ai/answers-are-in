@@ -21,92 +21,40 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Answers Are In", "url": "{{ORIGIN}}/", "description": "Claude runs your agents, then puts what they need from you on one card in the chat, its picks marked. Accept the picks you agree with in one tap, change the rest and send once. Free, no new account, and nothing from your questions or answers is kept on the server.", "applicationCategory": "ProductivityApplication", "operatingSystem": "Any (inside Claude and other chat apps that support MCP Apps)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "hermitsh", "url": "https://hermitsh.ai"}}</script>
 <style>
-:root { color-scheme: light dark; --paper: #f5f2eb; --text: #141414; --secondary: #4d4d4d; --muted: #666; --rule: rgba(0,0,0,.15); --red: #8c2e26; --bubble: #e7e3d9;
+:root { color-scheme: light dark; --paper: #f5f2eb; --text: #141414; --secondary: #4d4d4d; --muted: #666; --rule: rgba(0,0,0,.15);
   --serif: Charter, "Bitstream Charter", "Iowan Old Style", ui-serif, Georgia, serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-@media (prefers-color-scheme: dark) { :root { --paper: #171719; --text: #ebe8e0; --secondary: #d1cfc7; --muted: #94918c; --rule: rgba(255,255,255,.14); --red: #c9665e; --bubble: #29292c; } }
+@media (prefers-color-scheme: dark) { :root { --paper: #171719; --text: #ebe8e0; --secondary: #d1cfc7; --muted: #94918c; --rule: rgba(255,255,255,.14); } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--text); font: 18px/1.5 var(--serif); -webkit-font-smoothing: antialiased; }
-main { max-width: 40rem; margin: 0 auto; padding: .875rem 1.375rem 2rem; }
-header { display: flex; align-items: center; gap: .5rem; padding-bottom: 1.25rem; font-size: 1.0625rem; }
-header svg, header img { width: 1.625rem; height: 1.625rem; border-radius: 6px; border: 1px solid var(--rule); }
-header a { margin-left: auto; font-size: .9375rem; }
-h1 { font-weight: 400; font-size: clamp(1.875rem, 8vw, 2.875rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 .625rem; text-wrap: balance; }
-h2 { font-weight: 400; font-size: 1.375rem; line-height: 1.25; margin: 0 0 .375rem; }
+main { max-width: 69rem; margin: 0 auto; padding: 1rem 1.375rem 2rem; text-align: center; }
+header { display: flex; align-items: center; justify-content: center; gap: .5rem; padding-bottom: 1.75rem; font-size: 1.0625rem; }
+header svg { width: 1.625rem; height: 1.625rem; border-radius: 6px; border: 1px solid var(--rule); }
+h1 { font-weight: 400; font-size: clamp(2rem, 8.6vw, 3.25rem); line-height: 1.1; letter-spacing: -.018em; margin: 0 auto .75rem; max-width: 44rem; text-wrap: balance; }
 p { margin: 0; } a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--muted); }
-.lead { color: var(--secondary); margin-bottom: 1.125rem; }
-.btn { display: flex; align-items: center; justify-content: center; min-height: 3.125rem; width: 100%; font: 500 .8125rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--text); color: var(--text); background: none; cursor: pointer; }
+.lead { color: var(--secondary); text-wrap: balance; }
+.do { display: grid; gap: .625rem; margin: 1.5rem auto 2rem; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 3.125rem; padding: 0 1.75rem; font: 500 .8125rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--text); color: var(--text); }
 .btn.primary { background: var(--text); color: var(--paper); }
-.top .btn + .btn { margin-top: .625rem; }
-.under { font-size: .875rem; line-height: 1.4; color: var(--muted); margin-top: .625rem; } .under + .under { margin-top: .3125rem; }
-figure { margin: 0; } figure img, figure video { display: block; width: 100%; height: auto; }
-.card { margin: 1.125rem 0 0; } .card img { border-radius: 14px; border: 1px solid var(--rule); } figcaption { font-size: .9375rem; color: var(--muted); margin-top: .5rem; }
-ol { list-style: none; margin: 3rem 0 0; padding: 0; counter-reset: n; display: grid; gap: 2.75rem; }
-main > ol > li { counter-increment: n; min-width: 0; } li h2::before { content: counter(n) "  "; white-space: pre; color: var(--red); }
-li p { color: var(--secondary); font-size: 1rem; }
-.msg { background: var(--bubble); border-radius: 14px 14px 4px 14px; padding: .75rem .875rem; margin: .5rem 0 .75rem; font-size: 1rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
-.two { display: grid; grid-template-columns: 1fr auto; gap: .5rem; } .two .copy { width: auto; padding: 0 .75rem; } .two .msg { margin: 0; } .when { margin: .75rem 0 .375rem; }
-.note { margin-top: .625rem; }
-.edge img, .edge video { border: 1px solid var(--rule); border-radius: 14px; }
-.way { margin: 0 0 .5rem; font: 500 .75rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.case { margin-top: 3.25rem; } .case h2 { font-size: clamp(1.5rem, 6vw, 2rem); letter-spacing: -.01em; margin-bottom: 1.125rem; }
-.ways { display: grid; gap: 1.75rem; }
-.q { display: block; list-style: decimal; margin: 0; padding: 0 0 0 1.375rem; color: var(--secondary); } .q li { font-size: .9375rem; line-height: 1.45; margin-bottom: .4375rem; } .q li::marker { color: var(--muted); }
-.box { margin-top: .875rem; border: 1px solid var(--rule); border-radius: 14px; padding: .75rem .875rem 2.25rem; font-size: 1rem; color: var(--muted); }
-.box::before { content: ""; display: inline-block; width: 1px; height: 1.05em; margin-right: .125rem; vertical-align: -.15em; background: var(--text); }
-.sent { margin-top: .875rem; } .sent img, .tap img { max-width: 21.625rem; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
-@media (prefers-reduced-motion: no-preference) { .box::before { animation: caret 1.1s steps(1) infinite; } @keyframes caret { 50% { opacity: 0; } } }
-.only-phone { display: none; } html.phone .only-phone { display: block; }
-.for { margin: -.5rem 0 1.5rem; font-size: 1.0625rem; color: var(--secondary); }
-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); } footer { font-size: .875rem; line-height: 1.5; color: var(--muted); } footer p + p { margin-top: .5rem; } footer a { white-space: nowrap; }
-@media (min-width: 56rem) {
-  main { max-width: 68rem; padding: 1.25rem 2rem 3rem; } header { padding-bottom: 2.75rem; }
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 0 4rem; align-items: start; } .top .card { grid-column: 1 / -1; margin-top: 2.25rem; }
-  .ways { grid-template-columns: minmax(0, 1fr) 21.625rem; gap: 4rem; align-items: start; } .case { margin-top: 4.5rem; } .q li { font-size: 1rem; }
-  main > ol { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 4.5rem; }
-}
+figure { margin: 0; } figure img { display: block; width: 100%; height: auto; border-radius: 16px; }
+footer { margin: 2.5rem auto 0; max-width: 46rem; font-size: .875rem; line-height: 1.5; color: var(--muted); } footer p + p { margin-top: .625rem; } footer .links { font-size: 1rem; color: var(--text); } footer a { white-space: nowrap; }
+@media (min-width: 40rem) { .do { grid-template-columns: repeat(2, 14.5rem); justify-content: center; } }
+@media (min-width: 56rem) { main { padding: 1.5rem 2rem 3rem; } header { padding-bottom: 2.75rem; } .do { margin-bottom: 2.75rem; } footer { margin-top: 3.5rem; } }
 </style>
 </head>
 <body>
 <main>
 <header><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#f3efe6"/><g transform="translate(-6.0 0)"><rect x="98" y="118" width="64" height="64" rx="3" fill="#8a2b22" stroke="#8a2b22" stroke-width="22" stroke-linejoin="round"/><circle cx="130" cy="256" r="32" fill="#151515" stroke="#151515" stroke-width="22"/><circle cx="130" cy="362" r="32" fill="none" stroke="#151515" stroke-width="22"/><path d="M230 150H426" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 256H382" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 362H338" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/></g></svg><span>Answers Are In</span></header>
-<section class="top">
-<div><h1>Your agents have questions. Answer them all on one card.</h1>
-<p class="lead">One card for all the agents one chat runs, or for a long report, Claude&rsquo;s picks marked. <a href="/help{{VIA}}#chats">Agents in different chats?</a></p></div>
-<div><a class="btn primary" href="/preview{{VIA}}">Try a sample</a>
-<a class="btn" href="/add{{VIA}}" target="_blank" rel="noopener">Add to Claude</a>
-<p class="under">Free on any Claude plan. Running agents needs a paid one. A Team or Enterprise <a href="/help{{VIA}}#plans">owner adds it first</a>.</p>
-<p class="under">hermitsh, a small studio, gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>
-<p class="under">Anthropic checks apps like this automatically, but doesn&rsquo;t verify them. <a href="https://github.com/hermitsh-ai/answers-are-in">Open source</a>.</p></div>
-<figure class="card"><a href="/preview{{VIA}}"><picture><source media="(min-width: 48rem) and (prefers-color-scheme: dark)" srcset="/img/board-1-dark.png 1040w, /img/board-1-dark-2x.png 2080w" sizes="(min-width: 68rem) 64rem, calc(100vw - 4rem)"><source media="(min-width: 48rem)" srcset="/img/board-1-light.png 1040w, /img/board-1-light-2x.png 2080w" sizes="(min-width: 68rem) 64rem, calc(100vw - 4rem)"><source media="(prefers-color-scheme: dark)" srcset="/img/phone-1-dark.png" width="692" height="1218"><source media="(max-width: 47.99rem)" srcset="/img/phone-1-light.png" width="692" height="1218"><img src="/img/board-1-light.png" width="1040" height="917" alt="The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions, six decided: two answered by hand, four with Claude's pick and its reason. One is open, which home page to use, with Claude's pick marked. Under them, a button to send."></picture></a><figcaption>A made-up example.</figcaption></figure>
-</section>
-<section class="case"><h2>Eight questions, four taps.</h2>
-<figure class="ways"><div class="wall" role="img" aria-label="The same eight questions as a list in a chat, two from each agent, each with its choices in the sentence, and under them an empty box to type your answers in."><div aria-hidden="true"><p class="way">In the chat</p><ol class="q">
-<li>Has a customer already been promised a launch date? No, this month, or next month?</li>
-<li>Who else has to agree before the site goes live? Nobody else, your business partner, a client, or both?</li>
-<li>How many of the old bookings should move? I&rsquo;d move the last 12 months. All of them adds two days. Or none.</li>
-<li>How long should the old login keep working? I&rsquo;d say 30 days. 90 means running both systems. Stopping it on launch day will bring support mail.</li>
-<li>Which home page should the new site use? I&rsquo;d use the calendar, it took fewer taps to book. The big photo looks better in screenshots.</li>
-<li>What should happen to the 31 old blog posts? I&rsquo;d leave them where they are. Or move them into the help pages, or remove them.</li>
-<li>How many bookings a month on the free plan? I&rsquo;d say 10. 5 feels stingy, 25 removes the reason to pay.</li>
-<li>What should current customers pay? I&rsquo;d keep the old price for a year. Or the new price at once, or the old one for good.</li></ol>
-<p class="box">Type your answers&hellip;</p></div></div>
-<div class="tap"><p class="way" aria-hidden="true">On the card</p><picture><source media="(prefers-color-scheme: dark)" srcset="/img/done-1-dark.png"><img loading="lazy" src="/img/done-1-light.png" width="692" height="1262" alt="The card after three taps, two answers and one for Claude's picks: 8 of 8 decided, a Send answers button at the top, and under it the answers to check, Release's first."></picture><p class="under">The same made-up example. Four taps, if you go with Claude&rsquo;s six picks.</p></div></figure></section>
-<ol>
-<li id="add"><h2>Add it</h2><p><a href="/add{{VIA}}" target="_blank" rel="noopener">Open its page</a> in Claude&rsquo;s connectors directory. Sign in if it asks. Press the button at the top, then Connect if it shows.</p><p class="only-phone note">Use your phone&rsquo;s browser, not the Claude app.</p></li>
-<li><h2>Say this in that chat</h2><p class="when">After agents:</p><div class="two"><p class="msg" id="msg">{{FIRST_PROMPT}}</p><button class="btn copy" type="button" data-copy="msg">Copy</button></div><p class="when">With a long report:</p><div class="two"><p class="msg" id="msg-2">Read this report and put every decision it leaves to me on one card, with your picks.</p><button class="btn copy" type="button" data-copy="msg-2">Copy</button></div><p class="note">If Claude asks to use it, tap Allow once. No card? <a href="/help{{VIA}}#no-card">Help</a></p></li>
-<li><h2>Tap, check, send</h2><p>Your answers go into that chat.</p>
-<figure class="sent"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/sent-1-dark.png"><img loading="lazy" src="/img/sent-1-light.png" width="692" height="988" alt="The card after sending: a red postmark that says Decided, with the date and time, over a record of each question and its answer."></picture></figure></li>
-</ol>
+<h1>Your agents have questions. Answer them all on one card.</h1>
+<p class="lead">One card for all the agents one chat runs, Claude&rsquo;s picks marked.</p>
+<div class="do"><a class="btn primary" href="/preview{{VIA}}">Try a sample</a>
+<a class="btn" href="/add{{VIA}}" target="_blank" rel="noopener">Add to Claude</a></div>
+<figure><a href="/preview{{VIA}}"><picture><source media="(max-width: 47.99rem) and (prefers-color-scheme: dark)" srcset="/img/best-phone-1-dark.webp" width="780" height="860"><source media="(max-width: 47.99rem)" srcset="/img/best-phone-1-light.webp" width="780" height="860"><source media="(prefers-color-scheme: dark)" srcset="/img/best-1-dark.webp 1040w, /img/best-1-dark-2x.webp 2080w" sizes="(min-width: 69rem) 65rem, calc(100vw - 4rem)"><img src="/img/best-1-light.webp" srcset="/img/best-1-light.webp 1040w, /img/best-1-light-2x.webp 2080w" sizes="(min-width: 69rem) 65rem, calc(100vw - 4rem)" width="1040" height="540" alt="Two screens of the card, with a made-up booking site&rsquo;s launch. Behind, eight questions from four agents side by side, two answered, the other six with Claude&rsquo;s pick. In front, the card once it is sent, with a red postmark: Decided."></picture></a></figure>
 <footer>
-<p><a href="/help{{VIA}}">Help</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a> · <a href="/feedback">Feedback</a> · <a href="https://github.com/hermitsh-ai/answers-are-in">Source</a> · <a href="https://hermitsh.ai/">hermitsh</a></p>
-<p>New and in beta. © 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
+<p class="links"><a href="/help{{VIA}}">Help</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a> · <a href="/feedback">Feedback</a> · <a href="https://github.com/hermitsh-ai/answers-are-in">Source</a> · <a href="https://hermitsh.ai/">hermitsh</a></p>
+<p>Free on any Claude plan. Running agents needs a paid one. New and in beta. The picture shows a made-up example.</p>
+<p>hermitsh, a small studio, gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files. Anthropic checks apps like this automatically, but doesn&rsquo;t verify them.</p>
+<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 </footer>
 </main>
-<script>
-// Phones get one more line, for adding it in the phone's browser.
-if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent))) document.documentElement.classList.add("phone");
-for (const b of document.querySelectorAll("[data-copy]")) b.addEventListener("click", async () => { const m = document.getElementById(b.dataset.copy);
-  try { await navigator.clipboard.writeText(m.textContent); b.textContent = "Copied"; } catch (e) { const r = document.createRange(); r.selectNodeContents(m); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected"; } setTimeout(() => { b.textContent = "Copy"; }, 2500); });
-</script>
 </body>
 </html>

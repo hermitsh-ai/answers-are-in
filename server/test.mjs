@@ -327,7 +327,7 @@ assert.equal(steps.length, 0, "the help page and the pictures are not counted: t
   // A label on the list goes into the page's own links to Add to Claude, the preview and help, before any #
   const page = async p => (await go(p)).text();
   const front = await page("/?via=itch");
-  for (const link of ['href="/add?via=itch"', 'href="/preview?via=itch"', 'href="/help?via=itch#no-card"', 'href="/help?via=itch"']) assert.ok(front.includes(link), "the main page links " + link);
+  for (const link of ['href="/add?via=itch"', 'href="/preview?via=itch"', 'href="/help?via=itch"']) assert.ok(front.includes(link), "the main page links " + link);
   assert.doesNotMatch(front, /href="\/(add|preview|help)["#]/, "every link to Add, the preview and help carries the label");
   assert.doesNotMatch(front, /href="\/(start|privacy|feedback|mcp)\?/, "only Add, the preview and help carry it");
   assert.ok(front.includes('<link rel="canonical" href="https://x.test/">') && front.includes('<meta property="og:url" content="https://x.test/">'), "the canonical address stays without the label");
@@ -335,7 +335,7 @@ assert.equal(steps.length, 0, "the help page and the pictures are not counted: t
   assert.ok(help.includes('href="/add?via=itch"') && !help.includes('href="/add"'), "help passes the label on to Add");
   assert.ok(help.includes('<link rel="canonical" href="https://x.test/help">'), "help's canonical address stays without the label");
   const preview = await page("/preview?via=itch");
-  assert.ok(preview.includes('href="/?via=itch#add"') && preview.includes('href="/?via=itch"'), "the preview passes the label back to the main page, and from there to Add");
+  assert.ok(preview.includes('href="/help?via=itch#setup"') && preview.includes('href="/?via=itch"'), "the preview passes the label back to the main page, and to the steps for adding it");
   // Landing, then help, then Add: the press still has the label
   assert.deepEqual(await counted("/add?via=itch", { headers: { referer: "https://answers.hermitsh.ai/help?via=itch" } }), [["add", "answers.hermitsh.ai", "itch"]], "a press from help counts the label and the site's name only");
   // No label, or one not on the list: the pages are as they were, and nothing typed is in them
@@ -426,8 +426,8 @@ for (const agent of [
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Slack/4.36.140 Chrome/120.0.6099.291 Electron/28.2.5 Safari/537.36 Sonic Slack_SSB/4.36.140",
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Slack/23.12.10"]) assert.equal(person(agent), true, agent);
 const front = await (await go("/")).text();
-// The ways in that save taps stay on the main page: the button, the ready first message and the button that sends it
-for (const bit of ["href=\"/add\"", FIRST_PROMPT.replaceAll("'", "&#39;")]) assert.ok(front.includes(bit), bit);
+// The button that adds it is on the main page. The first message, ready to copy, is on /help, one press away, with the steps
+assert.ok(front.includes("href=\"/add\""), "the main page has Add to Claude"); assert.ok((await (await go("/help")).text()).includes(FIRST_PROMPT.replaceAll("'", "&#39;")), "/help has the first message");
 // The edge cases may be on the main page or on /help
 const frontOrHelp = front + await (await go("/help")).text();
 for (const bit of ["Use your phone&rsquo;s browser, not the Claude app.", "to the Claude account you want", "an owner adds it for the organization", "https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp"]) assert.ok(frontOrHelp.includes(bit), bit);
@@ -945,15 +945,15 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 {
   const front = await (await get("/")).text(), help = await (await get("/help")).text();
   const fs_landing = () => readFileSync(new URL("../site/landing.html", import.meta.url), "utf8");
-assert.ok(front.includes("<p><a href=\"/add\" target=\"_blank\" rel=\"noopener\">Open its page</a> in Claude&rsquo;s connectors directory. Sign in if it asks. Press the button at the top, then Connect if it shows.</p><p class=\"only-phone note\">Use your phone&rsquo;s browser, not the Claude app.</p>"), "step 1 says what adding asks of a person; the steps by hand, with the free plan's limit, are in Help");
+{ const help = await (await get("/help")).text(); for (const say of ["Its page opens in Claude&rsquo;s connectors directory", "<b>Press the button at the top, then Connect if it shows.</b>", "Use your phone&rsquo;s browser, not the Claude app."]) assert.ok(help.includes(say), "what adding asks of a person is in Help: " + say); }
 assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Connect") && !fs_landing().includes(".draw "), "step 1 shows no drawing of Claude's old add dialog: people land on the directory page now, whose button may read otherwise");
   assert.ok(help.includes("<a href=\"/add/custom\" target=\"_blank\" rel=\"noopener\">Add it as a custom connector</a>: this opens Claude&rsquo;s add dialog with it filled in. A free Claude plan has room for one connector you add yourself. Or step by step:"), "/help offers it too, beside the steps by hand, with the free plan's limit");
-  // One wording for the steps, on the front page, at the end of the sample, in Help and in docs/help.md
-  assert.ok(help.includes("<span>Its page opens in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Sign in if it asks, to the Claude account you want.</span>") && help.includes("<b>Press the button at the top, then Connect if it shows.</b>") && file("../card/preview.html").includes("<li>Its page opens in Claude&rsquo;s connectors directory. Sign in if it asks.</li><li>Press the button at the top, then Connect if it shows. ") && front.includes("Sign in if it asks. Press the button at the top, then Connect if it shows."), "the steps for adding it are said one way");
+  // One wording for the steps, at the end of the sample, in Help and in docs/help.md
+  assert.ok(help.includes("<span>Its page opens in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Sign in if it asks, to the Claude account you want.</span>") && help.includes("<b>Press the button at the top, then Connect if it shows.</b>") && file("../card/preview.html").includes("<li>Its page opens in Claude&rsquo;s connectors directory. Sign in if it asks.</li><li>Press the button at the top, then Connect if it shows. "), "the steps for adding it are said one way");
   assert.ok(file("../docs/help.md").includes("**[Add to Claude](https://answers.hermitsh.ai/add)** opens Answers Are In in Claude's connectors directory. Sign in if it asks, to the Claude account you want. Press the button at the top, then Connect if it shows. On a Team or Enterprise plan, an owner adds it first.") && file("../docs/help.md").includes("If that doesn't work for you, [add it as a custom connector](https://answers.hermitsh.ai/add/custom) instead: it opens Claude's add dialog with the name and address filled in. A free Claude plan has room for one connector you add yourself."), "docs/help.md says the same");
   assert.ok((await (await get("/llms.txt")).text()).includes("https://x.test/add opens Answers Are In's page in Claude's connectors directory, https://claude.ai/directory/answers-are-in, where the person signs in if asked, presses the button at the top to add it, then Connect if shown."), "llms.txt says the same");
   for (const t of [front, help]) assert.doesNotMatch(t, /class="(under|small)">[^<]*room for one/, "the free plan's limit isn't beside the main button: it belongs to the custom connector");
-  assert.ok((await (await get("/?via=itch")).text()).includes('href="/help?via=itch#no-card"') && (await (await get("/help?via=itch")).text()).includes('href="/add/custom?via=itch"'), "the way by hand carries a label too");
+  assert.ok((await (await get("/?via=itch")).text()).includes('href="/help?via=itch"') && (await (await get("/help?via=itch")).text()).includes('href="/add/custom?via=itch"'), "the way by hand carries a label too");
   const texts = { "/": front, "/help": help, "/llms.txt": await (await get("/llms.txt")).text(), "/privacy": await (await get("/privacy")).text(), "README.md": file("../README.md"), "docs/help.md": file("../docs/help.md") };
   for (const [where, text] of Object.entries(texts)) {
     assert.doesNotMatch(text, /(approved|verified|recommended|featured|endorsed)[^.]{0,60}directory|directory[^.]{0,60}(approved|verified|recommended|featured|endorsed)/i, where + " claims more than being in the directory");
@@ -984,7 +984,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   assert.doesNotMatch(body, /keeps nothing|no logs|no tracking|<img/i, "/help shortens nothing the wording check settled, and shows no picture");
   // Linked in plain view from the main page, by its button, and in its footer
   const front = await (await get("/")).text();
-  assert.ok(front.includes('No card? <a href="/help#no-card">Help</a>') && front.includes('<p><a href="/help">Help</a> · <a href="/privacy">Privacy</a>'), "the main page links /help in plain view: where people get stuck, and first in its footer");
+  assert.ok(front.includes('<p class="links"><a href="/help">Help</a> · <a href="/privacy">Privacy</a>'), "the main page links /help in plain view: where people get stuck, and first in its footer");
   assert.ok((await (await get("/llms.txt")).text()).includes("- Help: https://x.test/help"), "llms.txt names /help");
   assert.ok(!body.includes("{{"), "/help is filled in");
   assert.ok(body.includes("<code>https://x.test/mcp</code>"), "/help gives the address to add by hand");
@@ -1123,53 +1123,33 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   }
   assert.deepEqual(iconSteps, [], "fetching the icons, even from a person's browser, is never counted");
 }
-// The main page to the landing standard (hermitsh's standard for app pages): the first screen holds the headline, the line,
-// two buttons (try a sample first, add second) with the wording check's lines under them, and the whole card, which opens the demo (on
-// a phone, the card as a phone shows it); then the same eight questions as a list to type answers to, beside the card; then three steps, the message to say in the chat that ran the agents, the last with the card's postmark,
-// one true line beside Privacy, and the footer. 200 words to read at most: the message to copy is for Claude to read, and
-// words drawn inside a picture are part of it.
+// The main page: the headline, one line, two buttons (try a sample first, add second) and one large picture of the real card, which opens the
+// demo. Under the picture only small print: the links, what it costs, what hermitsh gets, and who makes it. How to add it and what to say are
+// on /help. Words drawn inside the picture are part of it.
 {
-  const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  const front = await (await get("/")).text(), webp = b => { const k = b.toString("latin1", 12, 16); if (k === "VP8L") { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1]; } if (k === "VP8X") return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; };
+  const size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".webp") ? webp(b) : p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
-    '<a class="btn primary" href="/preview">Try a sample</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="under">Free on any Claude plan. Running agents needs a paid one. A Team or Enterprise <a href="/help#plans">owner adds it first</a>.</p>\n<p class="under">hermitsh, a small studio, gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>',
-    '<a href="/add" target="_blank" rel="noopener">Open its page</a> in Claude&rsquo;s connectors directory.',
-    '<a href="/help#chats">Agents in different chats?</a>', '<p class="under">Anthropic checks apps like this automatically, but doesn&rsquo;t verify them. <a href="https://github.com/hermitsh-ai/answers-are-in">Open source</a>.</p></div>',
-    '<figure class="card"><a href="/preview"><picture><source media="(min-width: 48rem) and (prefers-color-scheme: dark)" srcset="/img/board-1-dark.png 1040w, /img/board-1-dark-2x.png 2080w"', '<source media="(max-width: 47.99rem)" srcset="/img/phone-1-light.png" width="' + size("/img/phone-1-light.png").join('" height="') + '"', '<img src="/img/board-1-light.png" width="' + size("/img/board-1-light.png").join('" height="') + '"',
-    '<section class="case"><h2>Eight questions, four taps.</h2>', '<img loading="lazy" src="/img/done-1-light.png" width="' + size("/img/done-1-light.png").join('" height="') + '"', '<li id="add"><h2>Add it</h2>',
-    '<figcaption>A made-up example.</figcaption>',
-    `<p class="msg" id="msg">${FIRST_PROMPT.replaceAll("'", "&#39;")}</p>`, '<h2>Say this in that chat</h2>', '<p class="when">With a long report:</p><div class="two"><p class="msg" id="msg-2">Read this report and put every decision it leaves to me on one card, with your picks.</p><button class="btn copy" type="button" data-copy="msg-2">Copy</button></div>', '<button class="btn copy" type="button" data-copy="msg">Copy</button>',
-    '<p class="only-phone note">Use your phone&rsquo;s browser, not the Claude app.</p>',
-    'If Claude asks to use it, tap Allow once. No card? <a href="/help#no-card">Help</a>',
-    '<li><h2>Tap, check, send</h2><p>Your answers go into that chat.</p>',
-    '<img loading="lazy" src="/img/sent-1-light.png" width="' + size("/img/sent-1-light.png").join('" height="') + '"',
-    '<p>New and in beta. © 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>',
+    '<h1>Your agents have questions. Answer them all on one card.</h1>\n<p class="lead">One card for all the agents one chat runs, Claude&rsquo;s picks marked.</p>\n<div class="do"><a class="btn primary" href="/preview">Try a sample</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude</a></div>\n<figure><a href="/preview"><picture>',
+    "<p>Free on any Claude plan. Running agents needs a paid one. New and in beta. The picture shows a made-up example.</p>",
+    "<p>hermitsh, a small studio, gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files. Anthropic checks apps like this automatically, but doesn&rsquo;t verify them.</p>",
+    "<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>",
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
   for (const link of ["/help", "/privacy", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the main page links " + link);
   assert.doesNotMatch(front, /choose Always allow|can.t add|keeps nothing|no logs|no tracking/i, "the main page says nothing the wording check replaced");
-  // The space between the two buttons on the first screen is theirs alone
-  assert.ok(front.includes(".top .btn + .btn { margin-top") && !/(^|\n)\.btn \+ \.btn/.test(front), "only the first screen's buttons are stacked");
-  // Only the site's own pictures. The loop is no longer on the page; its files stay at their addresses, each beside its still
+  assert.doesNotMatch(front, /everything your agents|reads your (other )?chats|all your chats/i, "it never says the card sees more than its own chat");
+  // One picture, the site's own, for a phone and for a computer, light and dark, each at the size the page gives it, so nothing jumps
+  assert.equal((front.match(/<img /g) || []).length, 1, "one picture");
   for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) for (const one of src[1].split(", ")) assert.ok(Object.hasOwn(FILES, one.split(" ")[0]), "the main page shows only the site's own pictures: " + one);
-  // The list beside the card asks what the card asks: every question's agent facts and choices, in the order of the card; and four taps is
-  // the count: two answers, Claude's picks for the rest, and Send
-  { const wall = [...front.slice(front.indexOf('<ol class="q">'), front.indexOf("</ol>", front.indexOf('<ol class="q">'))).matchAll(/<li>(.*?)<\/li>/g)].map(m => m[1]), card8 = JSON.parse(file("../tools/agents-card.json")).sections.flatMap(s => s.qs).filter(q => !q.free);
-    assert.equal(wall.length, card8.length, "as many questions as the card has"); assert.equal(card8.length, 8); assert.equal(card8.filter(q => !q.o.some(o => o.pick)).length + 2, 4, "four taps");
-    // Four only for somebody who takes every pick, so the page says so, with the number the card has; and the box asks for answers, not for eight of them
-    const six = card8.filter(q => q.o.some(o => o.pick)).length; assert.equal(six, 6);
-    assert.ok(front.includes("<p class=\"under\">The same made-up example. Four taps, if you go with Claude&rsquo;s six picks.</p>") && front.includes("<p class=\"box\">Type your answers&hellip;</p>") && !/type eight/i.test(front), "what the four taps take");
-    const key = ["promised", "agree", "old bookings", "old login", "home page", "31 old blog posts", "free plan", "current customers"]; key.forEach((k, i) => assert.ok(wall[i].includes(k) && card8[i].q.includes(k), "question " + (i + 1) + " is the card's: " + k)); }
-  for (const t of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-3-${t}.gif`), size(`/img/walkthrough-3-still-${t}.png`), "the loop and its still are one size");
+  for (const d of ["light", "dark"]) { assert.deepEqual(size(`/img/best-1-${d}.webp`), [1040, 540]); assert.deepEqual(size(`/img/best-1-${d}-2x.webp`), [2080, 1080]); assert.deepEqual(size(`/img/best-phone-1-${d}.webp`), [780, 860]); }
+  assert.ok(front.includes('width="1040" height="540"') && (front.match(/width="780" height="860"/g) || []).length === 2, "the page gives each its size");
+  for (const n of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-3-${n}.gif`), size(`/img/walkthrough-3-still-${n}.png`), "the loop and its still are one size");
   // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for, and /img/post/
   // the ones for posts, upright for a phone's feed and under 1 MB
-  for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !/^\/img\/(directory|post)\//.test(p))) assert.ok(size(p)[0] <= (/-2x\.png$/.test(p) ? 2080 : 1040), p + " is a narrow copy for the site, or its double for a sharp screen");
+  for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !/^\/img\/(directory|post)\//.test(p))) assert.ok(size(p)[0] <= (/-2x\.(png|webp)$/.test(p) ? 2080 : 1040), p + " is a narrow copy for the site, or its double for a sharp screen");
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/post/"))) assert.ok(size(p).join() === "1080,1350" && readFileSync(new URL(FILES[p][0], import.meta.url)).length < 1e6 && !front.includes(p), p + " fits a feed, and no page shows it");
-  // Who it is for, the reason (no scrolling back, no typing), and where the card shows: only the places someone has seen it
-  for (const t of ["One card for all the agents one chat runs, or for a long report, Claude&rsquo;s picks marked."]) assert.ok(front.includes(t), "the main page: " + t);
-  assert.doesNotMatch(front, /everything your agents|reads your (other )?chats|all your chats/i, "it never says the card sees more than its own chat");
-  const words = pageText(front.replace(/<p class="msg"[^>]*>[\s\S]*?<\/p>|<figure class="ways">[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
-  assert.ok(words <= 200, `the main page is ${words} words to read, over the standard's 200`);
-  const below = pageText(front.slice(front.indexOf('<section class="case">')).replace(/<p class="msg"[^>]*>[\s\S]*?<\/p>|<figure class="ways">[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
-  assert.ok(below <= 120, `${below} words below the first screen: at most about 120, each section a picture or a thing to use, and a line`);
+  const count = s => pageText(s).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length, top = count(front.slice(0, front.indexOf("<footer>"))), all = count(front);
+  assert.ok(top <= 35 && all <= 125, `${top} words above the small print, at most 35; ${all} on the whole page, at most 125`);
 }
 // llms.txt sets it up as Claude's help pages now put it
 { const llmsNow = await (await get("/llms.txt")).text(); assert.ok(llmsNow.includes("open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors.") && llmsNow.includes("- Help: https://x.test/help") && !/Settings, then Connectors|not the Claude phone app/.test(llmsNow), "llms.txt: adding by hand as Claude's help pages put it"); }
@@ -1183,7 +1163,7 @@ assert.ok((await (await get("/privacy")).text()).includes("It is not sold, or gi
 for (const p of ["/", "/help"]) {
   const page = await (await get(p)).text(), all = page.match(/href="(\/(add|start)|https:\/\/claude\.ai\/[^"]*|https:\/\/connect\.hermitsh\.ai\/add)"[^>]*>/g) || [];
   assert.doesNotMatch(page, /noreferrer/, p + ": no link drops where a press came from");
-  assert.ok(all.length >= 2 && all.every(a => a.endsWith(' target=\"_blank\" rel=\"noopener\">')), p + ": every link to /add and /start opens a new tab");
+  assert.ok(all.length >= (p === "/" ? 1 : 2) && all.every(a => a.endsWith(' target=\"_blank\" rel=\"noopener\">')), p + ": every link to /add and /start opens a new tab");
 }
 {
   steps.length = 0;

@@ -46,6 +46,12 @@ import main5dark from "../site/img/main-5-dark.png";
 import before4Light from "../site/img/before-you-send-4-light.png";
 import before4Dark from "../site/img/before-you-send-4-dark.png";
 import og6 from "../site/og-6.png";
+import best1Light from "../site/img/best-1-light.webp";
+import best1Light2x from "../site/img/best-1-light-2x.webp";
+import best1Dark from "../site/img/best-1-dark.webp";
+import best1Dark2x from "../site/img/best-1-dark-2x.webp";
+import bestPhone1Light from "../site/img/best-phone-1-light.webp";
+import bestPhone1Dark from "../site/img/best-phone-1-dark.webp";
 import board1Light from "../site/img/board-1-light.png";
 import board1Dark from "../site/img/board-1-dark.png";
 import board1Light2x from "../site/img/board-1-light-2x.png";
@@ -125,6 +131,12 @@ const files = {
   "/img/before-you-send-4-light.png": { body: before4Light, type: "image/png" },
   "/img/before-you-send-4-dark.png": { body: before4Dark, type: "image/png" },
   "/og-6.png": { body: og6, type: "image/png" },
+  "/img/best-1-light.webp": { body: best1Light, type: "image/webp" },
+  "/img/best-1-light-2x.webp": { body: best1Light2x, type: "image/webp" },
+  "/img/best-1-dark.webp": { body: best1Dark, type: "image/webp" },
+  "/img/best-1-dark-2x.webp": { body: best1Dark2x, type: "image/webp" },
+  "/img/best-phone-1-light.webp": { body: bestPhone1Light, type: "image/webp" },
+  "/img/best-phone-1-dark.webp": { body: bestPhone1Dark, type: "image/webp" },
   "/img/board-1-light.png": { body: board1Light, type: "image/png" },
   "/img/board-1-dark.png": { body: board1Dark, type: "image/png" },
   "/img/board-1-light-2x.png": { body: board1Light2x, type: "image/png" },
