@@ -2,10 +2,11 @@
 // runs the connector in this process and a headless Edge or Chrome, and plays the sample at /preview at phone width:
 // - a quick person, who answers the next question as soon as it appears, is heard, at every speed;
 // - the second half of a double tap, on the same spot of a screen that has just changed, does nothing and says so;
-// - a quick correction of the last answer, landing on Send as the check list comes up, sends nothing and says so;
-// - a question with no answer stands out on the check list and above Send;
+// - a quick correction of the last answer, landing on Send as the board comes up or its lines move, sends nothing and says so;
+// - on the board one line is open at a time, a pick is taken from its line in one tap, and the next open question opens by itself;
+// - a question that is the person's to answer stands out on the board, and what is open is said above Send;
 // - a box says when it is nearly full and when it is full, and nothing typed is cut without a word;
-// - after a reload the answers are still there, and after sending, a reload starts afresh.
+// - after a reload the answers are still there, a sent card is still sent, and Start again starts afresh.
 // Exits 1 on any failure.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -59,11 +60,11 @@ try {
   // As a mouse or a finger does: a press on the same spot soon after the last one is the second of a double
   const press = async p => { const now = Date.now(); clicks = now - lastAt < 500 ? clicks + 1 : 1; lastAt = now; for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: clicks }); };
   const opt = t => `[...${card}.querySelectorAll(".opt")].find(o => o.dataset.opt === ${JSON.stringify(t)})`, act = a => `${card}.querySelector('[data-act="${a}"]')`;
-  const see = () => js(`(() => { const d = ${card}; return { count: d.querySelector(".count")?.textContent, q: d.querySelector("h2")?.textContent, on: [...d.querySelectorAll('.opt[aria-checked="true"]')].map(o => o.dataset.opt).join(), quick: d.querySelector(".quick")?.textContent || "", gaps: d.querySelector(".gaps")?.textContent || "", red: d.querySelectorAll(".rowb .gap").length, sent: !!d.querySelector(".sent") }; })()`);
+  const see = () => js(`(() => { const d = ${card}; return { count: d.querySelector(".count")?.textContent, q: (d.querySelector("h2")?.childNodes[0]?.textContent || "").trim(), open: [...d.querySelectorAll('.rowb[aria-expanded="true"] .q')].map(e => e.textContent).join(), left: d.querySelector("[data-next]")?.textContent || "", on: [...d.querySelectorAll('.opt[aria-checked="true"]')].map(o => o.dataset.opt).join(), quick: d.querySelector(".quick")?.textContent || "", gaps: d.querySelector(".gaps")?.textContent || "", red: d.querySelectorAll(".rowb .gap").length, sent: !!d.querySelector(".sent") }; })()`);
   const open = async (fresh = true) => {
     if (fresh) { await cdp("Storage.clearDataForOrigin", { origin, storageTypes: "local_storage" }); await js("sessionStorage.clear(); true").catch(() => {}); }
     await cdp("Page.navigate", { url: origin + "/preview" });
-    for (let i = 0; i < 100; i++) { if (await js(`!!${act("next")}`).catch(() => false)) break; await sleep(100); }
+    for (let i = 0; i < 100; i++) { if (await js(`!!(${act("next")} || ${card}.querySelector(".sent"))`).catch(() => false)) break; await sleep(100); }
     await sleep(900); await js(`document.querySelector("iframe").scrollIntoView({ block: "start" }); true`); await sleep(300); lastAt = 0;
   };
   const check = (ok, what, seen) => { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"}  ${what}${ok ? "" : ": " + JSON.stringify(seen)}`); };
@@ -76,20 +77,20 @@ try {
     await open(); await press(await at(opt(FIRST)));
     for (let i = 0; i < 100 && !(await at(opt(to))); i++) await sleep(10);
     await sleep(wait); await press(await at(opt(to))); await sleep(700);
-    const s = await see(); check(s.count === "2 of 8 answered", `a quick answer ${wait} ms after the next question appears, ${to === NEXT ? "on the same spot" : "somewhere else"}, is counted`, s);
+    const s = await see(); check(s.count === "2 of 8 decided", `a quick answer ${wait} ms after the next question appears, ${to === NEXT ? "on the same spot" : "somewhere else"}, is counted`, s);
   }
   for (const gap of [90, 180, 320, 390]) {        // the card's own limit is 450 ms, and a press takes a moment to arrive
     await open(); const p = await at(opt(FIRST)); await press(p); await sleep(gap); await press(p); await sleep(500);
-    const s = await see(); check(s.count === "1 of 8 answered" && s.q === "Who else has to agree before the site goes live?" && s.on === "", `a double tap ${gap} ms apart answers one question, not two`, s);
+    const s = await see(); check(s.count === "1 of 8 decided" && s.q === "Who else has to agree before the site goes live?" && s.on === "", `a double tap ${gap} ms apart answers one question, not two`, s);
     if (gap > 380) check(s.quick === "That second tap didn't count. Tap again.", "and the second tap says it didn't count", s);
   }
   await open(); const picks = await at(act("picks")); await press(picks); await sleep(120); await press(picks); await sleep(250);
-  let s = await see(); check(s.count === "6 of 8 answered" && !s.sent && s.q === "Booking site launch decisions", "a double tap on Claude's picks opens nothing and sends nothing", s);
-  check(s.red === 2 && s.gaps === "2 questions have no answer yet. They go as not answered.", "the two with no answer stand out, on their lines and above Send", s);
+  let s = await see(); check(s.count === "6 of 8 decided" && !s.sent && s.q === "Booking site launch decisions", "a double tap on Claude's picks opens nothing and sends nothing", s);
+  check(s.red === 2 && s.gaps === "6 decided, 2 open. The open ones go as not answered.", "the two with no answer stand out, on their lines and above Send", s);
   await sleep(500); await press(await at(act("send"))); await sleep(900); s = await see(); check(s.sent, "and Send, pressed on its own, sends", s);
 
-  // The check list comes up by itself 300 ms after an answer. A second press meant for another answer can land where Send is
-  const EARLY = "That tap didn't count: this list had only just come up. Check it, then tap again.", LAST = "The new price at once";
+  // The board comes up by itself 300 ms after an answer, and a line changed on it closes as soon. A second press meant for another answer can land where Send is
+  const EARLY = "That tap didn't count: the card had only just changed. Check it, then tap again.", LAST = "The new price at once";
   const line = q => `[...${card}.querySelectorAll(".rowb")].find(r => r.textContent.includes(${JSON.stringify(q)}))`;
   const correct = async (first, ms, what) => {
     await press(await at(opt(first))); const t = Date.now(); let send = null;
@@ -109,12 +110,34 @@ try {
     await correct(LAST, ms, "an answer changed from the list");
   }
   await sleep(1000); await press(await at(act("send"))); await sleep(900); s = await see(); check(s.sent, "and a second later Send sends", s);
-  // The link on the list that takes Claude's picks waits too
+  // The button on the board that takes Claude's picks waits too
   await open(); await press(await at(`${card}.querySelector(".rev")`)); await sleep(80);
-  const link = await at(act("picks")); if (link) await press(link); await sleep(150); s = await see(); check(!!link && s.count === "0 of 8 answered" && s.quick === EARLY, "Claude's picks, pressed as the list comes up, takes none and says so", s);
-  await sleep(900); await press(await at(act("picks"))); await sleep(400); s = await see(); check(s.count === "6 of 8 answered", "and a second later it takes them", s);
+  const link = await at(act("picks")); if (link) await press(link); await sleep(150); s = await see(); check(!!link && s.count === "0 of 8 decided" && s.quick === EARLY, "Claude's picks, pressed as the list comes up, takes none and says so", s);
+  await sleep(900); await press(await at(act("picks"))); await sleep(400); s = await see(); check(s.count === "6 of 8 decided", "and a second later it takes them", s);
   await open(); await toLast(); await js(`${act("send")}.focus(); true`); // a key press has no spot and is never left out
   await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }); await sleep(900); s = await see(); check(s.sent, "Send by the Enter key sends", s);
+
+  // On the board: one line open at a time, picks from their lines, and the next open question by itself
+  const press2 = async (sel, ms = 900) => { await press(await at(sel)); await sleep(ms); }, use = q => `${line(q)}.parentElement.querySelector(".use")`, PROMISED = "Has a customer already been promised a launch date?", AGREE = "Who else has to agree before the site goes live?", LOGIN = "How long should the old login keep working after launch?", HOME = "Which home page should the new site use?";
+  await open(); await press2(`${card}.querySelector(".rev")`); s = await see(); check(s.open === "" && s.left === "Six have Claude's pick. Two are yours to answer.", "All shows every question, none open, and says what is left to do", s);
+  await press2(line(LOGIN)); await press2(line(HOME)); s = await see(); check(s.open === HOME, "opening one line closes the other", s);
+  await press2(line(HOME)); s = await see(); check(s.open === "" && s.count === "0 of 8 decided", "a tap on an open line closes it and answers nothing", s);
+  await press2(use(LOGIN)); s = await see(); check(s.open === "" && s.count === "1 of 8 decided" && s.left === "Five have Claude's pick. Two are yours to answer.", "Use it takes that one pick and opens nothing", s);
+  await press2(line(PROMISED)); await press2(opt(FIRST)); s = await see(); check(s.open === AGREE && s.count === "2 of 8 decided", "an answer closes its line and opens the next one still to answer", s);
+  await press2(opt(NEXT)); s = await see(); check(s.open === "How many of the old bookings should move to the new site?", "and the one after that", s);
+  await press2(act("picks")); s = await see(); check(s.open === "" && s.count === "8 of 8 decided" && s.left === "Everything is answered. Check it below, then send." && s.gaps === "", "the picks button takes the rest, and the card says what is left to do", s);
+  { const p = await at(line(HOME)); await press(p); await sleep(150); await press(p); await sleep(500); s = await see(); check(s.open === HOME && s.quick === "", "a double tap on a line opens it once", s); }
+
+  // Back from the board goes to the question it was opened from; once nothing is open, Send comes before the list, with the list under it
+  await open(); await press2(opt(FIRST)); await press2(`${card}.querySelector(".rev")`); await press2(`${card}.querySelector(".rev")`); s = await see(); check(s.q === AGREE, "Back from the board goes to the question it was opened from", s);
+  const order = () => js(`(() => { const b = ${card}.querySelector('[data-act="send"]').getBoundingClientRect().top, l = ${card}.querySelector(".board").getBoundingClientRect().top; return b < l; })()`);
+  await press2(`${card}.querySelector(".rev")`); check((await order()) === false, "with something open, Send is under the list"); await press2(act("picks"), 1000); await press2(line(PROMISED)); await press2(opt(FIRST), 1000); await press2(line(AGREE)); await press2(opt(NEXT), 1000); check((await order()) === true, "with nothing open, Send comes first");
+  // An option that asks for a note opens it and waits; "Let's talk about it" is counted as to discuss, in one way everywhere
+  await open(); await press2(opt("Yes, a date this month")); s = await see(); check(s.q === PROMISED && s.count === "1 of 8 decided" && await js(`!!${card}.querySelector("[data-note]")`), "a date this month asks for the day in the note, so the note opens and the question stays", s);
+  await press2(opt(FIRST)); s = await see(); check(s.q === AGREE, "a no asks for nothing, and moves on", s);
+  await press2(opt("Let's talk about it")); await press2(act("picks"), 1000); s = await see(); check(s.count === "7 of 8 decided" && s.gaps === "7 decided, 1 to discuss.", "one to talk about is to discuss, not decided", s);
+  await press2(act("send"), 1500); check((await js(`${card}.querySelector(".post")?.getAttribute("aria-label") || ""`)).startsWith("7 of 8 decided"), "and the postmark counts the same", await see());
+  await open(false); s = await see(); check(s.sent, "a sent card is still sent after a reload", s); await sleep(700); check(await js(`[...document.querySelectorAll(".does")].length`) === 4, "with what each agent is on under it", await js("document.querySelectorAll('.does').length"));
 
   await open(); await press(await at(opt("Other"))); await sleep(300);
   const box = `${card}.querySelector("[data-other]")`, room = `${card}.querySelector(".room").textContent`, type = async n => { await js(`${box}.focus(); true`); await cdp("Input.insertText", { text: "x".repeat(n) }); await sleep(150); };
@@ -123,9 +146,9 @@ try {
   await type(400); check((await js(`${box}.value.length`)) === 1500 && (await js(room)) === "This box is full at 1,500 characters. Anything after that isn't in it: put the rest in the chat.", "full, and it says what isn't in it", [await js(`${box}.value.length`), await js(room)]);
 
   await open(); await press(await at(opt(FIRST))); await sleep(800); await press(await at(opt(NEXT))); await sleep(800);
-  await open(false); s = await see(); check(s.count === "2 of 8 answered", "after a reload, the two answers are still there", s);
-  await press(await at(act("picks"))); await sleep(700); await press(await at(act("send"))); await sleep(1500); await open(false); s = await see();
-  check(s.count === "0 of 8 answered", "after sending, a reload starts afresh", s);
+  await open(false); s = await see(); check(s.count === "2 of 8 decided", "after a reload, the two answers are still there", s);
+  await press(await at(act("picks"))); await sleep(700); await press(await at(act("send"))); await sleep(2500); await js(`document.querySelector(".again").click(); true`); await sleep(1500); s = await see();
+  check(s.count === "0 of 8 decided", "Start again starts afresh", s);
   ws.close();
 } catch (e) { failed++; console.log("failed: " + (e.stack || e.message)); }
 console.log(failed ? `${failed} failed` : "ok: the card keeps what a person gives it");

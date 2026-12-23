@@ -1,10 +1,10 @@
 // node tools/last-screen.mjs — checks in a real browser the card's last screen, after the answers are handed to the chat.
 // It runs the connector in this process and a headless Edge or Chrome, opens the stand-in chat at /preview?lab at phone
 // width, light and dark, and sends: with Claude's picks for all; with one of its five decisions left to talk about; and with all
-// five left to talk about. Each question must read as one line of words, question then answer, and the stamp must say
+// five left to talk about. Each question must read as one line of words, question then answer, and the postmark must say
 // "Decided" when all are, how many when some are, and be absent when none are; shown, legible and inside the card. Exits 1 on
-// any failure. On the check screen before it, the count must be out of as many questions as its list holds, with the box to
-// write in under a line of its own, "In your words", and outside the count on every screen.
+// any failure. On the board before it, the count must be out of as many questions as its lanes hold, with the box to
+// write in under a heading of its own, "In your words", and outside the count on every screen.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
@@ -66,27 +66,28 @@ try {
     if (talk < 5) { await js(`(() => { const b = ${card}.querySelector('[data-act="picks"]'); b?.click(); return !!b; })()`); await sleep(700); }
     await js(`(() => { if (!${card}.querySelector('[data-act="send"]')) ${card}.querySelector(".ticks .rev")?.click(); return true; })()`); await sleep(500);
     const check = await js(`(() => {
-      const d = ${card}, lists = [...d.querySelectorAll(".pane .rows")].map(r => r.querySelectorAll(".rowb").length);
-      return { count: d.querySelector(".count").textContent, lists, own: d.querySelector(".pane .own.label")?.textContent, last: [...d.querySelectorAll(".pane .rowb .a")].pop().textContent, ticks: d.querySelectorAll(".ticks [data-tick]:not(.own)").length, ownTicks: d.querySelectorAll(".ticks .own").length };
+      const d = ${card}, lists = [...d.querySelectorAll(".board .lane")].map(r => r.querySelectorAll(".ln").length);
+      return { count: d.querySelector(".count").textContent, lists, own: d.querySelector(".lane.own .lane-h")?.textContent, last: [...d.querySelectorAll(".board .rowb .a")].pop().textContent, ticks: d.querySelectorAll(".ticks [data-tick]").length };
     })()`);
-    const agree = /^\d of 5 answered$/.test(check.count) && check.lists.join() === "5,1" && check.own === "In your words" && check.last === "Left blank" && check.ticks === 5 && check.ownTicks === 1;
+    const agree = /^\d of 5 decided$/.test(check.count) && check.lists.pop() === 1 && check.lists.reduce((a, b) => a + b) === 5 && check.own === "In your words" && check.last === "Left blank" && check.ticks === 5;
     if (!agree) failed++;
     console.log(`${agree ? "ok  " : "FAIL"}  ${dark ? "dark" : "light"}, ${what}: the check screen counts what it lists (${JSON.stringify(check)})`);
     await js(`${card}.querySelector('[data-act="send"]').click(); true`); await sleep(1200);
     const got = await js(`(() => {
       const d = ${card}, pane = d.querySelector(".pane.sent"); if (!pane) return { problem: "no last screen" };
       const rows = [...pane.querySelectorAll(".rowb")].map(r => { const q = r.querySelector(".q"), a = r.querySelector(".a"); return { inline: getComputedStyle(q).display === "inline" && getComputedStyle(a).display === "inline", words: (q.textContent + " " + a.textContent).replace(/\\s+/g, " ").trim() }; });
-      const st = pane.querySelectorAll(".stamp"); if (st.length > 1) return { problem: st.length + " stamps" };
+      const st = pane.querySelectorAll(".post"); if (st.length > 1) return { problem: st.length + " postmarks" };
       const el = st[0]; if (!el) return { rows, stamp: null };
       el.scrollIntoView({ block: "nearest" });
       const cs = getComputedStyle(el), r = el.getBoundingClientRect(), view = d.documentElement.clientHeight, width = d.documentElement.clientWidth;
       const rgb = c => (c.match(/[\\d.]+/g) || []).slice(0, 3).map(Number), lum = c => { const [a, b, g] = rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * a + .7152 * b + .0722 * g; };
       let bg = "rgb(255, 255, 255)"; for (let n = el; n; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; if (b && b !== "rgba(0, 0, 0, 0)" && b !== "transparent") { bg = b; break; } }
       const [hi, lo] = [lum(cs.color), lum(bg)].sort((x, y) => y - x);
-      return { rows, stamp: el.textContent, shown: cs.display !== "none" && cs.visibility === "visible" && r.height > 0, inside: r.top >= 0 && r.bottom <= view + 1 && r.left >= 0 && r.right <= width + 1, contrast: +((hi + .05) / (lo + .05)).toFixed(1), size: parseFloat(cs.fontSize) };
+      const w = el.querySelector(".w"), title = pane.querySelector("h2"), range = d.createRange(); range.selectNodeContents(title); const over = [...range.getClientRects()].some(t => t.right > r.left + 4 && t.top < r.bottom - 4 && t.bottom > r.top + 4);
+      return { rows, over, dated: /, .*\\d/.test(el.getAttribute("aria-label")), stamp: el.getAttribute("aria-label").split(",")[0], shown: cs.display !== "none" && cs.visibility === "visible" && r.height > 0, inside: r.top >= 0 && r.bottom <= view + 1 && r.left >= 0 && r.right <= width + 1, contrast: +((hi + .05) / (lo + .05)).toFixed(1), size: +(parseFloat(getComputedStyle(w).fontSize) * w.getScreenCTM().a / Math.cos(7 * Math.PI / 180)).toFixed(1) };
     })()`);
     const lines = got.rows || [];
-    const ok = !got.problem && lines.length >= 5 && lines.every(l => l.inline && /[?:.!] \S/.test(l.words)) && got.stamp === want && (want === null || (got.shown && got.inside && got.contrast >= 4.5 && got.size >= 12));
+    const ok = !got.problem && lines.length >= 5 && lines.every(l => l.inline && /[?:.!] \S/.test(l.words)) && got.stamp === want && (want === null || (got.shown && got.inside && got.dated && !got.over && got.contrast >= 4.5 && got.size >= 12));
     if (!ok) failed++;
     console.log(`${ok ? "ok  " : "FAIL"}  ${dark ? "dark" : "light"}, ${what}: ${got.problem || `stamp ${JSON.stringify(got.stamp)}${got.stamp ? `, shown ${got.shown}, inside ${got.inside}, ${got.size}px, contrast ${got.contrast}:1` : ""}; ${lines.filter(l => l.inline).length} of ${lines.length} decisions on one line, the first: "${lines[0]?.words}"`}`);
   }

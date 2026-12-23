@@ -3,8 +3,8 @@
 **Your agents have questions. Answer them all on one card.** Claude runs the agents, then puts what they need from you on one card, its picks marked. No scrolling back, no typing: tap, and send once.
 
 <p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/main-5-dark.png">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/main-5-light.png" alt="The card on question 3 of 8, from the Code agent: how many of the old bookings should move to the new site? Three choices, the last 12 months marked as Claude's pick, and a button that takes Claude's picks for the rest." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-1-dark.png">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-1-light.png" alt="The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions, six decided, and one open with Claude's pick marked." width="100%">
 </picture></p>
 
 <p><sub>Four made-up agents. A fresh Claude made this card.</sub></p>
@@ -25,13 +25,13 @@ The card shows on claude.ai and in the Claude desktop app, its Code tab included
 
 ## What it does
 
-- Each question says which agent asked. One tap answers it and moves on.
+- One tap answers and moves on. "All" shows every question, by agent.
 - "Use Claude's picks for the rest" fills in every untouched question Claude has a pick for.
 - You check the list, then send. It goes into that chat as your message, so Claude can carry on.
 
 <p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-5-dark.gif">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-5-light.gif" alt="The card in use: the Release agent's second question is answered by hand, then Use Claude's picks for the rest is pressed on the Code agent's question and fills in the other six, the check list shows each answer under its agent's name, and the answers are handed to the chat." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-6-dark.gif">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-6-light.gif" alt="The card in use: Release's second question is answered by hand, Use Claude's picks for the rest is pressed on Code's question and fills in the other six, the board shows each answer under its agent, and the answers are handed to the chat under a postmark that says Decided." width="100%">
 </picture></p>
 
 An answer isn't a yes to spend, send or delete. Claude is told to ask you for that in the chat.

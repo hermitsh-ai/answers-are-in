@@ -420,7 +420,7 @@ const independent = "An independent app. Not made or endorsed by Anthropic. Clau
 for (const p of ["/", "/privacy", "/help", "/feedback", "/preview"]) {
   const body = await (await get(p)).text();
   assert.ok(body.includes(independent), p + " says it is independent");
-  assert.doesNotMatch(body, /\bofficial\b|powered by|\bpartner\b|&trade;|&reg;|\u2122|\u00ae/i, p + " claims nothing more");
+  assert.doesNotMatch(body, /\bofficial\b|powered by|(?<!business )\bpartner\b|&trade;|&reg;|\u2122|\u00ae/i, p + " claims nothing more");
 }
 const privacyText = await (await get("/privacy")).text();
 assert.ok(privacyText.includes("hermitsh uses Claude, made by Anthropic, to read and answer feedback and to read the counts. Leave out anything you wouldn&rsquo;t want Claude to see."));
@@ -500,6 +500,9 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     // In Claude's connectors directory: Add to Claude opens the listing, and with a listing the combined connector adds nothing
     "Add to Claude opens Claude's add dialog with the name and address filled in.": "Add to Claude opens Answers Are In in Claude's connectors directory.",
     "Tap Add, then Connect if it is shown.": "Sign in there if it asks, press the button at the top to add it, then Connect if it is shown.",
+    "A last look at every answer, then \"Send answers\": they go into the chat as your own message, starting \"Answers are in:\".": "Every answer to check on the board, then \"Send answers\": they go into the chat as your own message, starting \"Answers are in:\".",
+    "\"Keep a record\" after sending: the title, the date, each question and what you decided, as plain text to copy.": "After sending, a postmark with the date and time, and \"Keep a record\": the title, the date, each question and what you decided, as plain text to copy.",
+    "Full screen shows every question down one column.": "In full screen on a computer each agent has a column.",
     "Claude can already ask a question or two with buttons.": null,                 // no comparison with a tool of Claude's own, which can change any day
     "Using Bridge too, or on the free plan?": null,
     "Add both as one connector instead of this one: it carries Answers Are In and Bridge together.": null,
@@ -559,7 +562,7 @@ const ogBytes = Buffer.from(await og.arrayBuffer());
 assert.equal(ogBytes.toString("latin1", 1, 4), "PNG");
 assert.deepEqual([ogBytes.readUInt32BE(16), ogBytes.readUInt32BE(20)], [1280, 640]);
 // The one the page names now, retaken: the older one stays at its address, where posts use it
-assert.deepEqual([FILES["/og-6.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-6.png", import.meta.url)))], ["../site/og-6.png", 1280, 640]);
+assert.deepEqual([FILES["/og-7.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-7.png", import.meta.url)))], ["../site/og-7.png", 1280, 640]);
 assert.deepEqual([FILES["/og-3.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-3.png", import.meta.url)))], ["../site/og-3.png", 1280, 640]);
 assert.deepEqual([FILES["/og-2.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-2.png", import.meta.url)))], ["../site/og-2.png", 1280, 640]);
 // The same route and headers as Bridge's (rpc.js is shared): a fixed file, kept a day, that can run nothing
@@ -641,37 +644,54 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(card.includes('<p class="after">Your answers go into this chat as your message. ${endLine()}</p>\n      <p class="yes-first">' + YES + "</p>"), "the fixed sentence is its own element, right after Claude's closing line");
   const from = card.indexOf("function sendBlock()"), block = card.slice(from, card.indexOf("\n  }\n", from));
   assert.ok(block.includes(YES) && block.indexOf(YES) < block.indexOf("S.copyText ?"), "it is in the block with Send, above the answers to copy, so it shows when the chat refused them too");
-  assert.equal((card.match(/\$\{sendBlock\(\)\}/g) || []).length, 2, "the block with Send is on the check screen and in full screen");
+  // Under the board in full screen and in the chat; in the chat it comes first once nothing is open, with what to check right under it
+  assert.equal((card.match(/\$\{sendBlock\(\)\}/g) || []).length, 3, "every place with Send has the whole block");
+  assert.ok(card.includes('${tally().open ? "" : `<div class="end first">${sendBlock()}</div>`}${board()}${tally().open ? `<div class="end">${sendBlock()}</div>` : ""}'), "in the chat, one or the other, never both");
   const style = (card.match(/\.yes-first \{[^}]*\}/) || [""])[0];
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.4.9.html") && card.includes('version: "0.4.9"'), "the card's version moves");
-  // The check list: each line is a button and says so, Change where there is an answer, Answer where there is none, Add for the
-  // box to write in; the last screen's lines are not buttons and say none of it. Claude's picks for the rest is the boxed button,
-  // and Skip beside it the plain one
-  assert.ok(card.includes('live ? (done ? \'<span class="do">Change</span>\' : `<span class="do open">${q.free ? "Add" : "Answer"}</span>`) : ""'), "each line of the check list says what a tap does, and only there");
-  assert.ok(card.includes('<button class="btn picks" data-act="picks">Use Claude\'s picks for the rest</button>') && card.includes('!q.free && picksLeft().length && !S.fromReview ? "skip" : ""'), "Claude's picks has the box, and Skip beside it is plain");
+  assert.ok(CARD_URI.endsWith("card-0.5.0.html") && card.includes('version: "0.5.0"'), "the card's version moves");
+  // The board: every question under who asked it, one open at a time, in the chat behind "All" and in full screen at once. Each line is
+  // a button that says what a tap does and whether it is open; a pick can be taken from its line without opening it. The last screen's
+  // lines are no buttons. Beside a question on its own, Claude's picks for the rest has the box and Skip is plain
+  assert.ok(card.includes('data-act="edit" data-q="${id}" aria-expanded="${open}"') && card.includes('${open ? (done ? "Done" : "Close") : done ? "Change" : q.free ? "Add" : picks.length ? "" : "Answer"}') && card.includes('<button class="use" data-act="use" data-q="${id}" aria-label="Use Claude\'s pick: ${esc(q.q)}">Use it</button>'), "each line says what a tap does");
+  assert.ok(card.includes('open: "",') && card.includes("S.open === q.id") && card.includes("show(S.open === of.id ? \"\" : of.id, of.id)"), "one line is open at a time: opening one closes the other");
+  const record = card.slice(card.indexOf("function rows()"), card.indexOf("\n  }\n", card.indexOf("function rows()")));
+  assert.ok(record.includes('class="rowb"') && !/<button|data-act|Change|Use it/.test(record), "the last screen's lines are not buttons and offer nothing");
+  assert.ok(card.includes('<button class="btn picks" data-act="picks">Use Claude\'s picks for the rest</button>') && card.includes('!q.free && picksLeft().length ? "skip" : ""') && card.includes('data-act="picks">Use Claude\'s ${left} picks</button>'), "Claude's picks has the box, and Skip beside it is plain");
   // Taps: only the second half of a double tap is left out, on the same spot of a screen that has just changed, and it says so. A
   // quick person is heard at every speed. tools/quick-taps.mjs shows both in a real browser, with real presses
   assert.ok(card.includes("const DOUBLE = 450, NEAR = 24;") && card.includes("last.showing !== now.showing && Math.hypot(now.x - last.x, now.y - last.y) < NEAR") && card.includes("if (twice && e.target.closest('[data-opt], [data-act]:not([data-act=\"next\"], [data-act=\"go\"])')) return sayQuick();") && !/guard|tooSoon/.test(card), "a double tap, and nothing else, is left out");
-  // The check list comes up by itself, so Send and Claude's picks wait until it has been up a moment, by a clock nobody can set back
-  assert.ok(card.includes("const LIST = 600;") && card.includes("e.detail && sendOn && performance.now() - sendSince < LIST && e.target.closest('[data-act=\"send\"], [data-act=\"picks\"]')") && card.includes("root.dataset.mode = S.mode; noteSend();") && card.includes("if (tooEarly(e)) return sayQuick(\"That tap didn't count: this list had only just come up. Check it, then tap again.\");"), "a quick correction can't send");
+  // The board comes up, and its lines open and close, by themselves. So Send and Claude's picks each wait until they have been in their
+  // place a moment, by a clock nobody can set back; every draw looks at where they are
+  assert.ok(card.includes("const LIST = 600;") && card.includes("return !!(e.detail && act && spot[act] && performance.now() - since[act] < LIST);") && card.includes('for (const act of ["send", "picks"]) {') && card.includes("noteSpots(); sized();\n  }") && card.includes("if (at !== spot[act]) { spot[act] = at; since[act] = performance.now(); }") && card.includes("if (tooEarly(e)) return sayQuick(\"That tap didn't count: the card had only just changed. Check it, then tap again.\");"), "a quick correction can't send");
+  assert.ok(card.includes("[S.mode, S.sent, S.step, S.open, S.all.length].join()"), "a line that opened or closed is a change too, for the double tap");
   // The boxes say when they are nearly full and when they are: nothing typed is cut without a word
   assert.ok(card.includes("const ROOM = { other: 1500, note: 1500, free: 4000 }, NEARLY = 200;") && (card.match(/maxlength="/g) || []).length === 3 && (card.match(/maxlength="\$\{ROOM\.(other|note|free)\}"/g) || []).length === 3 && (card.match(/\$\{roomLine\(q, "/g) || []).length === 3, "every box has its limit and its line");
-  // On the check list: whose answer each is, why Claude picked what it picked, and what has no answer, on its line and above Send
-  assert.ok(card.includes('<span class="who mine">Your answer</span>') && card.includes("Claude's pick</span> ${esc(d)}</span>") && card.includes('"none gap"') && card.includes("\"1 question has no answer yet. It goes\" : n + \" questions have no answer yet. They go\"} as not answered.</p>") && card.includes(">See all</button>"), "the check list");
-  // The check list and the last screen stand under their groups' names when there are several, such as the agents that asked
-  assert.ok(card.includes('groups.length > 1 ? groups.map(([t, l]) => `<p class="label grp">${esc(t)}</p>${l.map(row).join("")}`).join("")'), "grouped by who asked, the name escaped");
+  // On a line: whose answer it is, why Claude picked it, a pick still to be taken, and what is the person's to answer; above Send, what is open
+  assert.ok(card.includes('<span class="who mine">Your answer</span>') && card.includes("Claude's pick</span> ${esc(d)}</span>") && card.includes('<span class="a still">${esc(picks.join("; "))} <span class="who">Claude\'s pick</span></span>') && card.includes('q.free ? "Left blank" : "Yours to answer"') && card.includes('${here ? "Back" : `All ${c.length}`}</button>'), "what a line says");
+  // From the board, Back goes to the question the board was opened from
+  assert.ok(card.includes("if (S.step < S.all.length) S.from = S.step; step(Number(b.dataset.step));") && card.includes('else if (act === "back") step(Math.min(S.from, S.all.length - 1));'), "Back goes where they were");
+  // The dated record is on the last screen, above the list
+  assert.ok(card.indexOf('data-act="record">Keep a record</button>') < card.indexOf("</div>${rows()}<p class=\"links\">") && card.includes("</div>${rows()}<p class=\"links\">"), "the record is in plain sight");
+  assert.doesNotMatch((card.match(/\.rowb \.d \{[^}]*\}/) || [""])[0], /nowrap|ellipsis|hidden/, "a reason is never cut");
+  // One way of counting, everywhere it counts: decided, to discuss, open. "Let's talk about it" is never decided
+  assert.ok(card.includes("return { n: c.length, done, talk, open: c.length - done - talk };") && card.includes("const nDone = () => tally().done;") && card.includes("[`${done} decided`, talk && `${talk} to discuss`, open && `${open} open`].filter(Boolean).join(\", \")") && card.includes("${nDone()} of ${counted().length}<i> decided</i>") && card.includes("const { n, done } = tally(); return done ? (done === n ? \"Decided\" : `${done} of ${n} decided`) : \"\";"), "the head, the line above Send, the button and the postmark count alike");
+  // An option that asks for a note opens it and waits; a plain no moves on
+  assert.ok(card.includes("return !!o && (says(o.d) || says(q.why) && !/^(no|none|nobody|nothing|not|never)\\b/i.test(t));") && card.includes("if (asksNote(q, t)) { if (!S.noteOpen[q.id]) S.noteOpen[q.id] = S.noteAsked[q.id] = true; }") && card.includes("if (q.multi || !a.choice || S.noteOpen[q.id] || filled(a.note)) return;"), "an option that asks for a note waits for it");
+  // Whoever asked is named wherever there are several, escaped: over a question's marks, over the board's lanes and in the record
+  assert.ok(card.includes('<span class="nm" aria-hidden="true">${esc(names[k])}</span>') && card.includes('<h3 class="lane-h"><span>${esc(t)}</span>') && card.includes('(g.length > 1 ? `<p class="label grp">${esc(t)}</p>` : "")'), "grouped by who asked, the name escaped");
   // Beside the picks: what they leave alone. A real space before "Claude's pick" lets it wrap without taking the answer's last word
-  assert.ok(card.includes('${picksLeft().length && !S.fromReview ? noPick() : ""}') && card.includes('" have no pick and stay"} yours to answer.</p>'), "the card says what the picks leave to the person");
+  assert.ok(card.includes('${picksLeft().length ? noPick() : ""}') && card.includes('"The other one is" : `The other ${n} are`} yours to answer.</p>'), "the card says what the picks leave to the person");
   assert.ok(card.includes("' <span class=\"who\">Claude\\'s pick</span>'") && card.includes("' <span class=\"who mine\">Your answer</span>'"), "a space before whose answer it is");
-  // The last screen, once the answers are handed over: each decision on one line, and a stamp for what the person decided, made by
+  // The last screen, once the answers are handed over: each decision on one line, and a postmark with what the person decided and when, made by
   // the card from the answers alone. tools/last-screen.mjs checks it in a real browser.
-  assert.ok(card.includes("<span class=\"label\">Handed to the chat</span>${stamp()}</div>"), "the stamp sits beside \"Handed to the chat\"");
-  assert.ok(card.includes('${n === c.length ? "Decided" : `${n} of ${c.length} decided`}') && !/Settled|of \$\{c\.length\} settled/.test(card) && card.includes("c.filter(q => answered(q) && !isTalk(q)).length; return n ?"), "\"Decided\" when all are, how many when some are, none when none are; talking about it isn't settled");
-  assert.equal((card.match(/\$\{stamp\(\)\}/g) || []).length, 1, "only the last screen has the stamp");
-  for (const fn of ["function record()", "function message("]) { const at = card.indexOf(fn); assert.ok(at > 0, fn); assert.doesNotMatch(card.slice(at, card.indexOf("\n  }\n", at)), /stamp\(|class="stamp|of \$\{c\.length\}/, fn + " says what was answered, not the stamp"); }
+  assert.ok(card.includes("<span class=\"label\">Handed to the chat</span>${postmark()}</div>") && card.includes('role="img" aria-label="${esc([n, day, time].filter(Boolean).join(", "))}"'), "the postmark sits beside \"Handed to the chat\", and says in words what it shows");
+  assert.equal((card.match(/\$\{postmark\(\)\}/g) || []).length, 1, "only the last screen has the postmark"); assert.equal((card.match(/= stamp\(\);/g) || []).length, 1, "and only it says the stamp's words");
+  // Everything that moves is inside the rule for people who haven't asked for less motion
+  { const at = card.indexOf("@media (prefers-reduced-motion: no-preference) {"), style = card.slice(0, card.indexOf("</style>")); assert.ok(at > 0 && !/animation|transition|@keyframes/.test(style.slice(0, at)) && style.slice(at).includes("@keyframes land"), "motion stops for people who ask for less"); }
+  for (const fn of ["function record()", "function message("]) { const at = card.indexOf(fn); assert.ok(at > 0, fn); assert.doesNotMatch(card.slice(at, card.indexOf("\n  }\n", at)), /stamp\(|postmark|of \$\{c\.length\}/, fn + " says what was answered, not the stamp"); }
   const tpl = file("../skills/survey/template.html");
   assert.ok(tpl.includes('<p class="meta" id="end"></p>\n<p class="meta">' + YES + "</p>"), "the survey page says it under its closing line, in its own element");
   assert.ok(tpl.includes(`"${DEFAULT_END}"`) && tpl.includes('$("end").textContent'), "the survey page's default closing line, set as text");
@@ -735,8 +755,9 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.deepEqual([P.before.map(b => b[0]), say[1]], [["ai", "me"], FIRST_PROMPT], "Claude reports, and is asked for everything on one card in the words the front page gives");
   for (const t of [say[1], wall[0], wall[2], ...pile.map(p => p[1])]) assert.ok(runs.includes("> " + t), "the chat is the one the fresh Claude was given: " + t.slice(0, 40));
   // The pile is a line for each agent, with how many of the card's questions are in it: the card stays in the first screen
-  assert.deepEqual(pile.map(([who, , n]) => [who, n]), S.sections.slice(0, 4).map(s => [s.title, s.qs.length]), "each agent's line counts its questions as the card does");
-  assert.ok(html.includes("p.textContent = said; s.append(b, t, i); x.append(s, p); d.append(x);"), "and opens to its whole report, as text");
+  assert.deepEqual(pile.map(([who, , asks]) => [who, asks.length]), S.sections.slice(0, 4).map(s => [s.title, s.qs.length]), "each agent's line counts its questions as the card does");
+  for (const [who, text, asks] of pile) for (const q of asks) assert.equal(text.split(q).length, 2, who + ": the marked words are in its report, once: " + q);
+  assert.ok(html.includes('m = document.createElement("mark"); m.textContent = q; p.append(before, m); rest = after.join(q); } p.append(rest);') && html.includes("s.append(b, t, i); x.append(s, p); d.append(x);"), "and opens to its whole report, its questions marked, as text");
   for (const [where, text] of Object.entries({ help: await (await get("/help")).text(), front: await (await get("/")).text(), "docs/help.md": file("../docs/help.md"), readme: file("../README.md"), "the next listing": file("../directory/README.md").split("Next edit").slice(1).join("") })) assert.doesNotMatch(text, /Claude can already ask|question or two with buttons/i, where + ": no comparison with a tool of Claude's own");
   // The message that told people to paste is in nothing served, nor in the README, docs/ or the listing's words, assistants' file included
   { const all = { "README.md": file("../README.md"), "directory/README.md": file("../directory/README.md"), instructions: init.result.instructions }; for (const f of readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md"))) all["docs/" + f] = file("../docs/" + f); all["docs/img/README.md"] = file("../docs/img/README.md");
@@ -766,8 +787,11 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.doesNotMatch(file("../card/preview-data.js") + html, /waiting on you|has your answers|have your answers|passed (it|them) on|sent to (each|your|the) agent/i, "nothing claims the answers reached an agent");
   // What each agent does next is put on the page as text
   assert.ok(html.includes("for (const t of out) d.appendChild(t.who ? does(t) : line(t));") && html.includes("p.textContent = on || wait;") && html.includes("p.append(said); return p;") && !/innerHTML = .*\bt\b/.test(html), "lines are text, never markup");
-  // A reload is the same card, so it finds the answers it kept in the browser, until it is sent or started again
-  assert.ok(html.includes("call = recall() || Date.now(); remember(call);") && html.includes("unfold(); sent(text); remember(0);") && (html.match(/remember\(0\)/g) || []).length === 3, "a reload keeps the card");
+  // A reload is the same card, so it finds the answers it kept in the browser, and a sent card stays sent, until it is started again.
+  // What follows a sent card is put together again from the card's own entry: the page writes nothing new
+  assert.ok(html.includes("call = recall() || Date.now(); remember(call);") && (html.match(/remember\(0\)/g) || []).length === 2 && (html.match(/setItem\(/g) || []).length === 1 && html.includes("if (kept?.s === true) setTimeout(() => { fold(); next(answer(P.again(kept))); }, 500);"), "a reload keeps the card, sent or not");
+  { const kept = { a: Object.fromEntries(qs.map(q => [q.id, q.free ? { note: "Weekly updates, please." } : { choice: opts(q)[0].t }])), s: true }; kept.a.old_login = { choice: "Other", other: "60 days" }; kept.a.home_page = { choice: "Let's talk about it", note: "On my phone." }; delete kept.a.free_plan;
+    assert.deepEqual(P.again(kept), reply({ ...Object.fromEntries(asked.map(q => [q.id, { chose: opts(q)[0].t }])), old_login: { chose: "Other: 60 days" }, home_page: { talk: 1, note: "On my phone." }, free_plan: {}, anything_else: { wrote: "Weekly updates, please." } }), "put together again, it says the same"); }
   // Every way of answering each question, alone, with everything else picked, and beside every way of answering each other one;
   // then thirty thousand whole cards, the same ones every run
   const TALK = { talk: 1 }, NONE = {}, subsets = l => l.reduce((a, x) => [...a, ...a.map(y => [...y, x])], [[]]).filter(x => x.length);
@@ -837,7 +861,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 {
   const SAY = "In Claude Code, run this in a terminal. Where no card shows, Claude is told to put the same thing in the chat.";
   const help = await (await get("/help")).text();
-  assert.ok(help.includes(`<p class="label" id="claude-code">In Claude Code</p>\n<p>${SAY}</p>\n<pre><code>claude mcp add --transport http --scope user answers-are-in https://x.test/mcp</code></pre>`), "/help says how to add it in Claude Code");
+  assert.ok(help.includes(`<details id="claude-code"><summary>In Claude Code</summary>\n<p>${SAY}</p>\n<pre><code>claude mcp add --transport http --scope user answers-are-in https://x.test/mcp</code></pre>`), "/help says how to add it in Claude Code");
   assert.ok(file("../docs/help.md").includes(SAY + "\n\n```\nclaude mcp add --transport http --scope user answers-are-in https://answers.hermitsh.ai/mcp\n```"), "docs/help.md says the same");
 }
 // From hermitsh's wording check: the try-it page says it wrote the reply, not Claude; and the survey page's doc says what
@@ -861,7 +885,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 {
   const front = await (await get("/")).text(), help = await (await get("/help")).text();
   const fs_landing = () => readFileSync(new URL("../site/landing.html", import.meta.url), "utf8");
-assert.ok(front.includes("<p>Add it in Claude&rsquo;s <a href=\"/add\" target=\"_blank\" rel=\"noopener\">connectors directory</a>. If it shows Connect, press that too. The card shows on claude.ai and the desktop app.</p><p class=\"note\">Or <a href=\"/help#by-hand\">by hand</a>.</p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
+assert.ok(front.includes("<p>In Claude&rsquo;s <a href=\"/add\" target=\"_blank\" rel=\"noopener\">connectors directory</a>. If it shows Connect, press that too. It works on claude.ai, the desktop app and the phone app.</p><p class=\"note\">Or <a href=\"/help#by-hand\">by hand</a>.</p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
 assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Connect") && !fs_landing().includes(".draw "), "step 1 shows no drawing of Claude's old add dialog: people land on the directory page now, whose button may read otherwise");
   assert.ok(help.includes("<a href=\"/add/custom\" target=\"_blank\" rel=\"noopener\">Add it as a custom connector</a>: this opens Claude&rsquo;s add dialog with it filled in. A free Claude plan has room for one connector you add yourself. Or step by step:"), "/help offers it too, beside the steps by hand, with the free plan's limit");
   assert.ok(help.includes("It opens Answers Are In&rsquo;s page in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Check it is signed in to the Claude account you want: signed out, the button at the top reads &ldquo;Sign in to add&rdquo;.") && help.includes("<b>There, press the button at the top to add it, then Connect if it is shown.</b>"), "/help says what the listing page shows, and names no button it hasn't seen");
@@ -878,7 +902,7 @@ assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Co
   assert.ok(file("../README.md").includes("In Claude's connectors directory."), "the README says where it is");
 }
 const head = await (await get("/")).text();
-for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-6.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
+for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 // /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to
 {
   const help = await get("/help"), body = await help.text(), privacyPage = await get("/privacy");
@@ -1035,22 +1059,23 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-6.pn
   assert.deepEqual(iconSteps, [], "fetching the icons, even from a person's browser, is never counted");
 }
 // The main page to the landing standard (hermitsh's standard for app pages): the first screen holds the headline, the line,
-// two buttons (try a sample first, add second) with the wording check's lines under them, and the card, which opens the demo;
-// then three steps, the message to say in the chat that ran the agents, the last with a real card being checked before it is sent,
+// two buttons (try a sample first, add second) with the wording check's lines under them, and the whole card, which opens the demo (on
+// a phone, the card as a phone shows it); then the same eight questions as a list to type answers to, beside the card; then three steps, the message to say in the chat that ran the agents, the last with the card's postmark,
 // one true line beside Privacy, and the footer. 200 words to read at most: the message to copy is for Claude to read, and
 // words drawn inside a picture are part of it.
 {
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
     '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">Any Claude plan. Running agents in its Code tab needs a paid one.</p>\n<p class="under">hermitsh, a small studio, gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>',
-    'Add it in Claude&rsquo;s <a href="/add" target="_blank" rel="noopener">connectors directory</a>. If it shows Connect, press that too. The card shows on claude.ai and the desktop app.',
-    '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-5-dark.png"><img src="/img/main-5-light.png" width="' + size("/img/main-5-light.png").join('" height="') + '"',
+    'In Claude&rsquo;s <a href="/add" target="_blank" rel="noopener">connectors directory</a>. If it shows Connect, press that too. It works on claude.ai, the desktop app and the phone app.',
+    '<figure class="card"><a href="/preview"><picture><source media="(min-width: 48rem) and (prefers-color-scheme: dark)" srcset="/img/board-1-dark.png 1040w, /img/board-1-dark-2x.png 2080w"', '<source media="(max-width: 47.99rem)" srcset="/img/phone-1-light.png" width="' + size("/img/phone-1-light.png").join('" height="') + '"', '<img src="/img/board-1-light.png" width="' + size("/img/board-1-light.png").join('" height="') + '"',
+    '<section class="case"><h2>Eight answers to type, or four taps.</h2>', '<img loading="lazy" src="/img/done-1-light.png" width="' + size("/img/done-1-light.png").join('" height="') + '"', '<li id="add"><h2>Add it</h2>',
     '<figcaption>A made-up example.</figcaption>',
     `<p class="msg" id="msg">${FIRST_PROMPT.replaceAll("'", "&#39;")}</p>`, '<h2>Say this in the chat that ran them</h2>', '<button class="btn copy" type="button" data-copy="msg">Copy</button>',
     '<p class="only-phone note">Add it in your phone&rsquo;s browser, not the Claude app.</p>',
     'If Claude asks to use it, tap Allow once. No card? <a href="/help#no-card">Help</a>',
-    '<li><h2>Tap, check, send</h2><p>One tap takes Claude&rsquo;s picks. You see every answer before any goes. Your answers go into that chat.</p>',
-    'srcset="/img/before-you-send-4-dark.png"><img loading="lazy" src="/img/before-you-send-4-light.png" width="' + size("/img/before-you-send-4-light.png").join('" height="') + '"',
+    '<li><h2>Tap, check, send</h2><p>See every answer before any goes. Your answers go into that chat. Keep a dated record.</p>',
+    '<img loading="lazy" src="/img/sent-1-light.png" width="' + size("/img/sent-1-light.png").join('" height="') + '"',
     '<p class="last">New and in beta. <a href="/privacy">Privacy</a></p>',
     '<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
@@ -1059,18 +1084,23 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-6.pn
   // The space between the two buttons on the first screen is theirs alone
   assert.ok(front.includes(".top .btn + .btn { margin-top") && !/(^|\n)\.btn \+ \.btn/.test(front), "only the first screen's buttons are stacked");
   // Only the site's own pictures. The loop is no longer on the page; its files stay at their addresses, each beside its still
-  for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) assert.ok(Object.hasOwn(FILES, src[1]), "the main page shows only the site's own pictures: " + src[1]);
+  for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) for (const one of src[1].split(", ")) assert.ok(Object.hasOwn(FILES, one.split(" ")[0]), "the main page shows only the site's own pictures: " + one);
+  // The list beside the card asks what the card asks: every question's agent facts and choices, in the order of the card; and four taps is
+  // the count: two answers, Claude's picks for the rest, and Send
+  { const wall = [...front.slice(front.indexOf('<ol class="q">'), front.indexOf("</ol>", front.indexOf('<ol class="q">'))).matchAll(/<li>(.*?)<\/li>/g)].map(m => m[1]), card8 = JSON.parse(file("../tools/agents-card.json")).sections.flatMap(s => s.qs).filter(q => !q.free);
+    assert.equal(wall.length, card8.length, "as many questions as the card has"); assert.equal(card8.length, 8); assert.equal(card8.filter(q => !q.o.some(o => o.pick)).length + 2, 4, "four taps");
+    const key = ["promised", "agree", "old bookings", "old login", "home page", "31 old blog posts", "free plan", "current customers"]; key.forEach((k, i) => assert.ok(wall[i].includes(k) && card8[i].q.includes(k), "question " + (i + 1) + " is the card's: " + k)); }
   for (const t of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-3-${t}.gif`), size(`/img/walkthrough-3-still-${t}.png`), "the loop and its still are one size");
   // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for, and /img/post/
   // the ones for posts, upright for a phone's feed and under 1 MB
-  for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !/^\/img\/(directory|post)\//.test(p))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
+  for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !/^\/img\/(directory|post)\//.test(p))) assert.ok(size(p)[0] <= (/-2x\.png$/.test(p) ? 2080 : 1040), p + " is a narrow copy for the site, or its double for a sharp screen");
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/post/"))) assert.ok(size(p).join() === "1080,1350" && readFileSync(new URL(FILES[p][0], import.meta.url)).length < 1e6 && !front.includes(p), p + " fits a feed, and no page shows it");
-  // Who it is for, his reason (no scrolling back, no typing), and where the card shows: only the places someone has seen it
+  // Who it is for, the reason (no scrolling back, no typing), and where the card shows: only the places someone has seen it
   for (const t of ["Claude runs the agents, then puts what they need from you on one card, its picks marked. No scrolling back, no typing: tap, and send once."]) assert.ok(front.includes(t), "the main page: " + t);
   assert.doesNotMatch(front, /everything your agents|reads your (other )?chats|all your chats/i, "it never says the card sees more than its own chat");
-  const words = pageText(front.replace(/<p class="msg" id="msg">[\s\S]*?<\/p>|<figure class="ways" role="img"[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  const words = pageText(front.replace(/<p class="msg" id="msg">[\s\S]*?<\/p>|<figure class="ways">[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
   assert.ok(words <= 200, `the main page is ${words} words to read, over the standard's 200`);
-  const below = pageText(front.slice(front.indexOf("<ol>")).replace(/<p class="msg" id="msg">[\s\S]*?<\/p>|<figure class="ways" role="img"[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  const below = pageText(front.slice(front.indexOf('<section class="case">')).replace(/<p class="msg" id="msg">[\s\S]*?<\/p>|<figure class="ways">[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
   assert.ok(below <= 120, `${below} words below the first screen: at most about 120, each section a picture or a thing to use, and a line`);
 }
 // llms.txt sets it up as Claude's help pages now put it
@@ -1103,6 +1133,7 @@ for (const p of ["/", "/help"]) {
     "Claude makes the plan.": "Your agents have questions. Answer them all on one card.",
     "Start with something real, so the first card has Claude’s picks on it:": "In the chat that ran your agents, or did the work:",
     "Open Claude with this message": null,                                           // it is said in the chat that ran the agents, not in an empty one
+    "Or add it by hand": "Adding it by hand",
     "Claude can already ask a question or two with buttons.": null,
     "This is for the longer list, and for after: once you send, the card gives you a dated record of what you decided, to keep.": "It is for the longer list, up to 40 questions, and for after: once you send, the card gives you a dated record of what you decided, to keep.",
     "You only touch the choices you’d change.": "Your agents have questions. Answer them all on one card.",

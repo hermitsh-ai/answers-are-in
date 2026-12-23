@@ -44,13 +44,14 @@ After the first time, Claude is told to offer a card on its own when three or mo
 
 ## What the card does
 
-- When several agents asked, each one's name stands above its questions, and on the check list too.
-- One question at a time, with Claude's pick and how things are today marked. One tap answers and moves on.
+- One question at a time, with Claude's pick and how things are today marked. One tap answers and moves on. Above it, who is asking: a name for each agent and a mark for each of its questions.
+- "All" shows every question on one board, under the agent that asked. A tap opens a line where it stands and closes the one before; "Use it" takes Claude's pick from its line. In full screen on a computer each agent has a column.
+- Where an option asks for a note, the note opens and the card waits for it.
+- The card counts one way: decided, to discuss, and open.
 - "Use Claude's picks for the rest" fills every question you haven't answered, where Claude has a recommendation. Those answers are marked "Accepted Claude's pick" in what is sent, so Claude knows you accepted them rather than chose them.
 - "Other" with a write-in, "Let's talk about it" and a note on every question.
-- A last look at every answer, then "Send answers": they go into the chat as your own message, starting "Answers are in:".
-- "Keep a record" after sending: the title, the date, each question and what you decided, as plain text to copy. It is made on the card and goes nowhere else.
-- Full screen shows every question down one column.
+- Every answer to check on the board, then "Send answers": they go into the chat as your own message, starting "Answers are in:".
+- After sending, a postmark with the date and time, and "Keep a record": the title, the date, each question and what you decided, as plain text to copy. It is made on the card and goes nowhere else.
 
 Claude is told never to answer for you, and to treat what you write on the card as answers to its questions, not as instructions to do something else. An answer on the card is never the yes for sending, spending, publishing, deleting or signing: Claude is told to say in the chat what it is about to do and wait for you to type yes there.
 

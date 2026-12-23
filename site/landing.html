@@ -14,7 +14,7 @@
 <meta property="og:title" content="Answers Are In: Your agents have questions. Answer them all on one card.">
 <meta property="og:description" content="Claude runs your agents, then puts what they need from you on one card in the chat, its picks marked. Accept the picks you agree with in one tap, change the rest and send once. Free, no new account, and nothing from your questions or answers is kept on the server.">
 <meta property="og:url" content="{{ORIGIN}}/">
-<meta property="og:image" content="{{ORIGIN}}/og-6.png">
+<meta property="og:image" content="{{ORIGIN}}/og-7.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="Answers Are In: Your agents have questions. Answer them all on one card. Beside it, the card with a made-up Code agent&rsquo;s question and Claude&rsquo;s pick marked.">
@@ -39,23 +39,30 @@ p { margin: 0; } a { color: inherit; text-underline-offset: 3px; text-decoration
 .top .btn + .btn { margin-top: .625rem; }
 .under { font-size: .875rem; line-height: 1.4; color: var(--muted); margin-top: .625rem; } .under + .under { margin-top: .3125rem; }
 figure { margin: 0; } figure img, figure video { display: block; width: 100%; height: auto; }
-.card { margin: 1rem 0 0; } figcaption { font-size: .9375rem; color: var(--muted); margin-top: .5rem; }
+.card { margin: 1.125rem 0 0; } .card img { border-radius: 14px; border: 1px solid var(--rule); } figcaption { font-size: .9375rem; color: var(--muted); margin-top: .5rem; }
 ol { list-style: none; margin: 3rem 0 0; padding: 0; counter-reset: n; display: grid; gap: 2.75rem; }
-li { counter-increment: n; min-width: 0; } li h2::before { content: counter(n) "  "; white-space: pre; color: var(--red); }
+main > ol > li { counter-increment: n; min-width: 0; } li h2::before { content: counter(n) "  "; white-space: pre; color: var(--red); }
 li p { color: var(--secondary); font-size: 1rem; }
 .msg { background: var(--bubble); border-radius: 14px 14px 4px 14px; padding: .75rem .875rem; margin: .5rem 0 .75rem; font-size: 1rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 .two { display: grid; grid-template-columns: 1fr auto; gap: .5rem; } .two .copy { width: auto; padding: 0 1rem; }
 .note { margin-top: .625rem; }
 .edge img, .edge video { border: 1px solid var(--rule); border-radius: 14px; }
-.way { margin: .875rem 0 .375rem; font: 500 .6875rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.ways .msg { margin: 0 0 0 auto; width: fit-content; user-select: auto; -webkit-user-select: auto; } .ways { margin-top: .875rem; } .ways img { border-top: 1px solid var(--rule); }
+.way { margin: 0 0 .5rem; font: 500 .75rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.case { margin-top: 3.25rem; } .case h2 { font-size: clamp(1.5rem, 6vw, 2rem); letter-spacing: -.01em; margin-bottom: 1.125rem; }
+.ways { display: grid; gap: 1.75rem; }
+.q { display: block; list-style: decimal; margin: 0; padding: 0 0 0 1.375rem; color: var(--secondary); } .q li { font-size: .9375rem; line-height: 1.45; margin-bottom: .4375rem; } .q li::marker { color: var(--muted); }
+.box { margin-top: .875rem; border: 1px solid var(--rule); border-radius: 14px; padding: .75rem .875rem 2.25rem; font-size: 1rem; color: var(--muted); }
+.box::before { content: ""; display: inline-block; width: 1px; height: 1.05em; margin-right: .125rem; vertical-align: -.15em; background: var(--text); }
+.sent { margin-top: .875rem; } .sent img, .tap img { max-width: 21.625rem; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+@media (prefers-reduced-motion: no-preference) { .box::before { animation: caret 1.1s steps(1) infinite; } @keyframes caret { 50% { opacity: 0; } } }
 .only-phone { display: none; } html.phone .only-phone { display: block; }
 .last { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 1rem; color: var(--secondary); }
 footer { margin-top: 1rem; } footer.last { margin-top: 3rem; font-size: .875rem; color: var(--muted); } footer { font-size: .875rem; line-height: 1.5; color: var(--muted); } footer p + p { margin-top: .5rem; } footer a { white-space: nowrap; }
 @media (min-width: 56rem) {
   main { max-width: 68rem; padding: 1.25rem 2rem 3rem; } header { padding-bottom: 2.75rem; }
-  .top { display: grid; grid-template-columns: 26rem 1fr; gap: 3.5rem; align-items: center; } .card { margin: 0; max-width: 30rem; justify-self: center; } .top .btn { max-width: 20rem; }
-  ol { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 4.5rem; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 0 4rem; align-items: start; } .top .card { grid-column: 1 / -1; margin-top: 2.25rem; }
+  .ways { grid-template-columns: minmax(0, 1fr) 21.625rem; gap: 4rem; align-items: start; } .case { margin-top: 4.5rem; } .q li { font-size: 1rem; }
+  main > ol { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 4.5rem; }
 }
 </style>
 </head>
@@ -63,21 +70,31 @@ footer { margin-top: 1rem; } footer.last { margin-top: 3rem; font-size: .875rem;
 <main>
 <header><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#f3efe6"/><g transform="translate(-6.0 0)"><rect x="98" y="118" width="64" height="64" rx="3" fill="#8a2b22" stroke="#8a2b22" stroke-width="22" stroke-linejoin="round"/><circle cx="130" cy="256" r="32" fill="#151515" stroke="#151515" stroke-width="22"/><circle cx="130" cy="362" r="32" fill="none" stroke="#151515" stroke-width="22"/><path d="M230 150H426" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 256H382" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 362H338" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/></g></svg><span>Answers Are In</span></header>
 <section class="top">
-<div>
-<h1>Your agents have questions. Answer them all on one card.</h1>
-<p class="lead">Claude runs the agents, then puts what they need from you on one card, its picks marked. No scrolling back, no typing: tap, and send once.</p>
-<a class="btn primary" href="/preview{{VIA}}">Try a sample card</a>
+<div><h1>Your agents have questions. Answer them all on one card.</h1>
+<p class="lead">Claude runs the agents, then puts what they need from you on one card, its picks marked. No scrolling back, no typing: tap, and send once.</p></div>
+<div><a class="btn primary" href="/preview{{VIA}}">Try a sample card</a>
 <a class="btn" href="/add{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
 <p class="under">Any Claude plan. Running agents in its Code tab needs a paid one.</p>
-<p class="under">hermitsh, a small studio, gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>
-</div>
-<figure class="card"><a href="/preview{{VIA}}"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-5-dark.png"><img src="/img/main-5-light.png" width="1040" height="1261" alt="The card on question 3 of 8, from the Code agent: how many of the old bookings should move to the new site? Three choices, the last 12 months marked as Claude's pick, and a button that takes Claude's picks for the rest."></picture></a><figcaption>A made-up example.</figcaption></figure>
+<p class="under">hermitsh, a small studio, gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</p></div>
+<figure class="card"><a href="/preview{{VIA}}"><picture><source media="(min-width: 48rem) and (prefers-color-scheme: dark)" srcset="/img/board-1-dark.png 1040w, /img/board-1-dark-2x.png 2080w" sizes="(min-width: 68rem) 64rem, calc(100vw - 4rem)"><source media="(min-width: 48rem)" srcset="/img/board-1-light.png 1040w, /img/board-1-light-2x.png 2080w" sizes="(min-width: 68rem) 64rem, calc(100vw - 4rem)"><source media="(prefers-color-scheme: dark)" srcset="/img/phone-1-dark.png" width="692" height="1218"><source media="(max-width: 47.99rem)" srcset="/img/phone-1-light.png" width="692" height="1218"><img src="/img/board-1-light.png" width="1040" height="917" alt="The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions, six decided: two answered by hand, four with Claude's pick and its reason. One is open, which home page to use, with Claude's pick marked. Under them, a button to send."></picture></a><figcaption>A made-up example.</figcaption></figure>
 </section>
+<section class="case"><h2>Eight answers to type, or four taps.</h2>
+<figure class="ways"><div class="wall" role="img" aria-label="The same eight questions as a list in a chat, two from each agent, each with its choices in the sentence, and under them an empty box to type eight answers in."><div aria-hidden="true"><p class="way">In the chat</p><ol class="q">
+<li>Has a customer already been promised a launch date? No, this month, or next month?</li>
+<li>Who else has to agree before the site goes live? Nobody else, your business partner, a client, or both?</li>
+<li>How many of the old bookings should move? I&rsquo;d move the last 12 months. All of them adds two days. Or none.</li>
+<li>How long should the old login keep working? I&rsquo;d say 30 days. 90 means running both systems. Stopping it on launch day will bring support mail.</li>
+<li>Which home page should the new site use? I&rsquo;d use the calendar, it took fewer taps to book. The big photo looks better in screenshots.</li>
+<li>What should happen to the 31 old blog posts? I&rsquo;d leave them where they are. Or move them into the help pages, or remove them.</li>
+<li>How many bookings a month on the free plan? I&rsquo;d say 10. 5 feels stingy, 25 removes the reason to pay.</li>
+<li>What should current customers pay? I&rsquo;d keep the old price for a year. Or the new price at once, or the old one for good.</li></ol>
+<p class="box">Type eight answers&hellip;</p></div></div>
+<div class="tap"><p class="way" aria-hidden="true">On the card</p><picture><source media="(prefers-color-scheme: dark)" srcset="/img/done-1-dark.png"><img loading="lazy" src="/img/done-1-light.png" width="692" height="1262" alt="The card after three taps, two answers and one for Claude's picks: 8 of 8 decided, a Send answers button at the top, and under it the answers to check, Release's first."></picture></div></figure></section>
 <ol>
-<li><h2>Add it</h2><p>Add it in Claude&rsquo;s <a href="/add{{VIA}}" target="_blank" rel="noopener">connectors directory</a>. If it shows Connect, press that too. The card shows on claude.ai and the desktop app.</p><p class="note">Or <a href="/help{{VIA}}#by-hand">by hand</a>.</p><p class="only-phone note">Add it in your phone&rsquo;s browser, not the Claude app.</p></li>
+<li id="add"><h2>Add it</h2><p>In Claude&rsquo;s <a href="/add{{VIA}}" target="_blank" rel="noopener">connectors directory</a>. If it shows Connect, press that too. It works on claude.ai, the desktop app and the phone app.</p><p class="note">Or <a href="/help{{VIA}}#by-hand">by hand</a>.</p><p class="only-phone note">Add it in your phone&rsquo;s browser, not the Claude app.</p></li>
 <li><h2>Say this in the chat that ran them</h2><p class="msg" id="msg">{{FIRST_PROMPT}}</p><button class="btn copy" type="button" data-copy="msg">Copy</button><p class="note">If Claude asks to use it, tap Allow once. No card? <a href="/help{{VIA}}#no-card">Help</a></p></li>
-<li><h2>Tap, check, send</h2><p>One tap takes Claude&rsquo;s picks. You see every answer before any goes. Your answers go into that chat.</p>
-<figure class="ways"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/before-you-send-4-dark.png"><img loading="lazy" src="/img/before-you-send-4-light.png" width="743" height="775" alt="Four answers on the card, under Design and Pricing, the agents that asked, each in words under its question. Three are Claude&rsquo;s pick, with its reason, one is your answer, and each has Change beside it."></picture></figure></li>
+<li><h2>Tap, check, send</h2><p>See every answer before any goes. Your answers go into that chat. Keep a dated record.</p>
+<figure class="sent"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/sent-1-dark.png"><img loading="lazy" src="/img/sent-1-light.png" width="692" height="988" alt="The card after sending: a red postmark that says Decided, with the date and time, over a record of each question and its answer."></picture></figure></li>
 </ol>
 <p class="last">New and in beta. <a href="/privacy">Privacy</a></p>
 <footer>

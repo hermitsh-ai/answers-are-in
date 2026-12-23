@@ -4,14 +4,18 @@
 //
 // It runs the connector in this process and starts a headless Edge or Chrome, each on a free port, drives the stand-in
 // chat over the DevTools protocol, and writes, light and dark:
-//   docs/img/main-5-*.png       the main photo: the whole card on the Code agent's first question, after the two only the person
+//   docs/img/main-6-*.png       the main photo: the whole card on the Code agent's first question, after the two only the person
 //                               can answer: the agent's name, Claude's pick, and "Use Claude's picks for the rest"
-//   docs/img/walkthrough-5-*.gif  the second answer given by hand; the Code agent's question, then "Use Claude's picks for the
+//   docs/img/walkthrough-6-*.gif  the second answer given by hand; the Code agent's question, then "Use Claude's picks for the
 //                               rest" pressed (the card's own focus and hover look); the check list, by agent; sent, held for 2
 //                               seconds; 6 seconds, looping. Every frame is the question's height; a longer screen is closed with the
 //                               card's own border at the last line that fits and cuts no text.
-// and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): main-5-*.png;
-// docs/img/social-7.png, also site/og-6.png: the 1280 x 640 card for link previews, the name and the top line beside the main photo.
+// and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): main-6-*.png;
+// docs/img/social-8.png, also site/og-7.png: the 1280 x 640 card for link previews, the name and the top line beside the main photo.
+// For the front page and the README, from the same sample: board-1-*.png, the whole card in full screen on a computer, six of its eight
+// answers in and one line open (1040 wide in site/img, with a 2x copy for sharp screens, and 1646 in docs/img); phone-1-*.png, the card
+// in the chat at the width a phone gives it; done-1-*.png, three taps in, with all eight decided and Send in view; sent-1-*.png, the postmark after Send, down to the end of an agent's answers. With --board
+// it makes only these.
 // FRAMES_OUT, if set, names a folder outside this repository for each frame of the light loop as a PNG, to check them one by one.
 //
 // A picture already on main is never changed under its name, because its address is cached: changed pictures get new
@@ -43,7 +47,8 @@ const PROFILE = "answers-pictures-", RUN = "answers-pictures-run.json";
 let PORT;
 const CARD = 480, DENSITY = 1646 / 480;
 const ONLY_MAIN = process.argv.includes("--main"), ONLY_LINK = process.argv.includes("--link");
-const MAIN = "5", LOOP = "walkthrough-5", LINK = ["social-7.png", "og-6.png"];
+const ONLY_BOARD = process.argv.includes("--board");
+const MAIN = "6", LOOP = "walkthrough-6", LINK = ["social-8.png", "og-7.png"], BOARD = "1", BOARD_W = 1120, PHONE = 346;
 const SITE = new URL("site/img/", ROOT), SITE_WIDTH = 1040;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sleepNow = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -317,8 +322,8 @@ async function main() {
     const save = (name, bytes) => { writeFileSync(new URL(name, OUT), bytes); made.push([name, bytes.length]); };
     const saveSite = (name, bytes) => { mkdirSync(SITE, { recursive: true }); writeFileSync(new URL(name, SITE), bytes); made.push(["../../site/img/" + name, bytes.length]); };
 
-    async function open(dark, density = DENSITY) {
-      await cdp("Emulation.setDeviceMetricsOverride", { width: CARD + 80, height: 1600, deviceScaleFactor: density, mobile: false });
+    async function open(dark, density = DENSITY, wide = CARD) {
+      await cdp("Emulation.setDeviceMetricsOverride", { width: wide + 80, height: 1600, deviceScaleFactor: density, mobile: false });
       await cdp("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
       // The page and the card remember an unsent card across a reload, so each picture starts from none
       const at = `http://127.0.0.1:${PORT}/preview?lab&pictures=${Date.now()}`;
@@ -326,10 +331,10 @@ async function main() {
       await cdp("Page.navigate", { url: at });
       await sleep(1500);
       await js(IN_PAGE);
-      await js(`(() => { const s = document.createElement("style"); s.textContent = "html, body { background: transparent !important } .tools, .demo, .log { display: none !important } .chat { max-width: ${CARD}px !important; padding: 0 !important }"; document.head.append(s); return true; })()`);
+      await js(`(() => { const s = document.createElement("style"); s.textContent = "html, body { background: transparent !important } .tools, .demo, .log { display: none !important } .chat { max-width: ${wide}px !important; padding: 0 !important }"; document.head.append(s); return true; })()`);
       if (dark) await js(`document.getElementById("t-dark").click(); true`);
       await sleep(900);
-      const f = await frame(); if (Math.round(f.width) !== CARD) throw new Error(`the card is ${f.width} wide, not ${CARD}`);
+      const f = await frame(); if (Math.round(f.width) !== wide) throw new Error(`the card is ${f.width} wide, not ${wide}`);
     }
     // The card's frame closed at height h, photographed, and opened again.
     const closedShot = async h => { await js(`closeAt(${h})`); await sleep(250); await js(`document.querySelector("iframe").contentWindow.scrollTo(0, 0); true`); await sleep(100); const img = await shot(); await js("closeAt(0)"); return img; };
@@ -350,7 +355,30 @@ async function main() {
       if (!(await js(`${card}.querySelector(".where").textContent.includes("Code")`))) throw new Error("Not on the Code agent's question.");
     };
 
-    for (const dark of ONLY_LINK ? [] : [false, true]) {
+    // The board: opened to full screen, the two only the person can answer given, four picks taken from their lines, one line open
+    const board = async (dark, density, to, name) => {
+      await open(dark, density, BOARD_W - 80);
+      await click('[data-act="full"]', 900); await click(opt(FIRST), 900); await click(opt(SECOND), 900);
+      await click('#b-old_bookings .rowb', 500); for (const id of ["old_bookings", "old_login", "free_plan", "current_customers"]) await click(`#b-${id} .use`, 700);
+      await click('#b-home_page .rowb', 700); await js(`${card}.activeElement?.blur(); true`);
+      const tall = Math.ceil(await js(`${card}.querySelector(".end").getBoundingClientRect().bottom + ${card}.getElementById("app").scrollTop + 14`));
+      await cdp("Emulation.setDeviceMetricsOverride", { width: BOARD_W, height: tall, deviceScaleFactor: density, mobile: false }); await sleep(900);
+      const png = Buffer.from((await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: BOARD_W, height: tall, scale: 1 } })).data, "base64");
+      to(name, small(decodePNG(png)));
+    };
+    for (const dark of ONLY_LINK || ONLY_MAIN ? [] : [false, true]) {
+      const theme = dark ? "dark" : "light";
+      await board(dark, 1040 / BOARD_W, saveSite, `board-${BOARD}-${theme}.png`); await board(dark, 2080 / BOARD_W, saveSite, `board-${BOARD}-${theme}-2x.png`); await board(dark, 1646 / BOARD_W, save, `board-${BOARD}-${theme}.png`);
+      await open(dark, 2, PHONE); await toMain(); saveSite(`phone-${BOARD}-${theme}.png`, small(await shot()));
+      // After the third tap: everything decided, Send first, and what to check under it, down to the end of the first agent's
+      await open(dark, 2, PHONE); await toMain(); await click('[data-act="picks"]', 1800); await js(`${card}.activeElement?.blur(); true`);
+      const third = await js(`Math.round([...${card}.querySelectorAll(".board .lane")][0].getBoundingClientRect().bottom)`);
+      saveSite(`done-${BOARD}-${theme}.png`, small(await shot(third)));
+      await click('[data-act="send"]', 2500);
+      const end = await js(`(() => { const r = [...${card}.querySelectorAll(".sent .rows .rowb")][1].getBoundingClientRect(); return Math.round(r.bottom); })()`);
+      saveSite(`sent-${BOARD}-${theme}.png`, small(await shot(end)));
+    }
+    for (const dark of ONLY_LINK || ONLY_BOARD ? [] : [false, true]) {
       const theme = dark ? "dark" : "light";
       if (!ONLY_MAIN) {
         // The loop's height is the question's, whole. The check list and the last screen are longer: each is closed at its last line that
@@ -386,7 +414,7 @@ async function main() {
     }
 
     // The link-preview card: the name, the top line, and the main photo beside them.
-    if (ONLY_MAIN) return;
+    if (ONLY_MAIN || ONLY_BOARD) return;
     await open(false, 2);
     await toMain();
     const f = await frame(), whole = (await cdp("Page.captureScreenshot", { format: "png", clip: { ...f, scale: 1 } })).data, tall = f.height / f.width;
@@ -410,7 +438,7 @@ async function main() {
         .card { position: absolute; right: ${side}px; top: 50%; transform: translateY(-50%); width: ${cardW}px; filter: drop-shadow(0 ${16 * k}px ${36 * k}px rgba(0,0,0,.13)); }
       </style></head><body>
         <div class="text"><div class="mark">${logo.replace("<svg", '<svg aria-hidden="true"')}</div>
-          <h1>Answers Are In</h1><p>Your agents have questions. Answer them all on one card.</p><div class="addr">answers.hermitsh.ai</div><p class="made">Made-up content.</p></div>
+          <h1>Answers Are In</h1><p>Your agents have questions. Answer them all on one card.</p><div class="addr">answers.hermitsh.ai</div><p class="made">A made-up example.</p></div>
         <img class="card" src="data:image/png;base64,${whole}" alt="">
       </body></html>` });
       await sleep(800);

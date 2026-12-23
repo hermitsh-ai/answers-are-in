@@ -41,7 +41,12 @@ html.phone .only-phone { display: block; }
 html.phone .not-phone { display: none; }
 .addr button { font: 500 .75rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); background: var(--text); border: 0; min-height: 2.75rem; padding: 0 .875rem; cursor: pointer; }
 .small { font-size: .9375rem; color: var(--secondary); margin: 1rem 0 0; }
-p { margin: 0 0 1rem; }
+p { margin: 0 0 1rem; } #examples { margin-top: 1.25rem; } #examples .addr { margin-top: -.5rem; }
+/* Everything a person may never need, a line each until it is opened; a link to one of them opens it */
+details { border-bottom: 1px solid var(--rule); } .label + details { border-top: 1px solid var(--rule); }
+summary { display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem; font-size: 1.1875rem; cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font: 400 1.125rem/1 var(--mono); color: var(--red); } details[open] summary::after { content: "\2212"; }
+details[open] { padding-bottom: 1rem; } details .addr { margin-bottom: 1.25rem; }
 ul { margin: 0; padding-left: 1.2rem; } ul li { margin-bottom: .375rem; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--rule); }
 footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--muted); }
@@ -52,31 +57,6 @@ footer p { margin: 0 0 .375rem; }
 <main>
 <header><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#f3efe6"/><g transform="translate(-6.0 0)"><rect x="98" y="118" width="64" height="64" rx="3" fill="#8a2b22" stroke="#8a2b22" stroke-width="22" stroke-linejoin="round"/><circle cx="130" cy="256" r="32" fill="#151515" stroke="#151515" stroke-width="22"/><circle cx="130" cy="362" r="32" fill="none" stroke="#151515" stroke-width="22"/><path d="M230 150H426" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 256H382" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/><path d="M230 362H338" fill="none" stroke="#151515" stroke-width="22" stroke-linecap="round"/></g></svg><a href="/"><span>Answers Are In</span></a></header>
 <h1>Help</h1>
-<a class="btn primary" href="/add{{VIA}}" target="_blank" rel="noopener">Add to Claude</a>
-<p class="small">Free, and you need a Claude account. In Claude&rsquo;s connectors directory. New and in beta.</p>
-
-<p class="label" id="how">How it works</p>
-<p>Claude runs your agents, or does some long work, and comes back with more questions than you want to type answers to. It puts them all on one card in that chat, with its own picks marked. Accept the picks you agree with in one tap, change the few you don&rsquo;t, check the list, and send.</p>
-<p>It is for the longer list, up to 40 questions, and for after: once you send, the card gives you a dated record of what you decided, to keep.</p>
-
-<p class="label" id="setup">Set it up</p>
-<p class="small">New to this? <a href="https://hermitsh.ai/guides/add-an-app-to-claude" target="_blank" rel="noopener">How to add an app to Claude, with pictures</a></p>
-<ol>
-<li id="account"><b>Tap Add to Claude.</b><span>It opens Answers Are In&rsquo;s page in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Check it is signed in to the Claude account you want: signed out, the button at the top reads &ldquo;Sign in to add&rdquo;.</span></li>
-<li><b>There, press the button at the top to add it, then Connect if it is shown.</b><span id="phone">On a phone, use its browser for this step, not the Claude app. After that it works in the app.</span></li>
-<li><b>Say one of the examples below, in the chat it belongs to.</b><span>If Claude asks to use it, tap Allow once, or Always allow to stop it asking.</span></li>
-</ol>
-
-<p class="label" id="examples">Three examples</p>
-<p>In the chat that ran your agents, or did the work:</p>
-<p class="addr"><span class="msg">{{FIRST_PROMPT}}</span><button type="button" data-copy="{{FIRST_PROMPT}}">Copy</button></p>
-<p>To start something new, where Claude can run agents:</p>
-<p class="addr"><span class="msg">Send out agents to look into it, then put every question they have for me on one card, with your pick on each.</span><button type="button" data-copy="Send out agents to look into it, then put every question they have for me on one card, with your pick on each.">Copy</button></p>
-<p>With a long report in the chat:</p>
-<p class="addr"><span class="msg">Read this report and put every decision it leaves to me on one card, with your picks.</span><button type="button" data-copy="Read this report and put every decision it leaves to me on one card, with your picks.">Copy</button></p>
-<p>The card holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, and what you two are working on. It doesn&rsquo;t read your other chats. The card shows on claude.ai and in the Claude desktop app, its Code tab included.</p>
-<p>This card answers what your agents ask. To see where all of their work stands, hermitsh also makes <a href="https://bridge.hermitsh.ai/">Bridge</a>, a board in your chat. Each works without the other.</p>
-
 <p class="label" id="trouble">If something goes wrong</p>
 <ul>
 <li id="no-card"><b>No card?</b> In that chat, open + then Connectors, and check Answers Are In is on.</li>
@@ -85,29 +65,57 @@ footer p { margin: 0 0 .375rem; }
 <li><b>Not in the phone app yet?</b> Sign out of the app and in again.</li>
 </ul>
 
-<p class="label" id="plugin">Questions with pictures</p>
-<p>The card shows words only. For questions you have to see to answer, or a long survey to come back to, there is a separate Answers Are In plugin for Claude that makes a private page on claude.ai. <a href="https://github.com/hermitsh-ai/answers-are-in/blob/main/docs/survey-page.md">It is described on GitHub.</a></p>
+<p class="label" id="setup">Set it up</p>
+<p class="small">New to this? <a href="https://hermitsh.ai/guides/add-an-app-to-claude" target="_blank" rel="noopener">How to add an app to Claude, with pictures</a></p>
+<a class="btn primary" href="/add{{VIA}}" target="_blank" rel="noopener">Add to Claude</a>
+<p class="small">Free, and you need a Claude account. In Claude&rsquo;s connectors directory. New and in beta.</p>
+<ol>
+<li id="account"><b>Tap Add to Claude.</b><span>It opens Answers Are In&rsquo;s page in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Check it is signed in to the Claude account you want: signed out, the button at the top reads &ldquo;Sign in to add&rdquo;.</span></li>
+<li><b>There, press the button at the top to add it, then Connect if it is shown.</b><span id="phone">On a phone, use its browser for this step, not the Claude app. After that it works in the app.</span></li>
+<li><b>Say one of the examples below, in the chat it belongs to.</b><span>If Claude asks to use it, tap Allow once, or Always allow to stop it asking.</span></li>
+</ol>
+<div id="examples">
+<p>In the chat that ran your agents, or did the work:</p>
+<p class="addr"><span class="msg">{{FIRST_PROMPT}}</span><button type="button" data-copy="{{FIRST_PROMPT}}">Copy</button></p>
+</div>
 
-<p class="label" id="walk-through">Rather be walked through it?</p>
-<p>Copy this into a chat with Claude. Claude can&rsquo;t add a connector itself, but it can tell you what to tap, one step at a time.</p>
-<p class="addr"><span class="msg">Help me add the Answers Are In connector to Claude, one step at a time. This link opens Claude&rsquo;s add dialog with it filled in: {{ADD_LINK}} Tell me exactly what to tap, and wait for me to say &ldquo;done&rdquo; after each step. When it is connected, ask what I&rsquo;m planning and survey me on it.</span><button type="button" data-copy="Help me add the Answers Are In connector to Claude, one step at a time. This link opens Claude&rsquo;s add dialog with it filled in: {{ADD_LINK}} Tell me exactly what to tap, and wait for me to say &ldquo;done&rdquo; after each step. When it is connected, ask what I&rsquo;m planning and survey me on it.">Copy</button></p>
-
-<p class="label" id="by-hand">Or add it by hand</p>
+<p class="label">More</p>
+<details id="how"><summary>How it works</summary>
+<p>Claude runs your agents, or does some long work, and comes back with more questions than you want to type answers to. It puts them all on one card in that chat, with its own picks marked. Accept the picks you agree with in one tap, change the few you don&rsquo;t, check the list, and send.</p>
+<p>It is for the longer list, up to 40 questions, and for after: once you send, the card gives you a dated record of what you decided, to keep.</p>
+<p>The card holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, and what you two are working on. It doesn&rsquo;t read your other chats. The card shows on claude.ai and in the Claude desktop app, its Code tab included.</p>
+<p>This card answers what your agents ask. To see where all of their work stands, hermitsh also makes <a href="https://bridge.hermitsh.ai/">Bridge</a>, a board in your chat. Each works without the other.</p>
+</details>
+<details id="more-to-say"><summary>Two more things to say</summary>
+<p>To start something new, where Claude can run agents:</p>
+<p class="addr"><span class="msg">Send out agents to look into it, then put every question they have for me on one card, with your pick on each.</span><button type="button" data-copy="Send out agents to look into it, then put every question they have for me on one card, with your pick on each.">Copy</button></p>
+<p>With a long report in the chat:</p>
+<p class="addr"><span class="msg">Read this report and put every decision it leaves to me on one card, with your picks.</span><button type="button" data-copy="Read this report and put every decision it leaves to me on one card, with your picks.">Copy</button></p>
+</details>
+<details id="by-hand"><summary>Adding it by hand</summary>
 <p><a href="/add/custom{{VIA}}" target="_blank" rel="noopener">Add it as a custom connector</a>: this opens Claude&rsquo;s add dialog with it filled in. A free Claude plan has room for one connector you add yourself. Or step by step:</p>
 <ol>
 <li><b>Copy this address.</b><span>It is the connector: a small add-on that gives Claude one new thing it can do.</span><span class="addr"><code>{{ORIGIN}}/mcp</code><button type="button" data-copy="{{ORIGIN}}/mcp">Copy</button></span></li>
 <li><b>Add it in Claude.</b><span>In a browser, open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Claude&rsquo;s connectors page</a>. In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.</span></li>
 </ol>
-
-<p class="label" id="claude-code">In Claude Code</p>
+</details>
+<details id="walk-through"><summary>Rather be walked through it?</summary>
+<p>Copy this into a chat with Claude. Claude can&rsquo;t add a connector itself, but it can tell you what to tap, one step at a time.</p>
+<p class="addr"><span class="msg">Help me add the Answers Are In connector to Claude, one step at a time. This link opens Claude&rsquo;s add dialog with it filled in: {{ADD_LINK}} Tell me exactly what to tap, and wait for me to say &ldquo;done&rdquo; after each step. When it is connected, ask what I&rsquo;m planning and survey me on it.</span><button type="button" data-copy="Help me add the Answers Are In connector to Claude, one step at a time. This link opens Claude&rsquo;s add dialog with it filled in: {{ADD_LINK}} Tell me exactly what to tap, and wait for me to say &ldquo;done&rdquo; after each step. When it is connected, ask what I&rsquo;m planning and survey me on it.">Copy</button></p>
+</details>
+<details id="claude-code"><summary>In Claude Code</summary>
 <p>In Claude Code, run this in a terminal. Where no card shows, Claude is told to put the same thing in the chat.</p>
 <pre><code>claude mcp add --transport http --scope user answers-are-in {{ORIGIN}}/mcp</code></pre>
-
-<p class="label" id="plans">Plans</p>
+</details>
+<details id="plans"><summary>Plans</summary>
 <p>On a free Claude plan you can add one custom connector. On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.</p>
-
-<p class="label" id="remove">Removing it</p>
+</details>
+<details id="remove"><summary>Removing it</summary>
 <p>To remove it, open <a href="https://claude.ai/customize/connectors/yours" target="_blank" rel="noopener">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.</p>
+</details>
+<details id="plugin"><summary>Questions with pictures</summary>
+<p>The card shows words only. For questions you have to see to answer, or a long survey to come back to, there is a separate Answers Are In plugin for Claude that makes a private page on claude.ai. <a href="https://github.com/hermitsh-ai/answers-are-in/blob/main/docs/survey-page.md">It is described on GitHub.</a></p>
+</details>
 
 <p class="label" id="contact">Questions, and who runs it</p>
 <p>hermitsh, a small studio (Woods LLC). It is free and the source is open. Questions and problems: <a href="/feedback">send feedback here</a>, or write to support@hermitsh.ai.</p>
@@ -120,6 +128,9 @@ footer p { margin: 0 0 .375rem; }
 <script>
 // Phones and tablets get the phone instructions.
 if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent))) document.documentElement.classList.add("phone");
+// A link to a folded part opens it
+const unfold = () => { const d = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)))?.closest("details"); if (d) { d.open = true; d.scrollIntoView(); } };
+addEventListener("hashchange", unfold); unfold();
 // Each Copy button: one press copies its text, and says so.
 for (const b of document.querySelectorAll("[data-copy]")) b.addEventListener("click", async () => {
   const t = b.getAttribute("data-copy");

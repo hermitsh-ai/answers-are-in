@@ -45,6 +45,19 @@ import main5dark from "../site/img/main-5-dark.png";
 import before4Light from "../site/img/before-you-send-4-light.png";
 import before4Dark from "../site/img/before-you-send-4-dark.png";
 import og6 from "../site/og-6.png";
+import board1Light from "../site/img/board-1-light.png";
+import board1Dark from "../site/img/board-1-dark.png";
+import board1Light2x from "../site/img/board-1-light-2x.png";
+import board1Dark2x from "../site/img/board-1-dark-2x.png";
+import phone1Light from "../site/img/phone-1-light.png";
+import phone1Dark from "../site/img/phone-1-dark.png";
+import done1Light from "../site/img/done-1-light.png";
+import done1Dark from "../site/img/done-1-dark.png";
+import main6light from "../site/img/main-6-light.png";
+import main6dark from "../site/img/main-6-dark.png";
+import og7 from "../site/og-7.png";
+import sent1Light from "../site/img/sent-1-light.png";
+import sent1Dark from "../site/img/sent-1-dark.png";
 import postPile from "../site/img/post/pile-to-card.png";
 import dirAgents1 from "../docs/img/main-4-light.png";
 import dirAgents2 from "../directory/next-edit/2-check-by-agent.png";
@@ -106,6 +119,19 @@ const files = {
   "/img/before-you-send-4-light.png": { body: before4Light, type: "image/png" },
   "/img/before-you-send-4-dark.png": { body: before4Dark, type: "image/png" },
   "/og-6.png": { body: og6, type: "image/png" },
+  "/img/board-1-light.png": { body: board1Light, type: "image/png" },
+  "/img/board-1-dark.png": { body: board1Dark, type: "image/png" },
+  "/img/board-1-light-2x.png": { body: board1Light2x, type: "image/png" },
+  "/img/board-1-dark-2x.png": { body: board1Dark2x, type: "image/png" },
+  "/img/phone-1-light.png": { body: phone1Light, type: "image/png" },
+  "/img/phone-1-dark.png": { body: phone1Dark, type: "image/png" },
+  "/img/done-1-light.png": { body: done1Light, type: "image/png" },
+  "/img/done-1-dark.png": { body: done1Dark, type: "image/png" },
+  "/img/main-6-light.png": { body: main6light, type: "image/png" },
+  "/img/main-6-dark.png": { body: main6dark, type: "image/png" },
+  "/og-7.png": { body: og7, type: "image/png" },
+  "/img/sent-1-light.png": { body: sent1Light, type: "image/png" },
+  "/img/sent-1-dark.png": { body: sent1Dark, type: "image/png" },
   "/img/post/pile-to-card.png": { body: postPile, type: "image/png" },
   "/img/directory/main-4.png": { body: dirAgents1, type: "image/png" },
   "/img/directory/2-check-by-agent.png": { body: dirAgents2, type: "image/png" },

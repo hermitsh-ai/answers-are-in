@@ -97,8 +97,11 @@
     return got;
   }
   // What Claude says next: a line, then { who, on, wait } for each agent (what it is on, and what it still waits for), then a line
-  function next(text) {
-    const got = read(text), out = [];
+  const next = text => say(read(text));
+  // The same, from what the card keeps in the browser, for a card that was sent before a reload
+  const again = kept => say(Object.fromEntries(survey.sections.flatMap(s => s.qs).map(q => { const a = kept?.a?.[q.id] || {}, other = a.choice === "Other" && a.other?.trim(); return [q.id, q.free ? { wrote: a.note?.trim() } : { chose: other ? "Other: " + other : options(q).includes(a.choice) ? a.choice : undefined, talk: a.choice === "Let's talk about it", note: a.note?.trim() }]; })));
+  function say(got) {
+    const out = [];
     for (const s of survey.sections) {
       if (s.qs[0].free) continue;
       const on = [], open = [], talk = [];
@@ -124,11 +127,12 @@
     before: [
       ["ai", [
         "All four are back. Here is where things stand.",
+        // What each agent reported: its name, its words, and where in them its questions are
         { pile: [
-          ["Release", "The release side is in good shape. The checklist is drafted and the rollback has been run through once on the test copy, and it took under two minutes. What the release agent couldn't do is set the launch date, because it doesn't know whether a customer has already been promised one, this month or next, or who else has to agree before it goes live: nobody, your business partner, or a client.", 2],
-          ["Code", "On the code, 41 of 44 tickets are closed, and the last three are small. The old bookings go back to 2019, and the code agent would move the last 12 months of them. Moving all of them adds two days, and moving none is also possible. It would keep the old login working for 30 days after launch. Keeping it for 90 means running both systems for that long, and stopping it on launch day will bring support mail.", 2],
-          ["Design", "Design finished both home pages and tried them out. The one with the calendar took fewer taps to book, so the design agent would use that one, though the one with the big photo looks better in screenshots. It also found that 31 old blog posts still get visits. It would leave them where they are, but they could be moved into the help pages or removed.", 2],
-          ["Pricing", "Pricing compared five similar tools. The pricing agent would allow 10 bookings a month on the free plan: 5 feels stingy, and 25 removes the reason to pay. For current customers it would keep the old price for a year. The other ways are the new price at once, or the old price for good.", 2]
+          ["Release", "The release side is in good shape. The checklist is drafted and the rollback has been run through once on the test copy, and it took under two minutes. What the release agent couldn't do is set the launch date, because it doesn't know whether a customer has already been promised one, this month or next, or who else has to agree before it goes live: nobody, your business partner, or a client.", ["whether a customer has already been promised one, this month or next","who else has to agree before it goes live"]],
+          ["Code", "On the code, 41 of 44 tickets are closed, and the last three are small. The old bookings go back to 2019, and the code agent would move the last 12 months of them. Moving all of them adds two days, and moving none is also possible. It would keep the old login working for 30 days after launch. Keeping it for 90 means running both systems for that long, and stopping it on launch day will bring support mail.", ["the code agent would move the last 12 months of them","It would keep the old login working for 30 days after launch"]],
+          ["Design", "Design finished both home pages and tried them out. The one with the calendar took fewer taps to book, so the design agent would use that one, though the one with the big photo looks better in screenshots. It also found that 31 old blog posts still get visits. It would leave them where they are, but they could be moved into the help pages or removed.", ["the design agent would use that one","It would leave them where they are"]],
+          ["Pricing", "Pricing compared five similar tools. The pricing agent would allow 10 bookings a month on the free plan: 5 feels stingy, and 25 removes the reason to pay. For current customers it would keep the old price for a year. The other ways are the new price at once, or the old price for good.", ["The pricing agent would allow 10 bookings a month on the free plan","For current customers it would keep the old price for a year"]]
         ] },
         "Nothing has been published or changed on the live site. Once these are settled, the agents can finish their parts."
       ]],
@@ -137,6 +141,7 @@
     after: "The card is up, with my pick marked on six of the eight. The two release questions have no pick because only you know those answers.",
     toolInput: survey,
     toolResult: { content: [{ type: "text", text: "The card is showing 9 questions." }], structuredContent: { survey } },
-    onMessage: next
+    onMessage: next,
+    again
   };
 })();

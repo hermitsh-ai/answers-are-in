@@ -44,6 +44,7 @@ body.phone .chat { max-width: 24.5rem; }
 .pile summary i, .does i { font: 500 0.75rem/1.2 var(--mono); font-style: normal; color: var(--red); white-space: nowrap; }
 .pile details[open] summary span { visibility: hidden; }
 .pile details p { margin: 0 0 0.75rem; }
+.pile mark { background: none; color: inherit; box-shadow: inset 0 -0.5em 0 rgba(140, 46, 38, 0.16); } :root[data-theme="dark"] .pile mark { box-shadow: inset 0 -0.5em 0 rgba(220, 130, 121, 0.28); }
 /* After Send: what each agent is on now. The mark beats while it works */
 .does:last-of-type { margin-bottom: 0.5rem; }
 .does { display: grid; grid-template-columns: auto 4rem minmax(0, 1fr); gap: 0.25rem 0.5rem; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
@@ -91,7 +92,7 @@ body.phone .chat { max-width: 24.5rem; }
 <dt>Who</dt><dd>Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.</dd>
 </dl>
 <button type="button" class="again">Start again</button></div></template>
-<script src="preview-data.js?v=b02c3fce"></script>
+<script src="preview-data.js?v=a0d7e72d"></script>
 <script>
 (() => {
   "use strict";
@@ -116,12 +117,15 @@ body.phone .chat { max-width: 24.5rem; }
   const send = m => { log("chat →", m); iframe.contentWindow.postMessage({ jsonrpc: "2.0", ...m }, "*"); };
   // One paragraph of a message: a line, or [who, what they said] with the name in bold. Text only, never markup
   const line = t => { const p = document.createElement("p"), [who, said] = Array.isArray(t) ? t : ["", t]; if (who) { const b = document.createElement("b"); b.textContent = who; p.append(b, " "); } p.append(said); return p; };
-  // What the agents reported, folded: a name, how it starts, and how many questions are in it. Text only
+  // What the agents reported, folded: a name, how it starts, and how many questions are in it. Opened, the whole of it with those
+  // questions marked. Text only
   const pile = list => {
     const d = document.createElement("div"); d.className = "pile";
-    for (const [who, said, n] of list) {
+    for (const [who, said, asks] of list) {
       const x = document.createElement("details"), s = document.createElement("summary"), b = document.createElement("b"), t = document.createElement("span"), i = document.createElement("i"), p = document.createElement("p");
-      b.textContent = who; t.textContent = said; i.textContent = n + " questions"; p.textContent = said; s.append(b, t, i); x.append(s, p); d.append(x);
+      b.textContent = who; t.textContent = said; i.textContent = asks.length + " questions";
+      let rest = said; for (const q of asks) { const [before, ...after] = rest.split(q), m = document.createElement("mark"); m.textContent = q; p.append(before, m); rest = after.join(q); } p.append(rest);
+      s.append(b, t, i); x.append(s, p); d.append(x);
     }
     return d;
   };
@@ -155,9 +159,10 @@ body.phone .chat { max-width: 24.5rem; }
     if (!list || folded || lab) return;
     folded = document.createElement("button"); folded.type = "button"; folded.className = "unfold"; folded.textContent = "Show the answers you sent";
     folded.addEventListener("click", unfold);
-    iframe.style.height = Math.round(list.getBoundingClientRect().top) + "px";
+    refold();
     frame.after(folded);
   };
+  const refold = () => { const list = iframe.contentDocument?.querySelector(".sent .rows"); if (list) iframe.style.height = Math.round(list.getBoundingClientRect().top + (iframe.contentWindow.scrollY || 0)) + "px"; };
   // The reply after Send: the plan as it now stands, put together by the page from words written beforehand (preview-data.js),
   // and said so, in hermitsh's wording check's words
   const answer = out => {
@@ -181,7 +186,7 @@ body.phone .chat { max-width: 24.5rem; }
     for (const e of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(e, leave, { once: true, passive: true });
   };
   let call = 0;
-  // Which card this is, kept for this tab until it is sent or started again: after a reload the card finds the answers it kept in
+  // Which card this is, kept for this tab until it is started again: after a reload the card finds the answers it kept in
   // the browser, as it does when a chat is opened again
   const CALL = "answers-preview-call";
   const recall = () => { try { return Number(sessionStorage.getItem(CALL)) || 0; } catch (e) { return 0; } };
@@ -194,9 +199,17 @@ body.phone .chat { max-width: 24.5rem; }
     if (logEl) logEl.textContent = "";
     P.before.forEach(([who, text]) => add(who, text, true));
     frame = document.createElement("div"); frame.className = "frame";
-    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=352d6ebe";
+    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=cf8f38d8";
     frame.appendChild(iframe); chat.appendChild(frame);
     if (P.after) add("ai", P.after, true);
+  }
+  // A card that was sent before a reload comes back sent. What follows it is put together again from what the card keeps for itself
+  // in this browser (its own entry, by this run's id); the page writes no more than before
+  function resume() {
+    if (lab || chat.querySelector(".next")) return;
+    let kept = null; const id = "preview-" + call; let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+    try { kept = JSON.parse(localStorage.getItem("answers-are-in:" + (h >>> 0).toString(36))); } catch (e) {}
+    if (kept?.s === true) setTimeout(() => { fold(); next(answer(P.again(kept))); }, 500);
   }
 
   addEventListener("message", async e => {
@@ -213,9 +226,11 @@ body.phone .chat { max-width: 24.5rem; }
       case "ui/notifications/initialized":
         send({ method: "ui/notifications/tool-input", params: { arguments: P.toolInput } });
         send({ method: "ui/notifications/tool-result", params: P.toolResult });
+        resume();
         break;
       case "ui/notifications/size-changed":
         if (p.height) tall = p.height;
+        if (folded) refold();
         if (!frame.classList.contains("full") && !folded && p.height) iframe.style.height = p.height + "px";
         break;
       case "ui/request-display-mode":
@@ -227,7 +242,7 @@ body.phone .chat { max-width: 24.5rem; }
       case "ui/message": {
         const text = (p.content || []).map(c => c.text || "").join("\n");
         if (frame.classList.contains("full")) { frame.classList.remove("full"); send({ method: "ui/notifications/host-context-changed", params: context() }); }
-        unfold(); sent(text); remember(0);
+        unfold(); sent(text);
         reply({});
         setTimeout(() => { fold(); next(answer(P.onMessage(text))); }, 700);
         break;
@@ -238,7 +253,8 @@ body.phone .chat { max-width: 24.5rem; }
         break;
       }
       case "ui/open-link":
-        add("note", "The card asked to open " + p.url); reply({});
+        // The card's one link, to say how it worked: here it opens beside the sample, as it does in Claude
+        if (p.url === "https://answers.hermitsh.ai/feedback") open("/feedback", "_blank", "noopener"); reply({});
         break;
       default:
         reply({});
