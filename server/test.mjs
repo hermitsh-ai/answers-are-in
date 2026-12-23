@@ -518,6 +518,9 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "On a Team or Enterprise plan, only an owner can add one.": "On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it.",
     // The page's tools come with the desktop app: there is no connector of that name to connect
     "Connect it in Claude under Settings, then Connectors.": null,
+    // Nobody has seen the page made from claude.ai: no steps to it
+    "If you found this plugin in Claude's plugin directory, add it from there: on the plugins page in claude.ai, or with /plugin in Claude Code.": "If you found this plugin in Claude's plugin directory, add it from there, with /plugin in Claude Code.",
+    "claude.ai: from the top of the repository, make a zip with git archive --format=zip --output answers-are-in.zip HEAD (this leaves out the .git folder and the connector), then on your plugins page choose Add, then Upload plugin, and pick the zip.": null,
     "The claude.ai artifacts connector.": "The tools that make a claude.ai artifact.",
     "The skill uses its tools publish_files, read_declaration, declare_capabilities, db_list and db_write to publish the page, give it a database and read your answers.": "The skill uses publish_files, read_declaration, declare_capabilities, db_list and db_write to publish the page, give it a database and read your answers.",
     "Claude Code with the claude.ai artifacts connector connected has both.": "Use the Code tab of Claude's desktop app, which needs a paid Claude plan. Claude has the tools there to make such a page.",

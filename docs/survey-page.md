@@ -15,7 +15,7 @@ The skill runs no program and installs nothing: it is instructions for Claude an
 
 ## Install
 
-If you found this plugin in Claude's plugin directory, add it from there: on the plugins page in claude.ai, or with `/plugin` in Claude Code.
+If you found this plugin in Claude's plugin directory, add it from there, with `/plugin` in Claude Code.
 
 From GitHub, in Claude Code: `/plugin marketplace add hermitsh-ai/answers-are-in`, then `/plugin install answers-are-in@hermitsh-answers`.
 
@@ -26,7 +26,6 @@ Its marketplace used to be called `hermitsh`. If you added Answers Are In under 
 From a copy of this repository:
 
 - **Claude Code, for one session:** start it with `claude --plugin-dir <path to your copy of this repository>`.
-- **claude.ai:** from the top of the repository, make a zip with `git archive --format=zip --output answers-are-in.zip HEAD` (this leaves out the `.git` folder and the connector), then on your plugins page choose Add, then Upload plugin, and pick the zip.
 
 ## Use
 
