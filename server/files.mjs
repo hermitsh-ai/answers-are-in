@@ -89,6 +89,7 @@ export const FILES = {
   "/img/directory/3-dark-note-6.png": ["../directory/next-edit/3-dark-note-2026-12-23.png", "image/png"],
   "/img/directory/4-postmark-record.png": ["../directory/next-edit/4-postmark-record.png", "image/png"],
   "/img/post/report-to-card.png": ["../site/img/post/report-to-card.png", "image/png"],
+  "/img/post/report-to-card-2.png": ["../site/img/post/report-to-card-2.png", "image/png"],
   "/img/post/pile-to-card.png": ["../site/img/post/pile-to-card.png", "image/png"], // for a post; no page shows it
   "/img/directory/main-4.png": ["../docs/img/main-4-light.png", "image/png"],
   "/img/directory/2-check-by-agent.png": ["../directory/next-edit/2-check-by-agent.png", "image/png"],
