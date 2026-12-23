@@ -172,7 +172,7 @@ try {
   const sentText = () => js(`[...document.querySelectorAll(".msg.me pre")].map(p => p.textContent)`), AGAIN = "These take the place of the answers sent before from this card. Before you go on, tell me what you have already done from the earlier ones.";
   check(!(await sentText())[0].includes(AGAIN) && !(await js(`!!${one(".went")}`)), "a first message says nothing of an earlier one", await sentText());
   await js(`document.querySelector(".unfold")?.click(); true`); await sleep(400); await press(await see(act("reopen"))); await sleep(700);
-  check(/^You already sent answers, on .+\. Sent again, the message tells Claude to go by the new ones\.$/.test(await js(`${one(".went")}?.textContent || ""`)), "changed after it was sent, the card says it went once, and when", await js(`${one(".went")}?.textContent`));
+  check(/^You already sent answers, on .+\. Sent again, the message tells Claude to go by the new ones, and to say first what it has already done\.$/.test(await js(`${one(".went")}?.textContent || ""`)), "changed after it was sent, the card says it went once, and when", await js(`${one(".went")}?.textContent`));
   await open(false); check(await js(`!!${one(".went")}`), "after a reload too", await now());
   await press(await see(act("send"))); await sleep(2000); { const all = await sentText(), last = all[all.length - 1] || ""; check(last.split("\n")[0] === 'Answers are in: "Booking site launch decisions"' && last.split("\n")[1] === AGAIN, "and the new message says it takes the place of the first", all); }
 

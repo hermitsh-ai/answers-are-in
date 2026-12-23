@@ -577,7 +577,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // Said above Send while anything is left: how it stands, and that what is open still goes, as not answered
   const gaps = () => { const { n, done, talk, open } = tally(); return any() && done < n ? `<p class="gaps">${[`${done} decided`, talk && `${talk} to discuss`, open && `${open} open`].filter(Boolean).join(", ")}.${open ? ` The open ${open === 1 ? "one goes" : "ones go"} as not answered.` : ""}</p>` : ""; };
   // Come back to after sending: that answers went, when, and that the new message says so
-  const before = () => { if (!S.sentAt) return ""; let at = ""; try { at = new Date(S.sentAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (e) {} return `<p class="after went">You already sent answers${at ? `, on ${esc(at)}` : ""}. Sent again, the message tells Claude to go by the new ones.</p>`; };
+  const before = () => { if (!S.sentAt) return ""; let at = ""; try { at = new Date(S.sentAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (e) {} return `<p class="after went">You already sent answers${at ? `, on ${esc(at)}` : ""}. Sent again, the message tells Claude to go by the new ones, and to say first what it has already done.</p>`; };
   function sendBlock() {
     return `<div data-gaps>${gaps()}</div>${before()}<button class="btn primary wide" data-act="send" ${any() && !S.sending ? "" : "disabled"}>${sendLabel()}</button>
       <p class="after">Your answers go into this chat as your message. ${endLine()}</p>
