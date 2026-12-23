@@ -6,7 +6,7 @@ Claude runs your agents, or does some long work, and comes back with more questi
 
 One card per chat. It holds what the Claude in that chat knows is open: what its own agents reported back, and what you two are working on. It doesn't read your other chats.
 
-**My agents are in different chats.** This card doesn't collect from other chats. Each chat makes its own, for the agents it ran, and your answers go back into that chat. To see the work of several chats in one place, hermitsh makes [Bridge's board page](https://github.com/hermitsh-ai/bridge/blob/main/docs/board-page.md#several-chats-one-board): a private page in your own Claude account that one of your chats keeps. That chat needs Bridge's plugin and the claude.ai artifacts connector, and your replies go to it.
+**My agents are in different chats.** This card doesn't collect from other chats. Each chat makes its own, for the agents it ran, and your answers go back into that chat.
 
 **An agent comes back late.** A card doesn't change once it is in the chat. Send it with what you have: it can go with questions left open. When the late agent is back, say the same thing again, and Claude makes a new card. Anything you tapped but didn't send stays on the old one.
 
