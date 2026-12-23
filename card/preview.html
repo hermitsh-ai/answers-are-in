@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Try Answers Are In: a decision card for Claude</title>
 <meta name="description" content="Try the card before you add it: five made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send.">
-<meta name="claude:search" content="Try the card before you add it: five made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send. This is a demo: the page writes the reply, not Claude. Nothing you tap or type here is sent anywhere.">
+<meta name="claude:search" content="Try the card before you add it: five made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send. This is a demo: the page writes the reply, not Claude. Nothing you tap or type on the card is sent anywhere.">
 <style>
 /* A stand-in chat that plays the chat app's side of the card protocol, so the real card can be tried with nothing
    connected. It is not a copy of any chat app. preview-data.js says what the card is sent and what comes back after
@@ -53,7 +53,7 @@ body.phone .chat { max-width: 24.5rem; }
 </style>
 </head>
 <body>
-<p class="demo">A demo with made-up content. Nothing you tap or type here is sent anywhere. <a href="/{{VIA}}#add">Add it to Claude</a> · <a href="/{{VIA}}">About</a><br>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
+<p class="demo">A demo with made-up content. Nothing you tap or type on the card is sent anywhere. <a href="/{{VIA}}#add">Add it to Claude</a> · <a href="/{{VIA}}">About</a><br>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 <div class="chat" id="chat"></div>
 <template id="after-send"><div class="msg next"><h2>That is the whole card.</h2>
 <p class="sub">In Claude, the questions come from your own plan.</p>

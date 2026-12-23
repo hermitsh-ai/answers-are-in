@@ -570,7 +570,7 @@ assert.ok((await (await get("/preview")).text()).includes("<title>Try Answers Ar
   const tryIt = await (await get("/preview")).text();
   const D = "Try the card before you add it: five made-up decisions, with Claude's picks marked. Change any you like, keep the rest, and see the message it would send.";
   assert.ok(tryIt.includes(`<meta name="description" content="${D}">`), "the try-it page's description");
-  assert.ok(tryIt.includes(`<meta name="claude:search" content="${D} This is a demo: the page writes the reply, not Claude. Nothing you tap or type here is sent anywhere.">`), "the try-it page's line for Claude's search");
+  assert.ok(tryIt.includes(`<meta name="claude:search" content="${D} This is a demo: the page writes the reply, not Claude. Nothing you tap or type on the card is sent anywhere.">`), "the try-it page's line for Claude's search");
   assert.doesNotMatch(tryIt, /mock conversation|Plain grey chat/, "the old line for developers");
   // and it holds to that: neither the page nor its card sends anything over the network
   for (const f of ["../card/preview.html", "../card/card.html", "../card/preview-data.js"]) assert.doesNotMatch(file(f), /\bfetch\(|sendBeacon|XMLHttpRequest|new WebSocket|new EventSource/, f + " sends something");
@@ -678,7 +678,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(end.includes('<a href="/add/tried" target="_blank" rel="noopener">Add to Claude, free</a>') && !/href="\/(#|")/.test(end), "after the plan, the next step: add it, in Claude");
   assert.ok((await (await get("/preview?via=itch")).text()).includes('<a href="/add/tried?via=itch" target="_blank"'), "and it carries a label on the list");
   for (const line of ["Opens its page in Claude, where you add it.", "You need a Claude account; the free plan is enough.", "It sees only what Claude puts on the card.", "Made by hermitsh, a small studio. Remove it any time, from your connectors in Claude."]) assert.ok(end.includes(line), "the end of the try says: " + line);
-  assert.ok(html.includes("Nothing you tap or type here is sent anywhere.") && !/fetch\(|sendBeacon|XMLHttpRequest/.test(html), "and nothing tapped or typed is sent, a finished try included");
+  assert.ok(html.includes("Nothing you tap or type on the card is sent anywhere.") && !/fetch\(|sendBeacon|XMLHttpRequest/.test(html), "and nothing tapped or typed is sent, a finished try included");
   // The reply, for every combination of answers the demo allows. The message is built as the card builds it.
   const win = {};
   new Function("window", file("../card/preview-data.js"))(win);
