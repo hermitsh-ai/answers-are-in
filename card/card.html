@@ -100,6 +100,10 @@ input[type="text"]:focus, textarea:focus { outline: 0; border-bottom-color: var(
 ::placeholder { color: var(--muted); opacity: 1; }
 .write { margin: 0.5rem 0 0; }
 .link { color: var(--secondary); font-size: 0.875rem; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; padding: 0.5rem 0; min-height: 2.75rem; }
+/* An answer that asks for a note has it right under it, where the tap was, with the way on beside it */
+.opt.asks { border-bottom: 0; padding-bottom: 0.125rem; }
+.notebox { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 0.75rem; margin: 0; padding: 0 0.5rem 0.625rem 2rem; border-bottom: 0.5px solid var(--rule); background: var(--fill); box-shadow: inset 2px 0 0 var(--text); }
+.notebox textarea { flex: 1 1 8rem; width: auto; } .notebox .room { flex: 1 0 100%; }
 .room { margin: 0.25rem 0 0; font-size: 0.84375rem; line-height: 1.35; color: var(--red); } .room:empty { display: none; }
 .quick { flex: 1 0 100%; margin: 0; padding: 0.375rem 1rem 0.625rem; text-align: right; color: var(--red); font-size: 0.875rem; line-height: 1.35; }
 .pane .quick { padding: 0.375rem 0 0; text-align: center; }
@@ -486,15 +490,18 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     return `<button class="opt ${cls}" role="${q.multi ? "checkbox" : "radio"}" aria-checked="${on}" data-q="${esc(q.id)}" data-opt="${esc(o.t)}"><span class="ring"></span><span class="t">${esc(o.t)}${o.pick ? ` <span class="tag pick">Claude's pick</span>` : ""}${o.now ? ' <span class="tag">as it is now</span>' : ""}${o.d ? ` <small>${esc(o.d)}</small>` : ""}</span></button>`;
   }
 
+  // The answer that asked for the note now open, if that is why it is open
+  const asking = q => q && !q.free && !q.multi && S.noteAsked[q.id] && S.noteOpen[q.id] && asksNote(q, ans(q.id).choice) ? ans(q.id).choice : "";
   function fields(q) {
-    const a = ans(q.id);
+    const a = ans(q.id), at = asking(q);
     if (q.free) return `<div class="write"><textarea rows="3" maxlength="${ROOM.free}" data-note="${esc(q.id)}" aria-label="${esc(q.q)}" placeholder="Write anything">${esc(a.note || "")}</textarea>${roomLine(q, "free", a.note)}</div>`;
     const other = chosen(q, OTHER) ? `<div class="write"><textarea rows="1" maxlength="${ROOM.other}" data-other="${esc(q.id)}" aria-label="Your own answer" placeholder="Your own answer">${esc(a.other || "")}</textarea>${roomLine(q, "other", a.other)}${filled(a.other) ? "" : '<p class="hint" data-hint>Type your answer here to count it.</p>'}</div>` : "";
-    const note = S.noteOpen[q.id] || filled(a.note)
-      ? `<div class="write"><textarea rows="1" maxlength="${ROOM.note}" data-note="${esc(q.id)}" aria-label="A note for Claude" placeholder="${S.noteAsked[q.id] ? "Your note, if you have one" : "A note for Claude (optional)"}">${esc(a.note || "")}</textarea>${roomLine(q, "note", a.note)}</div>`
+    const here = `<div class="notebox"><textarea rows="1" maxlength="${ROOM.note}" data-note="${esc(q.id)}" aria-label="A note for Claude" placeholder="Add it here, or press ${onBoard() ? "Done" : "Next"}">${esc(a.note || "")}</textarea><button class="btn primary" data-act="done" data-q="${esc(q.id)}">${onBoard() ? "Done" : nextLabel(q)}</button>${roomLine(q, "note", a.note)}</div>`;
+    const note = at ? "" : S.noteOpen[q.id] || filled(a.note)
+      ? `<div class="write"><textarea rows="1" maxlength="${ROOM.note}" data-note="${esc(q.id)}" aria-label="A note for Claude" placeholder="A note for Claude (optional)">${esc(a.note || "")}</textarea>${roomLine(q, "note", a.note)}</div>`
       : `<button class="link" data-act="note" data-q="${esc(q.id)}">Add a note</button>`;
     return `<div class="opts ${q.multi ? "multi" : ""}" role="${q.multi ? "group" : "radiogroup"}" aria-label="${esc(q.q)}">
-      ${q.o.map(o => optRow(q, o)).join("")}
+      ${q.o.map(o => o.t === at ? optRow(q, o, "asks") + here : optRow(q, o)).join("")}
       <div class="pair">${optRow(q, { t: OTHER }, "aside")}${optRow(q, { t: TALK }, "aside")}</div>
     </div>${other}${note}`;
   }
@@ -606,7 +613,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
         <button class="btn quiet" data-act="go" data-step="${S.step - 1}" ${S.step ? "" : "disabled"}>Back</button>
         <span class="grow"></span>
         ${picksLeft().length ? `<button class="btn picks" data-act="picks">Use Claude's picks for the rest</button>` : ""}
-        <button class="btn ${answered(q) ? "primary" : !q.free && picksLeft().length ? "skip" : ""}" data-act="next">${nextLabel(q)}</button>
+        ${asking(q) ? "" : `<button class="btn ${answered(q) ? "primary" : !q.free && picksLeft().length ? "skip" : ""}" data-act="next">${nextLabel(q)}</button>`}
         ${picksLeft().length ? noPick() : ""}
       </div>`;
     after(moved);
@@ -705,7 +712,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // The second half of a double tap: within 450 ms of the last tap and on the same spot, when what the card shows has changed
   // in between, so it was meant for what was there before. Anything else counts, however quick. A key press or a script has no spot
   const DOUBLE = 450, NEAR = 24;
-  const showing = () => [S.mode, S.sent, S.step, S.open, S.all.length].join();
+  const showing = () => [S.mode, S.sent, S.step, S.open, S.all.length, asking(onBoard() ? S.all.find(q => q.id === S.open) : S.all[S.step])].join();
   function second(e) {
     const last = S.tap, now = { x: e.screenX, y: e.screenY, at: Date.now(), showing: showing() };
     S.tap = e.detail ? now : null;
@@ -729,7 +736,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // Opens one line and closes the one before. Closing leaves the keyboard on the line it was on
   function show(id, from = "") {
     clearTimeout(hop); S.open = id; render();
-    const f = app.querySelector(`.rowb[data-q="${CSS.escape(id || from)}"]`); f?.focus({ preventScroll: true });
+    const f = app.querySelector(`.rowb[data-q="${CSS.escape(id || from)}"]`), box = S.all.find(q => q.id === id)?.free && f?.closest(".ln").querySelector("textarea");
+    (box || f)?.focus({ preventScroll: true });      // a box to write in is ready to write in
     if (id && S.mode === "fullscreen") f?.closest(".ln").scrollIntoView({ block: "nearest" });
   }
   // An answer on the board closes its line. The next one still open for an answer opens by itself, unless this was only a change
@@ -759,9 +767,12 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     render(); keep();
     if (t === OTHER && chosen(q, OTHER)) return keepFocus(`[data-other="${CSS.escape(q.id)}"]`);
     keepFocus(`[data-q="${CSS.escape(q.id)}"][data-opt="${CSS.escape(t)}"]`);
-    // One tap answers a single-choice question, so move on by itself, unless a note is being written.
+    if (onBoard()) { S.was = S.open === q.id && q.id === S.first ? S.was : was; S.first = q.id; }
+    // One tap answers a single-choice question and moves on. An answer that asks for a note opens it where the tap was, and waits for it;
+    // one being written is waited for too
+    if (asking(q)) return void setTimeout(() => app.querySelector(".notebox")?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 120);
     if (q.multi || !a.choice || S.noteOpen[q.id] || filled(a.note)) return;
-    if (onBoard()) { const before = S.open === q.id && q.id === S.first ? S.was : was; S.first = q.id; S.was = before; hop = setTimeout(() => settled(q, before), 300); }
+    if (onBoard()) { const before = S.was; hop = setTimeout(() => settled(q, before), 300); }
     else if (S.all[S.step] === q) hop = setTimeout(onward, 300);
   }
 
@@ -852,7 +863,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   app.addEventListener("click", e => {
     const o = e.target.closest("[data-opt]"), twice = second(e);
     if (tooEarly(e)) return sayQuick("That tap didn't count: the card had only just changed. Check it, then tap again.");
-    if (twice && e.target.closest('[data-act="edit"]')) return;      // a line opened by the first half stays open
+    if (twice && e.target.closest('[data-act="edit"], [role="radio"][aria-checked="true"]')) return;      // a line opened by the first half stays open, an answer given by it stays given
     if (twice && e.target.closest('[data-opt], [data-act]:not([data-act="next"], [data-act="go"])')) return sayQuick();
     if (o) { const q = S.all.find(x => x.id === o.dataset.q); if (q) choose(q, o.dataset.opt); return; }
     const b = e.target.closest("[data-act]");
@@ -864,11 +875,12 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     else if (act === "edit" && of) show(S.open === of.id ? "" : of.id, of.id);
     else if (act === "use" && of) useOne(of);
     else if (act === "next") onward();
+    else if (act === "done" && of) { if (onBoard()) settled(of, S.first === of.id && S.was); else onward(); }
     else if (act === "note") { clearTimeout(hop); S.noteOpen[b.dataset.q] = true; render(); keepFocus(`[data-note="${CSS.escape(b.dataset.q)}"]`); }
     else if (act === "picks") usePicks();
     else if (act === "send") send();
     else if (act === "copy") copy();
-    else if (act === "record") { S.record = true; render(); app.querySelector(".copybox")?.scrollIntoView({ block: "nearest" }); }
+    else if (act === "record") { S.record = true; render(); app.querySelector('[data-act="copy-record"]')?.focus({ preventScroll: S.mode === "inline" }); }
     else if (act === "copy-record") copyRecord();
     else if (act === "feedback") request("ui/open-link", { url: "https://answers.hermitsh.ai/feedback" }, 120000).catch(() => {});
     else if (act === "reopen") { S.sent = false; S.record = false; S.step = S.all.length; render(); keep(); app.querySelector("h2")?.focus(); }
@@ -889,6 +901,12 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   });
   // A hand on a text box means they are still on this question: don't move on under them.
   app.addEventListener("focusin", e => { if (e.target.matches?.("input, textarea")) clearTimeout(hop); });
+  // Somebody who starts typing while a box is open means the box, wherever the keyboard was: the words go there, from the first letter
+  addEventListener("keydown", e => {
+    if (S.sent || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.key.length !== 1 || e.key === " " || e.target.matches?.("input, textarea")) return;
+    const box = app.querySelector(onBoard() ? ".ln.open textarea" : ".pane textarea");
+    if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+  });
   app.addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && e.target.matches?.("textarea[data-other]") && !e.shiftKey && S.mode === "inline") { e.preventDefault(); onward(); }
   });
@@ -902,7 +920,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   });
   on("ui/notifications/tool-cancelled", () => lost("The questions were cancelled before they arrived. Ask Claude to try again."));
   on("ui/notifications/host-context-changed", applyHost);
-  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.5.0" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
+  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.5.1" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
     .then(init => {
       applyHost(init?.hostContext || {});
       notify("ui/notifications/initialized");

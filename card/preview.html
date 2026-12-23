@@ -59,7 +59,7 @@ body.phone .chat { max-width: 24.5rem; }
 @media (max-width: 30rem) { .msg.long { font-size: 0.875rem !important; line-height: 1.4 !important; } .chat { padding-top: 0.25rem; gap: 0.75rem; } .msg { font-size: 0.9375rem; line-height: 1.45; } .msg.next, .msg.next .again { font-size: 1rem; } }
 /* The card once its answers are handed over: its head, with the list folded away, so the plan is what comes next */
 .unfold { align-self: center; font: inherit; font-size: 0.8125rem; color: var(--soft); background: none; border: 0; padding: 0.25rem 0.5rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.land { scroll-margin-top: 0.75rem; }
+.frame { scroll-margin-top: 0.5rem; }
 .msg.note { color: var(--soft); font-size: 0.8125rem; text-align: center; }
 /* The end of a finished try: what comes next, the button, and what a person wants to know before pressing it. The site's own look */
 .msg.next { align-self: stretch; border: 1px solid var(--line); border-radius: 14px; padding: 1.125rem 1.125rem 0.75rem; }
@@ -147,7 +147,7 @@ body.phone .chat { max-width: 24.5rem; }
   };
   // What the card sent, as the person's message: its first line, and the whole of it folded under that
   const sent = text => {
-    const d = add("me", ""), first = document.createElement("div"), more = document.createElement("details"), s = document.createElement("summary"), pre = document.createElement("pre");
+    const d = add("me", "", true), first = document.createElement("div"), more = document.createElement("details"), s = document.createElement("summary"), pre = document.createElement("pre");
     first.textContent = text.split("\n")[0]; s.textContent = "What went into the chat"; pre.textContent = text;
     more.append(s, pre); d.append(first, more);
   };
@@ -162,27 +162,25 @@ body.phone .chat { max-width: 24.5rem; }
     refold();
     frame.after(folded);
   };
-  const refold = () => { const list = iframe.contentDocument?.querySelector(".sent .rows"); if (list) iframe.style.height = Math.round(list.getBoundingClientRect().top + (iframe.contentWindow.scrollY || 0)) + "px"; };
+  const refold = () => { const list = iframe.contentDocument?.querySelector(".sent .rows"); if (list) iframe.contentWindow.scrollTo(0, 0); if (list) iframe.style.height = Math.round(list.getBoundingClientRect().top + (iframe.contentWindow.scrollY || 0)) + "px"; };
   // The reply after Send: the plan as it now stands, put together by the page from words written beforehand (preview-data.js),
   // and said so, in hermitsh's wording check's words
   const answer = out => {
-    const top = add("note", "This page put this reply together from words written beforehand. Claude didn't write it. In Claude, your answers go into the chat and your own Claude decides what to do.");
-    const d = add("ai", "");
+    add("note", "This page put this reply together from words written beforehand. Claude didn't write it. In Claude, your answers go into the chat and your own Claude decides what to do.", true);
+    const d = add("ai", "", true);
     for (const t of out) d.appendChild(t.who ? does(t) : line(t));
-    top.classList.add("land");
-    return top;
   };
   // Where the demo leads once the card has been sent: the next step, and a way to start again, once per run
-  const next = top => {
+  const next = () => {
     // A second Send, after changing an answer: its reply goes above the next step, which stays last
     const had = chat.querySelector(".next"); if (had) had.remove();
     const n = document.getElementById("after-send").content.firstElementChild.cloneNode(true);
     n.querySelector(".again").addEventListener("click", () => { P.reset?.(); remember(0); start(); scrollTo({ top: 0 }); });
-    chat.appendChild(n); top.scrollIntoView({ block: "start" });
-    // The page lands on the start of the reply, with the next step under it. The card may still change height for a moment, which
-    // moves what is under it: stay there until that has settled, or until the person scrolls or presses anything
-    const stay = new ResizeObserver(() => top.scrollIntoView({ block: "start" })), leave = () => stay.disconnect();
-    stay.observe(chat); setTimeout(leave, 3000);
+    chat.appendChild(n);
+    // The page stops at the card, whose stamp says the answers went, with the message and the reply under it. The card may still change
+    // height for a moment, which moves things: stay there until that has settled, or until the person scrolls or presses anything
+    const stop = () => frame.scrollIntoView({ block: "start" }), stay = new ResizeObserver(stop), leave = () => stay.disconnect();
+    stop(); stay.observe(chat); setTimeout(leave, 3000);
     for (const e of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(e, leave, { once: true, passive: true });
   };
   let call = 0;
@@ -199,7 +197,7 @@ body.phone .chat { max-width: 24.5rem; }
     if (logEl) logEl.textContent = "";
     P.before.forEach(([who, text]) => add(who, text, true));
     frame = document.createElement("div"); frame.className = "frame";
-    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=581bf373";
+    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=98f93922";
     frame.appendChild(iframe); chat.appendChild(frame);
     if (P.after) add("ai", P.after, true);
   }
@@ -209,7 +207,7 @@ body.phone .chat { max-width: 24.5rem; }
     if (lab || chat.querySelector(".next")) return;
     let kept = null; const id = "preview-" + call; let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
     try { kept = JSON.parse(localStorage.getItem("answers-are-in:" + (h >>> 0).toString(36))); } catch (e) {}
-    if (kept?.s === true) setTimeout(() => { fold(); next(answer(P.again(kept))); }, 500);
+    if (kept?.s === true) setTimeout(() => { fold(); answer(P.again(kept)); next(); }, 500);
   }
 
   addEventListener("message", async e => {
@@ -243,8 +241,8 @@ body.phone .chat { max-width: 24.5rem; }
         const text = (p.content || []).map(c => c.text || "").join("\n");
         if (frame.classList.contains("full")) { frame.classList.remove("full"); send({ method: "ui/notifications/host-context-changed", params: context() }); }
         unfold(); sent(text);
-        reply({});
-        setTimeout(() => { fold(); next(answer(P.onMessage(text))); }, 700);
+        reply({}); frame.scrollIntoView({ block: "start" });
+        setTimeout(() => { fold(); answer(P.onMessage(text)); next(); }, 700);
         break;
       }
       case "tools/call": {

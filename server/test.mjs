@@ -651,7 +651,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.5.0.html") && card.includes('version: "0.5.0"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.5.1.html") && card.includes('version: "0.5.1"'), "the card's version moves");
   // The board: every question under who asked it, one open at a time, in the chat behind "All" and in full screen at once. Each line is
   // a button that says what a tap does and whether it is open; a pick can be taken from its line without opening it. The last screen's
   // lines are no buttons. Beside a question on its own, Claude's picks for the rest has the box and Skip is plain
@@ -666,9 +666,9 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   // The board comes up, and its lines open and close, by themselves. So Send and Claude's picks each wait until they have been in their
   // place a moment, by a clock nobody can set back; every draw looks at where they are
   assert.ok(card.includes("const LIST = 600;") && card.includes("return !!(e.detail && act && spot[act] && performance.now() - since[act] < LIST);") && card.includes('for (const act of ["send", "picks"]) {') && card.includes("noteSpots(); sized();\n  }") && card.includes("if (at !== spot[act]) { spot[act] = at; since[act] = performance.now(); }") && card.includes("if (tooEarly(e)) return sayQuick(\"That tap didn't count: the card had only just changed. Check it, then tap again.\");"), "a quick correction can't send");
-  assert.ok(card.includes("[S.mode, S.sent, S.step, S.open, S.all.length].join()"), "a line that opened or closed is a change too, for the double tap");
+  assert.ok(card.includes("[S.mode, S.sent, S.step, S.open, S.all.length, asking(onBoard() ? S.all.find(q => q.id === S.open) : S.all[S.step])].join()"), "a line that opened or closed, or a note that opened under an answer, is a change too, for the double tap");
   // The boxes say when they are nearly full and when they are: nothing typed is cut without a word
-  assert.ok(card.includes("const ROOM = { other: 1500, note: 1500, free: 4000 }, NEARLY = 200;") && (card.match(/maxlength="/g) || []).length === 3 && (card.match(/maxlength="\$\{ROOM\.(other|note|free)\}"/g) || []).length === 3 && (card.match(/\$\{roomLine\(q, "/g) || []).length === 3, "every box has its limit and its line");
+  assert.ok(card.includes("const ROOM = { other: 1500, note: 1500, free: 4000 }, NEARLY = 200;") && (card.match(/maxlength="/g) || []).length === 4 && (card.match(/maxlength="\$\{ROOM\.(other|note|free)\}"/g) || []).length === 4 && (card.match(/\$\{roomLine\(q, "/g) || []).length === 4, "every box has its limit and its line");
   // On a line: whose answer it is, why Claude picked it, a pick still to be taken, and what is the person's to answer; above Send, what is open
   assert.ok(card.includes('<span class="who mine">Your answer</span>') && card.includes("Claude's pick</span> ${esc(d)}</span>") && card.includes('<span class="a still">${esc(picks.join("; "))} <span class="who">Claude\'s pick</span></span>') && card.includes('q.free ? "Left blank" : "Yours to answer"') && card.includes('${here ? "Back" : `All ${c.length}`}</button>'), "what a line says");
   // Over Send, once nothing is open: how many of the answers are Claude's picks, taken without being chosen
@@ -682,6 +682,10 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(card.includes("return { n: c.length, done, talk, open: c.length - done - talk };") && card.includes("const nDone = () => tally().done;") && card.includes("[`${done} decided`, talk && `${talk} to discuss`, open && `${open} open`].filter(Boolean).join(\", \")") && card.includes("${nDone()} of ${counted().length}<i> decided</i>") && card.includes("const { n, done } = tally(); return done ? (done === n ? \"Decided\" : `${done} of ${n} decided`) : \"\";"), "the head, the line above Send, the button and the postmark count alike");
   // An option that asks for a note opens it and waits; a plain no moves on
   assert.ok(card.includes("return !!o && (says(o.d) || says(q.why) && !/^(no|none|nobody|nothing|not|never)\\b/i.test(t));") && card.includes("if (asksNote(q, t)) { if (!S.noteOpen[q.id]) S.noteOpen[q.id] = S.noteAsked[q.id] = true; }") && card.includes("if (q.multi || !a.choice || S.noteOpen[q.id] || filled(a.note)) return;"), "an option that asks for a note waits for it");
+  // It waits with the note right under it and one way on beside it, and says nothing about a press on an answer already given (tools/first-try.mjs tries it)
+  assert.ok(card.includes("q.o.map(o => o.t === at ? optRow(q, o, \"asks\") + here : optRow(q, o)).join(\"\")") && card.includes("${asking(q) ? \"\" : `<button class=\"btn ") && card.includes("[role=\"radio\"][aria-checked=\"true\"]')) return;"), "the note is where the tap was");
+  // Send and Claude's picks are the only buttons that act on many answers at once, and the note's own button is neither
+  assert.ok(card.includes('else if (act === "done" && of) { if (onBoard()) settled(of, S.first === of.id && S.was); else onward(); }'), "Done and Next beside a note only move on");
   // Whoever asked is named wherever there are several, escaped: over a question's marks, over the board's lanes and in the record
   assert.ok(card.includes('<span class="nm" aria-hidden="true">${esc(names[k])}</span>') && card.includes('<h3 class="lane-h"><span>${esc(t)}</span>') && card.includes('(g.length > 1 ? `<p class="label grp">${esc(t)}</p>` : "")'), "grouped by who asked, the name escaped");
   // Beside the picks: what they leave alone. A real space before "Claude's pick" lets it wrap without taking the answer's last word
@@ -791,7 +795,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(html.includes("for (const t of out) d.appendChild(t.who ? does(t) : line(t));") && html.includes("p.textContent = on || wait;") && html.includes("p.append(said); return p;") && !/innerHTML = .*\bt\b/.test(html), "lines are text, never markup");
   // A reload is the same card, so it finds the answers it kept in the browser, and a sent card stays sent, until it is started again.
   // What follows a sent card is put together again from the card's own entry: the page writes nothing new
-  assert.ok(html.includes("call = recall() || Date.now(); remember(call);") && (html.match(/remember\(0\)/g) || []).length === 2 && (html.match(/setItem\(/g) || []).length === 1 && html.includes("if (kept?.s === true) setTimeout(() => { fold(); next(answer(P.again(kept))); }, 500);"), "a reload keeps the card, sent or not");
+  assert.ok(html.includes("call = recall() || Date.now(); remember(call);") && (html.match(/remember\(0\)/g) || []).length === 2 && (html.match(/setItem\(/g) || []).length === 1 && html.includes("if (kept?.s === true) setTimeout(() => { fold(); answer(P.again(kept)); next(); }, 500);"), "a reload keeps the card, sent or not");
   { const kept = { a: Object.fromEntries(qs.map(q => [q.id, q.free ? { note: "Weekly updates, please." } : { choice: opts(q)[0].t }])), s: true }; kept.a.old_login = { choice: "Other", other: "60 days" }; kept.a.home_page = { choice: "Let's talk about it", note: "On my phone." }; delete kept.a.free_plan;
     assert.deepEqual(P.again(kept), reply({ ...Object.fromEntries(asked.map(q => [q.id, { chose: opts(q)[0].t }])), old_login: { chose: "Other: 60 days" }, home_page: { talk: 1, note: "On my phone." }, free_plan: {}, anything_else: { wrote: "Weekly updates, please." } }), "put together again, it says the same"); }
   // Every way of answering each question, alone, with everything else picked, and beside every way of answering each other one;
@@ -823,9 +827,9 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   let seed = 22; const roll = n => (seed = (seed * 48271) % 2147483647) % n;
   for (let i = 0; i < 30000; i++) { const a = {}; for (const q of asked) { const w = ways(q); a[q.id] = w[roll(w.length)]; } if (roll(2)) a.anything_else = { wrote: "Weekly updates, please." }; check(a); }
   assert.ok(tried > 30000, "ways of answering tried: " + tried);
-  // After Send the page lands on the reply, with the card's list folded away above it; full screen, a second Send and Start again
+  // After Send the page stops at the card, whose stamp says the answers went, with its list folded away and the reply under it; full screen, a second Send and Start again
   // all open it first, so the card is never left at the folded height
-  assert.ok(html.includes('top.scrollIntoView({ block: "start" })') && html.includes("fold(); next(answer(") && html.includes("unfold(); sent(text);") && html.includes('unfold(); frame.classList.toggle("full"') && html.includes("tall = 0; folded = null;") && html.includes("if (!list || folded || lab) return;"), "the folded card");
+  assert.ok(html.includes('const stop = () => frame.scrollIntoView({ block: "start" })') && html.includes("fold(); answer(P.onMessage(text)); next();") && !html.includes("top.scrollIntoView") && html.includes("unfold(); sent(text);") && html.includes('unfold(); frame.classList.toggle("full"') && html.includes("tall = 0; folded = null;") && html.includes("if (!list || folded || lab) return;"), "the folded card");
   // The page asks for its two files by what is in them, so nobody sees a new page with old questions, or the other way round
   const { createHash } = await import("node:crypto");
   const v = f => createHash("sha256").update(file("../card/" + f)).digest("hex").slice(0, 8);
