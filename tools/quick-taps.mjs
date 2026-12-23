@@ -78,7 +78,7 @@ try {
     await sleep(wait); await press(await at(opt(to))); await sleep(700);
     const s = await see(); check(s.count === "2 of 8 answered", `a quick answer ${wait} ms after the next question appears, ${to === NEXT ? "on the same spot" : "somewhere else"}, is counted`, s);
   }
-  for (const gap of [90, 180, 320, 420]) {
+  for (const gap of [90, 180, 320, 390]) {        // the card's own limit is 450 ms, and a press takes a moment to arrive
     await open(); const p = await at(opt(FIRST)); await press(p); await sleep(gap); await press(p); await sleep(500);
     const s = await see(); check(s.count === "1 of 8 answered" && s.q === "Who else has to agree before the site goes live?" && s.on === "", `a double tap ${gap} ms apart answers one question, not two`, s);
     if (gap > 380) check(s.quick === "That second tap didn't count. Tap again.", "and the second tap says it didn't count", s);

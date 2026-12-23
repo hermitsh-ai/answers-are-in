@@ -31,7 +31,7 @@ body.phone .chat { max-width: 24.5rem; }
 .demo a { color: var(--ink); } .foot { padding-bottom: 2rem; }
 .msg { max-width: 100%; }
 .msg.me { align-self: flex-end; max-width: 85%; background: var(--me); border-radius: 14px; padding: 0.5rem 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.msg.ai { color: var(--ink); overflow-wrap: anywhere; }
+.msg.ai { color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
 .msg.ai p { margin: 0 0 0.5rem; }
 .msg.ai p:last-child { margin: 0; }
 .msg.me.long { max-width: 100%; } .msg.me p { margin: 0 0 0.5rem; } .msg.me p:last-child { margin: 0; }
@@ -49,7 +49,7 @@ body.phone .chat { max-width: 24.5rem; }
 .does { display: grid; grid-template-columns: auto 4rem minmax(0, 1fr); gap: 0.25rem 0.5rem; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
 .does::before { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--ink); align-self: start; margin-top: 0.5625rem; }
 .does.held::before { background: none; border: 1px solid var(--red); }
-.does p { margin: 0; } .does i { grid-column: 3; }
+.does p, .does i { margin: 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; } .does i { grid-column: 3; line-height: 1.4; }
 @media (prefers-reduced-motion: no-preference) { .does:not(.held)::before { animation: beat 1.4s ease-in-out infinite; } @keyframes beat { 50% { transform: scale(0.45); opacity: 0.4; } } }
 .msg.me details { margin-top: 0.25rem; white-space: normal; }
 .msg.me summary { cursor: pointer; color: var(--soft); font-size: 0.8125rem; }

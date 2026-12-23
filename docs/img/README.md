@@ -8,9 +8,9 @@ The card is 480 pixels wide on screen, so its words stay readable in a phone's 3
 
 ## Alt text
 
-**main-4-light.png, main-4-dark.png** (1646 by 2057; the site's copies in site/img, 1040 wide): The card on question 3 of 8, from the Code agent: how many of the old bookings should move to the new system? Three choices, the last 12 months marked as Claude's pick, and a button that takes Claude's picks for the rest. Its caption: “Four made-up agents. A fresh Claude made this card from their messages.” The README and the landing page show it first. `node tools/pictures.mjs --main` makes this one alone.
+**main-5-light.png, main-5-dark.png** (1646 by 1996; the site's copies in site/img, 1040 wide): The card on question 3 of 8, from the Code agent: how many of the old bookings should move to the new site? Three choices, the last 12 months marked as Claude's pick, and a button that takes Claude's picks for the rest. Its caption: “Four made-up agents. A fresh Claude made this card from their messages.” The README and the landing page show it first. `node tools/pictures.mjs --main` makes this one alone.
 
-**social-6.png**, also `site/og-5.png` (1280 by 640): Answers Are In: Your agents are waiting on you. Answer them on one card. Beside it, the card with a made-up Code agent's question and Claude's pick marked. It says "Made-up content.", because people see it with no page around it. `node tools/pictures.mjs --link` makes this one alone.
+**social-7.png**, also `site/og-6.png` (1280 by 640): Answers Are In: Your agents have questions. Answer them all on one card. Beside it, the card with a made-up Code agent's question and Claude's pick marked. It says "Made-up content.", because people see it with no page around it. `node tools/pictures.mjs --link` makes this one alone.
 
 **walkthrough-5-light.gif, walkthrough-5-dark.gif** (5 frames of one height, 6 seconds, the last held for 2, looping): The card in use: the Release agent's second question is answered by hand, then Use Claude's picks for the rest is pressed on the Code agent's question and fills in the other six, the check list shows each answer under its agent's name, and the answers are handed to the chat.
 
