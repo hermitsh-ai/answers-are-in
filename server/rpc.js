@@ -139,9 +139,11 @@ async function read(request, max) {
 
 // ── counts: how many people get how far, with nothing about who they are ──
 // Each count is written to Workers Analytics Engine, which keeps it three months:
-//   blob1  the step: view, preview, privacy, feedback, add, custom, start (a person's browser), initialize, card
-//          (Claude). add is the main button: the app's page in Claude's connectors directory when it has one, else
-//          Claude's add dialog; custom is the add dialog as the second way, once there is a listing.
+//   blob1  the step: view, preview, privacy, feedback, add, add-tried, custom, start, tour, preview-tour (a person's
+//          browser), initialize, card (Claude). add is the main button: the app's page in Claude's connectors directory
+//          when it has one, else Claude's add dialog; add-tried, the same button pressed at the end of a finished try;
+//          custom, the add dialog as the second way, once there is a listing; tour, an app's own page that shows it before
+//          and after; preview-tour, the preview opened from there.
 //   blob2  for a browser step, the full name of the public site the person came from ("news.example.com"),
 //          "direct" when there was no referrer, or "other" when it was not a public web site: another scheme
 //          (file:, android-app:), a name without a dot, a numeric address in any form, or a private name such as
@@ -152,7 +154,7 @@ async function read(request, max) {
 //          hermitsh's list, "other" for anything else after ?via=, or "none". Claude's steps have no blob3.
 // No address, no browser details, no text from a request. Without the EVENTS binding (tests, local runs) nothing
 // is written.
-export const STEPS = ["view", "preview", "privacy", "feedback", "add", "add-tried", "custom", "start", "initialize", "card"];
+export const STEPS = ["view", "preview", "privacy", "feedback", "add", "add-tried", "custom", "start", "initialize", "card", "tour", "preview-tour"];
 export function count(env, step, from = "", label) {
   if (!STEPS.includes(step)) return;
   try { env?.EVENTS?.writeDataPoint({ blobs: label === undefined ? [step, from] : [step, from, label], doubles: [1], indexes: [step] }); } catch {}
@@ -224,7 +226,7 @@ export async function serve(request, s, env) {
       if (path === "/feedback" && s.assets.feedback) seen(env, request, "feedback", label);
       if (path === "/feedback" && s.assets.feedback) return new Response(s.assets.feedback.replaceAll("{{SITEKEY}}", env?.FEEDBACK_SITEKEY || ""), { headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store", "referrer-policy": "no-referrer", "content-security-policy": FEEDBACK_CSP } });
       const a = s.assets;
-      const fill = t => t.replaceAll("{{ORIGIN}}", url.origin).replaceAll("{{ADD_LINK}}", html(addLink(s.info.title, url.origin))).replaceAll("{{FIRST_PROMPT}}", html(s.firstPrompt || "")).replaceAll("{{VIA}}", LABELS.includes(label) ? "?via=" + label : "");
+      const fill = t => t.replaceAll("{{ORIGIN}}", url.origin).replaceAll("{{ADD_LINK}}", html(addLink(s.info.title, url.origin))).replaceAll("{{FIRST_PROMPT}}", html(s.firstPrompt || "")).replaceAll("{{VIA}}", LABELS.includes(label) ? "?via=" + label : "").replaceAll("{{AND_VIA}}", LABELS.includes(label) ? "&amp;via=" + label : "");
       if (path === "/" && a.landing) seen(env, request, "view", label);
       if (path === "/" && a.landing) return page(fill(a.landing), "text/html; charset=utf-8");
       // The buttons go through here so each press is counted, then on to Claude: Add to Claude to the app's page in Claude's
@@ -233,7 +235,8 @@ export async function serve(request, s, env) {
       if (path === "/add" || path === "/add/tried") { seen(env, request, path === "/add" ? "add" : "add-tried", label); return away(s.listing || addLink(s.info.title, url.origin)); }
       if (path === "/add/custom") { seen(env, request, "custom", label); return away(addLink(s.info.title, url.origin)); }
       if (path === "/start" && s.firstPrompt) { seen(env, request, "start", label); return away(startLink(s.firstPrompt)); }
-      if (path === "/preview" && a.preview) { seen(env, request, "preview", label); return page(fill(a.preview), "text/html; charset=utf-8"); }
+      // /preview?from=tour is the same preview, opened from the app's tour page, counted as its own step.
+      if (path === "/preview" && a.preview) { seen(env, request, url.searchParams.get("from") === "tour" ? "preview-tour" : "preview", label); return page(fill(a.preview), "text/html; charset=utf-8"); }
       if (path === "/privacy" && a.privacy) { seen(env, request, "privacy", label); return page(a.privacy, "text/html; charset=utf-8"); }
       if (path === "/card.html") return page(a.card, "text/html; charset=utf-8");
       if (path === "/preview-data.js" && a.previewData) return page(a.previewData, "text/javascript; charset=utf-8");
@@ -241,8 +244,9 @@ export async function serve(request, s, env) {
       // The picture link previews show (og:image), 1280 x 640: one fixed file, kept a day, with a closed content policy.
       if (path === "/og.png" && a.og) return fixed(a.og, "image/png");
       // An app's own further pages and pictures (assets.files: path -> { body, type }). A page is filled in like the main
-      // page and gets the pages' headers; anything else is a fixed file, kept a day, that can run nothing. Not counted.
+      // page and gets the pages' headers; anything else is a fixed file, kept a day, that can run nothing. Counted only when it names a step.
       const file = a.files && Object.hasOwn(a.files, path) ? a.files[path] : null;
+      if (file?.step) seen(env, request, file.step, label);
       if (file) return file.type.startsWith("text/html") ? page(fill(file.body), file.type) : fixed(file.body, file.type);
       // For crawlers and for assistants reading about the tool before they use it.
       if (path === "/llms.txt" && a.llms) return page(a.llms.replaceAll("{{ORIGIN}}", url.origin), "text/plain; charset=utf-8");
