@@ -77,6 +77,7 @@ export const FILES = {
   "/img/main-6-light.png": ["../site/img/main-6-light.png", "image/png"],
   "/img/main-6-dark.png": ["../site/img/main-6-dark.png", "image/png"],
   "/og-7.png": ["../site/og-7.png", "image/png"],
+  "/og-8.png": ["../site/og-8.png", "image/png"],
   "/img/sent-1-light.png": ["../site/img/sent-1-light.png", "image/png"],
   "/img/sent-1-dark.png": ["../site/img/sent-1-dark.png", "image/png"],
   "/img/directory/board-1.png": ["../docs/img/board-1-light.png", "image/png"],

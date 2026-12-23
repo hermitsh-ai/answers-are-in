@@ -4,26 +4,21 @@
 //
 // It runs the connector in this process and starts a headless Edge or Chrome, each on a free port, drives the stand-in
 // chat over the DevTools protocol, and writes, light and dark:
-//   docs/img/main-6-*.png       the main photo: the whole card on the Code agent's first question, after the two only the person
-//                               can answer: the agent's name, Claude's pick, and "Use Claude's picks for the rest"
-//   docs/img/walkthrough-6-*.gif  the second answer given by hand; the Code agent's question, then "Use Claude's picks for the
+//   docs/img/board-2-*.png      the whole card in full screen on a computer, in a window 1280 wide: six of its eight answers in, one line open
+//   docs/img/walkthrough-7-*.gif  the second answer given by hand; the Code agent's question, then "Use Claude's picks for the
 //                               rest" pressed (the card's own focus and hover look); the check list, by agent; sent, held for 2
 //                               seconds; 6 seconds, looping. Every frame is the question's height; a longer screen is closed with the
 //                               card's own border at the last line that fits and cuts no text.
-// and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): main-6-*.png;
-// docs/img/social-8.png, also site/og-7.png: the 1280 x 640 card for link previews, the name and the top line beside the main photo.
-// For the front page and the README, from the same sample: board-1-*.png, the whole card in full screen on a computer, six of its eight
-// answers in and one line open (1040 wide in site/img, with a 2x copy for sharp screens, and 1646 in docs/img); phone-1-*.png, the card
-// in the chat at the width a phone gives it; done-1-*.png, three taps in, with all eight decided and Send in view; sent-1-*.png, the postmark after Send, down to the end of an agent's answers. With --board
-// it makes only these.
+//   docs/img/main-7-*.png       the card in the chat on the Code agent's first question, after the two only the person can answer: the
+//                               agent's name, Claude's pick, and "Use Claude's picks for the rest"
+// and docs/img/social-9.png, also site/og-8.png: the 1280 x 640 card for link previews, the name and the top line beside the main photo.
 // FRAMES_OUT, if set, names a folder outside this repository for each frame of the light loop as a PNG, to check them one by one.
 //
 // A picture already on main is never changed under its name, because its address is cached: changed pictures get new
-// names in MAIN, LOOP and LINK below, and the README and the site point at them. With --main it makes only the main
-// photo and its site copies, and leaves the others as they are.
+// names in BOARD, LOOP, MAIN and LINK below, and the README and the site point at them.
 //
-// The card is 480 pixels wide on screen, as the README standard asks, so its words stay readable in a phone's 309-pixel
-// column; it is photographed at 1646 / 480 = 3.43 times, so it is sharp at the 823-pixel column on a laptop too. The
+// In the loop and the main photo the card is 480 pixels wide, the width of a chat on a small computer window. The README shows the loop at 480,
+// so its letters are their real size, and it is photographed at twice that; the main photo is 1646 wide, as the Directory's listing needs. The
 // page behind the card is see-through, so its rounded corners sit on GitHub's own white or black. PNGs are cut to 256
 // colours, which keeps the card's text sharp at a fraction of the size, and the GIF is encoded here, so nothing needs
 // installing. Set BROWSER to the browser's path if Edge or Chrome is somewhere else.
@@ -46,10 +41,9 @@ const OUT = new URL("docs/img/", ROOT);
 const PROFILE = "answers-pictures-", RUN = "answers-pictures-run.json";
 let PORT;
 const CARD = 480, DENSITY = 1646 / 480;
-const ONLY_MAIN = process.argv.includes("--main"), ONLY_LINK = process.argv.includes("--link");
-const ONLY_BOARD = process.argv.includes("--board");
-const MAIN = "6", LOOP = "walkthrough-6", LINK = ["social-8.png", "og-7.png"], BOARD = "1", BOARD_W = 1120, PHONE = 346;
-const SITE = new URL("site/img/", ROOT), SITE_WIDTH = 1040;
+// Its parts can be made apart, and side by side: --board, --loop, --main, --link. Without one of these it makes them all
+const PARTS = ["board", "loop", "main", "link"], asked = PARTS.filter(p => process.argv.includes("--" + p)), makes = p => !asked.length || asked.includes(p);
+const MAIN = "7", LOOP = "walkthrough-7", LINK = ["social-9.png", "og-8.png"], BOARD = "2", BOARD_W = 1280, LOOP_DENSITY = 2;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sleepNow = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
@@ -320,7 +314,6 @@ async function main() {
     const cutBelow = async text => { const end = await js(`textEnd(${JSON.stringify(text)})`); return (await lines()).find(y => y >= end); };
     const shot = async height => { const f = await frame(); return decodePNG(Buffer.from((await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: f.x, y: f.y, width: f.width, height: height ?? f.height, scale: 1 } })).data, "base64")); };
     const save = (name, bytes) => { writeFileSync(new URL(name, OUT), bytes); made.push([name, bytes.length]); };
-    const saveSite = (name, bytes) => { mkdirSync(SITE, { recursive: true }); writeFileSync(new URL(name, SITE), bytes); made.push(["../../site/img/" + name, bytes.length]); };
 
     async function open(dark, density = DENSITY, wide = CARD) {
       await cdp("Emulation.setDeviceMetricsOverride", { width: wide + 80, height: 1600, deviceScaleFactor: density, mobile: false });
@@ -366,32 +359,21 @@ async function main() {
       const png = Buffer.from((await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: BOARD_W, height: tall, scale: 1 } })).data, "base64");
       to(name, small(decodePNG(png)));
     };
-    for (const dark of ONLY_LINK || ONLY_MAIN ? [] : [false, true]) {
+    for (const dark of makes("board") ? [false, true] : []) await board(dark, 1646 / BOARD_W, save, `board-${BOARD}-${dark ? "dark" : "light"}.png`);
+    for (const dark of [false, true]) {
       const theme = dark ? "dark" : "light";
-      await board(dark, 1040 / BOARD_W, saveSite, `board-${BOARD}-${theme}.png`); await board(dark, 2080 / BOARD_W, saveSite, `board-${BOARD}-${theme}-2x.png`); await board(dark, 1646 / BOARD_W, save, `board-${BOARD}-${theme}.png`);
-      await open(dark, 2, PHONE); await toMain(); saveSite(`phone-${BOARD}-${theme}.png`, small(await shot()));
-      // After the third tap: everything decided, Send first, and what to check under it, down to the end of the first agent's
-      await open(dark, 2, PHONE); await toMain(); await click('[data-act="picks"]', 1800); await js(`${card}.activeElement?.blur(); true`);
-      const third = await js(`Math.round([...${card}.querySelectorAll(".board .lane")][0].getBoundingClientRect().bottom)`);
-      saveSite(`done-${BOARD}-${theme}.png`, small(await shot(third)));
-      await click('[data-act="send"]', 2500);
-      const end = await js(`(() => { const r = [...${card}.querySelectorAll(".sent .rows .rowb")][1].getBoundingClientRect(); return Math.round(r.bottom); })()`);
-      saveSite(`sent-${BOARD}-${theme}.png`, small(await shot(end)));
-    }
-    for (const dark of ONLY_LINK || ONLY_BOARD ? [] : [false, true]) {
-      const theme = dark ? "dark" : "light";
-      if (!ONLY_MAIN) {
+      if (makes("loop")) {
         // The loop's height is the question's, whole. The check list and the last screen are longer: each is closed at its last line that
         // fits and cuts no text, and what is left under it is see-through, so every frame is the same height.
-        await open(dark); await toMain();
+        await open(dark, LOOP_DENSITY); await toMain();
         const tall = (await frame()).height, frames = [];
         const take = async ms => {
           const { boxes } = await js("cardBoxes()"), clear = h => boxes.every(([a, b]) => h <= a - 3 || h >= b + 3);
           const h = (await frame()).height <= tall ? 0 : (await lines()).filter(h => h <= tall && clear(h)).at(-1);
-          const img = h ? await closedShot(h) : await shot(), rows = Math.round(tall * DENSITY), rgba = Buffer.alloc(img.width * rows * 4);
+          const img = h ? await closedShot(h) : await shot(), rows = Math.round(tall * LOOP_DENSITY), rgba = Buffer.alloc(img.width * rows * 4);
           img.rgba.copy(rgba, 0, 0, Math.min(img.rgba.length, rgba.length)); frames.push({ width: img.width, height: rows, rgba, ms });
         };
-        await open(dark);
+        await open(dark, LOOP_DENSITY);
         await click(opt(FIRST), 1100); await click(opt(SECOND), 1100); await press("Back"); await take(1000);
         await press("Next"); await take(700);
         await pressedLook('[data-act="picks"]'); await take(900);
@@ -406,15 +388,12 @@ async function main() {
         }
         console.log(`${theme}: loop ${tall.toFixed(1)} high, frames ${frames.map(f => f.width + " x " + f.height).join(", ")}`);
       }
-      // The main photo: the whole card at its moment, and the site's copy at 1040 pixels wide
-      await open(dark); await toMain();
-      save(`main-${MAIN}-${theme}.png`, small(await shot()));
-      await open(dark, SITE_WIDTH / CARD); await toMain();
-      saveSite(`main-${MAIN}-${theme}.png`, small(await shot()));
+      // The main photo: the whole card at its moment
+      if (makes("main")) { await open(dark); await toMain(); save(`main-${MAIN}-${theme}.png`, small(await shot())); }
     }
 
     // The link-preview card: the name, the top line, and the main photo beside them.
-    if (ONLY_MAIN || ONLY_BOARD) return;
+    if (!makes("link")) return;
     await open(false, 2);
     await toMain();
     const f = await frame(), whole = (await cdp("Page.captureScreenshot", { format: "png", clip: { ...f, scale: 1 } })).data, tall = f.height / f.width;

@@ -73,6 +73,7 @@ import done1Dark from "../site/img/done-1-dark.png";
 import main6light from "../site/img/main-6-light.png";
 import main6dark from "../site/img/main-6-dark.png";
 import og7 from "../site/og-7.png";
+import og8 from "../site/og-8.png";
 import sent1Light from "../site/img/sent-1-light.png";
 import sent1Dark from "../site/img/sent-1-dark.png";
 import dirBoard1 from "../docs/img/board-1-light.png";
@@ -168,6 +169,7 @@ const files = {
   "/img/main-6-light.png": { body: main6light, type: "image/png" },
   "/img/main-6-dark.png": { body: main6dark, type: "image/png" },
   "/og-7.png": { body: og7, type: "image/png" },
+  "/og-8.png": { body: og8, type: "image/png" },
   "/img/sent-1-light.png": { body: sent1Light, type: "image/png" },
   "/img/sent-1-dark.png": { body: sent1Dark, type: "image/png" },
   "/img/directory/board-1.png": { body: dirBoard1, type: "image/png" },
