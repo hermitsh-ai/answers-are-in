@@ -965,10 +965,10 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
     '<figcaption>Made-up content.</figcaption>',
     `<p class="msg" id="msg">${FIRST_PROMPT.replace("'", "&#39;")}</p>`, '<a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a>', 'data-copy="msg">Copy</button>',
     '<p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p>',
-    'If Claude asks, tap Allow once. No card? <a href="/help#no-card">Help</a>',
+    'If Claude asks to use it, tap Allow once. No card? <a href="/help#no-card">Help</a>',
     '<li><h2>Check, then send</h2><p>See every answer in words before it goes.</p>',
     'srcset="/img/before-you-send-dark.png"><img loading="lazy" src="/img/before-you-send-light.png" width="' + size("/img/before-you-send-light.png").join('" height="') + '"',
-    '<p class="note">An example reply.</p>',
+    '<p class="note">Both replies are made up.</p>',
     '<p class="last">New and in beta. hermitsh, a small studio, stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>',
     '<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
