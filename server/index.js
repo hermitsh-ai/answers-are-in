@@ -46,6 +46,8 @@ import main5dark from "../site/img/main-5-dark.png";
 import before4Light from "../site/img/before-you-send-4-light.png";
 import before4Dark from "../site/img/before-you-send-4-dark.png";
 import og6 from "../site/og-6.png";
+import survey1Light from "../site/img/survey-1-light.webp";
+import survey1Dark from "../site/img/survey-1-dark.webp";
 import best1Light from "../site/img/best-1-light.webp";
 import best1Light2x from "../site/img/best-1-light-2x.webp";
 import best1Dark from "../site/img/best-1-dark.webp";
@@ -131,6 +133,8 @@ const files = {
   "/img/before-you-send-4-light.png": { body: before4Light, type: "image/png" },
   "/img/before-you-send-4-dark.png": { body: before4Dark, type: "image/png" },
   "/og-6.png": { body: og6, type: "image/png" },
+  "/img/survey-1-light.webp": { body: survey1Light, type: "image/webp" },
+  "/img/survey-1-dark.webp": { body: survey1Dark, type: "image/webp" },
   "/img/best-1-light.webp": { body: best1Light, type: "image/webp" },
   "/img/best-1-light-2x.webp": { body: best1Light2x, type: "image/webp" },
   "/img/best-1-dark.webp": { body: best1Dark, type: "image/webp" },

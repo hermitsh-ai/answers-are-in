@@ -50,6 +50,8 @@ export const FILES = {
   "/img/before-you-send-4-dark.png": ["../site/img/before-you-send-4-dark.png", "image/png"],
   "/og-6.png": ["../site/og-6.png", "image/png"],
   // Card 0.5.0: the whole card on a computer, the card at a phone's width, and the postmark
+  "/img/survey-1-light.webp": ["../site/img/survey-1-light.webp", "image/webp"],
+  "/img/survey-1-dark.webp": ["../site/img/survey-1-dark.webp", "image/webp"],
   "/img/best-1-light.webp": ["../site/img/best-1-light.webp", "image/webp"],
   "/img/best-1-light-2x.webp": ["../site/img/best-1-light-2x.webp", "image/webp"],
   "/img/best-1-dark.webp": ["../site/img/best-1-dark.webp", "image/webp"],

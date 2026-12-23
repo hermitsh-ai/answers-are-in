@@ -1130,26 +1130,28 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   const front = await (await get("/")).text(), webp = b => { const k = b.toString("latin1", 12, 16); if (k === "VP8L") { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1]; } if (k === "VP8X") return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; };
   const size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".webp") ? webp(b) : p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
-    '<h1>Your agents have questions. Answer them all on one card.</h1>\n<p class="lead">One card for all the agents one chat runs, Claude&rsquo;s picks marked.</p>\n<div class="go"><div class="do"><a class="btn primary" href="/preview">Try a sample</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude</a></div>\n<p class="say">Then say: &ldquo;' + FIRST_PROMPT + '&rdquo;</p></div>\n<figure><a href="/preview"><picture>',
-    "<p>Free on any Claude plan. Running agents needs a paid one. New and in beta. The picture shows a made-up example.</p>",
+    '<h1>Your agents have questions. Answer them all on one card.</h1>\n<p class="lead">One card for all the agents one chat runs, Claude&rsquo;s picks marked.</p>\n<div class="go"><div class="do"><a class="btn primary" href="/preview">Try a sample</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude</a></div>\n<p class="say">Then say: &ldquo;' + FIRST_PROMPT + '&rdquo;</p></div>\n',
+    "<p>Free on any Claude plan. Running agents needs a paid one. New and in beta. The survey shown is made up.</p>",
     "<p>hermitsh, a small studio, gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files. Anthropic checks apps like this automatically, but doesn&rsquo;t verify them.</p>",
     "<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>",
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
   for (const link of ["/help", "/privacy", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the main page links " + link);
   assert.doesNotMatch(front, /choose Always allow|can.t add|keeps nothing|no logs|no tracking/i, "the main page says nothing the wording check replaced");
   assert.doesNotMatch(front, /everything your agents|reads your (other )?chats|all your chats/i, "it never says the card sees more than its own chat");
-  // One picture, the site's own, for a phone and for a computer, light and dark, each at the size the page gives it, so nothing jumps
+  // One picture, the site's own, light and dark, at the size the page gives it, so nothing jumps: a real survey page, whole, with nothing laid over it
   assert.equal((front.match(/<img /g) || []).length, 1, "one picture");
   for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) for (const one of src[1].split(", ")) assert.ok(Object.hasOwn(FILES, one.split(" ")[0]), "the main page shows only the site's own pictures: " + one);
-  for (const d of ["light", "dark"]) { assert.deepEqual(size(`/img/best-1-${d}.webp`), [1040, 540]); assert.deepEqual(size(`/img/best-1-${d}-2x.webp`), [2080, 1080]); assert.deepEqual(size(`/img/best-phone-1-${d}.webp`), [780, 860]); }
-  assert.ok(front.includes('width="1040" height="540"') && (front.match(/width="780" height="860"/g) || []).length === 2, "the page gives each its size");
+  for (const d of ["light", "dark"]) assert.deepEqual(size(`/img/survey-1-${d}.webp`), [960, 6599]);
+  assert.ok(front.includes('<img src="/img/survey-1-light.webp" width="960" height="6599"'), "the page gives it its size");
+  // It shows the survey page, which is the plugin's; what this site adds is the card. The page says so beside it
+  assert.ok(front.includes("Shown is the survey page, which comes with the <a href=\"https://github.com/hermitsh-ai/answers-are-in/blob/main/docs/survey-page.md\">plugin</a>, for Claude&rsquo;s Code tab. Added here, Claude asks the same way on a card in the chat, without pictures."), "what is shown, and what is added");
   for (const n of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-3-${n}.gif`), size(`/img/walkthrough-3-still-${n}.png`), "the loop and its still are one size");
   // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for, and /img/post/
   // the ones for posts, upright for a phone's feed and under 1 MB
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !/^\/img\/(directory|post)\//.test(p))) assert.ok(size(p)[0] <= (/-2x\.(png|webp)$/.test(p) ? 2080 : 1040), p + " is a narrow copy for the site, or its double for a sharp screen");
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/post/"))) assert.ok(size(p).join() === "1080,1350" && readFileSync(new URL(FILES[p][0], import.meta.url)).length < 1e6 && !front.includes(p), p + " fits a feed, and no page shows it");
   const count = s => pageText(s).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length, top = count(front.slice(0, front.indexOf("<footer>"))), all = count(front);
-  assert.ok(top <= 55 && all <= 140, `${top} words above the small print, at most 55; ${all} on the whole page, at most 140`);
+  assert.ok(top <= 85 && all <= 170, `${top} words above the small print, at most 85; ${all} on the whole page, at most 170`);
 }
 // llms.txt sets it up as Claude's help pages now put it
 { const llmsNow = await (await get("/llms.txt")).text(); assert.ok(llmsNow.includes("open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors.") && llmsNow.includes("- Help: https://x.test/help") && !/Settings, then Connectors|not the Claude phone app/.test(llmsNow), "llms.txt: adding by hand as Claude's help pages put it"); }
