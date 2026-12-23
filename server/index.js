@@ -29,6 +29,10 @@ import stillDark from "../site/img/walkthrough-2-still-dark.png";
 import beforeLight from "../site/img/before-you-send-light.png";
 import beforeDark from "../site/img/before-you-send-dark.png";
 import og2 from "../site/og-2.png";
+import before2Light from "../site/img/before-you-send-2-light.png";
+import before2Dark from "../site/img/before-you-send-2-dark.png";
+import dirQuestion3 from "../directory/next-edit/1-question-3.png";
+import dirNote3 from "../directory/next-edit/2-dark-note-3.png";
 import dirMain3 from "../docs/img/main-3-light.png";
 import main3light from "../site/img/main-3-light.png";
 import main3dark from "../site/img/main-3-dark.png";
@@ -69,6 +73,10 @@ const files = {
   "/img/before-you-send-light.png": { body: beforeLight, type: "image/png" },
   "/img/before-you-send-dark.png": { body: beforeDark, type: "image/png" },
   "/og-2.png": { body: og2, type: "image/png" },
+  "/img/before-you-send-2-light.png": { body: before2Light, type: "image/png" },
+  "/img/before-you-send-2-dark.png": { body: before2Dark, type: "image/png" },
+  "/img/directory/1-question-3.png": { body: dirQuestion3, type: "image/png" },
+  "/img/directory/2-dark-note-3.png": { body: dirNote3, type: "image/png" },
   "/img/directory/main-3.png": { body: dirMain3, type: "image/png" },
   "/img/main-3-light.png": { body: main3light, type: "image/png" },
   "/img/main-3-dark.png": { body: main3dark, type: "image/png" },

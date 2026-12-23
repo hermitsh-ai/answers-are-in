@@ -901,6 +901,8 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
     ["/img/directory/4-record-decided.png", "../directory/next-edit/4-record-decided.png", [1335, 1560]],
     // All four as card 0.4.4 shows them, for the next edit of the listing
     ["/img/directory/main-3.png", "../docs/img/main-3-light.png", [1646, 2458]],
+    ["/img/directory/1-question-3.png", "../directory/next-edit/1-question-3.png", [1513, 1030]],
+    ["/img/directory/2-dark-note-3.png", "../directory/next-edit/2-dark-note-3.png", [1513, 986]],
     ["/img/directory/main-2.png", "../docs/img/main-2-light.png", [1646, 2124]],
     ["/img/directory/1-question-2.png", "../directory/next-edit/1-question-2.png", [1335, 1030]],
     ["/img/directory/2-dark-note-2.png", "../directory/next-edit/2-dark-note-2.png", [1335, 986]],
@@ -973,7 +975,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
     '<p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p>',
     'If Claude asks to use it, tap Allow once. No card? <a href="/help#no-card">Help</a>',
     '<li><h2>Check, then send</h2><p>See every answer in words before it goes.</p>',
-    'srcset="/img/before-you-send-dark.png"><img loading="lazy" src="/img/before-you-send-light.png" width="' + size("/img/before-you-send-light.png").join('" height="') + '"',
+    'srcset="/img/before-you-send-2-dark.png"><img loading="lazy" src="/img/before-you-send-2-light.png" width="' + size("/img/before-you-send-2-light.png").join('" height="') + '"',
     '<p class="note">Both replies are made up.</p>',
     '<p class="last">New and in beta. hermitsh, a small studio, stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>',
     '<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'
