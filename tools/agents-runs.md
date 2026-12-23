@@ -18,8 +18,15 @@ not to guess what a test would like to see.
 | 8, 9 | The four agents' messages, then only "Put everything they need from me on one card, with your pick on each." | Both: the same |
 | 10, 11 | The chat below: Claude had run the four agents itself, and reported in one long message. Then "Put your questions for me on one card, with your pick on each." | Both: the same, a group for each agent's part |
 | 14, 15 | The same chat, then "Put everything you need from me on one card, with your pick on each." | Both: the same. **Run 14 made the sample's card** |
+| 16, 17 | The same chat and the same words as 14 and 15, after the tool's line on what stands under a question was changed (below) | Both: the same, and every question can be decided without looking back at the report |
 
-Twelve runs out of twelve with the sentence kept each agent's questions together under its name. That is a good sign, not a promise: Claude writes a new card each time.
+Fourteen runs out of fourteen with the sentence kept each agent's questions together under its name. That is a good sign, not a promise: Claude writes a new card each time.
+
+**What stands under a question.** A tester found too little there to decide on: under the third question the sample's card says only "They go back to
+2019." The tool asked for "What is at stake, in a sentence or two. Optional." It now asks for what the person needs to know to decide without looking back
+at the chat, in Claude's own words and never copied from a report. Runs 14 and 15 left three and four of the eight questions with nothing under them, and wrote 5 to 22
+words under the rest. Runs 16 and 17 wrote 19 to 39 words under every one. Under the third, run 16: "The old bookings go back to 2019. The last 12 months are the ones
+people are most likely to need, and moving only those avoids two extra days of work."
 
 **After the answers.** Runs 12 and 13: two more fresh Claudes were given the same chat, run 10's card, and the answers as the card sends them: the two questions
 only the person can answer, five picks taken, and "The old price for good" chosen. They were told that they could write to the four agents.

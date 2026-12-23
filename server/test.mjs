@@ -751,6 +751,8 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   // What the tool asks for: one sentence on what happens next, no longer one that starts "Claude then"
   const tool = (await rpc("tools/list")).result.tools[0];
   assert.equal(tool.inputSchema.properties.end.description, "What happens after they answer, in one sentence.");
+  // Under each question: enough to decide on without looking back, in Claude's own words, so no agent's report passes through here
+  assert.match(tool.inputSchema.properties.sections.items.properties.qs.items.properties.why.description, /^What the person needs to know to decide without looking back at the chat: .* in your own words, never text copied from a report\./);
   const texts = { tool: JSON.stringify(tool), instructions: init.result.instructions, "card/card.html": card, "card/preview-data.js": file("../card/preview-data.js"), "skills/survey/SKILL.md": file("../skills/survey/SKILL.md"), "skills/survey/template.html": tpl, "README.md": file("../README.md") };
   for (const f of readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md"))) texts["docs/" + f] = file("../docs/" + f);
   for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback", "/card.html", "/preview-data.js"]) texts[p] = await (await get(p)).text();

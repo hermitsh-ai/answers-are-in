@@ -58,7 +58,7 @@ const ASK = {
           qs: { type: "array", minItems: 1, items: { type: "object", required: ["id", "q"], properties: {
             id: { type: "string", pattern: "^[a-z0-9_-]{1,40}$", description: "Unique across the card." },
             q: { type: "string", description: "One decision, in plain words. Up to 400 characters." },
-            why: { type: "string", description: "What is at stake, in a sentence or two. Optional." },
+            why: { type: "string", description: "What the person needs to know to decide without looking back at the chat: what was found, what it changes, and why you have a pick or don't. One to three plain sentences in your own words, never text copied from a report. Leave it out only when the options already say it all." },
             o: { type: "array", minItems: 2, items: option, description: "2 to 6 options, as text or as objects with t. pick and now go on objects. Leave out for a free question." },
             multi: { type: "integer", enum: [0, 1], description: "1 when several options can be true at once." },
             free: { type: "integer", enum: [0, 1], description: "1 for a question with no options, only a box to write in, such as a figure or a date only they know. Give this or o, never both." }
