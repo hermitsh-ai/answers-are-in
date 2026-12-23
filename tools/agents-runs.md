@@ -60,3 +60,8 @@ The sample says less: only what each agent is on next, from the answers alone.
 ## What Claude said under the card
 
 > The card is up, with my pick marked on six of the eight. The two release questions have no pick because only you know those answers.
+
+## The survey page, seen working
+
+22 December 2026. A session in the Code tab of Claude's desktop app made a survey page with pictures: two questions and "anything else". A person answered the two on the page, and typed "answers are in" in the chat. The same
+session then read the answers from the page itself, not from the chat, and acted on them. In which app or browser the page was answered wasn't noted.

@@ -9,7 +9,7 @@ The page is a private claude.ai artifact. Every answer saves the moment you pick
 - **The tools that make a claude.ai artifact.** The skill uses `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` to publish the page, give it a database and read your answers.
 - **A way to write and copy files**, to put the page's few files in a folder before publishing them.
 
-Use the Code tab of Claude's desktop app, which needs a paid Claude plan. Claude has the tools there to make such a page. Where either is missing, Claude says the survey page can't run in that session and asks the same questions in chat instead.
+Use the Code tab of Claude's desktop app, which needs a paid Claude plan. Claude has the tools there to make such a page. hermitsh has seen it work in the Code tab only. Where either is missing, Claude says the survey page can't run in that session and asks the same questions in chat instead.
 
 The skill runs no program and installs nothing: it is instructions for Claude and one web page. (`card/`, `server/` and `site/` are the connector and are left out of the plugin's zip.)
 
