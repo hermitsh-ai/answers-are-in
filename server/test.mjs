@@ -958,7 +958,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
 {
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
-    '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">The sample opens here, with no sign-in.</p>\n<p class="under">To use it, you need a Claude account; the free plan is enough.</p>\n<p class="under">It sees only what Claude puts on the card, not the rest of your chat. Remove it any time.</p>',
+    '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">The sample opens here, no sign-in.</p>\n<p class="under">To use it, you need a Claude account; the free plan is enough.</p>\n<p class="under">It sees only what Claude puts on the card, not the rest of your chat. Remove it any time.</p>',
     "In Claude&rsquo;s connectors directory, sign in if it asks,",
     '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-2-dark.png"><img src="/img/main-2-light.png" width="' + size("/img/main-2-light.png").join('" height="') + '"',
     '<figcaption>Made-up content.</figcaption>',
@@ -968,7 +968,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
     'srcset="/img/walkthrough-3-still-dark.png"><img loading="lazy" src="/img/walkthrough-3-still-light.png" width="' + size("/img/walkthrough-3-still-light.png").join('" height="') + '"',
     '<figcaption class="bar"><span>Made-up content.</span><button type="button" hidden>Pause</button></figcaption>',
     'matchMedia("(prefers-reduced-motion: reduce)")',
-    '<p class="last">New and in beta. The connector stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>',
+    '<p class="last">Made by hermitsh, a small studio. New and in beta. It stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>',
     '<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
   for (const link of ["/help", "/privacy", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the footer links " + link);
@@ -1029,7 +1029,7 @@ for (const p of ["/", "/help"]) {
     "Then, in Claude": "Say this",
     "See the card first, in a stand-in chat with made-up questions.": "Try a sample card",
     "New and in beta: expect a few rough edges, and say what you find.": "New and in beta.",
-    "What it keeps": "The connector stores nothing from your questions or answers.",
+    "What it keeps": "It stores nothing from your questions or answers.",
     "Nothing on the server.": "It stores nothing from your questions or answers.",
     "The connector has no accounts, stores nothing from your questions or answers, and writes no logs of its own.": "There are no accounts and no cookies, and it writes no logs of its own.",
     "Claude sends it the questions, it hands back the card, and your answers go from the card into your chat and nowhere else.": "They never reach hermitsh.",
@@ -1041,7 +1041,7 @@ for (const p of ["/", "/help"]) {
     "The one exception is the feedback form: what you choose to send there is kept, so hermitsh can read it.": "The feedback form is the one place anything you write is kept.",
     "hermitsh counts how many people get to each step, from opening this page to seeing a first card: a step name, the time and the full name of the site you came from.": "To see where newcomers stop, hermitsh counts these steps: opening this site's main page, the card's preview, the privacy page or the feedback form; pressing Add to Claude, and whether that was at the end of a finished try of the card; pressing the link to add it as a custom connector; opening Claude with the first message; Claude connecting; and a card being shown.",
     "The counts hold nothing about who you are; Cloudflare’s request log, above, does.": "The counts hold nothing about who you are; Cloudflare’s own request log, below, does.",
-    "All of it, in detail: privacy.": "The connector stores nothing from your questions or answers.",
+    "All of it, in detail: privacy.": "It stores nothing from your questions or answers.",
     "Source and full instructions · Send feedback · Privacy · Terms · MIT licence": "Help · Privacy · Terms · Feedback · Source · More from hermitsh",
     "More from hermitsh: Bridge · SHrimp · Quest · Mese · hermitsh.ai": "Help · Privacy · Terms · Feedback · Source · More from hermitsh"
   };
