@@ -426,7 +426,7 @@ for (const agent of [
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Slack/4.36.140 Chrome/120.0.6099.291 Electron/28.2.5 Safari/537.36 Sonic Slack_SSB/4.36.140",
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Slack/23.12.10"]) assert.equal(person(agent), true, agent);
 const front = await (await go("/")).text();
-// The button that adds it is on the main page. The first message, ready to copy, is on /help, one press away, with the steps
+// The button that adds it is on the main page. What to say then is under it, and on /help, ready to copy, with the steps
 assert.ok(front.includes("href=\"/add\""), "the main page has Add to Claude"); assert.ok((await (await go("/help")).text()).includes(FIRST_PROMPT.replaceAll("'", "&#39;")), "/help has the first message");
 // The edge cases may be on the main page or on /help
 const frontOrHelp = front + await (await go("/help")).text();
@@ -1123,14 +1123,14 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   }
   assert.deepEqual(iconSteps, [], "fetching the icons, even from a person's browser, is never counted");
 }
-// The main page: the headline, one line, two buttons (try a sample first, add second) and one large picture of the real card, which opens the
-// demo. Under the picture only small print: the links, what it costs, what hermitsh gets, and who makes it. How to add it and what to say are
-// on /help. Words drawn inside the picture are part of it.
+// The main page: the headline, one line, two buttons (try a sample first, add second) and what to say once it is added, and one large
+// picture of the real card, which opens the demo. Under the picture only small print: the links, what it costs, what hermitsh gets, and who makes it. The steps for adding it are on
+// /help. Words drawn inside the picture are part of it.
 {
   const front = await (await get("/")).text(), webp = b => { const k = b.toString("latin1", 12, 16); if (k === "VP8L") { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1]; } if (k === "VP8X") return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; };
   const size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".webp") ? webp(b) : p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
-    '<h1>Your agents have questions. Answer them all on one card.</h1>\n<p class="lead">One card for all the agents one chat runs, Claude&rsquo;s picks marked.</p>\n<div class="do"><a class="btn primary" href="/preview">Try a sample</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude</a></div>\n<figure><a href="/preview"><picture>',
+    '<h1>Your agents have questions. Answer them all on one card.</h1>\n<p class="lead">One card for all the agents one chat runs, Claude&rsquo;s picks marked.</p>\n<div class="go"><div class="do"><a class="btn primary" href="/preview">Try a sample</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude</a></div>\n<p class="say">Then say: &ldquo;' + FIRST_PROMPT + '&rdquo;</p></div>\n<figure><a href="/preview"><picture>',
     "<p>Free on any Claude plan. Running agents needs a paid one. New and in beta. The picture shows a made-up example.</p>",
     "<p>hermitsh, a small studio, gets the questions Claude writes, with any names in them, and keeps none. It never gets your answers, the rest of your chat, or your files. Anthropic checks apps like this automatically, but doesn&rsquo;t verify them.</p>",
     "<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>",
@@ -1149,7 +1149,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-7.pn
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !/^\/img\/(directory|post)\//.test(p))) assert.ok(size(p)[0] <= (/-2x\.(png|webp)$/.test(p) ? 2080 : 1040), p + " is a narrow copy for the site, or its double for a sharp screen");
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/post/"))) assert.ok(size(p).join() === "1080,1350" && readFileSync(new URL(FILES[p][0], import.meta.url)).length < 1e6 && !front.includes(p), p + " fits a feed, and no page shows it");
   const count = s => pageText(s).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length, top = count(front.slice(0, front.indexOf("<footer>"))), all = count(front);
-  assert.ok(top <= 35 && all <= 125, `${top} words above the small print, at most 35; ${all} on the whole page, at most 125`);
+  assert.ok(top <= 55 && all <= 140, `${top} words above the small print, at most 55; ${all} on the whole page, at most 140`);
 }
 // llms.txt sets it up as Claude's help pages now put it
 { const llmsNow = await (await get("/llms.txt")).text(); assert.ok(llmsNow.includes("open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors.") && llmsNow.includes("- Help: https://x.test/help") && !/Settings, then Connectors|not the Claude phone app/.test(llmsNow), "llms.txt: adding by hand as Claude's help pages put it"); }
