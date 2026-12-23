@@ -1,6 +1,6 @@
 # Submission pack: Claude's Connectors Directory
 
-Everything the developer portal (https://claude.ai/directory/manage) asks for, ready to paste. Checked against Anthropic's submission page (claude.com/docs/connectors/building/submission) on 22 December 2026. **Submitted** by the owner and in review (shown as "In review" in the portal). The fields below are exactly what was submitted: keep this file in step with any edit made in the portal, since a new display name or a material change to the tool description means a re-review.
+Everything the developer portal (https://claude.ai/directory/manage) asks for, ready to paste. Checked against Anthropic's submission page (claude.com/docs/connectors/building/submission) on 22 December 2026. **Live** in the directory since 22 December 2026, and edited in the portal since then. Sections 1 to 9 are the first submission, word for word; what the next edit says is under "To change at the first portal edit". Keep this file in step with any edit made in the portal, since a new display name or a material change to the tool description means a re-review.
 
 `node directory/check.mjs` checks the lengths and the screenshots.
 
@@ -137,7 +137,7 @@ The description above is word for word what was submitted. These changes are owe
 
   An answer on the card is never the go-ahead for sending, spending, publishing, deleting or signing: Claude is told to say in the chat what it is about to do, and to wait for you to type yes there.
 
-  No account and no sign-in. The connector stores nothing from your questions or answers; your browser can keep your answers while you work. What is kept: a count of how many times each step happens, with nothing about who; and what you send through the feedback form, for up to a year. The privacy page has the details.
+  No account and no sign-in. The connector stores nothing from your questions or answers; your browser can keep your answers for a while. What is kept: a count of how many times each step happens, with nothing about who; and what you send through the feedback form, for up to a year. The privacy page has the details.
 
   Free. Made by hermitsh (Woods LLC). The source is open. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic's.
   ```
