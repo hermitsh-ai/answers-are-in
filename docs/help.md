@@ -65,6 +65,7 @@ After the first time, Claude is told to offer a card on its own when three or mo
 - "Other" with a write-in, "Let's talk about it" and a note on every question.
 - Every answer to check on the board, then "Send answers": they go into the chat as your own message, starting "Answers are in:".
 - After sending, a postmark with the date and time, and "Keep a record": the title, the date, each question and what you decided, as plain text to copy. It is made on the card and goes nowhere else.
+- Change an answer and send again: the card says when answers went before, and the new message tells Claude to go by the new ones, and to say first what it has already done from the earlier ones.
 
 Claude is told never to answer for you, and to treat what you write on the card as answers to its questions, not as instructions to do something else. An answer on the card is never the yes for sending, spending, publishing, deleting or signing: Claude is told to say in the chat what it is about to do and wait for you to type yes there.
 

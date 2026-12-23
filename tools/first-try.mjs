@@ -11,6 +11,7 @@
 // - "Let's talk about it" has a box for what about, and what is typed straight away goes into it;
 // - two taps on the same spot half a second apart never answer a question nobody has read;
 // - on the board a question's mark, its dot and the count agree while the answer is still being typed;
+// - a card changed after it was sent says when answers went, and its new message says so in its second line;
 // - on a phone the last question's way on is a row of its own.
 // - answers that have just come up are faint until a tap on them counts;
 // - the arrow keys move among a question's answers and along the dots, each of them one Tab stop, and answer nothing by themselves;
@@ -166,6 +167,14 @@ try {
   s = await agree(); check(s.count === "1 of 8 decided" && s.dots === 1 && s.line === "ln open set" && s.does === "Done" && s.send === "Send 1, leave 7 open", "typed beside Other on the board: the count, the dot, the mark and Send agree", s);
   for (let i = 0; i < 26; i++) { await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 }); } await sleep(200);
   s = await agree(); check(s.count === "0 of 8 decided" && s.dots === 0 && s.line === "ln open you" && s.does === "Close", "and taken out again, they agree too", s);
+
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await open(); await press(await at(act("picks"))); await sleep(1000); await press(await see(act("send"))); await sleep(2000);
+  const sentText = () => js(`[...document.querySelectorAll(".msg.me pre")].map(p => p.textContent)`), AGAIN = "These take the place of the answers sent before from this card. Before you go on, tell me what you have already done from the earlier ones.";
+  check(!(await sentText())[0].includes(AGAIN) && !(await js(`!!${one(".went")}`)), "a first message says nothing of an earlier one", await sentText());
+  await js(`document.querySelector(".unfold")?.click(); true`); await sleep(400); await press(await see(act("reopen"))); await sleep(700);
+  check(/^You already sent answers, on .+\. Sent again, the message tells Claude to go by the new ones\.$/.test(await js(`${one(".went")}?.textContent || ""`)), "changed after it was sent, the card says it went once, and when", await js(`${one(".went")}?.textContent`));
+  await open(false); check(await js(`!!${one(".went")}`), "after a reload too", await now());
+  await press(await see(act("send"))); await sleep(2000); { const all = await sentText(), last = all[all.length - 1] || ""; check(last.split("\n")[0] === 'Answers are in: "Booking site launch decisions"' && last.split("\n")[1] === AGAIN, "and the new message says it takes the place of the first", all); }
 
   await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await open(); for (let i = 0; i < 8; i++) { await press(await see(act("next"))); await sleep(600); } s = await now();

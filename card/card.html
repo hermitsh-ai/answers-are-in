@@ -189,6 +189,7 @@ button.rowb > .a, button.rowb > .d, button.rowb > .n, .ln.open .q { padding-righ
 .rows .grp:first-child { padding-top: 0.75rem; }
 .after { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.84375rem; line-height: 1.4; }
 /* Written by the card, never by Claude: under Send on every card, whatever the closing line above it says */
+.went { margin: 0 0 0.625rem; color: var(--text); font-size: 0.9375rem; }
 .yes-first { margin: 0.25rem 0 0; color: var(--secondary); font-size: 0.84375rem; line-height: 1.4; }
 .said { margin: 0.375rem 0 0; font-size: 0.875rem; color: var(--red); min-height: 1.2em; }
 .sent h2 { font-size: 1.1875rem; }
@@ -434,13 +435,15 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const ROOM = { other: 1500, note: 1500, free: 4000 }, NEARLY = 200;
   const roomLeft = (kind, v) => { const n = ROOM[kind] - String(v || "").length; return n <= 0 ? `This box is full at ${ROOM[kind].toLocaleString("en-US")} characters. Anything after that isn't in it: put the rest in the chat.` : n <= NEARLY ? `${n} characters left` : ""; };
   const roomLine = (q, kind, v) => `<p class="room" role="status" data-room="${esc(q.id)}:${kind}">${roomLeft(kind, v)}</p>`;
+  // Second in a message sent after an earlier one from the same card: always these words, with nothing of the questions or the answers in them
+  const AGAIN = "These take the place of the answers sent before from this card. Before you go on, tell me what you have already done from the earlier ones.";
   const MAX_MESSAGE = 7500;       // chat apps refuse a message much longer than this
 
   // The message that carries the answers into the chat. Each question is named by its number and id, with its words
   // quoted as data; each answer line says what kind of answer it is. `lean` leaves the questions' words out, for a
   // survey too long to send whole: the id is enough for Claude, which wrote them.
   function message(lean = false) {
-    const lines = [`Answers are in: ${JSON.stringify(S.spec?.title || "your questions")}`, ""];
+    const lines = [`Answers are in: ${JSON.stringify(S.spec?.title || "your questions")}`, ...(S.sentAt ? [AGAIN] : []), ""];
     const none = [];
     S.all.forEach((q, i) => {
       const a = ans(q.id), note = !q.free && filled(a.note) ? `   Note: ${under(a.note)}` : "";
@@ -573,8 +576,10 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
 
   // Said above Send while anything is left: how it stands, and that what is open still goes, as not answered
   const gaps = () => { const { n, done, talk, open } = tally(); return any() && done < n ? `<p class="gaps">${[`${done} decided`, talk && `${talk} to discuss`, open && `${open} open`].filter(Boolean).join(", ")}.${open ? ` The open ${open === 1 ? "one goes" : "ones go"} as not answered.` : ""}</p>` : ""; };
+  // Come back to after sending: that answers went, when, and that the new message says so
+  const before = () => { if (!S.sentAt) return ""; let at = ""; try { at = new Date(S.sentAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (e) {} return `<p class="after went">You already sent answers${at ? `, on ${esc(at)}` : ""}. Sent again, the message tells Claude to go by the new ones.</p>`; };
   function sendBlock() {
-    return `<div data-gaps>${gaps()}</div><button class="btn primary wide" data-act="send" ${any() && !S.sending ? "" : "disabled"}>${sendLabel()}</button>
+    return `<div data-gaps>${gaps()}</div>${before()}<button class="btn primary wide" data-act="send" ${any() && !S.sending ? "" : "disabled"}>${sendLabel()}</button>
       <p class="after">Your answers go into this chat as your message. ${endLine()}</p>
       <p class="yes-first">Claude is told to ask in the chat before it sends, spends, publishes, deletes or signs anything.</p>
       <p class="said" aria-live="polite">${esc(S.said)}</p>
@@ -729,8 +734,10 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
         if (typeof d.t === "number" && d.t > 0) S.sentAt = d.t;
         else if (typeof d.at === "number" && d.at > 0) S.sentAt = d.at;
       }
-      // Come back to with answers already given, it opens at the first question still open, or on the list when none is
-      else if (any()) { const i = S.all.findIndex(q => !answered(q) && counted().includes(q)); S.step = i < 0 ? S.all.length : i; S.from = S.all.length - 1; }
+      // Changed after it was sent, and not sent again yet: when it went is still known, from the same place
+      else if (typeof d.t === "number" && d.t > 0 && any()) S.sentAt = d.t;
+      // Come back to with answers already given, it opens at the first question still open, or on the list when none is, or when it went once already
+      if (!S.sent && any()) { const i = S.sentAt ? -1 : S.all.findIndex(q => !answered(q) && counted().includes(q)); S.step = i < 0 ? S.all.length : i; S.from = S.all.length - 1; }
     } catch (e) {}
   }
 
@@ -958,7 +965,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   });
   on("ui/notifications/tool-cancelled", () => lost("The questions were cancelled before they arrived. Ask Claude to try again."));
   on("ui/notifications/host-context-changed", applyHost);
-  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.5.3" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
+  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.5.4" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
     .then(init => {
       applyHost(init?.hostContext || {});
       notify("ui/notifications/initialized");

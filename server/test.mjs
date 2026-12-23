@@ -688,7 +688,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(style && !/display:\s*none|visibility|opacity|font-size:\s*0(?![.\d])|position|clip|overflow|transform|(?<!line-)height/.test(style), "nothing in its style hides or moves it");
   assert.doesNotMatch(card, /\.yes-first[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it");
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes(`const endLine = () => esc(S.spec?.end || "${DEFAULT_END}");`), "Claude's closing line is one cleaned line of 400 characters at most, escaped, with the new default");
-  assert.ok(CARD_URI.endsWith("card-0.5.3.html") && card.includes('version: "0.5.3"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.5.4.html") && card.includes('version: "0.5.4"'), "the card's version moves");
   // The board: every question under who asked it, one open at a time, in the chat behind "All" and in full screen at once. Each line is
   // a button that says what a tap does and whether it is open; a pick can be taken from its line without opening it. The last screen's
   // lines are no buttons. Beside a question on its own, Claude's picks for the rest has the box and Skip is plain
@@ -724,11 +724,14 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   // Send and Claude's picks are the only buttons that act on many answers at once, and the note's own button is neither
   assert.ok(card.includes('else if (act === "done" && of) { if (onBoard()) settled(of, S.first === of.id && S.was); else onward(); }'), "Done and Next beside a note only move on");
   // Come back to, it opens where something is still open; what it keeps for that is what it kept before
-  assert.ok(card.includes("else if (any()) { const i = S.all.findIndex(q => !answered(q) && counted().includes(q)); S.step = i < 0 ? S.all.length : i; S.from = S.all.length - 1; }") && (card.match(/setItem\(/g) || []).length === 1, "a card come back to opens at the first question still open");
+  assert.ok(card.includes("if (!S.sent && any()) { const i = S.sentAt ? -1 : S.all.findIndex(q => !answered(q) && counted().includes(q)); S.step = i < 0 ? S.all.length : i; S.from = S.all.length - 1; }") && (card.match(/setItem\(/g) || []).length === 1, "a card come back to opens at the first question still open");
   assert.ok(card.includes("@media (hover: hover) { .opt:hover .ring") && !/\.opt:hover \{/.test(card), "the fill means answered, never only under the pointer");
   // A question that has only just come up takes no tap: it was meant for the one before. By a clock nobody can set back; a key press is exempt
   assert.ok(card.includes("const READ = 450; let came = 0;") && card.includes('e.detail && e.target.closest("[data-opt]") && performance.now() - came < READ') && card.includes("if (moved && drawn !== -2) came = performance.now();") && card.includes("if (unread(e)) return sayQuick("), "nobody answers a question they haven't seen");
   assert.ok(card.includes('const soon = () => performance.now() - came < READ ? " soon" : "";') && card.includes('?.classList.remove("soon"), Math.max(0, READ - (performance.now() - came)))') && card.includes(".soon .opts { opacity: 0.4; }"), "and until then its answers look it, with or without motion");
+  // Sent again: the first line is still the one Claude is told to know answers by, the second is always the same words, and what was already done is asked for
+  assert.ok(card.includes('`Answers are in: ${JSON.stringify(S.spec?.title || "your questions")}`, ...(S.sentAt ? [AGAIN] : []), ""]') && card.includes('const AGAIN = "These take the place of the answers sent before from this card. Before you go on, tell me what you have already done from the earlier ones.";') && (card.match(/\bAGAIN\b/g) || []).length === 2, "a second message says it is one, in fixed words");
+  assert.ok(card.includes("You already sent answers${at ? `, on ${esc(at)}` : \"\"}. Sent again, the message tells Claude to go by the new ones.</p>"), "and the card says when answers went");
   // Whoever asked is named wherever there are several, escaped: over a question's marks, over the board's lanes and in the record
   assert.ok(card.includes('<span class="nm" aria-hidden="true">${esc(names[k])}</span>') && card.includes('<h3 class="lane-h"><span>${esc(t)}</span>') && card.includes('(g.length > 1 ? `<p class="label grp">${esc(t)}</p>` : "")'), "grouped by who asked, the name escaped");
   // Beside the picks: what they leave alone. A real space before "Claude's pick" lets it wrap without taking the answer's last word
