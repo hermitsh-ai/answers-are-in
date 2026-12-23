@@ -26,6 +26,8 @@ export const FILES = {
   "/img/walkthrough-2-still-dark.png": ["../site/img/walkthrough-2-still-dark.png", "image/png"],
   // Card 0.4.4's pictures: the box to write in stands apart from the count, and the budget is in dollars. The ones above stay,
   // since listings, posts and saved pages may still ask for them.
+  "/img/before-you-send-light.png": ["../site/img/before-you-send-light.png", "image/png"],
+  "/img/before-you-send-dark.png": ["../site/img/before-you-send-dark.png", "image/png"],
   "/og-2.png": ["../site/og-2.png", "image/png"],
   "/img/directory/main-2.png": ["../docs/img/main-2-light.png", "image/png"],
   "/img/directory/1-question-2.png": ["../directory/next-edit/1-question-2.png", "image/png"],

@@ -786,7 +786,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 {
   const front = await (await get("/")).text(), help = await (await get("/help")).text();
   const fs_landing = () => readFileSync(new URL("../site/landing.html", import.meta.url), "utf8");
-assert.ok(front.includes("<p>Tap <a href=\"/add\" target=\"_blank\" rel=\"noopener\">Add to Claude</a>. In Claude&rsquo;s connectors directory, sign in if it asks, add it, then Connect if shown. At work, your plan&rsquo;s owner may have to add it first.</p><p class=\"note\">No luck? <a href=\"/help#by-hand\">Add it by hand</a>.</p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
+assert.ok(front.includes("<p>In Claude&rsquo;s <a href=\"/add\" target=\"_blank\" rel=\"noopener\">connectors directory</a>, sign in if it asks, add it, then Connect if shown. At work, whoever runs Claude there may have to add it first.</p><p class=\"note\">No luck? <a href=\"/help#by-hand\">Add it by hand</a>.</p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
 assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Connect") && !fs_landing().includes(".draw "), "step 1 shows no drawing of Claude's old add dialog: people land on the directory page now, whose button may read otherwise");
   assert.ok(help.includes("<a href=\"/add/custom\" target=\"_blank\" rel=\"noopener\">Add it as a custom connector</a>: this opens Claude&rsquo;s add dialog with it filled in. A free Claude plan has room for one connector you add yourself. Or step by step:"), "/help offers it too, beside the steps by hand, with the free plan's limit");
   assert.ok(help.includes("It opens Answers Are In&rsquo;s page in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Check it is signed in to the Claude account you want: signed out, the button at the top reads &ldquo;Sign in to add&rdquo;.") && help.includes("<b>There, press the button at the top to add it, then Connect if it is shown.</b>"), "/help says what the listing page shows, and names no button it hasn't seen");
@@ -953,32 +953,37 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-2.pn
 }
 // The main page to the landing standard (hermitsh's standard for app pages): the first screen holds the headline, the line,
 // two buttons (try a sample first, add second) with the wording check's lines under them, and the card, which opens the demo;
-// then three steps, the first message exactly as /start opens it, the loop, one true line beside Privacy, and the footer.
-// 200 words to read at most: the message to copy is for Claude to read.
+// then three steps, the first message exactly as /start opens it, the last with a real card being checked before it is sent,
+// one true line beside Privacy, and the footer. 200 words to read at most: the message to copy is for Claude to read, and
+// words drawn inside a picture are part of it.
 {
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
     '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">The sample opens here, no sign-in.</p>\n<p class="under">To use it, you need a Claude account; the free plan is enough. Made by hermitsh.</p>\n<p class="under">It sees only what Claude puts on the card, not the rest of your chat. Remove it any time.</p>',
-    "In Claude&rsquo;s connectors directory, sign in if it asks,",
+    'In Claude&rsquo;s <a href="/add" target="_blank" rel="noopener">connectors directory</a>, sign in if it asks,',
     '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-2-dark.png"><img src="/img/main-2-light.png" width="' + size("/img/main-2-light.png").join('" height="') + '"',
     '<figcaption>Made-up content.</figcaption>',
     `<p class="msg" id="msg">${FIRST_PROMPT.replace("'", "&#39;")}</p>`, '<a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a>', 'data-copy="msg">Copy</button>',
     '<p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p>',
-    'If Claude asks to use it, tap Allow once. No card? <a href="/help#no-card">Help</a>',
-    'srcset="/img/walkthrough-3-still-dark.png"><img loading="lazy" src="/img/walkthrough-3-still-light.png" width="' + size("/img/walkthrough-3-still-light.png").join('" height="') + '"',
-    '<figcaption class="bar"><span>Made-up content.</span><button type="button" hidden>Pause</button></figcaption>',
-    'matchMedia("(prefers-reduced-motion: reduce)")',
+    'If Claude asks, tap Allow once. No card? <a href="/help#no-card">Help</a>',
+    '<li><h2>Check, then send</h2><p>See every answer in words before it goes.</p>',
+    'srcset="/img/before-you-send-dark.png"><img loading="lazy" src="/img/before-you-send-light.png" width="' + size("/img/before-you-send-light.png").join('" height="') + '"',
+    '<p class="note">An example reply.</p>',
     '<p class="last">New and in beta. hermitsh, a small studio, stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>',
     '<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
   for (const link of ["/help", "/privacy", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the footer links " + link);
   assert.doesNotMatch(front, /choose Always allow|can.t add|keeps nothing|no logs|no tracking/i, "the main page says nothing the wording check replaced");
-  // Only the site's own pictures, the loop's moving file beside its still, the same size
+  // The space between the two buttons on the first screen is theirs alone: in step 2 Copy stands level with Open in Claude
+  assert.ok(front.includes(".top .btn + .btn { margin-top") && !/(^|\n)\.btn \+ \.btn/.test(front), "only the first screen's buttons are stacked");
+  // Only the site's own pictures. The loop is no longer on the page; its files stay at their addresses, each beside its still
   for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) assert.ok(Object.hasOwn(FILES, src[1]), "the main page shows only the site's own pictures: " + src[1]);
   for (const t of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-3-${t}.gif`), size(`/img/walkthrough-3-still-${t}.png`), "the loop and its still are one size");
   // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !p.startsWith("/img/directory/"))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
-  const words = pageText(front.replace(/<p class="msg" id="msg">[\s\S]*?<\/p>/, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  // The card in step 3 is one a fresh Claude made from the first message, kept in tools/birthday-card.json
+  assert.equal(JSON.parse(file("../tools/birthday-card.json")).title, "Birthday dinner for ten");
+  const words = pageText(front.replace(/<p class="msg" id="msg">[\s\S]*?<\/p>|<figure class="ways" role="img"[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
   assert.ok(words <= 200, `the main page is ${words} words to read, over the standard's 200`);
 }
 // llms.txt sets it up as Claude's help pages now put it

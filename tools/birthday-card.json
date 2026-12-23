@@ -1,0 +1,255 @@
+{
+  "title": "Birthday dinner for ten",
+  "lead": "The draft plan is in the chat; these are the parts only you can settle.",
+  "end": "I'll turn your answers into the final menu, a shopping list, a cooking timetable and an invitation for you to send.",
+  "sections": [
+    {
+      "title": "The basics",
+      "qs": [
+        {
+          "id": "date",
+          "q": "Which Saturday is the dinner?",
+          "why": "\"Next Saturday\" could mean either one, and both fall in the holidays.",
+          "o": [
+            {
+              "t": "Saturday, January 2",
+              "d": "Eleven days to invite people, order a cake and shop",
+              "pick": 1
+            },
+            {
+              "t": "Saturday, December 26",
+              "d": "Four days away: invite people today and shop by Thursday"
+            }
+          ]
+        },
+        {
+          "id": "birthday",
+          "q": "Whose birthday is it?",
+          "why": "It changes the invitation, the toast and who gets a say in the menu.",
+          "o": [
+            {
+              "t": "Mine"
+            },
+            {
+              "t": "Someone else's, and they know about the dinner"
+            },
+            {
+              "t": "Someone else's, and it's a surprise",
+              "d": "I'll add a cover story and an arrival plan"
+            }
+          ]
+        },
+        {
+          "id": "guests",
+          "q": "Who are the ten?",
+          "why": "The draft assumes adults. Children would change the drinks, the timing and the amount of food.",
+          "o": [
+            {
+              "t": "All adults"
+            },
+            {
+              "t": "Mostly adults, with one to three children"
+            },
+            {
+              "t": "Four or more children"
+            }
+          ]
+        },
+        {
+          "id": "place",
+          "q": "Where should it be?",
+          "o": [
+            {
+              "t": "At my home",
+              "d": "$400 covers dinner, wine and a cake",
+              "pick": 1
+            },
+            {
+              "t": "At a friend's or relative's home",
+              "d": "Same budget, but the food has to travel"
+            },
+            {
+              "t": "At a restaurant",
+              "d": "About $30 each on the menu before tax and tip, and a table for ten to book right away"
+            }
+          ]
+        },
+        {
+          "id": "budget",
+          "q": "What does the $40 a head have to cover?",
+          "o": [
+            {
+              "t": "Everything: food, drinks, cake and table, $400 in total",
+              "d": "What the draft is built on",
+              "pick": 1
+            },
+            {
+              "t": "Food and drinks, with the cake and table extras on top",
+              "d": "About $475 in total"
+            },
+            {
+              "t": "Food only, with drinks, cake and table extras on top",
+              "d": "About $595 in total, with room for a pricier main"
+            }
+          ]
+        },
+        {
+          "id": "diets",
+          "q": "Which allergies or diets do we need to cook around?",
+          "why": "The draft has one meat-free main. An allergy could change the whole menu.",
+          "multi": 1,
+          "o": [
+            {
+              "t": "I'm not sure yet, so ask everyone in the invitation",
+              "pick": 1
+            },
+            {
+              "t": "Vegetarian"
+            },
+            {
+              "t": "Vegan"
+            },
+            {
+              "t": "Gluten-free"
+            },
+            {
+              "t": "Nut allergy"
+            },
+            {
+              "t": "None, I've already checked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "If it's at a home",
+      "qs": [
+        {
+          "id": "cooking",
+          "q": "How much of the food do you want to cook yourself?",
+          "o": [
+            {
+              "t": "The mains and sides, with the snacks bought",
+              "d": "Most of the work is done on the day before",
+              "pick": 1
+            },
+            {
+              "t": "Only the mains, with guests bringing snacks and sides",
+              "d": "Saves about $80 and a few hours"
+            },
+            {
+              "t": "None of it: have trays delivered by a caterer or restaurant",
+              "d": "Perhaps $250 to $300, which leaves about $100 for cake and drinks"
+            }
+          ]
+        },
+        {
+          "id": "main",
+          "q": "What should the main dish be?",
+          "o": [
+            {
+              "t": "Beef braised in red wine, with mashed potatoes",
+              "d": "About $75 for the beef; made the day before",
+              "pick": 1
+            },
+            {
+              "t": "Roast chickens with lemon and herbs",
+              "d": "About $45 for three; has to be cooked while guests are there"
+            },
+            {
+              "t": "Slow-roasted pork tacos, build your own",
+              "d": "About $55 with toppings; relaxed and good for a buffet"
+            },
+            {
+              "t": "Vegetable lasagna for everyone",
+              "d": "About $45 for two trays; no separate meat-free main needed"
+            }
+          ]
+        },
+        {
+          "id": "seating",
+          "q": "How should ten people eat in the space you have?",
+          "o": [
+            {
+              "t": "Together at one long table, passing the dishes around",
+              "d": "Needs about 8 feet of table, or two pushed together, and ten chairs",
+              "pick": 1
+            },
+            {
+              "t": "From a buffet, sitting wherever there's room",
+              "d": "Easier in a small space"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cake, drinks and timing",
+      "qs": [
+        {
+          "id": "cake",
+          "q": "What should we do for the cake?",
+          "o": [
+            {
+              "t": "Order one from a bakery",
+              "d": "About $55, and one less job that week",
+              "pick": 1
+            },
+            {
+              "t": "Bake one at home",
+              "d": "About $15, and can be made the day before"
+            },
+            {
+              "t": "Skip the cake and put candles in another dessert",
+              "d": "For someone who doesn't like cake"
+            }
+          ]
+        },
+        {
+          "id": "drinks",
+          "q": "What should there be to drink?",
+          "o": [
+            {
+              "t": "Wine, sparkling wine for the toast, and soft drinks",
+              "d": "About $120, roughly three glasses each",
+              "pick": 1
+            },
+            {
+              "t": "Sparkling wine for the toast and soft drinks, with guests bringing the rest",
+              "d": "About $45, which frees $75 for food"
+            },
+            {
+              "t": "No alcohol, with a good alcohol-free punch and a sparkling toast",
+              "d": "About $40"
+            }
+          ]
+        },
+        {
+          "id": "time",
+          "q": "What time should it start?",
+          "o": [
+            {
+              "t": "Arrive at 6:30 pm, eat at 7:30 pm",
+              "pick": 1
+            },
+            {
+              "t": "Arrive at 5:00 pm, eat at 6:00 pm",
+              "d": "Better if children are coming or people have a long drive home"
+            },
+            {
+              "t": "Arrive at 7:30 pm, eat at 8:30 pm",
+              "d": "A later night, with more time to cook"
+            }
+          ]
+        },
+        {
+          "id": "anything_else",
+          "q": "Anything else?",
+          "why": "For example, a favorite dish or cake flavor, something they can't stand, or a tradition to keep.",
+          "free": 1
+        }
+      ]
+    }
+  ]
+}

@@ -36,7 +36,7 @@ p { margin: 0; } a { color: inherit; text-underline-offset: 3px; text-decoration
 .lead { color: var(--secondary); margin-bottom: 1.125rem; }
 .btn { display: flex; align-items: center; justify-content: center; min-height: 3.125rem; width: 100%; font: 500 .8125rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--text); color: var(--text); background: none; cursor: pointer; }
 .btn.primary { background: var(--text); color: var(--paper); }
-.btn + .btn { margin-top: .625rem; }
+.top .btn + .btn { margin-top: .625rem; }
 .under { font-size: .875rem; line-height: 1.4; color: var(--muted); margin-top: .625rem; } .under + .under { margin-top: .3125rem; }
 figure { margin: 0; } figure img, figure video { display: block; width: 100%; height: auto; }
 .card { margin: 1rem 0 0; } figcaption { font-size: .9375rem; color: var(--muted); margin-top: .5rem; }
@@ -47,10 +47,8 @@ li p { color: var(--secondary); font-size: 1rem; }
 .two { display: grid; grid-template-columns: 1fr auto; gap: .5rem; } .two .copy { width: auto; padding: 0 1rem; }
 .note { margin-top: .625rem; }
 .edge img, .edge video { border: 1px solid var(--rule); border-radius: 14px; }
-.loop { margin-top: .875rem; } .loop img { aspect-ratio: var(--shape); object-fit: cover; object-position: top; }
-.loop button { display: block; margin: 0 0 0 auto; min-height: 2.75rem; padding: 0 .25rem; font: 1rem/1 var(--serif); border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.loop button[hidden] { display: none; }
-.loop .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .25rem; } .loop .bar button { margin: 0; }
+.way { margin: .875rem 0 .375rem; font: 500 .6875rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ways .msg { margin: 0 0 0 auto; width: fit-content; user-select: auto; -webkit-user-select: auto; } .ways img { border-block: 1px solid var(--rule); }
 .only-phone { display: none; } html.phone .only-phone { display: block; }
 .last { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 1rem; color: var(--secondary); }
 footer { margin-top: 1rem; } footer.last { margin-top: 3rem; font-size: .875rem; color: var(--muted); } footer { font-size: .875rem; line-height: 1.5; color: var(--muted); } footer p + p { margin-top: .5rem; } footer a { white-space: nowrap; }
@@ -77,9 +75,10 @@ footer { margin-top: 1rem; } footer.last { margin-top: 3rem; font-size: .875rem;
 <figure class="card"><a href="/preview{{VIA}}"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-2-dark.png"><img src="/img/main-2-light.png" width="1040" height="1342" alt="The card before sending: five decisions for a made-up team offsite. Four are Claude's picks; the month, September, was chosen by hand, and the last row says why. One button sends them all."></picture></a><figcaption>Made-up content.</figcaption></figure>
 </section>
 <ol>
-<li><h2>Add it</h2><p>Tap <a href="/add{{VIA}}" target="_blank" rel="noopener">Add to Claude</a>. In Claude&rsquo;s connectors directory, sign in if it asks, add it, then Connect if shown. At work, your plan&rsquo;s owner may have to add it first.</p><p class="note">No luck? <a href="/help{{VIA}}#by-hand">Add it by hand</a>.</p><p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p></li>
-<li><h2>Say this</h2><p class="msg" id="msg">{{FIRST_PROMPT}}</p><div class="two"><a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a><button class="btn copy" type="button" data-copy="msg">Copy</button></div><p class="note">If Claude asks to use it, tap Allow once. No card? <a href="/help{{VIA}}#no-card">Help</a></p></li>
-<li><h2>Answer on the card, then send</h2><figure class="loop" data-moving="gif" style="--shape:1040/1208"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/walkthrough-3-still-dark.png"><img loading="lazy" src="/img/walkthrough-3-still-light.png" width="1040" height="1208" alt="The card in use: September is chosen by hand, then Use Claude's picks for the rest is pressed and fills in the other four decisions, the last screen lists each answer, and the answers are handed to the chat."></picture><figcaption class="bar"><span>Made-up content.</span><button type="button" hidden>Pause</button></figcaption></figure></li>
+<li><h2>Add it</h2><p>In Claude&rsquo;s <a href="/add{{VIA}}" target="_blank" rel="noopener">connectors directory</a>, sign in if it asks, add it, then Connect if shown. At work, whoever runs Claude there may have to add it first.</p><p class="note">No luck? <a href="/help{{VIA}}#by-hand">Add it by hand</a>.</p><p class="only-phone note">Use your phone&rsquo;s browser for this step, not the Claude app.</p></li>
+<li><h2>Say this</h2><p class="msg" id="msg">{{FIRST_PROMPT}}</p><div class="two"><a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a><button class="btn copy" type="button" data-copy="msg">Copy</button></div><p class="note">If Claude asks, tap Allow once. No card? <a href="/help{{VIA}}#no-card">Help</a></p></li>
+<li><h2>Check, then send</h2><p>See every answer in words before it goes.</p>
+<figure class="ways" role="img" aria-label="An example reply typed in a chat, mostly by number: your picks for 1, 4, 5, 6, 7, 9, 11 and 12; 2: someone else&rsquo;s, and they know; 3: all adults; 8: the roast chickens; 10: b. Below it, four of the same answers on the card, each in words under its question, two of them marked as Claude&rsquo;s pick."><div aria-hidden="true"><p class="way">Typed in the chat</p><p class="msg">Your picks for 1, 4, 5, 6, 7, 9, 11 and 12. 2: someone else&rsquo;s, and they know. 3: all adults. 8: the roast chickens. 10: b.</p><p class="way">On the card Claude made from step 2</p><picture><source media="(prefers-color-scheme: dark)" srcset="/img/before-you-send-dark.png"><img loading="lazy" src="/img/before-you-send-light.png" width="750" height="531" alt=""></picture></div></figure><p class="note">An example reply.</p></li>
 </ol>
 <p class="last">New and in beta. hermitsh, a small studio, stores nothing from your questions or answers. <a href="/privacy">Privacy</a></p>
 <footer>
@@ -92,11 +91,6 @@ footer { margin-top: 1rem; } footer.last { margin-top: 3rem; font-size: .875rem;
 if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent))) document.documentElement.classList.add("phone");
 for (const b of document.querySelectorAll("[data-copy]")) b.addEventListener("click", async () => { const m = document.getElementById(b.dataset.copy);
   try { await navigator.clipboard.writeText(m.textContent); b.textContent = "Copied"; } catch (e) { const r = document.createRange(); r.selectNodeContents(m); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected"; } setTimeout(() => { b.textContent = "Copy"; }, 2500); });
-// The loop: a still until it is on screen, then it moves, with a button to stop it. It stays still for anyone who asked for less motion or less data.
-for (const f of document.querySelectorAll(".loop")) { const b = f.querySelector("button"), parts = f.querySelectorAll("source,img"), v = f.querySelector("video"); b.hidden = false;
-  const show = on => { for (const p of parts) { const k = p.tagName === "IMG" ? "src" : "srcset"; p[k] = p.getAttribute(k).replace(/(-still)?-(light|dark)\.\w+$/, (_, s, t) => on ? "-" + t + "." + f.dataset.moving : "-still-" + t + ".png"); } if (v) on ? v.play().catch(() => show(false)) : v.pause(); b.textContent = on ? "Pause" : "Play"; f.on = on; };
-  b.addEventListener("click", () => { f.asked = true; show(!f.on); }); b.textContent = "Play";
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !(navigator.connection && navigator.connection.saveData)) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (!f.asked) show(true); } }, { threshold: .4 }).observe(f); }
 </script>
 </body>
 </html>
