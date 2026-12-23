@@ -6,7 +6,7 @@ Claude runs your agents, or does some long work, and comes back with more questi
 
 One card per chat. It holds what the Claude in that chat knows is open: what its own agents reported back, and what you two are working on. It doesn't read your other chats.
 
-**My agents are in different chats.** This card doesn't collect from other chats. Each chat makes its own, for the agents it ran, and your answers go back into that chat.
+**My agents are in different chats.** This card doesn't collect from other chats. Each chat makes its own, for the agents it ran, and your answers go back into that chat. Or let your chats report to one of them, and ask that one for the card. hermitsh is run this way: its own Claude chats report to one. It has seen this work in Claude's desktop app, between chats on one computer that can send each other messages.
 
 **An agent comes back late.** A card doesn't change once it is in the chat. Send it with what you have: it can go with questions left open. When the late agent is back, say the same thing again, and Claude makes a new card. Anything you tapped but didn't send stays on the old one.
 
