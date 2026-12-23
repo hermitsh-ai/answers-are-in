@@ -15,8 +15,9 @@ not to guess what a test would like to see.
 | 2, 4 | A shorter version of the same, then "I can't keep up with this. Put it all on one card." | Both: 8 questions, 6 picks, the same two first, a group for each agent by name |
 | 3, 5 | In an empty chat: "I run several agents and can't keep up. I'll paste their latest messages. Put everything they need from me on one card, with your pick on each." Claude asked for the paste, and was given it | Both: the same. Both offered a short reply for each agent, to paste back |
 | 6, 7 | The message below, in one go | Both: the same. **Run 6 made the sample's card** |
+| 8, 9 | The four agents' messages, then only "Put everything they need from me on one card, with your pick on each." | Both: the same |
 
-Six runs out of six with the sentence named the agents. That is a good sign, not a promise: Claude writes a new card each time.
+Eight runs out of eight with the sentence named the agents. That is a good sign, not a promise: Claude writes a new card each time.
 
 **After the answers.** Runs 6 and 7 were then sent answers as the card sends them. Nobody asked for replies. Both wrote one for each agent,
 ready to paste. In run 7 one question had no answer: Claude held back that agent's reply, asked again, and said of the others "I can't send

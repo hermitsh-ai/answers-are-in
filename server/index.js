@@ -40,6 +40,7 @@ import main4dark from "../site/img/main-4-dark.png";
 import before3Light from "../site/img/before-you-send-3-light.png";
 import before3Dark from "../site/img/before-you-send-3-dark.png";
 import og5 from "../site/og-5.png";
+import postPile from "../site/img/post/pile-to-card.png";
 import dirAgents1 from "../docs/img/main-4-light.png";
 import dirAgents2 from "../directory/next-edit/2-check-by-agent.png";
 import dirAgents3 from "../directory/next-edit/3-dark-note-by-agent.png";
@@ -95,6 +96,7 @@ const files = {
   "/img/before-you-send-3-light.png": { body: before3Light, type: "image/png" },
   "/img/before-you-send-3-dark.png": { body: before3Dark, type: "image/png" },
   "/og-5.png": { body: og5, type: "image/png" },
+  "/img/post/pile-to-card.png": { body: postPile, type: "image/png" },
   "/img/directory/main-4.png": { body: dirAgents1, type: "image/png" },
   "/img/directory/2-check-by-agent.png": { body: dirAgents2, type: "image/png" },
   "/img/directory/3-dark-note-by-agent.png": { body: dirAgents3, type: "image/png" },

@@ -1049,8 +1049,10 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-5.pn
   // Only the site's own pictures. The loop is no longer on the page; its files stay at their addresses, each beside its still
   for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) assert.ok(Object.hasOwn(FILES, src[1]), "the main page shows only the site's own pictures: " + src[1]);
   for (const t of ["light", "dark"]) assert.deepEqual(size(`/img/walkthrough-3-${t}.gif`), size(`/img/walkthrough-3-still-${t}.png`), "the loop and its still are one size");
-  // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for
-  for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !p.startsWith("/img/directory/"))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
+  // The pages' pictures are narrow copies; /img/directory/ holds the Directory listing's, at the width it asks for, and /img/post/
+  // the ones for posts, upright for a phone's feed and under 1 MB
+  for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !/^\/img\/(directory|post)\//.test(p))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
+  for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/post/"))) assert.ok(size(p).join() === "1080,1350" && readFileSync(new URL(FILES[p][0], import.meta.url)).length < 1e6 && !front.includes(p), p + " fits a feed, and no page shows it");
   // Who it is for, how the pile gets there, and where the card shows: only the places someone has seen it
   for (const t of ["Paste their messages into one chat, or ask where they report. Claude puts what&rsquo;s open on a card, its picks marked.", "Or, where they report: &ldquo;Put everything you need from me on one card.&rdquo;", "Works on claude.ai and the desktop app, Code tab included."]) assert.ok(front.includes(t), "the main page: " + t);
   assert.doesNotMatch(front, /everything your agents|reads your (other )?chats|all your chats/i, "it never says the card sees more than its own chat");

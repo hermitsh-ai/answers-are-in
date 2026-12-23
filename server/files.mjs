@@ -43,6 +43,7 @@ export const FILES = {
   "/img/before-you-send-3-light.png": ["../site/img/before-you-send-3-light.png", "image/png"],
   "/img/before-you-send-3-dark.png": ["../site/img/before-you-send-3-dark.png", "image/png"],
   "/og-5.png": ["../site/og-5.png", "image/png"],
+  "/img/post/pile-to-card.png": ["../site/img/post/pile-to-card.png", "image/png"], // for a post; no page shows it
   "/img/directory/main-4.png": ["../docs/img/main-4-light.png", "image/png"],
   "/img/directory/2-check-by-agent.png": ["../directory/next-edit/2-check-by-agent.png", "image/png"],
   "/img/directory/3-dark-note-by-agent.png": ["../directory/next-edit/3-dark-note-by-agent.png", "image/png"],
