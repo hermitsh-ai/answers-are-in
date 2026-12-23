@@ -40,6 +40,11 @@ import main4dark from "../site/img/main-4-dark.png";
 import before3Light from "../site/img/before-you-send-3-light.png";
 import before3Dark from "../site/img/before-you-send-3-dark.png";
 import og5 from "../site/og-5.png";
+import main5light from "../site/img/main-5-light.png";
+import main5dark from "../site/img/main-5-dark.png";
+import before4Light from "../site/img/before-you-send-4-light.png";
+import before4Dark from "../site/img/before-you-send-4-dark.png";
+import og6 from "../site/og-6.png";
 import postPile from "../site/img/post/pile-to-card.png";
 import dirAgents1 from "../docs/img/main-4-light.png";
 import dirAgents2 from "../directory/next-edit/2-check-by-agent.png";
@@ -96,6 +101,11 @@ const files = {
   "/img/before-you-send-3-light.png": { body: before3Light, type: "image/png" },
   "/img/before-you-send-3-dark.png": { body: before3Dark, type: "image/png" },
   "/og-5.png": { body: og5, type: "image/png" },
+  "/img/main-5-light.png": { body: main5light, type: "image/png" },
+  "/img/main-5-dark.png": { body: main5dark, type: "image/png" },
+  "/img/before-you-send-4-light.png": { body: before4Light, type: "image/png" },
+  "/img/before-you-send-4-dark.png": { body: before4Dark, type: "image/png" },
+  "/og-6.png": { body: og6, type: "image/png" },
   "/img/post/pile-to-card.png": { body: postPile, type: "image/png" },
   "/img/directory/main-4.png": { body: dirAgents1, type: "image/png" },
   "/img/directory/2-check-by-agent.png": { body: dirAgents2, type: "image/png" },

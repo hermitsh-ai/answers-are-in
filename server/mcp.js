@@ -7,8 +7,8 @@ import { isObj, one, text, cut, safeId, some, serve } from "./rpc.js";
 export const CARD_VERSION = "0.4.9";
 export const CARD_URI = `ui://answers-are-in/card-${CARD_VERSION}.html`;
 const TALK = "Let's talk about it";
-// The first message the pages suggest. It works in an empty chat: Claude asks for the paste, then makes the card.
-export const FIRST_PROMPT = "I run several agents and can't keep up. I'll paste their latest messages. Put everything they need from me on one card, with your pick on each.";
+// What the pages tell a person to say, in the chat that ran their agents or did the long work: that chat makes the card
+export const FIRST_PROMPT = "Put everything you need from me on one card, with your pick on each.";
 const MAX_SECTIONS = 12, MAX_QUESTIONS = 40, MAX_OPTIONS = 12;
 
 // Said to Claude wherever answers are mentioned: the instructions, and the result of every call that shows a card.

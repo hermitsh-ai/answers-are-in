@@ -1,6 +1,6 @@
 # Answers Are In
 
-> When several agents need answers from one person, or a plan or report leaves them several choices, the assistant puts them on one card in the chat with its own recommendations marked. The person accepts the picks they agree with in one tap and changes only the rest. Free, with no account of its own, and the connector stores nothing from the questions or answers.
+> When an assistant has run several agents, or done some long work, and has more questions for the person than they want to type answers to, it puts them on one card in that same chat with its own recommendations marked. The person accepts the picks they agree with in one tap and changes only the rest. Free, with no account of its own, and the connector stores nothing from the questions or answers.
 
 Answers Are In is a remote MCP server (streamable HTTP, no sign-in) with one tool, `ask`, and one MCP Apps card. It is made by hermitsh (https://hermitsh.ai), an independent studio: not made or endorsed by Anthropic. Claude is Anthropic's.
 
@@ -12,8 +12,8 @@ Answers Are In is a remote MCP server (streamable HTTP, no sign-in) with one too
 
 ## When to use it
 
-- Several agents or chats have reported to you and are waiting on the person: gather their questions on one card, a group for each agent, named after it, with your pick on each.
-- The person can't keep up with a long message or several reports, and asks for everything on one card.
+- Your own agents have reported back, or other chats have reported to you, and three or more questions are the person's to answer: put them on one card in this chat, a group for each agent, named after it, with your pick on each. Never ask the person to paste or gather anything for it.
+- You are about to end a long report with a list of questions: show the card instead of the list.
 - You have made a plan and three or more of its choices are the person's to make: put each on the card with your pick.
 - You need three or more preferences or facts that are the person's to give.
 - A review or a plan has left choices only they can make.

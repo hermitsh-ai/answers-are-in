@@ -403,7 +403,7 @@ for (const agent of [
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Slack/23.12.10"]) assert.equal(person(agent), true, agent);
 const front = await (await go("/")).text();
 // The ways in that save taps stay on the main page: the button, the ready first message and the button that sends it
-for (const bit of ["href=\"/add\"", "href=\"/start\"", FIRST_PROMPT.replaceAll("'", "&#39;")]) assert.ok(front.includes(bit), bit);
+for (const bit of ["href=\"/add\"", FIRST_PROMPT.replaceAll("'", "&#39;")]) assert.ok(front.includes(bit), bit);
 // The edge cases may be on the main page or on /help
 const frontOrHelp = front + await (await go("/help")).text();
 for (const bit of ["Always allow", "On a phone, use its browser for this step, not the Claude app.", "signed in to the Claude account you want", "an owner adds it for the organization", "https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Answers%20Are%20In&amp;connectorUrl=https%3A%2F%2Fx.test%2Fmcp"]) assert.ok(frontOrHelp.includes(bit), bit);
@@ -471,15 +471,15 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     // The pages are for someone whose agents all need something from them, not for planning a dinner
     "\"Plan a birthday dinner for ten next Saturday, about 40 a head.": null,
     "Draft it with your recommendations, then survey me on what's mine to decide.\"": null,
-    "Give Claude a plan to make and ask it to survey you:": "Tell Claude what to gather:",
+    "Give Claude a plan to make and ask it to survey you:": "Say it in the chat that ran the agents, or did the work:",
     "After the first time, Claude offers a card on its own whenever a plan leaves three or more choices open.": "After the first time, Claude is told to offer a card on its own when three or more choices are open.",
-    "Approve Claude's plan by exception.": "Your agents are waiting on you. Answer them on one card.",
+    "Approve Claude's plan by exception.": "Your agents have questions. Answer them all on one card.",
     "For questions with pictures, see the survey page below.": "For questions with pictures, see the survey page.",
     "The terms for all hermitsh apps are at hermitsh.ai/terms.": "Terms. An independent app.",
     "MIT.": "MIT, © 2026 Woods LLC.",
     "See LICENSE.": "MIT, © 2026 Woods LLC.",
     // Corrected in the move: a pick is optional, and Claude can only be told to ask for a yes
-    "When a plan leaves you several choices, Claude puts them all on one card in your chat, with its own pick marked on each.": "When several agents need answers from you, or one long message is full of questions, Claude puts them all on one card in your chat, with its own picks marked.",
+    "When a plan leaves you several choices, Claude puts them all on one card in your chat, with its own pick marked on each.": "It puts them all on one card in that chat, with its own picks marked.",
     "The card is for the longer list: up to 40 questions, Claude's recommendation and how things stand today marked on each, and a last look before anything is sent.": "The card is for the longer list: up to 40 questions, Claude's recommendation and how things stand today marked where either applies, and a last look before anything is sent.",
     "An answer on the card is never the yes for sending, spending, publishing, deleting or signing: Claude says in the chat what it is about to do and waits for you to type yes there.": "An answer on the card is never the yes for sending, spending, publishing, deleting or signing: Claude is told to say in the chat what it is about to do and wait for you to type yes there.",
     "Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude asks for a yes in the chat.": "Before acting on an answer in a way that sends, spends, publishes or deletes something, Claude is told to ask for a yes in the chat.",
@@ -500,6 +500,7 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     // In Claude's connectors directory: Add to Claude opens the listing, and with a listing the combined connector adds nothing
     "Add to Claude opens Claude's add dialog with the name and address filled in.": "Add to Claude opens Answers Are In in Claude's connectors directory.",
     "Tap Add, then Connect if it is shown.": "Sign in there if it asks, press the button at the top to add it, then Connect if it is shown.",
+    "Claude can already ask a question or two with buttons.": null,                 // no comparison with a tool of Claude's own, which can change any day
     "Using Bridge too, or on the free plan?": null,
     "Add both as one connector instead of this one: it carries Answers Are In and Bridge together.": null,
     "Bridge, a live status board Claude keeps for any project.": null,             // the standard: no adverts for the other apps
@@ -558,7 +559,7 @@ const ogBytes = Buffer.from(await og.arrayBuffer());
 assert.equal(ogBytes.toString("latin1", 1, 4), "PNG");
 assert.deepEqual([ogBytes.readUInt32BE(16), ogBytes.readUInt32BE(20)], [1280, 640]);
 // The one the page names now, retaken: the older one stays at its address, where posts use it
-assert.deepEqual([FILES["/og-5.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-5.png", import.meta.url)))], ["../site/og-5.png", 1280, 640]);
+assert.deepEqual([FILES["/og-6.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-6.png", import.meta.url)))], ["../site/og-6.png", 1280, 640]);
 assert.deepEqual([FILES["/og-3.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-3.png", import.meta.url)))], ["../site/og-3.png", 1280, 640]);
 assert.deepEqual([FILES["/og-2.png"][0], ...(b => [b.readUInt32BE(16), b.readUInt32BE(20)])(readFileSync(new URL("../site/og-2.png", import.meta.url)))], ["../site/og-2.png", 1280, 640]);
 // The same route and headers as Bridge's (rpc.js is shared): a fixed file, kept a day, that can run nothing
@@ -581,8 +582,8 @@ assert.ok((await (await get("/preview")).text()).includes("<title>Try Answers Ar
   // and it holds to that: neither the page nor its card sends anything over the network
   for (const f of ["../card/preview.html", "../card/card.html", "../card/preview-data.js"]) assert.doesNotMatch(file(f), /\bfetch\(|sendBeacon|XMLHttpRequest|new WebSocket|new EventSource/, f + " sends something");
 }
-assert.ok(sayOne.includes("<meta property=\"og:title\" content=\"Answers Are In: Your agents are waiting on you. Answer them on one card.\">"));
-assert.ok(sayOne.includes("<h1>Your agents are waiting on you. Answer them on one card.</h1>"));
+assert.ok(sayOne.includes("<meta property=\"og:title\" content=\"Answers Are In: Your agents have questions. Answer them all on one card.\">"));
+assert.ok(sayOne.includes("<h1>Your agents have questions. Answer them all on one card.</h1>"));
 assert.ok((await (await get("/help")).text()).includes("with its own picks marked."));
 assert.ok((await (await get("/llms.txt")).text()).includes("with its own recommendations marked."));
 // It needs a Claude account, so never "no account"; and only questions and answers are kept off the server
@@ -619,7 +620,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 // demo says what comes next without Claude booking anything. "books what's settled" is in nothing served, the card, the demo,
 // the README, docs/ or the Directory pack's words.
 {
-  const NEXT = "I'll turn your answers into a short reply for each agent that you can paste.";
+  const NEXT = "I'll pass your answers to the four agents so they can finish their parts, and I'll check with you in chat before anything goes live.";
   assert.ok(file("../card/preview-data.js").includes(`end: "${NEXT}"`), "the demo's closing line is the wording check's, word for word");
   assert.ok((await (await get("/preview-data.js")).text()).includes(NEXT), "/preview serves it");
   const texts = { "card/card.html": file("../card/card.html"), "card/preview-data.js": file("../card/preview-data.js"), "card/preview.html": file("../card/preview.html"), "README.md": file("../README.md"), "directory/README.md": file("../directory/README.md"), "docs/img/README.md": file("../docs/img/README.md") };
@@ -702,7 +703,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   const end = (bare.match(/<template id="after-send">([\s\S]*?)<\/template>/) || [])[1] || "";
   assert.ok(end.includes('<a class="go" href="/add/tried" target="_blank" rel="noopener">Add to Claude, free</a>') && !/href="\/(#|")/.test(end), "after the plan, the next step: add it, in Claude");
   assert.ok((await (await get("/preview?via=itch")).text()).includes('<a class="go" href="/add/tried?via=itch" target="_blank"'), "and it carries a label on the list");
-  for (const line of ["Its page opens in Claude.", "A Claude account; the free plan is enough.", "hermitsh gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.", 'Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.']) assert.ok(end.includes(line), "the end of the try says: " + line);
+  for (const line of ["Its page opens in Claude.", "A Claude account, on any plan. Claude&rsquo;s Code tab, where it runs agents, needs a paid one.", "hermitsh gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.", 'Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.']) assert.ok(end.includes(line), "the end of the try says: " + line);
   assert.ok(html.includes("Nothing you tap or type on the card is sent anywhere.") && !/fetch\(|sendBeacon|XMLHttpRequest/.test(html), "and nothing tapped or typed is sent, a finished try included");
   // The reply, for every combination of answers the demo allows. The message is built as the card builds it.
   const win = {};
@@ -722,39 +723,45 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
     if (none.length) lines.push("", "Not answered:", ...none);
     return lines.join("\n");
   };
-  const HOW = "I can't send these from here. In a chat that can reach your agents, ask Claude to pass them on.", HERE = "Here is a reply for each agent, ready to paste into its own chat.";
-  const reply = answers => { const out = P.onMessage(message(answers)); assert.ok(Array.isArray(out) && out.every(p => typeof p === "string" ? p.trim() : p.to.trim() && p.say.trim()), "lines, and replies with who each is for"); return out; };
-  const flat = out => out.map(p => typeof p === "string" ? p : p.to + ": " + p.say);
-  // The card is the one a fresh Claude made from the very message the page shows (tools/agents-runs.md), word for word, its closing
+  const HOW = "I'll check with you here before anything goes live.", DONE = "That settles everything I asked. All four carry on:", SOME = "Thanks. Here is where that leaves each of them:", NONE_YET = "Thanks. Before they carry on:";
+  const reply = answers => { const out = P.onMessage(message(answers)); assert.ok(Array.isArray(out) && out.every(p => typeof p === "string" ? p.trim() : p.who && (p.on || p.wait)) && out.filter(p => p.who).map(p => p.who).join() === "Release,Code,Design,Pricing", "a line for each agent, whatever was answered"); return out; };
+  const flat = out => out.map(p => typeof p === "string" ? p : [p.who + ":", p.on, p.wait].filter(Boolean).join(" "));
+  // The card is the one a fresh Claude made in the very chat the page shows (tools/agents-runs.md), word for word, its closing
   // line and the line under it too
   const real = JSON.parse(file("../tools/agents-card.json")), opts = q => q.o.map(o => typeof o === "string" ? { t: o } : o), pickOf = q => opts(q).filter(o => o.pick).map(o => o.t).join("; ");
   const plain = c => ({ ...c, sections: c.sections.map(s => ({ ...s, qs: s.qs.map(q => ({ ...q, o: q.o && opts(q) })) })) });
   assert.deepEqual(plain(S), plain(real), "the sample's card is the real one, word for word");
-  const runs = file("../tools/agents-runs.md"), wall = P.before[0][1];
-  assert.ok(P.before.length === 1 && P.before[0][0] === "me", "the page opens on what the person pasted");
-  for (const t of wall) assert.ok(runs.includes([].concat(t).join(" ")), "the pile is the message the fresh Claude was given: " + [].concat(t)[0]);
+  const runs = file("../tools/agents-runs.md"), [told, say] = P.before, wall = told[1], pile = wall.find(t => t.pile).pile;
+  assert.deepEqual([P.before.map(b => b[0]), say[1]], [["ai", "me"], FIRST_PROMPT], "Claude reports, and is asked for everything on one card in the words the front page gives");
+  for (const t of [say[1], wall[0], wall[2], ...pile.map(p => p[1])]) assert.ok(runs.includes("> " + t), "the chat is the one the fresh Claude was given: " + t.slice(0, 40));
+  // The pile is a line for each agent, with how many of the card's questions are in it: the card stays in the first screen
+  assert.deepEqual(pile.map(([who, , n]) => [who, n]), S.sections.slice(0, 4).map(s => [s.title, s.qs.length]), "each agent's line counts its questions as the card does");
+  assert.ok(html.includes("p.textContent = said; s.append(b, t, i); x.append(s, p); d.append(x);"), "and opens to its whole report, as text");
+  for (const [where, text] of Object.entries({ help: await (await get("/help")).text(), front: await (await get("/")).text(), "docs/help.md": file("../docs/help.md"), readme: file("../README.md"), "the next listing": file("../directory/README.md").split("Next edit").slice(1).join("") })) assert.doesNotMatch(text, /Claude can already ask|question or two with buttons/i, where + ": no comparison with a tool of Claude's own");
+  // Nobody pastes, copies or gathers anything: the chat that ran the agents makes the card
+  for (const [where, text] of Object.entries({ sample: file("../card/preview-data.js") + html, front: await (await get("/")).text(), readme: file("../README.md"), first: FIRST_PROMPT })) assert.doesNotMatch(text, /\bpast(e|ing|ed)\b|latest messages|copy (it|them) (in|over)/i, where + ": nobody is told to paste");
   assert.ok(runs.includes(P.after), "and the line under the card is what it said");
   const asked = qs.filter(q => !q.free);
-  assert.deepEqual([asked.length, asked.map(q => !!pickOf(q)), S.sections.slice(0, 4).map(s => s.title)], [8, [false, false, true, true, true, true, true, true], ["Release agent", "Code agent", "Design agent", "Pricing agent"]], "eight questions from four agents: two only the person can answer first, then six with Claude's pick");
-  for (const [who] of wall.slice(1)) assert.ok(S.sections.some(s => s.title + ":" === who), "each agent in the pile has its group on the card: " + who);
+  assert.deepEqual([asked.length, asked.map(q => !!pickOf(q)), S.sections.slice(0, 4).map(s => s.title)], [8, [false, false, true, true, true, true, true, true], ["Release", "Code", "Design", "Pricing"]], "eight questions from four agents: two only the person can answer first, then six with Claude's pick");
   assert.ok(html.includes(`<p class="demo">A demo with four made-up agents. Nothing you tap or type on the card is sent anywhere.</p>`));
   assert.equal(P.toolResult.content[0].text, "The card is showing 9 questions.");
   // A person starts at the top, on the pile: the messages the page opens with aren't scrolled to
   assert.ok(html.includes("add(who, text, true)") && html.includes("add(\"ai\", P.after, true)") && html.includes("if (!still) d.scrollIntoView("), "the page opens at the top");
   // Two replies, word for word: Claude's picks and the two only the person knows; then one line changed, a note and their own words
   const picks = Object.fromEntries(asked.filter(pickOf).map(q => [q.id, { chose: pickOf(q), picked: 1 }]));
-  const full = { ...picks, "promised-date": { chose: "No, nobody has been promised a date" }, "who-agrees": { chose: "Nobody else, just me" } };
-  const to = (who, say) => ({ to: who, say });
-  assert.deepEqual(reply(full), [HERE, to("Release agent", "No customer has been promised a launch date. Suggest the earliest date you think is safe. Nobody but me has to agree. Don't go live until I've said yes."), to("Code agent", "Move the last 12 months of bookings and leave the older ones out. Keep the old login working for 30 days after launch, then stop it."), to("Design agent", "Use the calendar home page. Leave the 31 old blog posts where they are."), to("Pricing agent", "The free plan allows 10 bookings a month. Current customers keep their old price for a year, then pay the new one."), HOW]);
-  assert.deepEqual(reply({ ...full, "current-customers": { chose: "Their old price for good", note: "They were here first." }, "anything-else": { wrote: "Weekly updates, please." } }).slice(-3), [to("Pricing agent", "The free plan allows 10 bookings a month. Current customers keep their old price for good, so the new price is for new customers only. My note on what current customers pay: “They were here first.”."), to("All four agents", "Weekly updates, please."), HOW]);
-  // One tap, and nothing else: no reply for the agent whose questions only the person can answer, and what is open is named with who asked
-  assert.deepEqual([reply(picks).map(r => r.to).filter(Boolean), reply(picks).slice(-2)], [["Code agent", "Design agent", "Pricing agent"], ["Still open: whether a customer has been promised a date (Release agent) and who else has to agree (Release agent).", HOW]]);
-  // Removing the posts is a deletion: the reply asks the agent to come back before it does
-  assert.ok(flat(reply({ ...full, "blog-posts": { chose: "Remove the posts" } })).join("\n").includes("ask me before you remove them"));
-  // The page never says an answer reached an agent, or that one is no longer waiting
+  const full = { ...picks, promised_date: { chose: "No, nobody has been promised a date" }, who_agrees: { chose: "Nobody else, just me" } };
+  assert.deepEqual(flat(reply(full)), [DONE, "Release: Working out the earliest safe launch date, since nobody has been promised one. Only your yes is needed.", "Code: Moving the last 12 months of bookings. Setting the old login to stop 30 days after launch.", "Design: Finishing the home page with the calendar. Leaving the 31 old blog posts where they are.", "Pricing: Setting the free plan at 10 bookings a month. Keeping the old price for current customers for a year, then the new one.", HOW]);
+  assert.deepEqual(flat(reply({ ...full, current_customers: { chose: "The old price for good", note: "They were here first." }, anything_else: { wrote: "Weekly updates, please." } })).slice(-3), ["Pricing: Setting the free plan at 10 bookings a month. Keeping the old price for current customers for good. Your note on what current customers pay: “They were here first.”.", "And for all four: “Weekly updates, please.”", HOW]);
+  // One tap, and nothing else: three carry on, and the one whose questions only the person can answer says what it waits for
+  assert.deepEqual([reply(picks)[0], reply(picks)[1]], [SOME, { who: "Release", on: "", wait: "Still needs from you: whether a customer has been promised a date and who else has to agree." }]);
+  assert.equal(reply({ promised_date: { talk: 1 } })[0], NONE_YET);
+  // Removing the posts is a deletion: Claude asks again before any goes
+  assert.ok(flat(reply({ ...full, blog_posts: { chose: "Remove the 31 posts" } })).join("\n").includes("I'll ask you here before any of them goes."));
+  // The page gives no work back: nothing to copy, nothing to carry. It says what each agent is on, and never that one has finished
+  assert.doesNotMatch(file("../card/preview-data.js") + html, /clipboard|>Copy<|"Copy"|can't send these|ready to paste|pass them on/, "nothing to copy or carry after Send");
   assert.doesNotMatch(file("../card/preview-data.js") + html, /waiting on you|has your answers|have your answers|passed (it|them) on|sent to (each|your|the) agent/i, "nothing claims the answers reached an agent");
-  // Each reply has its own Copy, which selects the words where the browser can't copy; it is put on the page as text
-  assert.ok(html.includes('words.textContent = say;') && html.includes('who.textContent = to;') && html.includes("navigator.clipboard.writeText(say)") && html.includes("r.selectNodeContents(words)"), "a Copy for each reply");
+  // What each agent does next is put on the page as text
+  assert.ok(html.includes("for (const t of out) d.appendChild(t.who ? does(t) : line(t));") && html.includes("p.textContent = on || wait;") && html.includes("p.append(said); return p;") && !/innerHTML = .*\bt\b/.test(html), "lines are text, never markup");
   // A reload is the same card, so it finds the answers it kept in the browser, until it is sent or started again
   assert.ok(html.includes("call = recall() || Date.now(); remember(call);") && html.includes("unfold(); sent(text); remember(0);") && (html.match(/remember\(0\)/g) || []).length === 3, "a reload keeps the card");
   // Every way of answering each question, alone, with everything else picked, and beside every way of answering each other one;
@@ -763,17 +770,19 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   const ways = q => [...(q.multi ? subsets(opts(q).map(o => o.t)).map(x => x.join("; ")) : opts(q).map(o => o.t)), "Other: something else; with a twist", ...(q.multi ? [opts(q)[1].t + "; Other: something else; with a twist"] : [])].map(chose => ({ chose })).concat(TALK, NONE);
   let tried = 0;
   const check = answers => {
-    if (!asked.some(q => answers[q.id]?.chose || answers[q.id]?.talk) && !answers["anything-else"]?.wrote) return;   // the card can't send nothing
+    if (!asked.some(q => answers[q.id]?.chose || answers[q.id]?.talk) && !answers.anything_else?.wrote) return;   // the card can't send nothing
     tried++;
     const out = reply(answers), all = flat(out).join("\n");
-    assert.equal(out[out.length - 1], HOW, "every ending says the page can't send them");
-    assert.doesNotMatch(all, /Accepted Claude's pick|Chose:|Wants to talk about it|Not answered:|\[[a-z-]+\]|Claude would now act|Answers are in:|undefined|null|;;|: \.|\.\.| ,|\$-|  /, "the reply is written for a person, not a machine");
-    // Nothing is lost: every settled question is in its own agent's reply, and every open one is named, once
-    for (const g of S.sections.slice(0, 4)) { const mine = out.find(p => p.to === g.title), settled = g.qs.filter(q => answers[q.id]?.chose); assert.equal(!!mine, settled.length > 0, g.title + " has a reply when something of its is settled"); }
-    const open = asked.filter(q => !answers[q.id]?.chose && !answers[q.id]?.talk).length, talk = asked.filter(q => answers[q.id]?.talk).length;
-    assert.deepEqual([(all.match(/^Still open: .*$/m)?.[0].match(/ agent\)/g) || []).length, (all.match(/^To talk through here first: .*$/m)?.[0].match(/ agent\)/g) || []).length], [open, talk], "what is open, and what is to be talked through, are all named");
+    assert.equal(out[out.length - 1], HOW, "every ending keeps the launch for a yes");
+    assert.doesNotMatch(all, /Accepted Claude's pick|Chose:|Wants to talk about it|Not answered:|\[[a-z_]+\]|Claude would now act|Answers are in:|undefined|null|;;|: \.|\.\.| ,|\$-|  /, "the reply is written for a person, not a machine");
+    // Nothing is lost: every settled question is in its own agent's line, and every open one, or one to talk about, is named there, once
+    for (const g of S.sections.slice(0, 4)) {
+      const mine = out.find(p => p.who === g.title), n = k => g.qs.filter(k).length, settled = n(q => answers[q.id]?.chose), talk = n(q => answers[q.id]?.talk), names = t => (t || "").replace(/^[^:]*: |^Let's talk about |\.$/g, "").split(" and ").filter(Boolean).length;
+      assert.equal(!!mine.on, settled > 0, g.title + " is on something when something of its is settled");
+      assert.deepEqual([names(mine.wait.match(/Let's talk about [^.]*\./)?.[0]), names(mine.wait.match(/Still needs from you: [^.]*\./)?.[0])], [talk, g.qs.length - settled - talk], g.title + ": what is to be talked about, and what is open, are all named");
+    }
     for (const q of asked) if (/Other: /.test(answers[q.id]?.chose || "")) assert.ok(all.includes("“something else; with a twist”"), "what was typed is quoted, whole");
-    if (answers["anything-else"]?.wrote) assert.ok(all.includes(answers["anything-else"].wrote), "what they wrote at the end is in the reply");
+    if (answers.anything_else?.wrote) assert.ok(all.includes(answers.anything_else.wrote), "what they wrote at the end is in the reply");
   };
   const said = new Map();
   for (const q of asked) for (const w of ways(q)) {
@@ -782,7 +791,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
     for (const r of asked) if (r.id !== q.id) for (const x of ways(r)) check({ ...full, [q.id]: w, [r.id]: x });
   }
   let seed = 22; const roll = n => (seed = (seed * 48271) % 2147483647) % n;
-  for (let i = 0; i < 30000; i++) { const a = {}; for (const q of asked) { const w = ways(q); a[q.id] = w[roll(w.length)]; } if (roll(2)) a["anything-else"] = { wrote: "Weekly updates, please." }; check(a); }
+  for (let i = 0; i < 30000; i++) { const a = {}; for (const q of asked) { const w = ways(q); a[q.id] = w[roll(w.length)]; } if (roll(2)) a.anything_else = { wrote: "Weekly updates, please." }; check(a); }
   assert.ok(tried > 30000, "ways of answering tried: " + tried);
   // After Send the page lands on the reply, with the card's list folded away above it; full screen, a second Send and Start again
   // all open it first, so the card is never left at the folded height
@@ -848,7 +857,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 {
   const front = await (await get("/")).text(), help = await (await get("/help")).text();
   const fs_landing = () => readFileSync(new URL("../site/landing.html", import.meta.url), "utf8");
-assert.ok(front.includes("<p>In Claude&rsquo;s <a href=\"/add\" target=\"_blank\" rel=\"noopener\">connectors directory</a>, sign in if it asks, add it, then Connect if shown. Works on claude.ai and the desktop app, Code tab included.</p><p class=\"note\">Or <a href=\"/help#by-hand\">by hand</a>.</p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
+assert.ok(front.includes("<p>Add it in Claude&rsquo;s <a href=\"/add\" target=\"_blank\" rel=\"noopener\">connectors directory</a>. If it shows Connect, press that too. The card shows on claude.ai and the desktop app.</p><p class=\"note\">Or <a href=\"/help#by-hand\">by hand</a>.</p>"), "step 1, and a short way to the steps by hand, where the free plan's limit and the custom connector are");
 assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Connect") && !fs_landing().includes(".draw "), "step 1 shows no drawing of Claude's old add dialog: people land on the directory page now, whose button may read otherwise");
   assert.ok(help.includes("<a href=\"/add/custom\" target=\"_blank\" rel=\"noopener\">Add it as a custom connector</a>: this opens Claude&rsquo;s add dialog with it filled in. A free Claude plan has room for one connector you add yourself. Or step by step:"), "/help offers it too, beside the steps by hand, with the free plan's limit");
   assert.ok(help.includes("It opens Answers Are In&rsquo;s page in Claude&rsquo;s connectors directory, in this browser, with Anthropic&rsquo;s note about connectors from the community. Check it is signed in to the Claude account you want: signed out, the button at the top reads &ldquo;Sign in to add&rdquo;.") && help.includes("<b>There, press the button at the top to add it, then Connect if it is shown.</b>"), "/help says what the listing page shows, and names no button it hasn't seen");
@@ -865,7 +874,7 @@ assert.ok(!front.includes("class=\"draw\"") && !front.includes("Tap Add, then Co
   assert.ok(file("../README.md").includes("In Claude's connectors directory."), "the README says where it is");
 }
 const head = await (await get("/")).text();
-for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-5.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
+for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-6.png\">", "<meta property=\"og:image:width\" content=\"1280\">", "<meta property=\"og:image:height\" content=\"640\">", "<meta name=\"twitter:card\" content=\"summary_large_image\">"]) assert.ok(head.includes(tag), tag);
 // /help: every connection edge case from the main page, word for word, each under an anchor the main page can link to
 {
   const help = await get("/help"), body = await help.text(), privacyPage = await get("/privacy");
@@ -875,8 +884,8 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-5.pn
   // The Directory's documentation must say how it works, how to set it up, what to do when it goes wrong, and give three
   // working examples; and the wording check's line goes beside any Add button, its footer on every page
   assert.ok(body.includes('<a class="btn primary" href="/add" target="_blank" rel="noopener">Add to Claude</a>\n<p class="small">Free, and you need a Claude account. In Claude&rsquo;s connectors directory. New and in beta.</p>'), "/help: the line beside the button");
-  for (const example of [FIRST_PROMPT.replaceAll("'", "&#39;"), "Put everything you need from me on one card.", "Read this report and put every decision it leaves to me on one card, with your picks."]) assert.ok(body.includes(`<span class="msg">${example}</span><button type="button" data-copy="${example}">Copy</button>`), "/help example: " + example.slice(0, 30));
-  assert.ok(body.includes('<a class="btn" href="/start" target="_blank" rel="noopener">Open Claude with this message</a>'), "/help can open Claude with the first example");
+  for (const example of [FIRST_PROMPT.replaceAll("'", "&#39;"), "Send out agents to look into it, then put every question they have for me on one card, with your pick on each.", "Read this report and put every decision it leaves to me on one card, with your picks."]) assert.ok(body.includes(`<span class="msg">${example}</span><button type="button" data-copy="${example}">Copy</button>`), "/help example: " + example.slice(0, 30));
+  assert.ok(!body.includes('href="/start"'), "no page opens an empty chat for it: it is said in the chat that ran the agents");
   assert.ok(body.includes('To remove it, open <a href="https://claude.ai/customize/connectors/yours" target="_blank" rel="noopener">your connectors</a> in Claude and choose Answers Are In, or the name you gave it. Open its three-dot menu, choose Remove, and confirm.'), "/help says how to remove it, in steps a person can follow");
   assert.ok(body.includes('<li><b>Add it in Claude.</b><span>In a browser, open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Claude&rsquo;s connectors page</a>. In the Claude desktop app, choose Customize, then Connectors. Choose Add, then Add custom connector. Paste the address, give it any name, and confirm.</span></li>'), "/help: adding by hand, as Claude's help pages put it");
   assert.ok(body.includes("On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.") && body.includes("<li><b>Not in the phone app yet?</b> Sign out of the app and in again.</li>") && body.includes("On a phone, use its browser for this step, not the Claude app."), "/help: plans, the phone app, and the phone line for any reader");
@@ -1023,28 +1032,27 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-5.pn
 }
 // The main page to the landing standard (hermitsh's standard for app pages): the first screen holds the headline, the line,
 // two buttons (try a sample first, add second) with the wording check's lines under them, and the card, which opens the demo;
-// then three steps, the first message exactly as /start opens it, the last with a real card being checked before it is sent,
+// then three steps, the message to say in the chat that ran the agents, the last with a real card being checked before it is sent,
 // one true line beside Privacy, and the footer. 200 words to read at most: the message to copy is for Claude to read, and
 // words drawn inside a picture are part of it.
 {
   const front = await (await get("/")).text(), size = p => { const b = readFileSync(new URL(FILES[p][0], import.meta.url)); return p.endsWith(".gif") ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   for (const bit of [
-    '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">Needs a Claude account; the free plan is enough.</p>\n<p class="under">hermitsh, a small studio, gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>',
-    'In Claude&rsquo;s <a href="/add" target="_blank" rel="noopener">connectors directory</a>, sign in if it asks,',
-    '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-4-dark.png"><img src="/img/main-4-light.png" width="' + size("/img/main-4-light.png").join('" height="') + '"',
-    '<figcaption>Made-up content.</figcaption>',
-    `<p class="msg" id="msg">${FIRST_PROMPT.replaceAll("'", "&#39;")}</p>`, '<a class="btn" href="/start" target="_blank" rel="noopener">Open in Claude</a>', 'data-copy="msg">Copy</button>',
+    '<a class="btn primary" href="/preview">Try a sample card</a>\n<a class="btn" href="/add" target="_blank" rel="noopener">Add to Claude, free</a>\n<p class="under">Any Claude plan. Running agents in its Code tab needs a paid one.</p>\n<p class="under">hermitsh, a small studio, gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</p>',
+    'Add it in Claude&rsquo;s <a href="/add" target="_blank" rel="noopener">connectors directory</a>. If it shows Connect, press that too. The card shows on claude.ai and the desktop app.',
+    '<figure class="card"><a href="/preview"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/main-5-dark.png"><img src="/img/main-5-light.png" width="' + size("/img/main-5-light.png").join('" height="') + '"',
+    '<figcaption>A made-up example.</figcaption>',
+    `<p class="msg" id="msg">${FIRST_PROMPT.replaceAll("'", "&#39;")}</p>`, '<h2>Say this in the chat that ran them</h2>', '<button class="btn copy" type="button" data-copy="msg">Copy</button>',
     '<p class="only-phone note">Add it in your phone&rsquo;s browser, not the Claude app.</p>',
     'If Claude asks to use it, tap Allow once. No card? <a href="/help#no-card">Help</a>',
-    '<li><h2>Check, then send</h2><p>See every answer before it goes into this chat. From there, you or Claude pass it on.</p>',
-    'srcset="/img/before-you-send-3-dark.png"><img loading="lazy" src="/img/before-you-send-3-light.png" width="' + size("/img/before-you-send-3-light.png").join('" height="') + '"',
-    '<p class="note">Made-up replies.</p>',
+    '<li><h2>Tap, check, send</h2><p>One tap takes Claude&rsquo;s picks. You see every answer before any goes. Your answers go into that chat.</p>',
+    'srcset="/img/before-you-send-4-dark.png"><img loading="lazy" src="/img/before-you-send-4-light.png" width="' + size("/img/before-you-send-4-light.png").join('" height="') + '"',
     '<p class="last">New and in beta. <a href="/privacy">Privacy</a></p>',
     '<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
   for (const link of ["/help", "/privacy", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the footer links " + link);
   assert.doesNotMatch(front, /choose Always allow|can.t add|keeps nothing|no logs|no tracking/i, "the main page says nothing the wording check replaced");
-  // The space between the two buttons on the first screen is theirs alone: in step 2 Copy stands level with Open in Claude
+  // The space between the two buttons on the first screen is theirs alone
   assert.ok(front.includes(".top .btn + .btn { margin-top") && !/(^|\n)\.btn \+ \.btn/.test(front), "only the first screen's buttons are stacked");
   // Only the site's own pictures. The loop is no longer on the page; its files stay at their addresses, each beside its still
   for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) assert.ok(Object.hasOwn(FILES, src[1]), "the main page shows only the site's own pictures: " + src[1]);
@@ -1053,11 +1061,13 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-5.pn
   // the ones for posts, upright for a phone's feed and under 1 MB
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/") && !/^\/img\/(directory|post)\//.test(p))) assert.ok(size(p)[0] <= 1040, p + " is a narrow copy for the site");
   for (const p of Object.keys(FILES).filter(p => p.startsWith("/img/post/"))) assert.ok(size(p).join() === "1080,1350" && readFileSync(new URL(FILES[p][0], import.meta.url)).length < 1e6 && !front.includes(p), p + " fits a feed, and no page shows it");
-  // Who it is for, how the pile gets there, and where the card shows: only the places someone has seen it
-  for (const t of ["Paste their messages into one chat, or ask where they report. Claude puts what&rsquo;s open on a card, its picks marked.", "Or, where they report: &ldquo;Put everything you need from me on one card.&rdquo;", "Works on claude.ai and the desktop app, Code tab included."]) assert.ok(front.includes(t), "the main page: " + t);
+  // Who it is for, his reason (no scrolling back, no typing), and where the card shows: only the places someone has seen it
+  for (const t of ["Claude runs the agents, then puts what they need from you on one card, its picks marked. No scrolling back, no typing: tap, and send once."]) assert.ok(front.includes(t), "the main page: " + t);
   assert.doesNotMatch(front, /everything your agents|reads your (other )?chats|all your chats/i, "it never says the card sees more than its own chat");
   const words = pageText(front.replace(/<p class="msg" id="msg">[\s\S]*?<\/p>|<figure class="ways" role="img"[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
   assert.ok(words <= 200, `the main page is ${words} words to read, over the standard's 200`);
+  const below = pageText(front.slice(front.indexOf("<ol>")).replace(/<p class="msg" id="msg">[\s\S]*?<\/p>|<figure class="ways" role="img"[\s\S]*?<\/figure>/g, "")).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  assert.ok(below <= 120, `${below} words below the first screen: at most about 120, each section a picture or a thing to use, and a line`);
 }
 // llms.txt sets it up as Claude's help pages now put it
 { const llmsNow = await (await get("/llms.txt")).text(); assert.ok(llmsNow.includes("open https://claude.ai/customize/connectors; in the Claude desktop app, choose Customize, then Connectors.") && llmsNow.includes("- Help: https://x.test/help") && !/Settings, then Connectors|not the Claude phone app/.test(llmsNow), "llms.txt: adding by hand as Claude's help pages put it"); }
@@ -1086,9 +1096,13 @@ for (const p of ["/", "/help"]) {
   const now = (await Promise.all(["/", "/help", "/privacy"].map(async p => pageText(await (await get(p)).text()).join("\n")))).join("\n");
   const replacedOnLanding = {
     // The pages are for someone whose agents all need something from them, not for planning a dinner
-    "Claude makes the plan.": "Your agents are waiting on you. Answer them on one card.",
-    "You only touch the choices you’d change.": "Your agents are waiting on you. Answer them on one card.",
-    "When a plan leaves you a dozen choices, Claude puts them all on one card in your chat, with its own picks marked.": "When several agents need answers from you, or one long message is full of questions, Claude puts them all on one card in your chat, with its own picks marked.",
+    "Claude makes the plan.": "Your agents have questions. Answer them all on one card.",
+    "Start with something real, so the first card has Claude’s picks on it:": "In the chat that ran your agents, or did the work:",
+    "Open Claude with this message": null,                                           // it is said in the chat that ran the agents, not in an empty one
+    "Claude can already ask a question or two with buttons.": null,
+    "This is for the longer list, and for after: once you send, the card gives you a dated record of what you decided, to keep.": "It is for the longer list, up to 40 questions, and for after: once you send, the card gives you a dated record of what you decided, to keep.",
+    "You only touch the choices you’d change.": "Your agents have questions. Answer them all on one card.",
+    "When a plan leaves you a dozen choices, Claude puts them all on one card in your chat, with its own picks marked.": "It puts them all on one card in that chat, with its own picks marked.",
     "Plan a birthday dinner for ten next Saturday, about 40 a head.": null,
     "Draft it with your recommendations, then survey me on what's mine to decide.": null,
     // In Claude's connectors directory: Add to Claude opens the listing, and with a listing the combined connector adds nothing
@@ -1107,9 +1121,9 @@ for (const p of ["/", "/help"]) {
     "On a Team or Enterprise plan, only an owner can add one.": "On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it.",
     // The rebuild to the landing standard: the page keeps its first screen and three steps; what it said about keeping is
     // the privacy page's, in its own settled words; the rest moved to /help
-    "Then start your first card below.": "Say this",
+    "Then start your first card below.": "Say this in the chat that ran them",
     "Nothing to sign up for here, nothing to pay.": "Free, and you need a Claude account.",
-    "Then, in Claude": "Say this",
+    "Then, in Claude": "Say this in the chat that ran them",
     "See the card first, in a stand-in chat with made-up questions.": "Try a sample card",
     "New and in beta: expect a few rough edges, and say what you find.": "New and in beta.",
     "What it keeps": "It stores nothing from your questions or answers.",

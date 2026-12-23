@@ -11,8 +11,8 @@
    connected. It is not a copy of any chat app. preview-data.js says what the card is sent and what comes back after
    Send. A stranger sees a plain page in the site's paper and their own light or dark; our tools (phone width, dark,
    start again, and what the card and the chat said to each other) come only at /preview?lab. */
-:root { color-scheme: light; --bg: #f5f2eb; --pane: #fff; --ink: #1c1c1c; --soft: #666; --line: #d8d3c8; --me: #e7e3d9; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font: 17px/1.5 Charter, "Bitstream Charter", "Iowan Old Style", ui-serif, Georgia, serif; -webkit-font-smoothing: antialiased; }
-:root[data-theme="dark"] { color-scheme: dark; --bg: #171719; --pane: #1e1e1e; --ink: #ececec; --soft: #9a9a9a; --line: #353535; --me: #29292c; }
+:root { color-scheme: light; --bg: #f5f2eb; --pane: #fff; --ink: #1c1c1c; --soft: #666; --line: #d8d3c8; --me: #e7e3d9; --red: #8c2e26; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font: 17px/1.5 Charter, "Bitstream Charter", "Iowan Old Style", ui-serif, Georgia, serif; -webkit-font-smoothing: antialiased; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #171719; --pane: #1e1e1e; --ink: #ececec; --soft: #9a9a9a; --line: #353535; --me: #29292c; --red: #dc8279; }
 body.lab { --bg: #ececec; --line: #d9d9d9; --me: #e4e4e4; }
 :root[data-theme="dark"] body.lab { --bg: #121212; --line: #353535; --me: #333; }
 * { box-sizing: border-box; }
@@ -23,6 +23,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); }
 .tools button[aria-pressed="true"] { background: var(--ink); color: var(--pane); border-color: var(--ink); }
 .chat { margin: 0 auto; max-width: 46rem; padding: 1rem 0.75rem 2rem; display: flex; flex-direction: column; gap: 0.875rem; transition: max-width 0.2s; }
 body.phone .chat { max-width: 24.5rem; }
+.top { display: flex; align-items: center; justify-content: space-between; max-width: 46rem; margin: 0 auto; padding: 0.625rem 0.75rem 0; }
+.top a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--ink); text-decoration: none; font: 1.0625rem/1 Charter, "Bitstream Charter", "Iowan Old Style", ui-serif, Georgia, serif; }
+.top a + a { font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; }
+.lab-on .top { display: none; }
 .demo { margin: 0; padding: 0.625rem 0.75rem; text-align: center; font-size: 0.8125rem; color: var(--soft); }
 .demo a { color: var(--ink); } .foot { padding-bottom: 2rem; }
 .msg { max-width: 100%; }
@@ -31,9 +35,22 @@ body.phone .chat { max-width: 24.5rem; }
 .msg.ai p { margin: 0 0 0.5rem; }
 .msg.ai p:last-child { margin: 0; }
 .msg.me.long { max-width: 100%; } .msg.me p { margin: 0 0 0.5rem; } .msg.me p:last-child { margin: 0; }
-.reply { display: grid; grid-template-columns: 1fr auto; gap: 0.125rem 0.75rem; align-items: baseline; margin: 0 0 0.625rem; padding: 0.625rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; }
-.reply p { grid-column: 1 / -1; margin: 0; }
-.reply button { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); background: none; border: 1px solid var(--ink); padding: 0.4375rem 0.625rem; min-width: 5.5rem; cursor: pointer; }
+/* The pile: what each agent reported, folded to a line, with how many questions are in it */
+.pile { border-top: 1px solid var(--line); margin: 0.5rem 0; }
+.pile details { border-bottom: 1px solid var(--line); }
+.pile summary { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; min-height: 2.5rem; cursor: pointer; list-style: none; }
+.pile summary::-webkit-details-marker { display: none; }
+.pile summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
+.pile summary i, .does i { font: 500 0.75rem/1.2 var(--mono); font-style: normal; color: var(--red); white-space: nowrap; }
+.pile details[open] summary span { visibility: hidden; }
+.pile details p { margin: 0 0 0.75rem; }
+/* After Send: what each agent is on now. The mark beats while it works */
+.does:last-of-type { margin-bottom: 0.5rem; }
+.does { display: grid; grid-template-columns: auto 4rem minmax(0, 1fr); gap: 0.25rem 0.5rem; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.does::before { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--ink); align-self: start; margin-top: 0.5625rem; }
+.does.held::before { background: none; border: 1px solid var(--red); }
+.does p { margin: 0; } .does i { grid-column: 3; }
+@media (prefers-reduced-motion: no-preference) { .does:not(.held)::before { animation: beat 1.4s ease-in-out infinite; } @keyframes beat { 50% { transform: scale(0.45); opacity: 0.4; } } }
 .msg.me details { margin-top: 0.25rem; white-space: normal; }
 .msg.me summary { cursor: pointer; color: var(--soft); font-size: 0.8125rem; }
 .msg.me pre { margin: 0.375rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.75rem/1.5 ui-monospace, Menlo, monospace; }
@@ -61,19 +78,20 @@ body.phone .chat { max-width: 24.5rem; }
 </style>
 </head>
 <body>
+<header class="top"><a href="/{{VIA}}"><img src="/logo.svg" width="26" height="26" alt="">Answers Are In</a><a href="/{{VIA}}#add">Add it</a></header>
 <p class="demo">A demo with four made-up agents. Nothing you tap or type on the card is sent anywhere.</p>
 <div class="chat" id="chat"></div>
 <p class="demo foot"><a href="/{{VIA}}#add">Add it to Claude</a> · <a href="/{{VIA}}">About</a><br>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
 <template id="after-send"><div class="msg next"><h2>Now your own agents.</h2>
 <a class="go" href="/add/tried{{VIA}}" target="_blank" rel="noopener">Add to Claude, free</a>
 <dl>
-<dt>Next</dt><dd>Its page opens in Claude. Add it, then tell Claude: &ldquo;Put everything you need from me on one card.&rdquo; <span class="only-phone">Use your phone&rsquo;s browser for this, not the Claude app.</span></dd>
-<dt>You need</dt><dd>A Claude account; the free plan is enough. At work, whoever runs Claude there may have to add it first.</dd>
+<dt>Next</dt><dd>Its page opens in Claude. Add it. Then, in the chat that runs your agents, say: &ldquo;Put everything you need from me on one card, with your pick on each.&rdquo; <span class="only-phone">Use your phone&rsquo;s browser for this, not the Claude app.</span></dd>
+<dt>You need</dt><dd>A Claude account, on any plan. Claude&rsquo;s Code tab, where it runs agents, needs a paid one. At work, whoever runs Claude there may have to add it first.</dd>
 <dt>It sees</dt><dd>hermitsh gets the questions Claude writes, and keeps none. It never gets your answers, the rest of your chat, or your files.</dd>
 <dt>Who</dt><dd>Made by <a href="https://hermitsh.ai/">hermitsh</a>, a small studio. Remove it any time in Claude.</dd>
 </dl>
 <button type="button" class="again">Start again</button></div></template>
-<script src="preview-data.js?v=961a5573"></script>
+<script src="preview-data.js?v=b02c3fce"></script>
 <script>
 (() => {
   "use strict";
@@ -85,7 +103,7 @@ body.phone .chat { max-width: 24.5rem; }
   let frame, iframe, theme = "light", logEl = null, tall = 0, folded = null;
   // Our tools, only at ?lab: the bar, and what the card and the chat said to each other
   if (lab) {
-    document.body.classList.add("lab");
+    document.body.classList.add("lab", "lab-on");
     document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
     document.body.insertAdjacentHTML("afterbegin", '<div class="tools"><b id="name"></b><button id="t-phone" aria-pressed="false">Phone width</button><button id="t-dark" aria-pressed="false">Dark</button><button id="t-reset">Start again</button></div>');
     chat.insertAdjacentHTML("afterend", '<details class="log"><summary>For developers: what the card and the chat said to each other</summary><pre id="log"></pre></details>');
@@ -98,22 +116,27 @@ body.phone .chat { max-width: 24.5rem; }
   const send = m => { log("chat →", m); iframe.contentWindow.postMessage({ jsonrpc: "2.0", ...m }, "*"); };
   // One paragraph of a message: a line, or [who, what they said] with the name in bold. Text only, never markup
   const line = t => { const p = document.createElement("p"), [who, said] = Array.isArray(t) ? t : ["", t]; if (who) { const b = document.createElement("b"); b.textContent = who; p.append(b, " "); } p.append(said); return p; };
-  // One agent's reply, with its own Copy. Where the browser can't copy, Copy selects the words instead
-  const reply = ({ to, say }) => {
-    const d = document.createElement("div"), who = document.createElement("b"), words = document.createElement("p"), copy = document.createElement("button");
-    d.className = "reply"; who.textContent = to; words.textContent = say; copy.type = "button"; copy.textContent = "Copy"; copy.setAttribute("aria-label", "Copy the reply for " + to);
-    copy.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(say); copy.textContent = "Copied"; }
-      catch (e) { const r = document.createRange(), s = getSelection(); r.selectNodeContents(words); s.removeAllRanges(); s.addRange(r); copy.textContent = "Selected"; }
-      setTimeout(() => { copy.textContent = "Copy"; }, 2500);
-    });
-    d.append(who, copy, words); return d;
+  // What the agents reported, folded: a name, how it starts, and how many questions are in it. Text only
+  const pile = list => {
+    const d = document.createElement("div"); d.className = "pile";
+    for (const [who, said, n] of list) {
+      const x = document.createElement("details"), s = document.createElement("summary"), b = document.createElement("b"), t = document.createElement("span"), i = document.createElement("i"), p = document.createElement("p");
+      b.textContent = who; t.textContent = said; i.textContent = n + " questions"; p.textContent = said; s.append(b, t, i); x.append(s, p); d.append(x);
+    }
+    return d;
+  };
+  // What an agent is on now, and what it still waits for
+  const does = ({ who, on, wait }) => {
+    const d = document.createElement("div"), b = document.createElement("b"), p = document.createElement("p"); d.className = on ? "does" : "does held";
+    b.textContent = who; p.textContent = on || wait; d.append(b, p);
+    if (on && wait) { const i = document.createElement("i"); i.textContent = wait; d.append(i); }
+    return d;
   };
   // still: the messages the page opens with, which it doesn't scroll to, so a person starts at the top
   const add = (cls, text, still) => {
     const d = document.createElement("div"); d.className = "msg " + cls;
     // A long message comes as paragraphs, each a line or [who, what they said]; the rest as one text
-    if (Array.isArray(text)) { d.classList.add("long"); for (const t of text) d.append(line(t)); }
+    if (Array.isArray(text)) { d.classList.add("long"); for (const t of text) d.append(t.pile ? pile(t.pile) : line(t)); }
     else d.textContent = text;
     chat.appendChild(d); if (!still) d.scrollIntoView({ block: "nearest", behavior: "smooth" });
     return d;
@@ -140,7 +163,7 @@ body.phone .chat { max-width: 24.5rem; }
   const answer = out => {
     const top = add("note", "This page put this reply together from words written beforehand. Claude didn't write it. In Claude, your answers go into the chat and your own Claude decides what to do.");
     const d = add("ai", "");
-    for (const t of out) d.appendChild(t.to ? reply(t) : line(t));
+    for (const t of out) d.appendChild(t.who ? does(t) : line(t));
     top.classList.add("land");
     return top;
   };

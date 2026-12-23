@@ -4,14 +4,14 @@
 //
 // It runs the connector in this process and starts a headless Edge or Chrome, each on a free port, drives the stand-in
 // chat over the DevTools protocol, and writes, light and dark:
-//   docs/img/main-4-*.png       the main photo: the whole card on the Code agent's first question, after the two only the person
+//   docs/img/main-5-*.png       the main photo: the whole card on the Code agent's first question, after the two only the person
 //                               can answer: the agent's name, Claude's pick, and "Use Claude's picks for the rest"
 //   docs/img/walkthrough-5-*.gif  the second answer given by hand; the Code agent's question, then "Use Claude's picks for the
 //                               rest" pressed (the card's own focus and hover look); the check list, by agent; sent, held for 2
 //                               seconds; 6 seconds, looping. Every frame is the question's height; a longer screen is closed with the
 //                               card's own border at the last line that fits and cuts no text.
-// and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): main-4-*.png;
-// docs/img/social-6.png, also site/og-5.png: the 1280 x 640 card for link previews, the name and the top line beside the main photo.
+// and, for the site, narrower copies in site/img, at most 1040 pixels wide (the most a page column needs): main-5-*.png;
+// docs/img/social-7.png, also site/og-6.png: the 1280 x 640 card for link previews, the name and the top line beside the main photo.
 // FRAMES_OUT, if set, names a folder outside this repository for each frame of the light loop as a PNG, to check them one by one.
 //
 // A picture already on main is never changed under its name, because its address is cached: changed pictures get new
@@ -43,7 +43,7 @@ const PROFILE = "answers-pictures-", RUN = "answers-pictures-run.json";
 let PORT;
 const CARD = 480, DENSITY = 1646 / 480;
 const ONLY_MAIN = process.argv.includes("--main"), ONLY_LINK = process.argv.includes("--link");
-const MAIN = "4", LOOP = "walkthrough-5", LINK = ["social-6.png", "og-5.png"];
+const MAIN = "5", LOOP = "walkthrough-5", LINK = ["social-7.png", "og-6.png"];
 const SITE = new URL("site/img/", ROOT), SITE_WIDTH = 1040;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sleepNow = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -347,7 +347,7 @@ async function main() {
     const opt = t => `[data-opt="${t}"]`;
     const toMain = async () => {
       await click(opt(FIRST), 1100); await click(opt(SECOND), 1100);
-      if (!(await js(`${card}.querySelector(".where").textContent.includes("Code agent")`))) throw new Error("Not on the Code agent's question.");
+      if (!(await js(`${card}.querySelector(".where").textContent.includes("Code")`))) throw new Error("Not on the Code agent's question.");
     };
 
     for (const dark of ONLY_LINK ? [] : [false, true]) {
@@ -410,7 +410,7 @@ async function main() {
         .card { position: absolute; right: ${side}px; top: 50%; transform: translateY(-50%); width: ${cardW}px; filter: drop-shadow(0 ${16 * k}px ${36 * k}px rgba(0,0,0,.13)); }
       </style></head><body>
         <div class="text"><div class="mark">${logo.replace("<svg", '<svg aria-hidden="true"')}</div>
-          <h1>Answers Are In</h1><p>Your agents are waiting on you. Answer them on one card.</p><div class="addr">answers.hermitsh.ai</div><p class="made">Made-up content.</p></div>
+          <h1>Answers Are In</h1><p>Your agents have questions. Answer them all on one card.</p><div class="addr">answers.hermitsh.ai</div><p class="made">Made-up content.</p></div>
         <img class="card" src="data:image/png;base64,${whole}" alt="">
       </body></html>` });
       await sleep(800);

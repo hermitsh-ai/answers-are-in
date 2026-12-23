@@ -1,13 +1,13 @@
 # Answers Are In
 
-**Your agents are waiting on you. Answer them on one card.** Paste their messages into one chat, or ask where they report. Claude puts what's open on a card, its picks marked.
+**Your agents have questions. Answer them all on one card.** Claude runs the agents, then puts what they need from you on one card, its picks marked. No scrolling back, no typing: tap, and send once.
 
 <p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/main-4-dark.png">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/main-4-light.png" alt="The card on question 3 of 8, from the Code agent: how many of the old bookings should move to the new system? Three choices, the last 12 months marked as Claude's pick, and a button that takes Claude's picks for the rest." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/main-5-dark.png">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/main-5-light.png" alt="The card on question 3 of 8, from the Code agent: how many of the old bookings should move to the new site? Three choices, the last 12 months marked as Claude's pick, and a button that takes Claude's picks for the rest." width="100%">
 </picture></p>
 
-<p><sub>Four made-up agents. A fresh Claude made this card from their messages.</sub></p>
+<p><sub>Four made-up agents. A fresh Claude made this card.</sub></p>
 
 **[Add to Claude](https://answers.hermitsh.ai/add)** · [Try the card first](https://answers.hermitsh.ai/preview)
 
@@ -17,8 +17,8 @@ New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/gu
 
 ## Say one of these
 
-- I run several agents and can't keep up. I'll paste their latest messages. Put everything they need from me on one card, with your pick on each.
-- Where your agents already report: Put everything you need from me on one card.
+- In the chat that ran your agents: Put everything you need from me on one card, with your pick on each.
+- To start: Send out agents to look into it, then put every question they have for me on one card, with your pick on each.
 - Read this report and put every decision it leaves to me on one card, with your picks.
 
 The card shows on claude.ai and in the Claude desktop app, its Code tab included. Where no card shows, Claude is told to ask the same questions in the chat.
@@ -27,7 +27,7 @@ The card shows on claude.ai and in the Claude desktop app, its Code tab included
 
 - Each question says which agent asked. One tap answers it and moves on.
 - "Use Claude's picks for the rest" fills in every untouched question Claude has a pick for.
-- You check the list, then send. Your answers go into the chat as your own message.
+- You check the list, then send. It goes into that chat as your message, so Claude can carry on.
 
 <p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-5-dark.gif">

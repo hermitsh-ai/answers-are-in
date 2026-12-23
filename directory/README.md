@@ -123,25 +123,23 @@ The description above is word for word what was submitted. These changes are owe
   The description:
 
   ```
-  When several agents need answers from you, or one long message is full of questions, Claude puts them on one card in your chat, with its picks marked.
+  Claude runs your agents, or does some long work, and comes back with more questions than you want to type answers to. It puts them on one card in that chat, with its picks marked.
 
-  Say: "I run several agents and can't keep up. I'll paste their latest messages. Put everything they need from me on one card, with your pick on each."
+  Say there: "Put everything you need from me on one card, with your pick on each."
 
   • See which agent asked, above each question
   • Keep the picks you agree with in one tap
   • Change any answer, write your own, or add a note
   • Check every answer on one screen, then send them together
 
-  Agents already report in one chat? Say there: "Put everything you need from me on one card."
-
-  Your answers go into that chat as your message, not to the agents: pass them on, or ask Claude to where it can. The card doesn't read your other chats.
+  Your answers go into that chat as your message, so Claude can carry on. The card doesn't read your other chats.
 
   No sign-in. The connector stores nothing from your questions or answers; your browser keeps your answers for a while. More on the privacy page.
   ```
 
-  Primary use cases: answering what several agents need from one person, at once; deciding the choices a plan or a long report leaves open; giving facts only the person can give.
+  Primary use cases: answering what your Claude's agents need from you, at once; deciding the choices a plan or a long report leaves open; giving facts only the person can give.
 
-  The prompt for every picture: Put everything you need from me on one card.
+  The prompt for every picture: Put everything you need from me on one card, with your pick on each.
 - **Next edit, the pictures:** four, all of the card a fresh Claude made from four agents' messages (`tools/agents-runs.md`), on card 0.4.9, at new addresses. Every older address keeps serving its picture.
 
   | # | Address, under `https://answers.hermitsh.ai/img/directory/` | File | Pixels | What it shows |

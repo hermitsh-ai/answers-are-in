@@ -2,13 +2,13 @@
 
 ## What it is for
 
-When several agents need answers from you, or one long message is full of questions, Claude puts them all on one card in your chat, with its own picks marked. You accept the picks you agree with in one tap, change the few you don't, check the list and send. Your answers go into the chat as your own message, so Claude can carry on. After you send, the card gives you a dated record of what you decided, to keep in your notes.
+Claude runs your agents, or does some long work, and comes back with more questions than you want to type answers to. It puts them all on one card in that chat, with its own picks marked. You accept the picks you agree with in one tap, change the few you don't, check the list and send. Your answers go into the chat as your own message, so Claude can carry on. After you send, the card gives you a dated record of what you decided, to keep in your notes.
 
-The card holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, or what you pasted. It doesn't read your other chats. The card shows on claude.ai and in the Claude desktop app, its Code tab included.
+The card holds what the Claude in that chat knows is open: what its own agents reported back, what other chats sent it, and what you two are working on. It doesn't read your other chats. The card shows on claude.ai and in the Claude desktop app, its Code tab included.
 
 This card answers what your agents ask. To see where all of their work stands, hermitsh also makes [Bridge](https://bridge.hermitsh.ai/), a board in your chat. Each works without the other.
 
-Claude can already ask a question or two with buttons. The card is for the longer list: up to 40 questions, Claude's recommendation and how things stand today marked where either applies, and a last look before anything is sent.
+The card is for the longer list: up to 40 questions, Claude's recommendation and how things stand today marked where either applies, and a last look before anything is sent.
 
 ## Adding it
 
@@ -32,10 +32,10 @@ On a free Claude plan you can add one custom connector. On a Team or Enterprise 
 
 ## Using it
 
-Tell Claude what to gather:
+Say it in the chat that ran the agents, or did the work:
 
-- "I run several agents and can't keep up. I'll paste their latest messages. Put everything they need from me on one card, with your pick on each."
-- In a chat your agents already report to: "Put everything you need from me on one card."
+- "Put everything you need from me on one card, with your pick on each."
+- To start something new: "Send out agents to look into it, then put every question they have for me on one card, with your pick on each."
 - "Read this report and put every decision it leaves to me on one card, with your picks."
 - "Review this plan and survey me on everything that's mine to decide."
 - "Survey me." (Claude asks what about.)

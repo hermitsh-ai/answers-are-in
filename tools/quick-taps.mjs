@@ -20,7 +20,7 @@ const { files } = await import("../server/files.mjs");
 const read = p => readFileSync(new URL(p, ROOT)), text = p => read(p).toString("utf8");
 // The sample ends on a box to write in. With this on, it ends on the question before, which has choices
 let endsOnChoices = false;
-const BOX = /,\s*\{ title: "For any of them", qs: \[\s*\{ id: "anything-else", q: "Anything else\?", free: 1 \}\s*\] \}/;
+const BOX = /,\s*\{ title: "Last one", qs: \[\s*\{ id: "anything_else", q: "Anything else\?", free: 1 \}\s*\] \}/;
 if (!BOX.test(text("card/preview-data.js"))) { console.log("The sample's last box has moved: this check needs to know where it is."); process.exit(1); }
 const server = createServer(async (req, res) => {
   const assets = { card: text("card/card.html"), preview: text("card/preview.html"), previewData: endsOnChoices ? text("card/preview-data.js").replace(BOX, "") : text("card/preview-data.js"), landing: text("site/landing.html"), logo: text("site/logo.svg"), og: read("site/og.png"), privacy: text("site/privacy.html"), files: files() };
@@ -80,11 +80,11 @@ try {
   }
   for (const gap of [90, 180, 320, 420]) {
     await open(); const p = await at(opt(FIRST)); await press(p); await sleep(gap); await press(p); await sleep(500);
-    const s = await see(); check(s.count === "1 of 8 answered" && s.q === "Who else has to agree before it goes live?" && s.on === "", `a double tap ${gap} ms apart answers one question, not two`, s);
+    const s = await see(); check(s.count === "1 of 8 answered" && s.q === "Who else has to agree before the site goes live?" && s.on === "", `a double tap ${gap} ms apart answers one question, not two`, s);
     if (gap > 380) check(s.quick === "That second tap didn't count. Tap again.", "and the second tap says it didn't count", s);
   }
   await open(); const picks = await at(act("picks")); await press(picks); await sleep(120); await press(picks); await sleep(250);
-  let s = await see(); check(s.count === "6 of 8 answered" && !s.sent && s.q === "What your four agents need from you", "a double tap on Claude's picks opens nothing and sends nothing", s);
+  let s = await see(); check(s.count === "6 of 8 answered" && !s.sent && s.q === "Booking site launch decisions", "a double tap on Claude's picks opens nothing and sends nothing", s);
   check(s.red === 2 && s.gaps === "2 questions have no answer yet. They go as not answered.", "the two with no answer stand out, on their lines and above Send", s);
   await sleep(500); await press(await at(act("send"))); await sleep(900); s = await see(); check(s.sent, "and Send, pressed on its own, sends", s);
 
@@ -99,13 +99,13 @@ try {
   const toLast = async () => { await press(await at(act("picks"))); await sleep(900); };
   endsOnChoices = true;
   for (const ms of [320, 420, 600, 800]) {
-    await open(); for (const o of [FIRST, NEXT, "All bookings, back to 2019", "90 days after launch", "The photo home page", "Remove the posts", "5 bookings a month"]) { await press(await at(opt(o))); await sleep(700); }
+    await open(); for (const o of [FIRST, NEXT, "Move all bookings, back to 2019", "90 days after launch", "The home page with the big photo", "Remove the 31 posts", "5 bookings a month"]) { await press(await at(opt(o))); await sleep(700); }
     await correct(LAST, ms, "the last question answered");
   }
   await sleep(1000); await press(await at(act("send"))); await sleep(900); s = await see(); check(s.sent, "and Send, pressed once the list has been up for a second, sends", s);
   endsOnChoices = false;
   for (const ms of [320, 420, 600, 800]) {
-    await open(); await toLast(); await press(await at(line("What should current customers pay"))); await sleep(700);
+    await open(); await toLast(); await press(await at(line("What should current customers pay after launch?"))); await sleep(700);
     await correct(LAST, ms, "an answer changed from the list");
   }
   await sleep(1000); await press(await at(act("send"))); await sleep(900); s = await see(); check(s.sent, "and a second later Send sends", s);

@@ -43,6 +43,12 @@ export const FILES = {
   "/img/before-you-send-3-light.png": ["../site/img/before-you-send-3-light.png", "image/png"],
   "/img/before-you-send-3-dark.png": ["../site/img/before-you-send-3-dark.png", "image/png"],
   "/og-5.png": ["../site/og-5.png", "image/png"],
+  // The sample as one chat: Claude ran the agents, and its card. The pictures before it stay at their addresses
+  "/img/main-5-light.png": ["../site/img/main-5-light.png", "image/png"],
+  "/img/main-5-dark.png": ["../site/img/main-5-dark.png", "image/png"],
+  "/img/before-you-send-4-light.png": ["../site/img/before-you-send-4-light.png", "image/png"],
+  "/img/before-you-send-4-dark.png": ["../site/img/before-you-send-4-dark.png", "image/png"],
+  "/og-6.png": ["../site/og-6.png", "image/png"],
   "/img/post/pile-to-card.png": ["../site/img/post/pile-to-card.png", "image/png"], // for a post; no page shows it
   "/img/directory/main-4.png": ["../docs/img/main-4-light.png", "image/png"],
   "/img/directory/2-check-by-agent.png": ["../directory/next-edit/2-check-by-agent.png", "image/png"],

@@ -1,32 +1,31 @@
 {
-  "title": "What your four agents need from you",
-  "lead": "The release agent's two questions have no pick because only you know the answers; the rest have mine marked.",
-  "end": "I'll turn your answers into a short reply for each agent that you can paste.",
+  "title": "Booking site launch decisions",
+  "lead": "Eight questions from the four agents. The two release ones have no pick, because only you know the answers.",
+  "end": "I'll pass your answers to the four agents so they can finish their parts, and I'll check with you in chat before anything goes live.",
   "sections": [
     {
-      "title": "Release agent",
+      "title": "Release",
       "qs": [
         {
-          "id": "promised-date",
-          "q": "Has a customer been promised a launch date?",
-          "why": "The checklist is drafted and the rollback is tested, but the release agent can't set the launch date without knowing this.",
+          "id": "promised_date",
+          "q": "Has a customer already been promised a launch date?",
+          "why": "The launch date can't be set until this is known. If there is an exact day, add it in the note.",
           "o": [
             {
               "t": "No, nobody has been promised a date"
             },
             {
-              "t": "Yes, a date this month",
-              "d": "Put the day in the note if you know it."
+              "t": "Yes, a date this month"
             },
             {
-              "t": "Yes, a date next month",
-              "d": "Put the day in the note if you know it."
+              "t": "Yes, a date next month"
             }
           ]
         },
         {
-          "id": "who-agrees",
-          "q": "Who else has to agree before it goes live?",
+          "id": "who_agrees",
+          "q": "Who else has to agree before the site goes live?",
+          "why": "Their yes has to fit in before the launch date.",
           "o": [
             {
               "t": "Nobody else, just me"
@@ -45,35 +44,35 @@
       ]
     },
     {
-      "title": "Code agent",
+      "title": "Code",
       "qs": [
         {
-          "id": "old-bookings",
-          "q": "How many of the old bookings should move to the new system?",
+          "id": "old_bookings",
+          "q": "How many of the old bookings should move to the new site?",
           "why": "They go back to 2019.",
           "o": [
             {
-              "t": "The last 12 months of bookings",
-              "d": "Keeps the recent ones without the extra two days. The code agent would do this too.",
+              "t": "Move the last 12 months of bookings",
+              "d": "Anything older doesn't come across.",
               "pick": 1
             },
             {
-              "t": "All bookings, back to 2019",
-              "d": "Adds two days."
+              "t": "Move all bookings, back to 2019",
+              "d": "Adds two days of work."
             },
             {
-              "t": "No old bookings",
-              "d": "The new system starts without any past bookings."
+              "t": "Move no old bookings",
+              "d": "The new site starts empty."
             }
           ]
         },
         {
-          "id": "old-login",
+          "id": "old_login",
           "q": "How long should the old login keep working after launch?",
           "o": [
             {
               "t": "30 days after launch",
-              "d": "Gives people time to switch. The code agent would do this too.",
+              "d": "Gives people time to switch without a long overlap.",
               "pick": 1
             },
             {
@@ -82,98 +81,99 @@
             },
             {
               "t": "Stop it on launch day",
-              "d": "Brings support mail."
+              "d": "Will bring support mail."
             }
           ]
         }
       ]
     },
     {
-      "title": "Design agent",
+      "title": "Design",
       "qs": [
         {
-          "id": "home-page",
-          "q": "Which of the two finished home pages should we use?",
+          "id": "home_page",
+          "q": "Which home page should the new site use?",
+          "why": "Both are finished and have been tried out.",
           "o": [
             {
-              "t": "The calendar home page",
-              "d": "Took fewer taps to book. The design agent would use it too.",
+              "t": "The home page with the calendar",
+              "d": "Took fewer taps to book.",
               "pick": 1
             },
             {
-              "t": "The photo home page",
-              "d": "Looks better in screenshots."
+              "t": "The home page with the big photo",
+              "d": "Looks better in screenshots, but took more taps to book."
             }
           ]
         },
         {
-          "id": "blog-posts",
-          "q": "What should happen to the 31 old blog posts?",
-          "why": "They still get visits.",
+          "id": "blog_posts",
+          "q": "What should happen to the 31 old blog posts that still get visits?",
           "o": [
             {
-              "t": "Leave the posts where they are",
-              "d": "No work, and the visits keep coming. The design agent would do this too.",
+              "t": "Leave the 31 posts where they are",
+              "d": "No work, and the visits keep coming to the same pages.",
               "pick": 1,
               "now": 1
             },
             {
-              "t": "Move the posts into the help pages"
+              "t": "Move the 31 posts into the help pages"
             },
             {
-              "t": "Remove the posts",
-              "d": "Visitors would no longer find them."
+              "t": "Remove the 31 posts",
+              "d": "People who still visit them would no longer find them."
             }
           ]
         }
       ]
     },
     {
-      "title": "Pricing agent",
+      "title": "Pricing",
       "qs": [
         {
-          "id": "free-limit",
+          "id": "free_plan",
           "q": "How many bookings a month should the free plan allow?",
+          "why": "The pricing agent compared five similar tools.",
           "o": [
             {
               "t": "5 bookings a month",
-              "d": "The pricing agent thinks this feels stingy."
+              "d": "Feels stingy."
             },
             {
               "t": "10 bookings a month",
-              "d": "Enough to be useful, with a reason left to pay. The pricing agent would do this too.",
+              "d": "Enough to be useful, with a reason left to pay.",
               "pick": 1
             },
             {
               "t": "25 bookings a month",
-              "d": "The pricing agent thinks this removes the reason to pay."
+              "d": "Removes the reason to pay."
             }
           ]
         },
         {
-          "id": "current-customers",
-          "q": "What should current customers pay once the new price starts?",
+          "id": "current_customers",
+          "q": "What should current customers pay after launch?",
           "o": [
             {
-              "t": "Their old price for a year, then the new price",
-              "d": "Gives them fair warning without two prices forever. The pricing agent would do this too.",
+              "t": "The old price for a year, then the new price",
+              "d": "Gives them plenty of notice.",
               "pick": 1
             },
             {
               "t": "The new price at once"
             },
             {
-              "t": "Their old price for good"
+              "t": "The old price for good"
             }
           ]
         }
       ]
     },
     {
-      "title": "For any of them",
+      "title": "Last one",
       "qs": [
         {
-          "id": "anything-else",
+          "id": "anything_else",
           "q": "Anything else?",
           "free": 1
         }
