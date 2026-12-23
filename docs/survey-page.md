@@ -6,10 +6,10 @@ The page is a private claude.ai artifact. Every answer saves the moment you pick
 
 ## What it needs
 
-- **The Code tab of Claude's desktop app,** where Claude has the tools to make such a page. The skill uses its tools `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` to publish the page, give it a database and read your answers.
+- **The tools that make a claude.ai artifact.** The skill uses `publish_files`, `read_declaration`, `declare_capabilities`, `db_list` and `db_write` to publish the page, give it a database and read your answers.
 - **A way to write and copy files**, to put the page's few files in a folder before publishing them.
 
-Where either is missing, Claude says the survey page can't run in that session and asks the same questions in chat instead.
+Use the Code tab of Claude's desktop app, which needs a paid Claude plan. Claude has the tools there to make such a page. Where either is missing, Claude says the survey page can't run in that session and asks the same questions in chat instead.
 
 The skill runs no program and installs nothing: it is instructions for Claude and one web page. (`card/`, `server/` and `site/` are the connector and are left out of the plugin's zip.)
 
@@ -110,7 +110,7 @@ A question can also carry pictures to look at, with its options in words:
 
 ## If the page goes wrong
 
-- **Claude says the survey can't run here.** Claude has no tools for claude.ai pages in that session, or can't write files there. Use the Code tab of Claude's desktop app. Claude asks the questions in chat in the meantime.
+- **Claude says the survey can't run here.** The session is missing the tools that make a claude.ai page, or Claude can't write files there. Use the Code tab of Claude's desktop app, which has both. Claude asks the questions in chat in the meantime.
 - **The page says "Not saving", or "Answers can't be saved on this copy".** You are looking at a copy of the page that isn't the claude.ai artifact, such as a local file or a preview, or the page's saved answers couldn't be reached. Open the claude.ai link Claude gave you. If you already answered on the copy, press "Copy my answers" there and paste the text into the chat.
 - **Claude says some answers are missing.** The same cause, usually. Paste the "Copy my answers" text, or answer the missing questions on the claude.ai page and say "answers are in" again.
 - **The page says "This survey was set up with a mistake".** Tell Claude what the box lists. Claude corrects the questions file and publishes it again; answers you already gave stay.
