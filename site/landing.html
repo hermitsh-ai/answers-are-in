@@ -42,7 +42,7 @@
 /* The house's sentence on what Claude is, small, by the button */
 .do .who{flex-basis:100%;font-size:.875rem;line-height:1.35;margin:0}@media(min-width:64rem){.do .who{grid-area:3/1;margin-top:.375rem}}
 /* What the person says in their chat, and under it the card that comes */
-.you{display:flex;justify-content:flex-end;margin-top:.75rem}.you span{background:var(--rule);padding:.375rem .75rem;max-width:21rem;line-height:1.3}.you+.shot{margin-top:.5rem}@media(min-width:48rem){.you span{max-width:none}}.page:has(.next:not([hidden])) .you{display:none}
+.you{display:flex;justify-content:flex-end;margin-top:.75rem}.you span{background:var(--rule);padding:.375rem .75rem;max-width:21rem;line-height:1.3}.you+.shot:not(.full){margin-top:.5rem}@media(min-width:48rem){.you span{max-width:none}}.page:has(.next:not([hidden])) .you{display:none}
 /* One black button on the page: after Send it is the one in the next step */
 .page:has(.next:not([hidden])) .lead .btn{background:none;color:var(--ink)}
 dl{display:grid;gap:.75rem 1.5rem;margin-top:1.25rem;font-size:.875rem;line-height:1.4}dd{color:var(--mid)}
@@ -66,7 +66,7 @@ dl{display:grid;gap:.75rem 1.5rem;margin-top:1.25rem;font-size:.875rem;line-heig
     if (m.method === "ui/initialize") { ok({ hostContext: { displayMode: "inline", availableDisplayModes: ["inline", "fullscreen"], theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", toolInfo: { id: "front-" + id } } }); to({ method: "ui/notifications/tool-input", params: { arguments: SAMPLE } }); }
     else if (m.method === "ui/notifications/size-changed") { if (p.height > 200) tall = p.height; if (mode === "inline" && tall) f.style.height = tall + "px"; }
     else if (m.method === "ui/message") { const text = p.content[0].text, said = text.split("\n\nNot answered:")[0], n = (said.match(/^\d+\. \[/gm) || []).length - (said.match(/^   Wants to talk about it$/gm) || []).length; $("pre").textContent = text; $("h2").textContent = n === 1 ? "One answer, one message." : n + " answers, one message."; $(".next").hidden = false; ok({}); for (const wait of [80, 500]) setTimeout(() => { $(".next").scrollIntoView({ block: "start" }); $("h2").focus({ preventScroll: true }); }, wait); }
-    else if (m.method === "ui/request-display-mode") { mode = p.mode; box.classList.toggle("full", mode === "fullscreen"); if (mode === "inline") f.style.height = tall + "px"; ok({ mode }); }
+    else if (m.method === "ui/request-display-mode") { mode = p.mode; box.classList.toggle("full", mode === "fullscreen"); f.style.height = mode === "inline" ? tall + "px" : "100%"; ok({ mode }); }
     else if (m.id != null) ok({}); });
   document.addEventListener("click", e => { const b = e.target.closest("[data-copy]"); if (b) navigator.clipboard?.writeText($("#" + b.dataset.copy).textContent).then(() => { b.textContent = "Copied"; }, () => { b.textContent = "Couldn’t copy"; }); });
   const o = (t, x = {}) => ({ t, ...x }), P = { pick: 1 };
@@ -75,5 +75,5 @@ dl{display:grid;gap:.75rem 1.5rem;margin-top:1.25rem;font-size:.875rem;line-heig
     { title: "Guest pages: six of them wait", qs: [{ id: "cancel", q: "How late can guests cancel?", o: [o("24 hours before", { ...P, d: "Two of the three rivals do the same." }), o("2 hours before", { d: "The room mostly stays empty." }), o("Any time")] }, { id: "tone", q: "How should we sound?", o: [o("Plain and short", P), o("Warm and chatty"), o("Formal")] }, { id: "breakfast", q: "What does breakfast cost?", why: "Ask the kitchen.", o: [o("$9"), o("$12"), o("$15")] }, { id: "anything_else", q: "Anything else?", free: 1 }] }] };
   // Two of the card's lines speak of the chat it stands in, and here there is none
   f.addEventListener("load", () => f.contentDocument?.head.append(Object.assign(f.contentDocument.createElement("style"), { textContent: ".sent .small, .ft + .small { display: none; }" })));
-  f.src = "/card.html?v=6dadebbf"; })();
+  f.src = "/card.html?v=9d60fad4"; })();
 </script></body></html>
