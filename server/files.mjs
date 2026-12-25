@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 
 export const FILES = {
   "/help": ["../site/help.html", "text/html; charset=utf-8"],
+  "/for-your-company": ["../site/company.html", "text/html; charset=utf-8"],
   "/favicon.ico": ["../site/favicon.ico", "image/x-icon"],
   "/favicon-32.png": ["../site/favicon-32.png", "image/png"],
   "/apple-touch-icon.png": ["../site/apple-touch-icon.png", "image/png"],
@@ -81,6 +82,7 @@ export const FILES = {
   "/og-7.png": ["../site/og-7.png", "image/png"],
   "/og-8.png": ["../site/og-8.png", "image/png"],
   "/og-9.png": ["../site/og-9.png", "image/png"],
+  "/og-10.png": ["../site/og-10.png", "image/png"],
   "/img/sent-1-light.png": ["../site/img/sent-1-light.png", "image/png"],
   "/img/sent-1-dark.png": ["../site/img/sent-1-dark.png", "image/png"],
   "/img/directory/board-2.png": ["../docs/img/board-2-light.png", "image/png"],

@@ -1,12 +1,12 @@
 # Answers Are In
 
-**Your agents have questions. Answer them all on one card.** Claude puts its questions on one card, its picks marked. Change what you like, then send once.
+**Everything your Claude chat needs from you, on one card.** When Claude has many questions for you, its own or its agents', ask for one card instead of a long message.
 
 **[Add to Claude](https://answers.hermitsh.ai/add)** · [Try the card first](https://answers.hermitsh.ai/preview)
 
 Free, in beta. You need a Claude account. In Claude's connectors directory.
 
-<p><a href="https://answers.hermitsh.ai/preview"><picture><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-2-phone-dark.png"><source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-2-phone-light.png"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-dark.png"><img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-light.png" alt="One question on the card: Which home page should the new site use? The home page with the calendar, marked Claude's pick, because it took fewer taps to book; or the one with the big photo." width="100%"></picture></a></p>
+<p><a href="https://answers.hermitsh.ai/preview"><picture><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/sheet-1-phone-dark.png"><source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/sheet-1-phone-light.png"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/sheet-1-dark.png"><img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/sheet-1-light.png" alt="The card about a new booking site, each question with its choices beside it and Claude's picks marked. On a computer all seven, two of them answered by hand; on a phone the first two. A button uses Claude's picks for the rest." width="736"></picture></a></p>
 
 <p><sub>Made-up example.</sub></p>
 
@@ -24,9 +24,14 @@ The card shows on claude.ai, in the chat and the Code tab of Claude's desktop ap
 
 ## What it does
 
-- One tap answers and moves on.
-- "Use Claude's picks for the rest" fills in every untouched question Claude has a pick for.
-- You check the list, then send. It goes into that chat as your message, so Claude can carry on.
+- Every question on one sheet, its choices in sight. One tap answers.
+- "Use Claude's picks" fills in every untouched question Claude has a pick for.
+- Send once. It goes into that chat as your message, so Claude can carry on.
+
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/sheet-picks-1-dark.png">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/sheet-picks-1-light.png" alt="The same card after using Claude's picks: each answer on one line, with whose it is. One question without a pick is still open, and the button says Send 5, leave 1 open." width="736">
+</picture></p>
 
 An answer isn't a yes to spend, send or delete. Claude is told to ask you for that in the chat.
 

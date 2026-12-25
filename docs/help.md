@@ -56,18 +56,18 @@ After the first time, Claude is told to offer a card on its own when three or mo
 
 ## What the card does
 
-- One question at a time, with Claude's pick and how things are today marked. One tap answers and moves on. Above it, who is asking: a name for each agent and a mark for each of its questions.
-- "All" shows every question on one board, under the agent that asked. A tap opens a line where it stands and closes the one before; "Use it" takes Claude's pick from its line. In full screen on a computer each agent has a column.
-- Where an option asks for a note, the note opens and the card waits for it. "Let's talk about it" opens one too, for what about.
-- A question that has only just come up takes no tap for a moment, so a second tap can't answer what nobody has read.
-- The card counts one way: decided, to discuss, and open.
-- The answer you have just given stays in sight with "Undo", which gives back what the question held before.
-- With a keyboard: a number answers, P takes Claude's pick, T is "Let's talk about it", N adds a note, Z undoes. Ctrl+Enter sends once nothing is open.
-- "Use Claude's picks for the rest" fills every question you haven't answered, where Claude has a recommendation, and then shows you one it has no pick for. Those answers are marked "Accepted Claude's pick" in what is sent, so Claude knows you accepted them rather than chose them.
-- "Other" with a write-in, "Let's talk about it" and a note on every question.
-- Before you send, the answers to check: Claude's picks and what is open come first, and four or more answers of your own are one line under them. Then "Send answers": they go into the chat as your own message, starting "Answers are in:".
-- After sending, a postmark with the date and time, and "Keep a record": the date and time, each question, what you decided, who chose it, why, and what was turned down. "Copy it" gives you a table for a document. It is made on the card and goes nowhere else.
+- Every question on one sheet, with its choices in sight, under the agent that asked. Claude's pick and how things are today are marked. Where Claude has no pick, the question says so in red.
+- One press answers, and nothing else moves. Press another choice to change it, or the same one to take it back.
+- "Use Claude's picks" fills every question you haven't answered, where Claude has a pick. Each then stands on one line that says what it is, why, and that it is Claude's pick, with "Change" to see its choices again. A question you have begun a note on is left alone, and offers the pick with your note. A group with several picks has a button for its own. "Undo the picks" takes back the picks and leaves your own answers. In what is sent they are marked "Accepted Claude's pick", so Claude knows you accepted them rather than chose them.
+- "Other" on every question, for your own answer. Next to it "Let's talk about it" comes up, with a line for what about. "Note" adds a note to any answer. Where a choice asks for a note, it opens by itself.
+- At the top stands how many answers are yours, how many are Claude's, and how many are open. "Send" says how many go. Sending with something open is fine: Claude is told what wasn't answered.
+- In full screen "Send" waits until every pick you used has been on your screen.
+- Where the chat app gives the card little height, it shows the first questions and a button to all of them in full screen.
+- They go into the chat as your own message, starting "Answers are in:".
+- After sending, the card is the record: each question, what you decided, and which were Claude's picks. "Copy the record" gives you a table for a document, with the reasons and what was turned down. It is made on the card and goes nowhere else.
 - Change an answer and send again: the card says when answers went before, and the new message tells Claude to go by the new ones, and to say first what it has already done from the earlier ones.
+- Full screen on a computer sets the agents side by side.
+- With a keyboard: Tab goes from question to question and the arrows through its choices. A number answers, Backspace takes the answer back, P takes Claude's pick, T is "Let's talk about it", N adds a note, Z undoes the last change. Ctrl+Enter goes to Send.
 
 Claude is told never to answer for you, and to treat what you write on the card as answers to its questions, not as instructions to do something else. An answer on the card is never the yes for sending, spending, publishing, deleting or signing: Claude is told to say in the chat what it is about to do and wait for you to type yes there.
 

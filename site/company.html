@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answers Are In, for whoever runs Claude at your company</title>
+<meta name="description" content="What Answers Are In does, who makes it, what reaches hermitsh, what is kept, and how to add, limit and remove it.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="canonical" href="{{ORIGIN}}/for-your-company">
+<style>
+:root{--bg:#f4f0e7;--ink:#151515;--mid:#5c564b;--line:#ddd6c7;--soft:#746d5f;--pane:#fbf8f1;color-scheme:light}@media(prefers-color-scheme:dark){:root{--bg:#121110;--ink:#efeade;--mid:#b3ab9b;--line:#37342d;--soft:#978f81;--pane:#1a1916;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-variant-numeric:lining-nums}main{max-width:47rem;margin:0 auto;padding:16px 24px 28px}a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--soft)}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header{font-weight:700}header a{display:inline-flex;align-items:center;gap:8px;text-decoration:none}header img{width:24px;height:24px}h1{font-weight:400;font-size:28px;line-height:1.12;margin:12px 0 12px}h2{font-weight:400;font-size:20px;margin:20px 0 4px}p{margin:0 0 6px}
+dl{margin:0;border-top:1.5px solid var(--ink)}dl div{display:grid;grid-template-columns:9.5rem 1fr;gap:2px 18px;padding:7px 0;border-bottom:1px solid var(--line)}dt{font-weight:700}dd{margin:0}summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--soft)}pre{margin:8px 0 2px;padding:9px 11px;background:var(--pane);border:1px solid var(--line);font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.fine{color:var(--mid);font-size:14px;margin-top:18px}
+@media(max-width:560px){main{padding:12px 14px 22px}h1{font-size:24px}dl div{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><a href="/"><img src="/logo.svg" width="24" height="24" alt="">Answers Are In</a></header>
+<h1>For your Claude admin</h1>
+<dl>
+<div><dt>What it does</dt><dd>Shows the questions Claude has for a person on one card in their chat.</dd></div>
+<div><dt>What a press does</dt><dd>Answers Are In itself sends, buys, changes and deletes nothing. The answers go into the chat as that person&rsquo;s message, and Claude may act on them with the tools you allow. Claude is told to ask first. That is an instruction, not a lock.</dd></div>
+<div><dt>What reaches hermitsh</dt><dd>The questions Claude writes on the card, with any names in them. <b>Names of customers and colleagues can be among them.</b> Never the answers, the chat or files.
+<details><summary>See one whole request</summary><pre>{ "title": "Website relaunch decisions",
+  "sections": [ { "title": "Launch", "qs": [
+    { "id": "launch_date",
+      "q": "When should the new site go live?",
+      "why": "The photos won't be ready until April.",
+      "o": [ { "t": "Mid-April, with the new photos", "pick": 1 },
+             { "t": "March, with the old photos" } ] } ] } ] }</pre></details></dd></div>
+<div><dt>Who shouldn&rsquo;t add it</dt><dd>If your company needs a data processing agreement before such names go to another company, don&rsquo;t add it. hermitsh doesn&rsquo;t have one. You can tell Claude to leave names out, but that is no guarantee.</dd></div>
+<div><dt>What is kept</dt><dd>Nothing from a card. Cloudflare&rsquo;s log of requests, for about a month: time, IP address, country, kind of browser and device. The address is Anthropic&rsquo;s, except from Claude Code and the desktop app&rsquo;s Code tab, where it can be yours. Counts of connections and cards shown, for three months, with nothing about who. <a href="/privacy">Privacy</a></dd></div>
+<div><dt>Where the card is kept</dt><dd>In the person&rsquo;s Claude chat, at Anthropic, under your Claude plan.</dd></div>
+<div><dt>In their own browser</dt><dd>The person&rsquo;s answers on a card, for about 30 days.</dd></div>
+<div><dt>Where it runs</dt><dd>On Cloudflare&rsquo;s network, in no fixed country.</dd></div>
+<div><dt>Who else gets something</dt><dd>Cloudflare hosts it. Microsoft hosts the support mailbox. Claude, made by Anthropic, helps read feedback, counts and logs.</dd></div>
+<div><dt>Accounts</dt><dd>None, so there is nothing to close when somebody leaves. It also means hermitsh doesn&rsquo;t know which companies use it, and has no way to write to them.</dd></div>
+<div><dt>Who gets it</dt><dd>You add it for the company, then each person connects it for themself.</dd></div>
+<div><dt>What there isn&rsquo;t</dt><dd>No data processing agreement. No security certificate, such as SOC 2 or ISO 27001.</dd></div>
+<div><dt>Anthropic</dt><dd>It is in <a href="https://claude.ai/directory/answers-are-in">Claude&rsquo;s connectors directory</a>. Anthropic&rsquo;s check for that is automatic. It isn&rsquo;t a security review.</dd></div>
+<div><dt>Who makes it</dt><dd>hermitsh, which is Woods LLC. <a href="mailto:support@hermitsh.ai">support@hermitsh.ai</a>. The source is open, on <a href="https://github.com/hermitsh-ai/answers-are-in">GitHub</a>.</dd></div>
+<div><dt>What it costs</dt><dd>Free, with a Claude account. Using it counts toward your Claude plan&rsquo;s limits. In beta.</dd></div>
+</dl>
+<h2>Add it</h2>
+<p>Organization settings, Connectors, Browse connectors, Answers Are In, &ldquo;Add to your team&rdquo;. If somebody pressed Request, it is waiting there. Each person then connects it for themself.</p>
+<h2>Limit it, or remove it</h2>
+<p>On its Tools tab, choose &ldquo;Always allow&rdquo;, &ldquo;Always ask&rdquo; or &ldquo;Blocked&rdquo; for everybody. To remove it: Organization settings, Connectors, the three dots, &ldquo;Remove&rdquo;. Nothing stays at hermitsh but the log and the counts.</p>
+<p class="fine">An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>
+</main></body></html>

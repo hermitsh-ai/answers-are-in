@@ -10,6 +10,7 @@ import llms from "../site/llms.txt";
 import feedback from "../site/feedback.html";
 import privacy from "../site/privacy.html";
 import help from "../site/help.html";
+import company from "../site/company.html";
 import notFound from "../site/not-found.html";
 import favicon from "../site/favicon.ico";
 import favicon32 from "../site/favicon-32.png";
@@ -77,6 +78,7 @@ import main6dark from "../site/img/main-6-dark.png";
 import og7 from "../site/og-7.png";
 import og8 from "../site/og-8.png";
 import og9 from "../site/og-9.png";
+import og10 from "../site/og-10.png";
 import sent1Light from "../site/img/sent-1-light.png";
 import sent1Dark from "../site/img/sent-1-dark.png";
 import dirBoard2 from "../docs/img/board-2-light.png";
@@ -116,6 +118,7 @@ import { prune } from "./rpc.js";
 // The further pages and pictures, served by the shared route in rpc.js; the same list as server/files.mjs.
 const files = {
   "/help": { body: help, type: "text/html; charset=utf-8" },
+  "/for-your-company": { body: company, type: "text/html; charset=utf-8" },
   "/favicon.ico": { body: favicon, type: "image/x-icon" },
   "/favicon-32.png": { body: favicon32, type: "image/png" },
   "/apple-touch-icon.png": { body: touchIcon, type: "image/png" },
@@ -182,6 +185,7 @@ const files = {
   "/og-7.png": { body: og7, type: "image/png" },
   "/og-8.png": { body: og8, type: "image/png" },
   "/og-9.png": { body: og9, type: "image/png" },
+  "/og-10.png": { body: og10, type: "image/png" },
   "/img/sent-1-light.png": { body: sent1Light, type: "image/png" },
   "/img/sent-1-dark.png": { body: sent1Dark, type: "image/png" },
   "/img/directory/board-2.png": { body: dirBoard2, type: "image/png" },

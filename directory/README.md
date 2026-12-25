@@ -61,7 +61,7 @@ An independent app. Not made or endorsed by Anthropic. Claude is Anthropic's.
 
 **URL slug** (it can never change): `answers-are-in`. If taken: `hermitsh-answers-are-in`.
 
-**Allowed link URIs:** `https://answers.hermitsh.ai`. The card opens `https://answers.hermitsh.ai/feedback` from "Say how this card worked"; declared, it opens without a confirmation prompt.
+**Allowed link URIs:** `https://answers.hermitsh.ai`. Up to card 0.5.7 the card opened `https://answers.hermitsh.ai/feedback` from "Say how this card worked". From 0.6.0 it opens nothing and names no address, so this can go at the next edit.
 
 ## 4. Use cases
 
@@ -162,6 +162,8 @@ The description above is word for word what was submitted. These changes are owe
   | 3 | `3-dark-note-7.png` | `directory/next-edit/3-dark-note-7.png` | 1646 × 1687 | The dark card, with a note being written |
   | 4 | `4-postmark-record-2.png` | `directory/next-edit/4-postmark-record-2.png` | 1646 × 1738 | After sending: the postmark, and the dated record to keep |
 
+- **When card 0.6.0 is live, the pictures:** `docs/img/sheet-1-light.png` and `docs/img/sheet-picks-1-light.png` (1408 wide), at new addresses. The card in the pictures above is then no longer the one people get.
+
 ## Screenshots
 
 Five PNGs in `directory/screenshots/`, each cropped to the card alone, no prompt in the image, at least 1,335 pixels wide. They are the real card in the stand-in chat at `/preview`, captured at twice the pixel density. Paired prompt for each:
@@ -190,8 +192,8 @@ Under a Community listing Claude blocks embedded websites and entry points. The 
 
 - No `<iframe>`, `<img>`, `<link>`, external `<script>`, `@import`, `url()`, `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon`. Its logo is inline SVG; its fonts are the system's.
 - It talks only to the chat app that frames it, by `postMessage` (the MCP Apps `ui/*` messages).
-- **One host appears in it:** `https://answers.hermitsh.ai/feedback`. "Say how this card worked" asks the chat app to open it (`ui/open-link`). That is the one link, hence the allowed link origin above. Without it, the chat app asks the person before opening it.
-- `node server/test.mjs` checks the card names no other host.
+- **No host appears in it,** from card 0.6.0 on. Up to 0.5.7 there was one, `https://answers.hermitsh.ai/feedback`, which "Say how this card worked" asked the chat app to open.
+- `node server/test.mjs` checks that the card names no host.
 
 ## Worth knowing before submitting
 
