@@ -14,43 +14,19 @@ New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/gu
 
 ## Say this to Claude
 
-After agents:
-
 ```text
 Put everything you need from me
 on one card, with your pick on
 each.
 ```
 
-To start:
-
-```text
-Send out agents to look into
-it, then put every question
-they have for me on one card,
-with your pick on each.
-```
-
-With a long report:
-
-```text
-Read this report and put every
-decision it leaves to me on one
-card, with your picks.
-```
-
-The card shows on claude.ai, in the chat and the Code tab of Claude's desktop app, and in the Claude phone app. Elsewhere, Claude is told to ask the same questions in the chat.
+The card shows on claude.ai, in the chat and the Code tab of Claude's desktop app, and in the Claude phone app. In a terminal you get the questions as text, not as a card.
 
 ## What it does
 
 - One tap answers and moves on.
 - "Use Claude's picks for the rest" fills in every untouched question Claude has a pick for.
 - You check the list, then send. It goes into that chat as your message, so Claude can carry on.
-
-<p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-8-dark.gif">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-8-light.gif" alt="The card in use: Release's second question is answered by hand, Use Claude's picks for the rest is pressed on Code's question and fills in the other six, the board shows each answer under its agent, and the answers are handed to the chat under a postmark that says Decided." width="480">
-</picture></p>
 
 An answer isn't a yes to spend, send or delete. Claude is told to ask you for that in the chat.
 
