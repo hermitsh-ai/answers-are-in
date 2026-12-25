@@ -20,7 +20,7 @@ on one card, with your pick on
 each.
 ```
 
-The card shows on claude.ai, in the chat and the Code tab of Claude's desktop app, and in the Claude phone app. In a terminal you get the questions as text, not as a card.
+The card shows on claude.ai, in the chat and the Code tab of Claude's desktop app, and in the Claude phone app. In a terminal there's no card. Tell Claude, and it asks in the chat.
 
 ## What it does
 
