@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "answers-are-in": {
+      "type": "http",
+      "url": "https://answers.hermitsh.ai/mcp"
+    }
+  }
+}

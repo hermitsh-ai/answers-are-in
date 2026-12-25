@@ -1,0 +1,8 @@
+# Every text file in this folder has LF line endings in every checkout, on any computer, so what is deployed is what the
+# repository holds. (Kept per folder, not at the top: Claude's plugin directory refuses attributes that rewrite content at
+# the top of a repository or around a plugin.)
+* text=auto eol=lf
+# Pictures are bytes, never text.
+*.png binary
+*.gif binary
+*.webp binary

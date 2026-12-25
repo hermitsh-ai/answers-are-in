@@ -11,7 +11,7 @@ The page is a private claude.ai artifact. Every answer saves the moment you pick
 
 Use the Code tab of Claude's desktop app, which needs a paid Claude plan. Claude has the tools there to make such a page. hermitsh has seen it work in the Code tab only. Where either is missing, Claude says the survey page can't run in that session and asks the same questions in chat instead.
 
-The skill runs no program and installs nothing: it is instructions for Claude and one web page. (`card/`, `server/` and `site/` are the connector and are left out of the plugin's zip.)
+The skill runs no program and installs nothing: it is instructions for Claude and one web page. (`card/`, `server/` and `site/` are the connector. The plugin doesn't use them.)
 
 ## Install
 

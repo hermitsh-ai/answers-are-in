@@ -538,6 +538,7 @@ for (const f of ["README.md", ...readdirSync(new URL("../docs/", import.meta.url
     "It opens Claude in the browser you are using, so check it is signed in to the Claude account you want.": "Sign in if it asks, to the Claude account you want.",
     "A last look at every answer, then \"Send answers\": they go into the chat as your own message, starting \"Answers are in:\".": "Every answer to check on the board, then \"Send answers\": they go into the chat as your own message, starting \"Answers are in:\".",
     "\"Keep a record\" after sending: the title, the date, each question and what you decided, as plain text to copy.": "After sending, a postmark with the date and time, and \"Keep a record\": the title, the date, each question and what you decided, as plain text to copy.",
+    "(card/, server/ and site/ are the connector and are left out of the plugin's zip.)": "(card/, server/ and site/ are the connector. The plugin doesn't use them.)",
     "Full screen shows every question down one column.": "In full screen on a computer each agent has a column.",
     // A plugin's connector in the Code tab can call from the person's own computer
     "At claude.ai and in Claude's desktop and phone apps, that IP address is Anthropic's, not yours.": "At claude.ai and in the chats of Claude's desktop and phone apps, that IP address is Anthropic's, not yours.",
@@ -919,6 +920,32 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
 }
 // A process number is given out again once its process has ended, so no browser check may keep one to stop it by: all five start their browser
 // through tools/browser.mjs, which finds it by its own folder and stops it in the same moment
+// ── directory-plugin/: the smaller plugin, for Claude's directory ──
+// The directory takes a page or a script only from a Verified organization, so this one has neither: text, and one picture. It makes the card and no
+// page, and says so wherever a person or Claude reads it. It has its own version and lock, and GitHub's marketplace names the full plugin only
+{
+  const { createHash } = await import("node:crypto"), { readdirSync } = await import("node:fs"), root = new URL("../directory-plugin/", import.meta.url), at = f => readFileSync(new URL(f, root)), read = f => at(f).toString("utf8").replace(/\r/g, "");
+  const LOCK = { version: "0.1.0", sha256: "c7fa11df9ccade820f8a3467681a110b53a62ef451e481f3db123941d28cd509" }, files = readdirSync(root, { recursive: true, withFileTypes: true }).filter(d => d.isFile()).map(d => (d.parentPath.replaceAll("\\", "/") + "/" + d.name).split("/directory-plugin/")[1].replace(/^\/+/, "")).sort();
+  assert.deepEqual(files, [".claude-plugin/plugin.json", ".mcp.json", "LICENSE", "README.md", "icon.png", "skills/survey/SKILL.md"], "directory-plugin: these files and no others");
+  const hash = createHash("sha256"); for (const f of files) hash.update(f + "\0").update(f.endsWith(".png") ? at(f) : read(f)).update("\0"); const now = hash.digest("hex"), p = JSON.parse(read(".claude-plugin/plugin.json")), full = JSON.parse(file("../.claude-plugin/plugin.json"));
+  assert.ok(p.version === LOCK.version && now === LOCK.sha256, `directory-plugin/ changed: raise its version, then set its LOCK to that version and sha256 "${now}"`);
+  assert.equal(read("LICENSE"), file("../LICENSE").replace(/\r/g, ""), "directory-plugin: the licence is this repository's"); assert.ok(at("icon.png").equals(readFileSync(new URL("../.claude-plugin/icon.png", import.meta.url))), "directory-plugin: one icon in both places");
+  for (const k of ["name", "displayName", "repository", "license"]) assert.deepEqual(p[k], full[k], "directory-plugin: the same " + k);
+  assert.deepEqual(Object.values(JSON.parse(read(".mcp.json")).mcpServers), [{ type: "http", url: "https://answers.hermitsh.ai/mcp" }], "directory-plugin: one connector, its own");
+  assert.deepEqual(JSON.parse(file("../.claude-plugin/marketplace.json")).plugins.map(x => x.source), ["./"], "GitHub's marketplace has the full plugin only");
+  // Every address it gives answers: the pages exist here, with the places on them
+  for (const u of [p.documentationUrl, p.supportUrl, p.privacyPolicyUrl, ...[...read("README.md").matchAll(/\]\((https:\/\/answers\.hermitsh\.ai[^)]*)\)/g)].map(m => m[1])]) { const { pathname, hash: place } = new URL(u), html = file(`../site${pathname}.html`); assert.ok(!place || html.includes(`id="${place.slice(1)}"`), "directory-plugin: " + u); }
+  const skill = read("skills/survey/SKILL.md"), readme = read("README.md"), flat = skill.replace(/\s+/g, " "), head = skill.match(/^---\n([\s\S]*?)\n---\n/)[1], about = head.slice(head.indexOf("description: >-") + 15).replace(/\s+/g, " ").trim();
+  assert.deepEqual([...head.matchAll(/^([a-z-]+):/gm)].map(m => m[1]), ["name", "description"], "directory-plugin skill: front matter that every Claude app takes"); assert.ok(about.length <= 1024, "directory-plugin skill: within the limits");
+  assert.ok(p.description.includes("This version makes no page.") && about.includes("It makes a card in the chat and keeps no page.") && readme.includes("**This version makes the card only.** The card shows words, no pictures.") && flat.includes("**This version makes no page and shows no pictures.**"), "directory-plugin: no page and no pictures, said in all four places");
+  assert.ok(readme.includes("it can't look into your other chats.") && readme.includes("Use one of the two, not both.") && flat.includes("It is never the yes for sending, spending, publishing, deleting or signing, even when it says \"go ahead\"") && readme.includes("An answer isn't a yes to send, spend, publish, delete or sign."), "directory-plugin: what it doesn't do");
+  // What Anthropic's automatic check refuses in any file of a plugin, by the words of its own findings on Bridge's (23 December 2026). It matches words, harmless
+  // ones too, so none stands in any text here; an address only as a plain link in the README or in plugin.json's own fields
+  const bare = readme.replace(/\]\(https:\/\/[^\s)]+\)/g, "]"), listing = read(".claude-plugin/plugin.json").replace(/^  "(homepage|repository|license|icon|documentationUrl|supportUrl|privacyPolicyUrl|termsOfServiceUrl|description)":/gm, "").replace(/^\s+"url":/gm, "");
+  for (const [n, s] of [["README.md", bare], ["SKILL.md", skill.replace("description: >-", "")], ["plugin.json", listing]]) for (const bad of [/\binstall|\bdownload|\bcommand|\bterminal\b|\bscript|\bexecut|\bclone\b|\bsetup\b|\bconfig/i, /\b(npm|npx|pnpm|yarn|bun|deno|pip|pipx|uv|uvx|brew|apt|git|curl|wget|bash|shell|sh|zsh|powershell|sudo|node|python)\b/i, /[$`<>]|&#?\w+;|(^|\s)--?[a-z]/i, /\bsettings?\b|\bcredential|\bsecret|\btoken|\bpassword|\bapi key|\benv\b|\bpermission|\bhooks?\b|\bagents?\b|\bsub-?agent|\bstop\b|\bsession|\bnotification/i, /\bREADME\b|\bCHANGELOG\b|\bhomepage\b/, /keeps nothing|no logs|no tracking/i])
+    assert.ok(!bad.test(s), "directory-plugin " + n + " has " + bad + ": " + (s.match(bad) || [""])[0]);
+  for (const [n, s] of [["README.md", bare], ["SKILL.md", skill]]) { assert.ok(!/[\w-]+\.(ai|com|org|md|json|js|ts|top|yml|toml)\b|@|https?:/i.test(s), "directory-plugin " + n + ": no address or file name outside a plain link"); assert.ok(!/\[[^\]]*\](?!\()/.test(n === "README.md" ? readme : s), "directory-plugin " + n + ": every link is plain"); assert.ok(!/\bwe\b|\bour\b/i.test(s.replace(/"[^"]*"/g, "")), "directory-plugin " + n + ": hermitsh never says we"); }
+}
 for (const name of ["survey-page", "first-try", "quick-taps", "last-screen", "card-foot"]) { const t = file(`../tools/${name}.mjs`); assert.ok(t.includes('from "./browser.mjs"') && !/taskkill|Stop-Process|\.kill\(|\.pid\b/.test(t), name + " starts and stops its browser through tools/browser.mjs only"); }
 assert.ok(!/taskkill|proc\.pid/.test(file("../tools/browser.mjs")), "tools/browser.mjs stops nothing by a number it kept");
 

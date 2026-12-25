@@ -1,0 +1,24 @@
+{
+  "name": "answers-are-in",
+  "displayName": "Answers Are In",
+  "version": "0.1.0",
+  "description": "When Claude needs several decisions from you, it puts them on one card in your chat, with its pick marked on each. Take the picks, change any, and send once. This version makes no page. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic's.",
+  "author": {
+    "name": "Woods LLC (hermitsh)",
+    "url": "https://hermitsh.ai"
+  },
+  "homepage": "https://answers.hermitsh.ai",
+  "repository": "https://github.com/hermitsh-ai/answers-are-in",
+  "license": "MIT",
+  "icon": "./icon.png",
+  "documentationUrl": "https://answers.hermitsh.ai/help",
+  "supportUrl": "https://answers.hermitsh.ai/help#contact",
+  "privacyPolicyUrl": "https://answers.hermitsh.ai/privacy",
+  "termsOfServiceUrl": "https://hermitsh.ai/terms",
+  "keywords": [
+    "survey",
+    "decisions",
+    "questions",
+    "form"
+  ]
+}
