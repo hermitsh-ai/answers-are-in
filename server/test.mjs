@@ -748,6 +748,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   // Every answer can be taken back, and the question then holds what it held before. Ctrl+Enter sends nothing while something is open
   assert.ok(card.includes('data-act="takeback" data-q="${esc(p.id)}">Undo</button>') && card.includes('data-act="undo">Undo</button>') && card.includes("if (a) S.answers[q.id] = a;") && card.includes("if (!onBoard()) return step(S.all.length);\n    if (open) return show(open.id); send();") && (card.match(/\bsend\(\)/g) || []).length === 3, "undo, and the keys that send");
   assert.ok(card.includes('if (!mod && app.querySelector(onBoard() ? ".ln.open textarea" : ".pane textarea")) return;'), "a letter typed while a box is open is never a shortcut");
+  assert.ok(card.includes("if (t && !onBoard() && (S.last || S.undo) && performance.now() - came < READ)"), "nor does a key answer a question nobody has seen");
   // On the list in the chat, what the person hasn't chosen themself comes first; four or more answers of their own are one line under it
   assert.ok(card.includes("answered(q) && !isTalk(q) && !S.picked[q.id]).map(q => q.id); return l.length < 4 ? [] : l; };") && card.includes('data-act="mine" aria-expanded="${S.unfold}">${kept.length} you answered'), "what to check comes first");
   // The first answer stands at one height on every question

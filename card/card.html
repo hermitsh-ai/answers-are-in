@@ -1047,6 +1047,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (mod) { if (k === "enter") { e.preventDefault(); finish(); } return; }
     const q = onBoard() ? S.all.find(x => x.id === S.open) : S.all[S.step]; if (!q || q.free) return;
     const l = [...q.o.map(o => o.t), OTHER, TALK], t = /^[1-9]$/.test(k) ? l[k - 1] : k === "p" ? q.o.find(o => o.pick)?.t : k === "t" ? TALK : "";
+    // As for a tap: a key pressed while the question had only just come up was meant for the one before
+    if (t && !onBoard() && (S.last || S.undo) && performance.now() - came < READ) { e.preventDefault(); return sayQuick("That key didn't count: this question had only just come up. Press it again."); }
     if (t) { e.preventDefault(); choose(q, t); } else if (k === "n" && answered(q)) { e.preventDefault(); openNote(q); }
   });
 
