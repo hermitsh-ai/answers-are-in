@@ -1190,6 +1190,8 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-9.pn
   // in a chat. Each is taken at the width it is shown at on a computer, so its letters are their real size
   assert.equal((front.match(/<img /g) || []).length, 2, "two pictures");
   for (const src of front.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) for (const one of src[1].split(", ")) assert.ok(Object.hasOwn(FILES, one.split(" ")[0]), "the main page shows only the site's own pictures: " + one);
+  // The first picture is what "Add to Claude" gives. The plugin's survey page can't be had on a phone: there it is one line, and its picture isn't loaded
+  assert.ok(front.indexOf('class="card"') < front.indexOf('class="page"') && !/\.card \{ order|\.page \{ order/.test(front) && front.includes(".page picture { display: none; }") && /survey-2-light\.webp"[^>]* loading="lazy"/.test(front), "the card is the first picture");
   for (const d of ["light", "dark"]) for (const [n, w, h] of [["survey-2-" + d, 704, 2940], ["survey-2-" + d + "-2x", 1408, 5880], ["card-chat-2-" + d, 760, 1018], ["card-chat-3-" + d, 760, 986]]) assert.deepEqual(size(`/img/${n}.webp`), [w, h], n);
   assert.ok(front.includes(' width="704" height="2940" alt="A whole survey') && front.includes(' width="760" height="986" alt="The Answers Are In card in a chat'), "the page gives them their sizes");
   // The survey page is the plugin's; what "Add to Claude" adds is the card. A line at each picture says which is which, and only the card's opens the card's sample
