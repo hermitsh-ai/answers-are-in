@@ -4,7 +4,7 @@
 
 import { isObj, one, text, cut, safeId, some, serve } from "./rpc.js";
 
-export const CARD_VERSION = "0.5.6";
+export const CARD_VERSION = "0.5.7";
 export const CARD_URI = `ui://answers-are-in/card-${CARD_VERSION}.html`;
 const TALK = "Let's talk about it";
 // What the pages tell a person to say, in the chat that ran their agents or did the long work: that chat makes the card

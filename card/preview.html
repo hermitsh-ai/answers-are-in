@@ -166,7 +166,8 @@ body.phone .chat { max-width: 24.5rem; }
     refold();
     frame.after(folded);
   };
-  const refold = () => { const list = iframe.contentDocument?.querySelector(".sent .rows"); if (list) iframe.contentWindow.scrollTo(0, 0); if (list) iframe.style.height = Math.round(list.getBoundingClientRect().top + (iframe.contentWindow.scrollY || 0)) + "px"; };
+  // The record is the list itself, with more on each line: asked for, it is shown
+  const refold = () => { if (iframe.contentDocument?.querySelector('[data-act="copy-record"]')) return unfold(); const list = iframe.contentDocument?.querySelector(".sent .rows"); if (list) iframe.contentWindow.scrollTo(0, 0); if (list) iframe.style.height = Math.round(list.getBoundingClientRect().top + (iframe.contentWindow.scrollY || 0)) + "px"; };
   // The reply after Send: the plan as it now stands, put together by the page from words written beforehand (preview-data.js),
   // and said so, in hermitsh's wording check's words
   const answer = out => {
@@ -201,7 +202,7 @@ body.phone .chat { max-width: 24.5rem; }
     if (logEl) logEl.textContent = "";
     P.before.forEach(([who, text]) => add(who, text, true));
     frame = document.createElement("div"); frame.className = "frame";
-    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=44fa32d7";
+    iframe = document.createElement("iframe"); iframe.title = P.name + " card"; iframe.src = "card.html?v=a4be43ca";
     frame.appendChild(iframe); chat.appendChild(frame);
     if (P.after) add("ai", P.after, true);
   }

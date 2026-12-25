@@ -61,10 +61,12 @@ After the first time, Claude is told to offer a card on its own when three or mo
 - Where an option asks for a note, the note opens and the card waits for it. "Let's talk about it" opens one too, for what about.
 - A question that has only just come up takes no tap for a moment, so a second tap can't answer what nobody has read.
 - The card counts one way: decided, to discuss, and open.
-- "Use Claude's picks for the rest" fills every question you haven't answered, where Claude has a recommendation. Those answers are marked "Accepted Claude's pick" in what is sent, so Claude knows you accepted them rather than chose them.
+- The answer you have just given stays in sight with "Undo", which gives back what the question held before.
+- With a keyboard: a number answers, P takes Claude's pick, T is "Let's talk about it", N adds a note, Z undoes. Ctrl+Enter sends once nothing is open.
+- "Use Claude's picks for the rest" fills every question you haven't answered, where Claude has a recommendation, and then shows you one it has no pick for. Those answers are marked "Accepted Claude's pick" in what is sent, so Claude knows you accepted them rather than chose them.
 - "Other" with a write-in, "Let's talk about it" and a note on every question.
-- Every answer to check on the board, then "Send answers": they go into the chat as your own message, starting "Answers are in:".
-- After sending, a postmark with the date and time, and "Keep a record": the title, the date, each question and what you decided, as plain text to copy. It is made on the card and goes nowhere else.
+- Before you send, the answers to check: Claude's picks and what is open come first, and four or more answers of your own are one line under them. Then "Send answers": they go into the chat as your own message, starting "Answers are in:".
+- After sending, a postmark with the date and time, and "Keep a record": the date and time, each question, what you decided, who chose it, why, and what was turned down. "Copy it" gives you a table for a document. It is made on the card and goes nowhere else.
 - Change an answer and send again: the card says when answers went before, and the new message tells Claude to go by the new ones, and to say first what it has already done from the earlier ones.
 
 Claude is told never to answer for you, and to treat what you write on the card as answers to its questions, not as instructions to do something else. An answer on the card is never the yes for sending, spending, publishing, deleting or signing: Claude is told to say in the chat what it is about to do and wait for you to type yes there.

@@ -78,7 +78,8 @@ try {
     if (gap > 380) check(s.quick === NEW, "and the second tap says it didn't count", s);
   }
   await open(); const picks = await at(act("picks")); await press(picks); await sleep(120); await press(picks); await sleep(250);
-  let s = await see(); check(s.count === "6 of 8 decided" && !s.sent && s.q === "Booking site launch decisions", "a double tap on Claude's picks opens nothing and sends nothing", s);
+  let s = await see(); check(s.count === "6 of 8 decided" && !s.sent && s.q === "Has a customer already been promised a launch date?", "a double tap on Claude's picks takes them once, skips nothing and sends nothing", s);
+  await sleep(600); await press(await at(`${card}.querySelector(".rev")`)); await sleep(700); s = await see();
   check(s.red === 2 && s.gaps === "6 decided, 2 open. The open ones go as not answered.", "the two with no answer stand out, on their lines and above Send", s);
   await sleep(500); await press(await at(act("send"))); await sleep(900); s = await see(); check(s.sent, "and Send, pressed on its own, sends", s);
 
@@ -90,7 +91,7 @@ try {
     while (Date.now() - t < ms || !send) { await sleep(5); send = await at(act("send")); } // where Send is by then
     await press(send); await sleep(150); const s = await see(); check(!s.sent && s.quick === EARLY, `${what}, then a press on Send ${ms} ms later, sends nothing and says so`, s);
   };
-  const toLast = async () => { await press(await at(act("picks"))); await sleep(900); };
+  const toLast = async () => { await press(await at(act("picks"))); await sleep(900); await press(await at(`${card}.querySelector(".rev")`)); await sleep(900); };
   endsOnChoices = true;
   for (const ms of [320, 420, 600, 800]) {
     await open(); for (const o of [FIRST, NEXT, "Move all bookings, back to 2019", "90 days after launch", "The home page with the big photo", "Remove the 31 posts", "5 bookings a month"]) { await press(await at(opt(o))); await sleep(900); }
@@ -112,19 +113,19 @@ try {
 
   // On the board: one line open at a time, picks from their lines, and the next open question by itself
   const press2 = async (sel, ms = 900) => { await press(await at(sel)); await sleep(ms); }, use = q => `${line(q)}.parentElement.querySelector(".use")`, PROMISED = "Has a customer already been promised a launch date?", AGREE = "Who else has to agree before the site goes live?", LOGIN = "How long should the old login keep working after launch?", HOME = "Which home page should the new site use?";
-  await open(); await press2(`${card}.querySelector(".rev")`); s = await see(); check(s.open === "" && s.left === "Six have Claude's pick. Two are yours to answer.", "All shows every question, none open, and says what is left to do", s);
+  await open(); await press2(`${card}.querySelector(".rev")`); s = await see(); check(s.open === "" && s.left === "Six are open, each with Claude's pick. Two are yours to answer.", "All shows every question, none open, and says what is left to do", s);
   await press2(line(LOGIN)); await press2(line(HOME)); s = await see(); check(s.open === HOME, "opening one line closes the other", s);
   await press2(line(HOME)); s = await see(); check(s.open === "" && s.count === "0 of 8 decided", "a tap on an open line closes it and answers nothing", s);
-  await press2(use(LOGIN)); s = await see(); check(s.open === "" && s.count === "1 of 8 decided" && s.left === "Five have Claude's pick. Two are yours to answer.", "Use it takes that one pick and opens nothing", s);
+  await press2(use(LOGIN)); s = await see(); check(s.open === "" && s.count === "1 of 8 decided" && s.left === "Five are open, each with Claude's pick. Two are yours to answer.", "Use it takes that one pick and opens nothing", s);
   await press2(line(PROMISED)); await press2(opt(FIRST)); s = await see(); check(s.open === AGREE && s.count === "2 of 8 decided", "an answer closes its line and opens the next one still to answer", s);
   await press2(opt(NEXT)); s = await see(); check(s.open === "How many of the old bookings should move to the new site?", "and the one after that", s);
-  await press2(act("picks")); s = await see(); check(s.open === "" && s.count === "8 of 8 decided" && s.left === "Six of the answers are Claude's picks. Check them below, then send." && s.gaps === "", "the picks button takes the rest, and the card says what is left to do", s);
+  await press2(act("picks")); s = await see(); check(s.open === "" && s.count === "8 of 8 decided" && s.left === "Six of the answers are Claude's picks. Check them, then send." && s.gaps === "", "the picks button takes the rest, and the card says what is left to do", s);
   { const p = await at(line(HOME)); await press(p); await sleep(150); await press(p); await sleep(500); s = await see(); check(s.open === HOME && s.quick === "", "a double tap on a line opens it once", s); }
 
-  // Back from the board goes to the question it was opened from; once nothing is open, Send comes before the list, with the list under it
+  // Back from the board goes to the question it was opened from; Send is under the list, whatever is open: it used to change places with the last answer
   await open(); await press2(opt(FIRST)); await press2(`${card}.querySelector(".rev")`); await press2(`${card}.querySelector(".rev")`); s = await see(); check(s.q === AGREE, "Back from the board goes to the question it was opened from", s);
   const order = () => js(`(() => { const b = ${card}.querySelector('[data-act="send"]').getBoundingClientRect().top, l = ${card}.querySelector(".board").getBoundingClientRect().top; return b < l; })()`);
-  await press2(`${card}.querySelector(".rev")`); check((await order()) === false, "with something open, Send is under the list"); await press2(act("picks"), 1000); await press2(line(PROMISED)); await press2(opt(FIRST), 1000); await press2(line(AGREE)); await press2(opt(NEXT), 1000); check((await order()) === true, "with nothing open, Send comes first");
+  await press2(`${card}.querySelector(".rev")`); check((await order()) === false, "with something open, Send is under the list"); await press2(act("picks"), 1000); await press2(line(PROMISED)); await press2(opt(FIRST), 1000); await press2(line(AGREE)); await press2(opt(NEXT), 1000); check((await order()) === false, "and with nothing open, in the same place");
   // An option that asks for a note opens it and waits; "Let's talk about it" is counted as to discuss, in one way everywhere
   await open(); await press2(opt("Yes, a date this month")); s = await see(); check(s.q === PROMISED && s.count === "1 of 8 decided" && await js(`!!${card}.querySelector("[data-note]")`), "a date this month asks for the day in the note, so the note opens and the question stays", s);
   await press2(opt(FIRST)); s = await see(); check(s.q === AGREE, "a no asks for nothing, and moves on", s);

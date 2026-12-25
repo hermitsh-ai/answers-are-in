@@ -4,14 +4,14 @@
 //
 // It runs the connector in this process and starts a headless Edge or Chrome, each on a free port, drives the stand-in
 // chat over the DevTools protocol, and writes, light and dark:
-//   docs/img/board-2-*.png      the whole card in full screen on a computer, in a window 1280 wide: six of its eight answers in, one line open
-//   docs/img/walkthrough-7-*.gif  the second answer given by hand; the Code agent's question, then "Use Claude's picks for the
+//   docs/img/board-3-*.png      the whole card in full screen on a computer, in a window 1280 wide: six of its eight answers in, one line open
+//   docs/img/walkthrough-8-*.gif  the second answer given by hand; the Code agent's question, then "Use Claude's picks for the
 //                               rest" pressed (the card's own focus and hover look); the check list, by agent; sent, held for 2
 //                               seconds; 6 seconds, looping. Every frame is the question's height; a longer screen is closed with the
 //                               card's own border at the last line that fits and cuts no text.
-//   docs/img/main-7-*.png       the card in the chat on the Code agent's first question, after the two only the person can answer: the
+//   docs/img/main-8-*.png       the card in the chat on the Code agent's first question, after the two only the person can answer: the
 //                               agent's name, Claude's pick, and "Use Claude's picks for the rest"
-// and docs/img/social-9.png, also site/og-8.png: the 1280 x 640 card for link previews, the name and the top line beside the main photo.
+// and docs/img/social-10.png, also site/og-9.png: the 1280 x 640 card for link previews, the name and the top line beside the main photo.
 // FRAMES_OUT, if set, names a folder outside this repository for each frame of the light loop as a PNG, to check them one by one.
 //
 // A picture already on main is never changed under its name, because its address is cached: changed pictures get new
@@ -43,7 +43,7 @@ let PORT;
 const CARD = 480, DENSITY = 1646 / 480;
 // Its parts can be made apart, and side by side: --board, --loop, --main, --link. Without one of these it makes them all
 const PARTS = ["board", "loop", "main", "link"], asked = PARTS.filter(p => process.argv.includes("--" + p)), makes = p => !asked.length || asked.includes(p);
-const MAIN = "7", LOOP = "walkthrough-7", LINK = ["social-9.png", "og-8.png"], BOARD = "2", BOARD_W = 1280, LOOP_DENSITY = 2;
+const MAIN = "8", LOOP = "walkthrough-8", LINK = ["social-10.png", "og-9.png"], BOARD = "3", BOARD_W = 1280, LOOP_DENSITY = 2;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sleepNow = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 

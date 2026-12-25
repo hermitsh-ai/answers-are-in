@@ -40,6 +40,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; text-align: l
 button:disabled { cursor: default; opacity: 0.4; }
 :focus-visible { outline: 1.5px solid var(--red); outline-offset: 2px; }
 [hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .label { font: 500 0.75rem/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 
 /* Header: the mark, where you are, full screen */
@@ -64,7 +65,7 @@ button:disabled { cursor: default; opacity: 0.4; }
 .nm { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 0.75rem/1.2 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); }
 .team.here .nm { color: var(--red); }
 .dots { display: flex; }
-.dots button { flex: 0 1 1.5rem; min-width: 1rem; height: 2.75rem; margin: -0.625rem 0 -0.25rem; display: grid; align-items: center; justify-items: start; }
+.dots button { flex: 0 1 1.5rem; min-width: 1.25rem; height: 2.75rem; margin: -0.625rem 0 -0.25rem; display: grid; align-items: center; justify-items: start; }
 .team:only-of-type .dots button { flex: 1 1 0; max-width: 2.75rem; }
 .dots button::before, .marks i { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; border: 1px solid var(--muted); }
 .dots button.done::before, .marks i.done { background: var(--text); border-color: var(--text); }
@@ -80,6 +81,12 @@ button:disabled { cursor: default; opacity: 0.4; }
 /* Named in the strip already, in red: kept for a screen reader */
 .where.told { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .where .label + .label { flex: none; margin-left: auto; white-space: nowrap; }
+/* Its words stand right over the answers; what is left of the block is above them */
+.ask { display: flex; flex-direction: column; min-height: var(--ask, 0); } .ask h2 { margin-top: auto; }
+.gauge { position: absolute; left: 0; right: 0; visibility: hidden; }
+.just { flex: 1; min-width: 0; min-height: 1.375rem; display: flex; align-items: center; gap: 0.375rem; margin: 0; color: var(--muted); font-size: 0.9375rem; }
+@media (max-width: 30rem) { .just + .count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } } .just .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .just .link { flex: none; margin-left: 0.25rem; }
+.just .ok { flex: none; width: 0.25rem; height: 0.5rem; margin: -2px 0.25rem 0 0.1875rem; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 h2 { font: 400 1.1875rem/1.25 var(--serif); letter-spacing: -0.005em; margin: 0; }
 h2:focus { outline: 0; }
 .why { margin: 0.125rem 0 0; color: var(--secondary); font-size: 0.875rem; line-height: 1.35; font-style: italic; }
@@ -93,6 +100,7 @@ h2:focus { outline: 0; }
 .opt[aria-checked="true"] { background: var(--fill); box-shadow: inset 2px 0 0 var(--text); }
 .ring { flex: none; width: 1rem; height: 1rem; border: 1px solid var(--secondary); border-radius: 50%; display: grid; place-items: center; }
 .multi .ring { border-radius: 3px; }
+[data-keys] .opt:not([aria-checked="true"]) .ring::after { content: attr(data-n); font: 500 0.625rem/1 var(--mono); color: var(--muted); }
 .opt[aria-checked="true"] .ring { border-color: var(--text); background: var(--text); }
 .opt[aria-checked="true"] .ring::after { content: ""; width: 0.28125rem; height: 0.53125rem; margin-top: -2px; border: solid var(--paper); border-width: 0 1.25px 1.25px 0; transform: rotate(45deg); }
 .opt .t { flex: 1; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
@@ -130,11 +138,10 @@ textarea:not(.copybox) { overflow: hidden; }
 .foot .grow { flex: 1; }
 /* On a phone its words take two lines, so that Skip stays beside it */
 .foot .picks { flex: 1000 1 6.5rem; max-width: max-content; text-wrap: balance; font: inherit; font-size: 0.875rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: normal; padding: 0.25rem 0.625rem; }
-.foot .skip { border-color: transparent; padding: 0 0.375rem; font-size: 0.8125rem; color: var(--secondary); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; }
+.foot .skip { border-color: var(--rule); color: var(--secondary); min-width: 4.125rem; padding: 0 0.625rem; }
 .foot .skip:hover { color: var(--text); }
 /* On a phone the last question's way on is a row of its own, under the others, never a leftover on the left */
-@media (max-width: 30rem) { .foot .left { order: 1; } .foot .last { order: 2; flex: 1 0 100%; } }
-.foot .left { flex: 1 0 100%; margin: 0; text-align: right; color: var(--secondary); font-size: 0.875rem; line-height: 1.35; }
+@media (max-width: 30rem) { .foot .last { flex: 1 0 100%; } }
 .btn { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; text-align: center; padding: 0 1rem; min-height: 2.75rem; border: 1px solid var(--text); color: var(--text); white-space: nowrap; }
 .btn.primary { background: var(--text); color: var(--paper); }
 .btn.quiet { border-color: var(--rule); color: var(--secondary); }
@@ -184,10 +191,13 @@ button.rowb > .a, button.rowb > .d, button.rowb > .n, .ln.open .q { padding-righ
 .in .why { margin-top: 0.125rem; } .in .opts { margin-top: 0.5rem; }
 .rowb .a.talk { color: var(--red); }
 .rowb .who.mine { color: var(--text); } .rowb .d .who { margin: 0 0.25rem 0 0; }
+/* What the question says about itself: a day it has to be decided by is often only there */
+.rowb .y { display: block; padding-right: 3.5rem; color: var(--secondary); font-size: 0.875rem; line-height: 1.3; font-style: italic; }
 /* Why Claude picked it, whole */
 .rowb .d { display: block; color: var(--muted); font-size: 0.875rem; line-height: 1.35; }
 .rowb .n { display: block; color: var(--secondary); font-size: 0.875rem; font-style: italic; }
-.end { margin: 0.75rem 0 0; } .end.first { margin-top: 0.625rem; }
+.end { margin: 0.75rem 0 0; }
+.mine-h { display: flex; width: 100%; min-height: 2.75rem; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rule); color: var(--secondary); text-align: left; }
 /* The record after sending, under the same names */
 .rows { border-top: 0.5px solid var(--rule); margin-top: 0.625rem; }
 .rows .rowb { border-bottom: 0.5px solid var(--rule); }
@@ -201,7 +211,9 @@ button.rowb > .a, button.rowb > .d, button.rowb > .n, .ln.open .q { padding-righ
 .sent h2 { font-size: 1.1875rem; }
 /* Handed over: each decision reads as one line, the question then the answer, and a stamp says what the person decided */
 .sent .rowb .q, .sent .rowb .a { display: inline; font-size: 0.9375rem; }
-.sent .rowb .q { margin-right: 0.3125rem; }
+.sent .rowb .q { margin-right: 0.3125rem; color: var(--muted); }
+/* The record says more about each: there the answer has a line of its own */
+.recorded .rowb .q, .recorded .rowb .a { display: block; }
 .sent .where { position: relative; min-height: 1.25rem; padding-right: 9.5rem; }
 .post { position: absolute; right: -0.25rem; top: -0.625rem; width: 9.25rem; color: var(--red); transform: rotate(-7deg); pointer-events: none; }
 /* Uneven ink: three fine sieves whose holes never line up twice in the same way */
@@ -211,7 +223,7 @@ button.rowb > .a, button.rowb > .d, button.rowb > .n, .ln.open .q { padding-righ
 .post text { font-family: var(--mono); font-weight: 600; text-anchor: middle; text-transform: uppercase; }
 .post .r { font-size: 8.5px; letter-spacing: 0.11em; text-anchor: start; } .post .w { font-size: 15.5px; letter-spacing: 0; } .post .d { font-size: 10.5px; font-weight: 500; }
 .sent h2 { padding-right: 9.25rem; min-height: 4.75rem; }
-.keep { margin: 0.5rem 0 0.625rem; }
+.keep { margin: 0.5rem 0 0.625rem; } .keep .link { margin-left: 0.5rem; } .when { margin: 0.125rem 0 0; color: var(--secondary); font-size: 0.875rem; } .sent .rowb .d, .sent .rowb .n { display: block; }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.25rem 0 0; }
 .keep .after { margin-bottom: 0.5rem; }
 .copybox { margin-top: 0.5rem; font: 0.75rem/1.4 var(--mono); border: 1px solid var(--rule); padding: 0.5rem; height: 11rem; }
@@ -234,8 +246,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
 /* Ink runs into what was just answered, one line after another; when the answers have gone, the postmark lands */
 @media (prefers-reduced-motion: no-preference) {
   .opts { transition: opacity 0.12s; }
-  .fresh .mk { animation: ink 0.24s ease-out calc(var(--i) * 70ms) backwards; }
-  .fresh .rowb > :not(.mk):not(.q) { animation: run 0.34s ease-out calc(var(--i) * 70ms) backwards; }
+  .fresh .mk { animation: ink 0.24s ease-out backwards; }
+  .fresh .rowb > :not(.mk):not(.q) { animation: run 0.24s ease-out backwards; }
   .fresh .opt[aria-checked="true"] .ring::after { animation: run 0.16s ease-out 0.04s backwards; }
   .landing .rowb { animation: run 0.3s ease-out calc(0.25s + var(--i) * 45ms) backwards; }
   .landing .post { animation: land 0.26s cubic-bezier(0.5, 0, 0.9, 0.5) 0.1s backwards; }
@@ -305,6 +317,10 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     mode: "inline", host: {}, canFull: false,
     tap: null,                        // the last tap: where on the person's screen, when, and what the card was showing
     sent: false, sending: false, said: "", copyText: "", last: "",
+    going: "",                        // the words on the button while an answer just given is about to move the card on
+    touched: false, listed: false,    // whether this visit changed the question in view; whether the list has been up
+    was1: null,                       // what the last answered question held before, so that Undo gives that back
+    fold: null, unfold: false,        // on the list in the chat: the person's own answers when it came up, kept in one line, and whether that is open
     first: "", was: false,             // the line being answered on the board, and whether it had an answer before
     landing: false,                   // the answers have just gone: the postmark lands once
     sentAt: 0, record: false          // when the answers went, and whether the record to keep is open
@@ -398,7 +414,6 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const nDone = () => tally().done;
   const any = () => S.all.some(answered);
   // Questions Claude has no pick for: the picks leave them open, and the card says so beside the button
-  const noPick = () => { const n = S.all.filter(q => !q.free && !answered(q) && !q.o.some(o => o.pick)).length; return n ? `${n === 1 ? "The other one is" : `The other ${n} are`} yours to answer.` : ""; };
   const picksLeft = () => S.all.filter(q => !q.free && !answered(q) && q.o.some(o => o.pick));
   const title = () => S.spec?.title || "Your answers";
   // The stamp on the last screen: "Decided" when every decision has an answer that isn't "talk about it", how many when some do, none when none do
@@ -417,25 +432,24 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // A record of what was decided, dated, to keep in the person's own notes. It is made here and goes nowhere: no
   // server keeps it, and Claude doesn't see it unless they paste it.
   // The date is when the answers were sent. With no time known, the record has no date rather than a wrong one.
+  const day = () => { if (!(S.sentAt > 0)) return ""; const at = new Date(S.sentAt); try { return at.toLocaleString(undefined, { year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return at.toISOString().slice(0, 16).replace("T", " "); } };
+  const reasonFor = q => q.free || isTalk(q) ? "" : q.o.filter(o => chosen(q, o.t) && o.d).map(o => o.d).join(" ");
+  const turned = q => q.free || !answered(q) || isTalk(q) ? "" : q.o.filter(o => !chosen(q, o.t)).map(o => o.t).join("; ");
+  const decidedBy = q => q.free || isTalk(q) || !answered(q) ? "" : S.picked[q.id] ? "Claude's pick" : "Your answer";
+  // One row for each question: what was asked, what was decided, who by, why, what was turned down, and the note
+  const sheet = () => S.all.filter(q => !q.free || answered(q)).map(q => ({ part: place(q) ? q.section : OWN, q: q.q, a: !answered(q) ? "Still open" : isTalk(q) ? "To talk about" : words(q), by: decidedBy(q), why: reasonFor(q), not: turned(q), note: q.free ? "" : one(ans(q.id).note || "") }));
   function record() {
-    let date = "";
-    if (S.sentAt > 0) {
-      const when = new Date(S.sentAt);
-      try { date = when.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { date = when.toISOString().slice(0, 10); }
+    const lines = [title(), ...(day() ? [`Decided ${day()}`] : [])]; let part = "";
+    for (const r of sheet()) {
+      if (r.part !== part && groups().length > 1) lines.push("", (part = r.part).toUpperCase()); else lines.push("");
+      lines.push(r.q, `  ${r.a}${r.by ? ` (${r.by})` : ""}`, ...(r.why ? ["  Why: " + r.why] : []), ...(r.not ? ["  Not chosen: " + r.not] : []), ...(r.note ? ["  Note: " + r.note] : []));
     }
-    const lines = [title(), ...(date ? [`Decided ${date}`] : []), ""], open = [];
-    const indent = v => v.trim().split(/\n+/).map(one).filter(Boolean).map(l => "  " + l).join("\n");
-    for (const q of S.all) {
-      const a = ans(q.id);
-      if (!answered(q)) { if (!q.free) open.push("  " + q.q); continue; }
-      lines.push(q.q);
-      if (q.free) lines.push(indent(a.note));
-      else if (isTalk(q)) lines.push("  To talk about");
-      else lines.push(`  ${words(q)}${S.picked[q.id] ? " (Claude's pick)" : ""}`);
-      if (!q.free && filled(a.note)) lines.push("  Note: " + indent(a.note).trim());
-    }
-    if (open.length) lines.push("", "Still open:", ...open);
     return lines.join("\n");
+  }
+  // The same as a table, so that it pastes into a document or a mail as one
+  function recordTable() {
+    const td = (v, b) => `<td style="border:1px solid #999;padding:4px 8px;vertical-align:top">${b ? `<b>${esc(v)}</b>` : esc(v)}</td>`, many = groups().length > 1, head = [...(many ? ["For"] : []), "Question", "Decided", "By", "Why", "Not chosen", "Note"];
+    return `<p><b>${esc(title())}</b>${day() ? `<br>Decided ${esc(day())}` : ""}</p><table style="border-collapse:collapse"><tr>${head.map(h => td(h, true)).join("")}</tr>${sheet().map(r => `<tr>${many ? td(r.part) : ""}${td(r.q)}${td(r.a, true)}${td(r.by)}${td(r.why)}${td(r.not)}${td(r.note)}</tr>`).join("")}</table>`;
   }
   // What each box holds. Near the end it says how much room is left, and at the end that nothing more goes in: never a silent cut
   const ROOM = { other: 1500, note: 1500, free: 4000 }, NEARLY = 200;
@@ -473,22 +487,29 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
 
   const countText = () => S.sent ? "" : `${nDone()} of ${counted().length}<i> decided</i>`;
   const sendLabel = () => { const { n, done, talk, open } = tally(); return S.sending ? "Sending…" : !(done + talk) && any() ? "Send what you wrote" : open && open < n ? `Send ${n - open}, leave ${open} open` : "Send answers"; };
-  const nextLabel = q => S.step === S.all.length - 1 ? "Check and send" : answered(q) ? "Next" : "Skip";
+  // Where an answer leads: to the next question still open, else to the list. Once the list has been up, a free question there is no longer a stop
+  const ahead = () => { const i = S.all.findIndex((q, i) => i > S.step && !answered(q) && !(q.free && S.listed)); return i < 0 ? S.all.length : i; };
+  const following = q => S.touched || !answered(q) ? ahead() : S.step + 1;
+  // While the card is about to move on by itself (S.going), the buttons keep the words, the look and the place they had
+  const settledHere = q => answered(q) && !S.going;
+  const nextLabel = q => S.going ? S.going : following(q) >= S.all.length ? "Check and send" : answered(q) ? "Next" : "Skip";
   const tickClass = (q, i) => `${answered(q) ? (isTalk(q) ? "done talk" : "done") : ""} ${i === S.step ? "here" : ""}`;
   const number = n => ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"][n] || String(n);
   // What is left for the person to do, in one line: said by the card, from what is on it
   function next() {
     const c = counted(), left = c.filter(q => !q.free && !answered(q)), picks = left.filter(q => q.o.some(o => o.pick)).length, yours = left.length - picks;
-    // Send may stand above the list, so the line over it says how many of the answers the person took from Claude without choosing them
-    if (!left.length) { const taken = c.filter(q => S.picked[q.id]).length; return any() ? `${taken ? `${number(taken)} of the answers ${taken === 1 ? "is Claude's pick" : "are Claude's picks"}. Check them` : "Everything is answered. Check it"}${S.mode === "inline" ? " below" : ""}, then send.` : ""; }
-    return [picks ? `${number(picks)} ${picks === 1 ? "has" : "have"} Claude's pick.` : "", yours ? `${number(yours)} ${yours === 1 ? "is" : "are"} yours to answer.` : ""].filter(Boolean).join(" ");
+    // The line over the list says how many of the answers the person took from Claude without choosing them
+    if (!left.length) { const taken = c.filter(q => S.picked[q.id]).length; const talk = tally().talk; return any() ? `${talk ? `${number(talk)} to talk about. ` : ""}${taken ? `${number(taken)} of the answers ${taken === 1 ? "is Claude's pick" : "are Claude's picks"}. Check them` : talk ? "The rest is decided. Check it" : "Everything is answered. Check it"}, then send.` : ""; }
+    return [picks ? `${number(picks)} ${picks === 1 ? "is open, with" : "are open, each with"} Claude's pick.` : "", yours ? `${number(yours)} ${yours === 1 ? "is" : "are"} yours to answer.` : ""].filter(Boolean).join(" ");
   }
 
   function bar() {
     const full = S.mode === "fullscreen";
     const c = counted().length, all = c > 1 && !S.sent && groups().length > 1 ? `See all ${c} side by side` : "Full screen";
     const sizer = !S.canFull ? "" : full ? `<button class="icon-btn" data-act="inline" aria-label="Back to the chat">${I_SMALL}</button>` : `<button class="icon-btn open" data-act="full"><span class="wide">${all}</span><span class="thin">Open full screen</span>${I_FULL}</button>`;
-    return `<div class="bar"><span class="brand">${MARK}Answers Are In</span><span class="count" aria-live="polite">${countText()}</span>${sizer}</div>`;
+    // The answer the card has just moved on from takes the name's place until the next one
+    const given = !S.sent && !onBoard() && S.all[S.step] ? just(late(S.all[S.step])) : "";
+    return `<div class="bar">${given || `<span class="brand">${MARK}Answers Are In</span>`}<span class="count" aria-live="polite">${countText()}</span>${sizer}</div>`;
   }
 
   // Their names, without a last word they all share ("Code agent", "Design agent"), so that four fit across a phone
@@ -510,10 +531,10 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const stop = q => [...q.o.map(o => o.t), OTHER, TALK].find(t => chosen(q, t)) ?? q.o[0].t;
   function optRow(q, o, cls = "") {
     const on = chosen(q, o.t);
-    return `<button class="opt ${cls}" ${q.multi || o.t === stop(q) ? "" : 'tabindex="-1"'} role="${q.multi ? "checkbox" : "radio"}" aria-checked="${on}" data-q="${esc(q.id)}" data-opt="${esc(o.t)}"><span class="ring"></span><span class="t">${esc(o.t)}${o.pick ? ` <span class="tag pick">Claude's pick</span>` : ""}${o.now ? ' <span class="tag">as it is now</span>' : ""}${o.d ? ` <small>${esc(o.d)}</small>` : ""}</span></button>`;
+    return `<button class="opt ${cls}" data-n="${[...q.o.map(x => x.t), OTHER, TALK].indexOf(o.t) + 1}" ${q.multi || o.t === stop(q) ? "" : 'tabindex="-1"'} role="${q.multi ? "checkbox" : "radio"}" aria-checked="${on}" data-q="${esc(q.id)}" data-opt="${esc(o.t)}"><span class="ring" data-n="${[...q.o.map(x => x.t), OTHER, TALK].indexOf(o.t) + 1}"></span><span class="t">${esc(o.t)}${o.pick ? ` <span class="tag pick">Claude's pick</span>` : ""}${o.now ? ' <span class="tag">as it is now</span>' : ""}${o.d ? ` <small>${esc(o.d)}</small>` : ""}</span></button>`;
   }
 
-  // A note comes after the answer, when the card has moved on by itself. Until this question has an answer of its own, its link is for the answer just given, and names it
+  // The answer the card has just moved on from by itself: it stands over the question that came up, with its note
   const late = q => S.last && S.last !== q.id && !answered(q) && !(ans(q.id).choices || []).length && !ans(q.id).choice ? S.all.find(x => x.id === S.last) : null;
   // The answer that asked for the note now open, if that is why it is open
   const asking = q => q && !q.free && !q.multi && S.noteAsked[q.id] && S.noteOpen[q.id] && asksNote(q, ans(q.id).choice) ? ans(q.id).choice : "";
@@ -521,10 +542,10 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     const a = ans(q.id), at = asking(q);
     if (q.free) return `<div class="write"><textarea rows="3" maxlength="${ROOM.free}" data-note="${esc(q.id)}" aria-label="${esc(q.q)}" placeholder="Write anything">${esc(a.note || "")}</textarea>${roomLine(q, "free", a.note)}</div>`;
     const other = chosen(q, OTHER) ? `<div class="write"><textarea rows="1" maxlength="${ROOM.other}" data-other="${esc(q.id)}" aria-label="Your own answer" placeholder="Your own answer">${esc(a.other || "")}</textarea>${roomLine(q, "other", a.other)}${filled(a.other) ? "" : '<p class="hint" data-hint>Type your answer here to count it.</p>'}</div>` : "";
-    const here = `<div class="notebox"><textarea rows="1" maxlength="${ROOM.note}" data-note="${esc(q.id)}" aria-label="A note for Claude" placeholder="${at === TALK ? "What about it?" : "Add it here,"} ${at === TALK ? "Or" : "or"} press ${onBoard() ? "Done" : "Next"}">${esc(a.note || "")}</textarea><button class="btn primary" data-act="done" data-q="${esc(q.id)}">${onBoard() ? "Done" : nextLabel(q)}</button>${roomLine(q, "note", a.note)}</div>`;
-    const note = at ? "" : S.noteOpen[q.id] || filled(a.note)
+    const here = `<div class="notebox"><textarea rows="1" maxlength="${ROOM.note}" data-note="${esc(q.id)}" aria-label="A note for Claude" placeholder="${at === TALK ? "What about it?" : "Add it here,"} ${at === TALK ? "Or" : "or"} press ${onBoard() ? "Done" : "Next"}">${esc(a.note || "")}</textarea>${onBoard() ? `<button class="btn primary" data-act="done" data-q="${esc(q.id)}">Done</button>` : ""}${roomLine(q, "note", a.note)}</div>`;
+    const note = at || !q.multi && (S.going || !answered(q)) && !S.noteOpen[q.id] && !filled(a.note) ? "" : S.noteOpen[q.id] || filled(a.note)
       ? `<div class="write"><textarea rows="1" maxlength="${ROOM.note}" data-note="${esc(q.id)}" aria-label="A note for Claude" placeholder="A note for Claude (optional)">${esc(a.note || "")}</textarea>${roomLine(q, "note", a.note)}</div>`
-      : `<button class="link" data-act="note" data-q="${esc((late(q) || q).id)}">Add a note${late(q) ? ` to “${esc(words(late(q)))}”` : ""}</button>`;
+      : `<button class="link" data-act="note" data-q="${esc(q.id)}">Add a note</button>`;
     return `<div class="opts ${q.multi ? "multi" : ""}" role="${q.multi ? "group" : "radiogroup"}" aria-label="${esc(q.q)}">
       ${q.o.map(o => o.t === at ? optRow(q, o, "asks") + here : optRow(q, o)).join("")}
       <div class="pair">${optRow(q, { t: OTHER }, "aside")}${optRow(q, { t: TALK }, at === TALK ? "aside asks" : "aside")}</div>${at === TALK ? here : ""}
@@ -534,14 +555,23 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // Answers that have just come up are faint until a tap on them counts (READ), however often the card is drawn meanwhile
   let ready = null;
   const soon = () => performance.now() - came < READ ? " soon" : "";
-  const asked = q => `${q.why ? `<p class="why">${esc(q.why)}</p>` : ""}
-      ${q.multi ? '<p class="many label">Pick as many as apply</p>' : ""}
-      ${fields(q)}`;
+  const lead = q => `${q.why ? `<p class="why">${esc(q.why)}</p>` : ""}${q.multi ? '<p class="many label">Pick as many as apply</p>' : ""}`;
+  const asked = q => lead(q) + fields(q);
+  // The answer just given, over the question that came up by itself: in sight, and taken back in one press
+  const just = p => S.undo && !onBoard() ? `<p class="just"><span class="ok" aria-hidden="true"></span><span class="t">Claude's ${S.undo.ids.length === 1 ? "pick" : S.undo.ids.length + " picks"}</span><button class="link" data-act="undo">Undo</button></p>` : p ? `<p class="just"><span class="ok" aria-hidden="true"></span><span class="t">${esc(words(p))}</span><button class="link" data-act="takeback" data-q="${esc(p.id)}">Undo</button><button class="link" data-act="note" data-q="${esc(p.id)}">Add a note</button></p>` : "";
   function question(q) {
-    const g = groups(), told = place(q) && g.length > 1 && g.length < 7 && shorter(g.map(([t]) => t)).every(n => n.length <= 9);
-    return `<div class="where${told ? " told" : ""}"><span class="label">${esc(place(q) ? q.section : OWN)}</span></div>
-      <h2 tabindex="-1" id="h-${esc(q.id)}">${esc(q.q)}</h2>
-      ${asked(q)}`;
+    const g = groups(), told = place(q) && (g.length < 2 || g.length < 7 && shorter(g.map(([t]) => t)).every(n => n.length <= (g.length < 4 ? 13 : 9)));
+    return `<div class="ask"><div class="where${told ? " told" : ""}"><span class="label">${esc(place(q) ? q.section : OWN)}</span></div>
+      <h2 tabindex="-1" id="h-${esc(q.id)}">${esc(q.q)}</h2>${lead(q)}</div>${fields(q)}`;
+  }
+  // The first answer stands at the same height on every question, so that a tap meant for it never lands on another: what is asked has a block of
+  // its own, as tall as the tallest of them at this width
+  let locked = "";
+  function lock() {
+    const w = app.clientWidth, now = S.key + " " + w; if (now === locked || S.mode !== "inline" || S.sent || S.all.length < 2 || w < 100) return;
+    locked = now; root.style.removeProperty("--ask"); const box = document.createElement("div"), was = S.last; box.className = "pane gauge"; app.append(box); let tall = 0; S.last = "";
+    for (const q of S.all) if (!q.free) { box.innerHTML = question(q); const a = box.querySelector(".ask"); tall = Math.max(tall, a.getBoundingClientRect().height); }
+    S.last = was; box.remove(); root.style.setProperty("--ask", Math.min(Math.ceil(tall), 200) + "px");
   }
 
   // Why Claude picked it, as the option's own line of detail said: the check list is where the picks are accepted
@@ -553,27 +583,33 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     const a = ans(q.id), done = answered(q), open = S.open === q.id, id = esc(q.id), at = S.fresh.indexOf(q.id);
     const picks = done || q.free ? [] : q.o.filter(o => o.pick).map(o => o.t), why = done && S.picked[q.id] ? reason(q) : "";
     const says = done ? `<span class="a ${isTalk(q) ? "talk" : ""}">${esc(words(q))}${S.picked[q.id] ? (why ? "" : ' <span class="who">Claude\'s pick</span>') : !q.free && !isTalk(q) ? ' <span class="who mine">Your answer</span>' : ""}</span>${why}`
-      : picks.length ? `<span class="a still">${esc(picks.join("; "))} <span class="who">Claude's pick</span></span>`
+      : picks.length ? `<span class="a still">${esc(picks.join("; "))}${reason(q) ? "" : ' <span class="who">Claude\'s pick</span>'}</span>${reason(q)}`
       : `<span class="a ${q.free ? "none" : "none gap"}">${q.free ? "Left blank" : "Yours to answer"}</span>`;
     return `<div class="ln ${open ? "open" : ""} ${state(q)} ${at < 0 ? "" : "fresh"}" ${at < 0 ? "" : `style="--i:${at}"`} id="b-${id}">
-      <button class="rowb" data-act="edit" data-q="${id}" aria-expanded="${open}"><span class="mk" aria-hidden="true"></span><span class="q">${esc(q.q)}</span>${open ? "" : says}${!open && !q.free && filled(a.note) ? `<span class="n">${esc(a.note.trim())}</span>` : ""}<span class="do">${open ? (done ? "Done" : "Close") : done ? "Change" : q.free ? "Add" : picks.length ? "" : "Answer"}</span></button>
+      <button class="rowb" data-act="edit" data-q="${id}" aria-expanded="${open}"><span class="mk" aria-hidden="true"></span><span class="q">${esc(q.q)}</span>${!open && !done && q.why ? `<span class="y">${esc(q.why)}</span>` : ""}${open ? "" : says}${!open && !q.free && filled(a.note) ? `<span class="n">${esc(a.note.trim())}</span>` : ""}<span class="do">${open ? (done ? "Done" : "Close") : done ? "Change" : q.free ? "Add" : picks.length ? "" : "Answer"}</span></button>
       ${!open && picks.length ? `<button class="use" data-act="use" data-q="${id}" aria-label="Use Claude's pick: ${esc(q.q)}">Use it</button>` : ""}
       ${open ? `<div class="in${soon()}">${asked(q)}</div>` : ""}
     </div>`;
   }
   // As many columns as there is room for, filled in order; opening a line never moves another one across
   const columns = n => S.mode === "fullscreen" ? Math.max(1, Math.min(4, n, Math.floor((innerWidth - 8) / 272))) : 1;
+  // On the list in the chat, what the person has not chosen themself comes first: what is open, to talk about, or Claude's pick. Four or more
+  // answers of their own are one line under it. Which they are is settled when the list comes up, so that no line leaves while it is in use
+  const mine = () => { const l = S.all.filter(q => !q.free && answered(q) && !isTalk(q) && !S.picked[q.id]).map(q => q.id); return l.length < 4 ? [] : l; };
   function board() {
-    const g = groups(), own = S.all.filter(q => !place(q)), many = g.length > 1, n = columns(g.length), cols = Array.from({ length: n }, () => ({ size: 0, html: "" }));
+    const listed = S.mode === "inline"; if (listed && !S.fold) { S.fold = mine(); S.unfold = false; } S.listed = true;
+    const kept = listed ? S.fold : []; if (kept.includes(S.open)) S.unfold = true;
+    const all = groups(), g = all.map(([t, l]) => [t, l.filter(q => !kept.includes(q.id))]).filter(([, l]) => l.length), own = S.all.filter(q => !place(q)), many = all.length > 1, n = columns(g.length), cols = Array.from({ length: n }, () => ({ size: 0, html: "" }));
     const lane = (t, l, cls = "") => `<section class="lane ${l.some(q => !q.free && !answered(q) && !q.o.some(o => o.pick)) ? "you" : ""} ${cls}">${t ? `<h3 class="lane-h"><span>${esc(t)}</span>${cls ? "" : marks(l)}</h3>` : ""}${l.map(line).join("")}</section>`;
     g.forEach(([t, l]) => { const c = cols.reduce((a, b) => b.size < a.size ? b : a); c.size += l.length + .6; c.html += lane(many ? t : "", l, ""); });
     if (own.length) cols.reduce((a, b) => b.size < a.size ? b : a, cols[n - 1]).html += lane(OWN, own, "own");
-    return `<div class="board" style="--n:${n}">${cols.map(c => `<div class="col">${c.html}</div>`).join("")}</div>`;
+    const rest = kept.length ? `<button class="mine-h" data-act="mine" aria-expanded="${S.unfold}">${kept.length} you answered <span class="do">${S.unfold ? "Close" : "Show"}</span></button>${S.unfold ? all.map(([t, l]) => [t, l.filter(q => kept.includes(q.id))]).filter(([, l]) => l.length).map(([t, l]) => lane(many ? t : "", l)).join("") : ""}` : "";
+    return `<div class="board" style="--n:${n}">${cols.map(c => `<div class="col">${c.html}</div>`).join("")}</div>${rest}`;
   }
   // After sending: the same questions as a record, each one line, nothing to tap
   function rows() {
     const row = (q, i) => { const a = ans(q.id), done = answered(q);
-      return `<div class="rowb" style="--i:${i}"><span class="q">${esc(asLine(q.q))}</span><span class="a ${!done ? (q.free ? "none" : "none gap") : isTalk(q) ? "talk" : ""}">${done ? esc(words(q)) : place(q) ? "Not answered" : "Left blank"}${done && S.picked[q.id] ? ' <span class="who">Claude\'s pick</span>' : done && !q.free && !isTalk(q) ? ' <span class="who mine">Your answer</span>' : ""}</span>${!q.free && filled(a.note) ? `<span class="n">${esc(a.note.trim())}</span>` : ""}</div>`; };
+      return `<div class="rowb" style="--i:${i}"><span class="q">${esc(asLine(q.q))}</span><span class="a ${!done ? (q.free ? "none" : "none gap") : isTalk(q) ? "talk" : ""}">${done ? esc(words(q)) : place(q) ? "Not answered" : "Left blank"}${done && S.picked[q.id] ? ' <span class="who">Claude\'s pick</span>' : done && !q.free && !isTalk(q) ? ' <span class="who mine">Your answer</span>' : ""}</span>${S.record && reasonFor(q) ? `<span class="d">${esc(reasonFor(q))}</span>` : ""}${S.record && turned(q) ? `<span class="d not">Not chosen: ${esc(turned(q))}</span>` : ""}${!q.free && filled(a.note) ? `<span class="n">${esc(a.note.trim())}</span>` : ""}</div>`; };
     const g = groups(), own = S.all.filter(q => !place(q)); let i = 0;
     return `<div class="rows${g.length > 1 ? " grouped" : ""}">${g.map(([t, l]) => (g.length > 1 ? `<p class="label grp">${esc(t)}</p>` : "") + l.map(q => row(q, i++)).join("")).join("")}</div>${own.length ? `<p class="label own">${OWN}</p><div class="rows">${own.map(q => row(q, i++)).join("")}</div>` : ""}`;
   }
@@ -581,7 +617,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const endLine = () => esc(S.spec?.end || "Claude is told to carry on with what's settled and talk through the rest with you.");
   const sub = () => S.mode === "fullscreen" && !any() && S.spec?.lead || next();
   const picksBtn = () => { const left = picksLeft().length; return left > 1 ? `<button class="btn picks" data-act="picks">Use Claude's ${left} picks</button>` : ""; };
-  const head = tag => `<div class="head"><${tag} tabindex="-1">${esc(title())} <span data-next>${esc(sub())}</span></${tag}>${picksBtn()}</div>`;
+  const head = tag => `<div class="head"><${tag} tabindex="-1">${esc(title())} <span data-next>${esc(sub())}</span></${tag}>${S.undo ? '<button class="link" data-act="undo">Undo</button>' : ""}${picksBtn()}</div>`;
 
   // Said above Send while anything is left: how it stands, and that what is open still goes, as not answered
   const gaps = () => { const { n, done, talk, open } = tally(); return any() && done < n ? `<p class="gaps">${[`${done} decided`, talk && `${talk} to discuss`, open && `${open} open`].filter(Boolean).join(", ")}.${open ? ` The open ${open === 1 ? "one goes" : "ones go"} as not answered.` : ""}</p>` : ""; };
@@ -604,7 +640,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const spot = { send: "", picks: "" }, since = { send: 0, picks: 0 };
   function noteSpots() {
     for (const act of ["send", "picks"]) {
-      const b = onBoard() && !S.sent && app.querySelector(`[data-act="${act}"]`), at = b ? S.mode + " " + S.key + " " + Math.round((b.getBoundingClientRect().top - app.getBoundingClientRect().top + app.scrollTop) / 12) : "";
+      const l = onBoard() && !S.sent ? [...app.querySelectorAll(`[data-act="${act}"]`)] : [], at = l.length ? S.mode + " " + S.key + " " + l.map(b => Math.round((b.getBoundingClientRect().top - app.getBoundingClientRect().top + app.scrollTop) / 12)).join() : "";
       if (at !== spot[act]) { spot[act] = at; since[act] = performance.now(); }
     }
   }
@@ -621,14 +657,14 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
 
   let drawn = -2;
   function render() {
-    root.dataset.mode = S.mode;
+    root.dataset.mode = S.mode; if (!onBoard() || S.mode !== "inline" || S.sent) S.fold = null;
     const moved = drawn !== S.step;
     if (moved && drawn !== -2) came = performance.now();
     drawn = S.step;
     if (!S.spec) { app.innerHTML = '<p class="wait">Loading the questions…</p>'; return sized(); }
     if (!S.all.length) { app.innerHTML = bar() + `<div class="warn"><b>There are no questions to show.</b> Tell Claude:<ul>${S.problems.slice(0, 8).map(p => `<li>${esc(p)}</li>`).join("")}</ul></div><p class="wait"></p>`; return sized(); }
     if (S.sent) {
-      app.innerHTML = bar() + `<div class="pane sent ${S.landing ? "landing" : ""}"><div class="where"><span class="label">Handed to the chat</span>${postmark()}</div><h2 tabindex="-1">${esc(title())}</h2><p class="after">Your answers went to the chat. If you don't see them there, look in your message box, or allow them if the chat asks.</p><div class="keep">${S.record ? `<p class="after">What you decided, dated, to keep in your notes. It is made on this card and goes nowhere else.</p><button class="btn" data-act="copy-record">Copy the record</button><p class="said" aria-live="polite"></p><textarea class="copybox" readonly aria-label="A record of what you decided, to copy">${esc(record())}</textarea>` : `<button class="btn" data-act="record">Keep a record</button>`}</div>${rows()}<p class="links"><button class="link" data-act="reopen">Change an answer and send again</button><button class="link" data-act="feedback">Say how this card worked</button></p></div>`;
+      app.innerHTML = bar() + `<div class="pane sent ${S.landing ? "landing" : ""} ${S.record ? "recorded" : ""}"><div class="where"><span class="label">Handed to the chat</span>${postmark()}</div><h2 tabindex="-1">${esc(title())}</h2>${S.record && day() ? `<p class="when">Decided ${esc(day())}</p>` : ""}<p class="sr" role="status" data-sent></p><p class="after">Your answers went to the chat. If you don't see them there, look in your message box, or allow them if the chat asks.</p><div class="keep">${S.record ? `<button class="btn" data-act="copy-record">Copy it</button> <button class="link" data-act="record">Less</button><p class="said" aria-live="polite"></p>` : `<button class="btn" data-act="record">Keep a record</button>`}</div>${rows()}<p class="links"><button class="link" data-act="reopen">Change an answer and send again</button><button class="link" data-act="feedback">Say how this card worked</button></p></div>`;
       return after(moved);
     }
     const n = S.all.length;
@@ -637,7 +673,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       return after(false);
     }
     if (S.step >= n) {
-      app.innerHTML = bar() + ticks() + warn() + `<div class="pane">${head("h2")}${tally().open ? "" : `<div class="end first">${sendBlock()}</div>`}${board()}${tally().open ? `<div class="end">${sendBlock()}</div>` : ""}</div>`;
+      app.innerHTML = bar() + ticks() + warn() + `<div class="pane">${head("h2")}${board()}<div class="end">${sendBlock()}</div></div>`;
       return after(moved);
     }
     const q = S.all[S.step];
@@ -646,8 +682,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
         <button class="btn quiet" data-act="go" data-step="${S.step - 1}" ${S.step ? "" : "disabled"}>Back</button>
         <span class="grow"></span>
         ${picksLeft().length ? `<button class="btn picks" data-act="picks">Use Claude's picks for the rest</button>` : ""}
-        ${asking(q) ? "" : `<button class="btn ${answered(q) ? "primary" : !q.free && picksLeft().length ? "skip" : ""} ${S.step === n - 1 ? "last" : ""}" data-act="next">${nextLabel(q)}</button>`}
-        ${picksLeft().length ? `<p class="left" ${noPick() ? "" : "hidden"}>${noPick()}</p>` : ""}
+        ${`<button class="btn ${settledHere(q) ? "primary" : !q.free && picksLeft().length ? "skip" : ""} ${nextLabel(q) === "Check and send" ? "last" : ""}" data-act="next">${nextLabel(q)}</button>`}
       </div>`;
     after(moved);
   }
@@ -656,8 +691,10 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   // while the person is in the card, the keyboard on the new question.
   function after(moved) {
     for (const t of app.querySelectorAll("textarea:not(.copybox)")) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
-    if (moved && document.hasFocus()) app.querySelector("h2")?.focus({ preventScroll: S.mode !== "inline" });
+    if (moved && document.hasFocus()) (byKey && !S.sent && S.step < S.all.length && ([...app.querySelectorAll(".pane .opt")].find(b => b.tabIndex === 0) || app.querySelector(".pane textarea")) || app.querySelector("h2"))?.focus({ preventScroll: S.mode !== "inline" });
+    lock();
     clearTimeout(ready); ready = setTimeout(() => app.querySelector(".soon")?.classList.remove("soon"), Math.max(0, READ - (performance.now() - came)));
+    const told = app.querySelector("[data-sent]"); if (told && S.landing) setTimeout(() => { told.textContent = `Sent to the chat. ${stamp()}`; }, 200);
     S.fresh = []; S.landing = false; noteSpots(); sized();
   }
 
@@ -671,10 +708,9 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (lane && !q.free) lane.classList.toggle("you", S.sections.find(s => s.qs.includes(q)).qs.some(x => !x.free && state(x) === "you"));
     const m = app.querySelector(".meter i"); if (m) m.style.width = (nDone() / S.all.length * 100).toFixed(1) + "%";
     const nx = app.querySelector('[data-act="next"]'); if (nx && S.all[S.step] === q) { nx.textContent = nextLabel(q); nx.classList.toggle("primary", answered(q)); }
-    const sb = app.querySelector('[data-act="send"]'); if (sb) { sb.textContent = sendLabel(); sb.disabled = !any() || S.sending; }
+    for (const sb of app.querySelectorAll('[data-act="send"]')) { sb.textContent = sendLabel(); sb.disabled = !any() || S.sending; }
     const g = app.querySelector("[data-gaps]"); if (g) g.innerHTML = gaps();
     const nx2 = app.querySelector("[data-next]"); if (nx2) nx2.textContent = sub();
-    const lf = app.querySelector(".left"); if (lf) { lf.textContent = noPick(); lf.hidden = !noPick(); }
     const hint = app.querySelector("[data-hint]"); if (hint && filled(ans(q.id).other)) hint.remove();
     keep();
     stale();
@@ -766,7 +802,8 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   const LIST = 600;
   // The same for a question that comes up by itself: until it has stood for a moment, a tap was meant for the one before it
   const READ = 450; let came = 0;
-  const unread = e => !!(e.detail && e.target.closest("[data-opt]") && performance.now() - came < READ);
+  // Skip too, where the card has just moved on by itself: the tap was meant for the question before
+  const unread = e => !!(e.detail && (e.target.closest("[data-opt]") || (S.last || S.undo) && e.target.closest('[data-act="next"]')) && performance.now() - came < READ);
   const tooEarly = e => { const act = e.target.closest('[data-act="send"], [data-act="picks"]')?.dataset.act; return !!(e.detail && act && spot[act] && performance.now() - since[act] < LIST); };
   // A tap that was left out says so, where the person is looking, for a moment
   let quickly = null;
@@ -776,9 +813,12 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     (app.querySelector('[data-act="send"]') || app.querySelector(".foot") || app.lastElementChild)?.after(p); sized();
     quickly = setTimeout(() => { p.remove(); sized(); }, text.length > 50 ? 5000 : 2500);
   }
+  // Whether the last thing the person used was the keyboard: then it is kept on the answers, with its ring in sight
+  let byKey = false;
   // S.last: the answer the card has just moved on from by itself. Going anywhere by hand clears it
-  const step = (to, last = "") => { clearTimeout(hop); S.step = Math.max(0, Math.min(S.all.length, to)); S.open = ""; S.last = last; render(); };
-  const onward = (last = "") => { S.from = S.step; step(S.step + 1, last); };
+  const step = (to, last = "") => { clearTimeout(hop); S.step = Math.max(0, Math.min(S.all.length, to)); S.open = ""; S.last = last; S.touched = false; S.going = ""; render(); };
+  const onward = (last = "") => { S.from = S.step; S.going = ""; step(following(S.all[S.step]), last); };
+  const openNote = q => { clearTimeout(hop); S.noteOpen[q.id] = true; onBoard() ? show(q.id) : step(S.all.indexOf(q)); keepFocus(`[data-note="${CSS.escape(q.id)}"]`); };
   const onBoard = () => S.mode === "fullscreen" || S.step >= S.all.length;
   // Opens one line and closes the one before. Closing leaves the keyboard on the line it was on
   function show(id, from = "", last = "") {
@@ -795,7 +835,9 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
 
   // An option that asks for a note, or a question that does unless the answer is no, or "Let's talk about it": the note opens, and nothing moves on by itself
   const asksNote = (q, t) => { if (t === TALK) return true; const o = q.o.find(o => o.t === t), says = v => /\bnotes?\b/i.test(v); return !!o && (says(o.d) || says(q.why) && !/^(no|none|nobody|nothing|not|never)\b/i.test(t)); };
+  const hold = q => { S.was1 = { id: q.id, a: JSON.stringify(S.answers[q.id] || null), picked: !!S.picked[q.id] }; };
   function choose(q, t) {
+    S.undo = null; if (S.was1?.id !== q.id || !S.touched) hold(q); const label = !onBoard() && S.all[S.step] === q ? nextLabel(q) : ""; S.touched = true;
     const was = answered(q), a = (S.answers[q.id] ||= {});
     clearTimeout(hop);
     delete S.picked[q.id]; S.fresh = [q.id];
@@ -811,12 +853,14 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
       else if (S.noteAsked[q.id] && !filled(a.note)) S.noteOpen[q.id] = S.noteAsked[q.id] = false;
     }
     S.said = ""; S.copyText = "";
+    S.going = !q.multi && a.choice && !asking(q) && !S.noteOpen[q.id] && !filled(a.note) ? label : "";
     render(); keep();
     if (t === OTHER && chosen(q, OTHER)) return keepFocus(`[data-other="${CSS.escape(q.id)}"]`);
     keepFocus(`[data-q="${CSS.escape(q.id)}"][data-opt="${CSS.escape(t)}"]`);
     if (onBoard()) { S.was = S.open === q.id && q.id === S.first ? S.was : was; S.first = q.id; }
     // One tap answers a single-choice question and moves on. An answer that asks for a note opens it where the tap was, and waits for it;
     // one being written is waited for too
+    if (asking(q) && t === TALK) keepFocus(`[data-note="${CSS.escape(q.id)}"]`);
     if (asking(q)) return void setTimeout(() => app.querySelector(".notebox")?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 120);
     if (q.multi || !a.choice || S.noteOpen[q.id] || filled(a.note)) return;
     if (onBoard()) { const before = S.was; hop = setTimeout(() => settled(q, before), 300); }
@@ -830,17 +874,33 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   };
   function usePicks() {
     clearTimeout(hop);
-    const l = picksLeft(); l.forEach(take); S.fresh = l.map(q => q.id);
+    const l = picksLeft(); S.undo = { ids: l.map(q => q.id), was: JSON.stringify(S.answers), step: S.step }; l.forEach(take); S.fresh = l.map(q => q.id);
     S.said = ""; S.copyText = ""; S.open = "";
-    if (S.mode === "inline") { if (S.step < S.all.length) S.from = S.step; S.step = S.all.length; }
+    if (S.mode === "inline") { if (S.step < S.all.length) { S.from = S.step; const own = S.all.findIndex(q => !q.free && !answered(q)); S.step = own < 0 ? S.all.length : own; } S.listed = true; S.last = ""; S.touched = false; came = performance.now(); }
     render(); keep();
+  }
+  // Until another answer is given, the picks taken together can be taken back together
+  function undo() {
+    if (!S.undo) return; const u = S.undo; S.undo = null; S.answers = JSON.parse(u.was); for (const id of u.ids) delete S.picked[id];
+    S.fresh = []; S.said = ""; S.copyText = ""; if (S.mode === "inline") S.step = u.step; render(); keep();
+  }
+  // The last answer taken back: the question holds again what it held before
+  function takeback(q) {
+    const w = S.was1?.id === q.id ? S.was1 : null, a = w && JSON.parse(w.a); S.was1 = null; delete S.picked[q.id];
+    if (a) S.answers[q.id] = a; else if (S.answers[q.id]) { delete S.answers[q.id].choice; delete S.answers[q.id].choices; } if (w?.picked) S.picked[q.id] = true;
+    S.fresh = []; S.said = ""; S.copyText = ""; onBoard() ? show(q.id) : step(S.all.indexOf(q)); keep();
   }
   // One pick taken from its line, without opening it
   function useOne(q) {
-    clearTimeout(hop); take(q); S.fresh = [q.id]; S.said = ""; S.copyText = "";
+    clearTimeout(hop); hold(q); take(q); S.fresh = [q.id]; S.said = ""; S.copyText = "";
     render(); keep(); keepFocus(`.rowb[data-q="${CSS.escape(q.id)}"]`);
   }
 
+  // Ctrl+Enter sends what is complete and nothing else: from a question it goes to the list, and with something open it goes there
+  function finish() {
+    const open = S.all.find(q => !q.free && !answered(q)); if (!onBoard()) return step(S.all.length);
+    if (open) return show(open.id); send();
+  }
   async function send() {
     if (S.sending || !any()) return;
     clearTimeout(hop);
@@ -864,9 +924,12 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   }
 
   async function copyRecord() {
-    const t = app.querySelector(".copybox"), s = app.querySelector(".keep .said");
-    try { await navigator.clipboard.writeText(record()); if (s) s.textContent = "Copied."; }
-    catch (e) { t?.focus(); t?.select(); if (s) s.textContent = "Select the text and copy it."; }
+    const s = app.querySelector(".keep .said"), said = t => { if (s) s.textContent = t; };
+    try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([recordTable()], { type: "text/html" }), "text/plain": new Blob([record()], { type: "text/plain" }) })]); return said("Copied. Paste it into a document, a mail or your notes."); } catch (e) {}
+    // Where the chat app keeps the clipboard closed to a card, a copy asked for by the press itself mostly still works
+    const put = e => { e.preventDefault(); e.clipboardData.setData("text/html", recordTable()); e.clipboardData.setData("text/plain", record()); }; let ok = false;
+    document.addEventListener("copy", put, { once: true }); try { ok = document.execCommand("copy"); } catch (e) {} document.removeEventListener("copy", put);
+    said(ok ? "Copied. Paste it into a document, a mail or your notes." : "This chat app doesn't let the card copy. Select the list below and copy it.");
   }
 
   async function copy() {
@@ -924,15 +987,14 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     else if (act === "use" && of) useOne(of);
     else if (act === "next") onward();
     else if (act === "done" && of) { if (onBoard()) settled(of, S.first === of.id && S.was); else onward(); }
-    else if (act === "note" && of) {
-      clearTimeout(hop); S.noteOpen[of.id] = true;
-      if (onBoard()) show(of.id); else step(S.all.indexOf(of));
-      keepFocus(`[data-note="${CSS.escape(of.id)}"]`);
-    }
+    else if (act === "note" && of) openNote(of);
+    else if (act === "undo") undo();
+    else if (act === "takeback" && of) takeback(of);
+    else if (act === "mine") { S.unfold = !S.unfold; if (!S.unfold) S.open = ""; render(); app.querySelector('[data-act="mine"]')?.focus({ preventScroll: true }); }
     else if (act === "picks") usePicks();
     else if (act === "send") send();
     else if (act === "copy") copy();
-    else if (act === "record") { S.record = true; render(); app.querySelector('[data-act="copy-record"]')?.focus({ preventScroll: S.mode === "inline" }); }
+    else if (act === "record") { S.record = !S.record; render(); app.querySelector(`[data-act="${S.record ? "copy-record" : "record"}"]`)?.focus({ preventScroll: S.mode === "inline" }); }
     else if (act === "copy-record") copyRecord();
     else if (act === "feedback") request("ui/open-link", { url: "https://answers.hermitsh.ai/feedback" }, 120000).catch(() => {});
     else if (act === "reopen") { S.sent = false; S.record = false; S.step = S.all.length; render(); keep(); app.querySelector("h2")?.focus(); }
@@ -945,6 +1007,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (!q) return;
     clearTimeout(hop);
     (S.answers[q.id] ||= {})[t.dataset.other ? "other" : "note"] = t.value;
+    if (!onBoard() && S.all[S.step] === q) S.touched = true;
     if (t.dataset.other || q.free) delete S.picked[q.id];
     const kind = t.dataset.other ? "other" : q.free ? "free" : "note", room = app.querySelector(`[data-room="${CSS.escape(q.id)}:${kind}"]`), say = roomLeft(kind, t.value);
     if (room && room.textContent !== say) room.textContent = say;
@@ -967,7 +1030,24 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
   });
   app.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && e.target.matches?.("textarea[data-other]") && !e.shiftKey && S.mode === "inline") { e.preventDefault(); onward(); }
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229 || e.shiftKey || !e.target.matches?.("textarea[data-other], textarea[data-note]")) return;
+    const q = S.all.find(x => x.id === (e.target.dataset.other || e.target.dataset.note)), all = e.ctrlKey || e.metaKey;
+    if (!q || q.free && !all) return;
+    e.preventDefault(); if (all) return finish(); onBoard() ? settled(q, S.first === q.id && S.was) : onward();
+  });
+  // One key an answer, for whoever has a keyboard, while no box is open: a number for the option in that place, P for Claude's pick, T to talk
+  // about it, N for a note, Z to take Claude's picks back. The numbers show in the rings once a key has been pressed
+  addEventListener("pointerdown", () => { byKey = false; }, true);
+  addEventListener("keydown", e => {
+    byKey = true; root.dataset.keys = "1";
+    if (S.sent || e.defaultPrevented || e.altKey || e.target.matches?.("input, textarea")) return;
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (!mod && app.querySelector(onBoard() ? ".ln.open textarea" : ".pane textarea")) return;      // a box is open: a letter is the first of what they write in it
+    const back = S.was1 && S.all.find(x => x.id === S.was1.id); if (k === "z" && (S.undo || back)) { e.preventDefault(); return S.undo ? undo() : takeback(back); }
+    if (mod) { if (k === "enter") { e.preventDefault(); finish(); } return; }
+    const q = onBoard() ? S.all.find(x => x.id === S.open) : S.all[S.step]; if (!q || q.free) return;
+    const l = [...q.o.map(o => o.t), OTHER, TALK], t = /^[1-9]$/.test(k) ? l[k - 1] : k === "p" ? q.o.find(o => o.pick)?.t : k === "t" ? TALK : "";
+    if (t) { e.preventDefault(); choose(q, t); } else if (k === "n" && answered(q)) { e.preventDefault(); openNote(q); }
   });
 
   // ── start ──
@@ -979,7 +1059,7 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
   });
   on("ui/notifications/tool-cancelled", () => lost("The questions were cancelled before they arrived. Ask Claude to try again."));
   on("ui/notifications/host-context-changed", applyHost);
-  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.5.6" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
+  request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "Answers Are In", version: "0.5.7" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } }, 60000)
     .then(init => {
       applyHost(init?.hostContext || {});
       notify("ui/notifications/initialized");

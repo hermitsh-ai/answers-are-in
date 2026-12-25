@@ -54,6 +54,8 @@ import cardChat1Light from "../site/img/card-chat-1-light.webp";
 import cardChat1Dark from "../site/img/card-chat-1-dark.webp";
 import cardChat2Light from "../site/img/card-chat-2-light.webp";
 import cardChat2Dark from "../site/img/card-chat-2-dark.webp";
+import cardChat3Light from "../site/img/card-chat-3-light.webp";
+import cardChat3Dark from "../site/img/card-chat-3-dark.webp";
 import survey2Dark from "../site/img/survey-2-dark.webp";
 import survey2Dark2x from "../site/img/survey-2-dark-2x.webp";
 import best1Light from "../site/img/best-1-light.webp";
@@ -74,6 +76,7 @@ import main6light from "../site/img/main-6-light.png";
 import main6dark from "../site/img/main-6-dark.png";
 import og7 from "../site/og-7.png";
 import og8 from "../site/og-8.png";
+import og9 from "../site/og-9.png";
 import sent1Light from "../site/img/sent-1-light.png";
 import sent1Dark from "../site/img/sent-1-dark.png";
 import dirBoard2 from "../docs/img/board-2-light.png";
@@ -86,6 +89,7 @@ import dirDarkNote6 from "../directory/next-edit/3-dark-note-2026-12-23.png";
 import dirPostmark from "../directory/next-edit/4-postmark-record.png";
 import postReport from "../site/img/post/report-to-card.png";
 import postReport2 from "../site/img/post/report-to-card-2.png";
+import postReport3 from "../site/img/post/report-to-card-3.png";
 import postPile from "../site/img/post/pile-to-card.png";
 import dirAgents1 from "../docs/img/main-4-light.png";
 import dirAgents2 from "../directory/next-edit/2-check-by-agent.png";
@@ -153,6 +157,8 @@ const files = {
   "/img/card-chat-1-dark.webp": { body: cardChat1Dark, type: "image/webp" },
   "/img/card-chat-2-light.webp": { body: cardChat2Light, type: "image/webp" },
   "/img/card-chat-2-dark.webp": { body: cardChat2Dark, type: "image/webp" },
+  "/img/card-chat-3-light.webp": { body: cardChat3Light, type: "image/webp" },
+  "/img/card-chat-3-dark.webp": { body: cardChat3Dark, type: "image/webp" },
   "/img/survey-2-light.webp": { body: survey2Light, type: "image/webp" },
   "/img/survey-2-light-2x.webp": { body: survey2Light2x, type: "image/webp" },
   "/img/survey-2-dark.webp": { body: survey2Dark, type: "image/webp" },
@@ -175,6 +181,7 @@ const files = {
   "/img/main-6-dark.png": { body: main6dark, type: "image/png" },
   "/og-7.png": { body: og7, type: "image/png" },
   "/og-8.png": { body: og8, type: "image/png" },
+  "/og-9.png": { body: og9, type: "image/png" },
   "/img/sent-1-light.png": { body: sent1Light, type: "image/png" },
   "/img/sent-1-dark.png": { body: sent1Dark, type: "image/png" },
   "/img/directory/board-2.png": { body: dirBoard2, type: "image/png" },
@@ -187,6 +194,7 @@ const files = {
   "/img/directory/4-postmark-record.png": { body: dirPostmark, type: "image/png" },
   "/img/post/report-to-card.png": { body: postReport, type: "image/png" },
   "/img/post/report-to-card-2.png": { body: postReport2, type: "image/png" },
+  "/img/post/report-to-card-3.png": { body: postReport3, type: "image/png" },
   "/img/post/pile-to-card.png": { body: postPile, type: "image/png" },
   "/img/directory/main-4.png": { body: dirAgents1, type: "image/png" },
   "/img/directory/2-check-by-agent.png": { body: dirAgents2, type: "image/png" },

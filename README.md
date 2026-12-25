@@ -3,8 +3,8 @@
 **Your agents have questions. Answer them all on one card.** One card for all the agents one chat runs, or for a long report, Claude's picks marked.
 
 <p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-2-dark.png">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-2-light.png" alt="The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions: six decided and two open, one of them unfolded with Claude's pick marked." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-3-dark.png">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-3-light.png" alt="The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions: six decided and two open, one of them unfolded with Claude's pick marked." width="100%">
 </picture></p>
 
 <p><sub>Four made-up agents. A fresh Claude made this card.</sub></p>
@@ -30,8 +30,8 @@ The card shows on claude.ai, in the chat and the Code tab of Claude's desktop ap
 - You check the list, then send. It goes into that chat as your message, so Claude can carry on.
 
 <p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-7-dark.gif">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-7-light.gif" alt="The card in use: Release's second question is answered by hand, Use Claude's picks for the rest is pressed on Code's question and fills in the other six, the board shows each answer under its agent, and the answers are handed to the chat under a postmark that says Decided." width="480">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-8-dark.gif">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/walkthrough-8-light.gif" alt="The card in use: Release's second question is answered by hand, Use Claude's picks for the rest is pressed on Code's question and fills in the other six, the board shows each answer under its agent, and the answers are handed to the chat under a postmark that says Decided." width="480">
 </picture></p>
 
 An answer isn't a yes to spend, send or delete. Claude is told to ask you for that in the chat.
