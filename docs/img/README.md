@@ -10,7 +10,9 @@ Show each picture at about its real size, so the card never looks blown up: the 
 
 ## Alt text
 
-**board-3-light.png, board-3-dark.png** (1646 by 1018, from a window 1280 wide): The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions: six decided and two open, one of them unfolded with Claude's pick marked. Its caption: "Four made-up agents. A fresh Claude made this card."
+**one-1-light.png, one-1-dark.png** (1692 by 604), first in the README on a computer, and **one-1-phone-light.png, one-1-phone-dark.png** (876 by 930), first on a phone: One question on the card: Which home page should the new site use? The home page with the calendar, marked Claude's pick, because it took fewer taps to book; or the one with the big photo. Its caption: "Made-up example." Taken by hand from the sample at `/preview`, opened again after four answers: 846 and 292 wide, photographed at twice and three times that, cut on the card's own lines. Every word is at least 11 pixels high as shown.
+
+**board-3-light.png, board-3-dark.png** (1646 by 1018, from a window 1280 wide), first in the README until 25 December 2026: The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions: six decided and two open, one of them unfolded with Claude's pick marked. Its caption: "Four made-up agents. A fresh Claude made this card."
 
 **main-8-light.png, main-8-dark.png** (1646 by 1619), for the Directory's listing: The card on question 3 of 8, from Code: how many of the old bookings should move to the new site? Three choices, the last 12 months marked as Claude's pick, and a button that takes Claude's picks for the rest.
 

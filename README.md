@@ -1,27 +1,43 @@
 # Answers Are In
 
-**Your agents have questions. Answer them all on one card.** One card for all the agents one chat runs, or for a long report, Claude's picks marked.
+**Your agents have questions. Answer them all on one card.** Claude puts its questions on one card, its picks marked. Change what you like, then send once.
 
 <p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-3-dark.png">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/board-3-light.png" alt="The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions: six decided and two open, one of them unfolded with Claude's pick marked." width="100%">
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-phone-dark.png">
+  <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-phone-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-dark.png">
+  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-light.png" alt="One question on the card: Which home page should the new site use? The home page with the calendar, marked Claude's pick, because it took fewer taps to book; or the one with the big photo." width="100%">
 </picture></p>
 
-<p><sub>Four made-up agents. A fresh Claude made this card.</sub></p>
+<p><sub>Made-up example.</sub></p>
 
 **[Add to Claude](https://answers.hermitsh.ai/add)** · [Try the card first](https://answers.hermitsh.ai/preview)
 
-In Claude's connectors directory. No new account. Free.
+Free, in beta. You need a Claude account. In Claude's connectors directory.
 
 New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/guides/add-an-app-to-claude)
 
-## Say one of these
+## Say this to Claude
 
-- After agents: Put everything you need from me on one card, with your pick on each.
-- To start: Send out agents to look into it, then put every question they have for me on one card, with your pick on each.
-- With a long report: Read this report and put every decision it leaves to me on one card, with your picks.
+After agents:
 
-The card shows on claude.ai, in the chat and the Code tab of Claude's desktop app, and in the Claude phone app. hermitsh has seen it in each. Elsewhere, Claude is told to ask the same questions in the chat.
+```text
+Put everything you need from me on one card, with your pick on each.
+```
+
+To start:
+
+```text
+Send out agents to look into it, then put every question they have for me on one card, with your pick on each.
+```
+
+With a long report:
+
+```text
+Read this report and put every decision it leaves to me on one card, with your picks.
+```
+
+The card shows on claude.ai, in the chat and the Code tab of Claude's desktop app, and in the Claude phone app. Elsewhere, Claude is told to ask the same questions in the chat.
 
 ## What it does
 
