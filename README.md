@@ -2,18 +2,13 @@
 
 **Your agents have questions. Answer them all on one card.** Claude puts its questions on one card, its picks marked. Change what you like, then send once.
 
-<p><picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-phone-dark.png">
-  <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-phone-light.png">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-dark.png">
-  <img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-light.png" alt="One question on the card: Which home page should the new site use? The home page with the calendar, marked Claude's pick, because it took fewer taps to book; or the one with the big photo." width="100%">
-</picture></p>
-
-<p><sub>Made-up example.</sub></p>
-
 **[Add to Claude](https://answers.hermitsh.ai/add)** · [Try the card first](https://answers.hermitsh.ai/preview)
 
 Free, in beta. You need a Claude account. In Claude's connectors directory.
+
+<p><a href="https://answers.hermitsh.ai/preview"><picture><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-2-phone-dark.png"><source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-2-phone-light.png"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-dark.png"><img src="https://raw.githubusercontent.com/hermitsh-ai/answers-are-in/main/docs/img/one-1-light.png" alt="One question on the card: Which home page should the new site use? The home page with the calendar, marked Claude's pick, because it took fewer taps to book; or the one with the big photo." width="100%"></picture></a></p>
+
+<p><sub>Made-up example.</sub></p>
 
 New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/guides/add-an-app-to-claude)
 
@@ -22,19 +17,26 @@ New to this? [How to add an app to Claude, with pictures](https://hermitsh.ai/gu
 After agents:
 
 ```text
-Put everything you need from me on one card, with your pick on each.
+Put everything you need from me
+on one card, with your pick on
+each.
 ```
 
 To start:
 
 ```text
-Send out agents to look into it, then put every question they have for me on one card, with your pick on each.
+Send out agents to look into
+it, then put every question
+they have for me on one card,
+with your pick on each.
 ```
 
 With a long report:
 
 ```text
-Read this report and put every decision it leaves to me on one card, with your picks.
+Read this report and put every
+decision it leaves to me on one
+card, with your picks.
 ```
 
 The card shows on claude.ai, in the chat and the Code tab of Claude's desktop app, and in the Claude phone app. Elsewhere, Claude is told to ask the same questions in the chat.

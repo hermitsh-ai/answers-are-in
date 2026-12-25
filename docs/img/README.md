@@ -10,7 +10,7 @@ Show each picture at about its real size, so the card never looks blown up: the 
 
 ## Alt text
 
-**one-1-light.png, one-1-dark.png** (1692 by 604), first in the README on a computer, and **one-1-phone-light.png, one-1-phone-dark.png** (876 by 930), first on a phone: One question on the card: Which home page should the new site use? The home page with the calendar, marked Claude's pick, because it took fewer taps to book; or the one with the big photo. Its caption: "Made-up example." Taken by hand from the sample at `/preview`, opened again after four answers: 846 and 292 wide, photographed at twice and three times that, cut on the card's own lines. Every word is at least 11 pixels high as shown.
+**one-1-light.png, one-1-dark.png** (1692 by 604), first in the README on a computer, and **one-2-phone-light.png, one-2-phone-dark.png** (876 by 1023), first on a phone: One question on the card: Which home page should the new site use? The home page with the calendar, marked Claude's pick, because it took fewer taps to book; or the one with the big photo. Its caption: "Made-up example." Taken by hand from the sample at `/preview`, opened again after four answers: 846 and 340 wide, 1692 and 876 in the file, cut on the card's own lines.
 
 **board-3-light.png, board-3-dark.png** (1646 by 1018, from a window 1280 wide), first in the README until 25 December 2026: The whole card on a computer, a column for each of four agents: Release, Code, Design and Pricing. Eight questions: six decided and two open, one of them unfolded with Claude's pick marked. Its caption: "Four made-up agents. A fresh Claude made this card."
 
@@ -34,6 +34,8 @@ If the loop is ever retaken, keep the sent screen's line "If you don't see them 
     alt="…" width="100%">
 </picture></p>
 ```
+
+A picture that is also a link stands on one line with it, sources and all: over several lines GitHub takes them apart.
 
 ## The site's copies
 
