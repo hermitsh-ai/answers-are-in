@@ -4,6 +4,7 @@
 //   person is heard;
 // - the second half of a double tap, on the same spot of a screen that has just changed, does nothing and says so;
 // - a quick correction of the last answer, landing on Send as the board comes up or its lines move, sends nothing and says so;
+// - the same for keys: Ctrl+Enter held, or pressed twice, never sends a list that has only just come up, and Enter held on an answer gives one;
 // - on the board one line is open at a time, a pick is taken from its line in one tap, and the next open question opens by itself;
 // - a question that is the person's to answer stands out on the board, and what is open is said above Send;
 // - a box says when it is nearly full and when it is full, and nothing typed is cut without a word;
@@ -110,6 +111,36 @@ try {
   await sleep(900); await press(await at(act("picks"))); await sleep(400); s = await see(); check(s.count === "6 of 8 decided", "and a second later it takes them", s);
   await open(); await toLast(); await js(`${act("send")}.focus(); true`); // a key press has no spot and is never left out
   await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }); await sleep(900); s = await see(); check(s.sent, "Send by the Enter key sends", s);
+
+  // Keys. Held down, a key repeats by itself about 30 times a second, and each repeat used to count as a press
+  const KEY = "That key didn't count: the card had only just changed. Check it, then press it again.", NEWKEY = "That key didn't count: this question had only just come up. Press it again.";
+  const key = async (k, { ctrl = false, repeats = 0 } = {}) => {
+    const e = { key: k, code: k === "Enter" ? k : "Space", windowsVirtualKeyCode: k === "Enter" ? 13 : 32, modifiers: ctrl ? 2 : 0, ...(ctrl ? {} : { text: k === "Enter" ? "\r" : k }) };
+    await cdp("Input.dispatchKeyEvent", { type: "keyDown", ...e }); for (let i = 0; i < repeats; i++) { await sleep(33); await cdp("Input.dispatchKeyEvent", { type: "keyDown", autoRepeat: true, ...e }); }
+    await cdp("Input.dispatchKeyEvent", { type: "keyUp", ...e, text: undefined });
+  };
+  const last = async box => { // everything answered, on the last question, the keyboard in its box or outside it
+    await open(); await press(await at(opt(FIRST))); await sleep(900); await press(await at(opt(NEXT))); await sleep(900); await press(await at(act("picks"))); await sleep(1000);
+    await press(await at(`${card}.querySelector(".rev")`)); await sleep(900); await press(await at(`[...${card}.querySelectorAll("[data-tick]")].pop()`)); await sleep(900); await press(await at(act("next"))); await sleep(900);
+    await js(`document.querySelector("iframe").contentWindow.focus(); ${card}.querySelector(${box ? '".pane textarea"' : '"h2"'}).focus(); true`);
+    const s = await see(); if (s.count !== "8 of 8 decided" || s.q !== "Anything else?") check(false, "everything answered, on the last question", s);
+  };
+  for (const box of [true, false]) {
+    const from = box ? "from a box" : "from outside a box";
+    await last(box); await key("Enter", { ctrl: true }); await sleep(130); await key("Enter", { ctrl: true }); await sleep(250); s = await see();
+    check(!s.sent && s.quick === KEY && s.q !== "Anything else?", `Ctrl+Enter pressed twice ${from} goes to the list, sends nothing and says so`, s);
+    await sleep(1000); await key("Enter", { ctrl: true }); await sleep(900); s = await see(); check(s.sent, "and pressed again a second later, it sends", s);
+    await last(box); await key("Enter", { ctrl: true, repeats: 30 }); await sleep(600); s = await see();
+    check(!s.sent && s.q !== "Anything else?", `Ctrl+Enter held for a second ${from} goes to the list and sends nothing`, s);
+    await sleep(700); await key("Enter", { ctrl: true }); await sleep(900); s = await see(); check(s.sent, "and pressed once more, it sends", s);
+  }
+  const onFirst = async () => { await open(); await js(`document.querySelector("iframe").contentWindow.focus(); ${opt(FIRST)}.focus(); true`); };
+  await onFirst(); await key("Enter", { repeats: 30 }); await sleep(700); s = await see(); check(s.count === "1 of 8 decided" && s.q === "Who else has to agree before the site goes live?", "Enter held on an answer gives that answer and no other", s);
+  await onFirst(); await key("Enter"); for (let i = 0; i < 100 && (await see()).q !== "Who else has to agree before the site goes live?"; i++) await sleep(10); await sleep(60); await key("Enter"); await sleep(200); s = await see();
+  check(s.count === "1 of 8 decided" && s.quick === NEWKEY, "Enter pressed again as the next question comes up answers nothing and says so", s);
+  await sleep(600); await key("Enter"); await sleep(700); s = await see(); check(s.count === "2 of 8 decided", "and a moment later it answers", s);
+  await onFirst(); await key("Enter"); await sleep(900); await js(`${act("next")}.focus(); true`); await key("Enter"); await sleep(60); await key(" "); await sleep(200); s = await see();
+  check(s.count === "1 of 8 decided" && s.quick === NEWKEY, "and the space bar, straight after Skip, answers nothing either", s);
 
   // On the board: one line open at a time, picks from their lines, and the next open question by itself
   const press2 = async (sel, ms = 900) => { await press(await at(sel)); await sleep(ms); }, use = q => `${line(q)}.parentElement.querySelector(".use")`, PROMISED = "Has a customer already been promised a launch date?", AGREE = "Who else has to agree before the site goes live?", LOGIN = "How long should the old login keep working after launch?", HOME = "Which home page should the new site use?";

@@ -896,10 +896,13 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     render(); keep(); keepFocus(`.rowb[data-q="${CSS.escape(q.id)}"]`);
   }
 
-  // Ctrl+Enter sends what is complete and nothing else: from a question it goes to the list, and with something open it goes there
+  // Ctrl+Enter sends what is complete and nothing else: from a question it goes to the list, and with something open it goes there.
+  // As for a tap on Send: until the list has stood for a moment, nobody has seen it, and the key sends nothing
   function finish() {
     const open = S.all.find(q => !q.free && !answered(q)); if (!onBoard()) return step(S.all.length);
-    if (open) return show(open.id); send();
+    if (open) return show(open.id);
+    if (performance.now() - since.send < LIST) return sayQuick("That key didn't count: the card had only just changed. Check it, then press it again.");
+    send();
   }
   async function send() {
     if (S.sending || !any()) return;
@@ -1033,13 +1036,15 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (e.key !== "Enter" || e.isComposing || e.keyCode === 229 || e.shiftKey || !e.target.matches?.("textarea[data-other], textarea[data-note]")) return;
     const q = S.all.find(x => x.id === (e.target.dataset.other || e.target.dataset.note)), all = e.ctrlKey || e.metaKey;
     if (!q || q.free && !all) return;
-    e.preventDefault(); if (all) return finish(); onBoard() ? settled(q, S.first === q.id && S.was) : onward();
+    e.preventDefault(); if (e.repeat) return; if (all) return finish(); onBoard() ? settled(q, S.first === q.id && S.was) : onward();
   });
   // One key an answer, for whoever has a keyboard, while no box is open: a number for the option in that place, P for Claude's pick, T to talk
   // about it, N for a note, Z to take Claude's picks back. The numbers show in the rings once a key has been pressed
   addEventListener("pointerdown", () => { byKey = false; }, true);
   addEventListener("keydown", e => {
     byKey = true; root.dataset.keys = "1";
+    // A key held down repeats by itself. It is one press, so only the first counts
+    if (e.repeat) { if (e.key === "Enter" && !e.target.matches?.("input, textarea")) e.preventDefault(); return; }
     if (S.sent || e.defaultPrevented || e.altKey || e.target.matches?.("input, textarea")) return;
     const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
     if (!mod && app.querySelector(onBoard() ? ".ln.open textarea" : ".pane textarea")) return;      // a box is open: a letter is the first of what they write in it
@@ -1047,8 +1052,10 @@ html[data-mode="fullscreen"] .bar { position: sticky; top: 0; z-index: 2; backgr
     if (mod) { if (k === "enter") { e.preventDefault(); finish(); } return; }
     const q = onBoard() ? S.all.find(x => x.id === S.open) : S.all[S.step]; if (!q || q.free) return;
     const l = [...q.o.map(o => o.t), OTHER, TALK], t = /^[1-9]$/.test(k) ? l[k - 1] : k === "p" ? q.o.find(o => o.pick)?.t : k === "t" ? TALK : "";
-    // As for a tap: a key pressed while the question had only just come up was meant for the one before
-    if (t && !onBoard() && (S.last || S.undo) && performance.now() - came < READ) { e.preventDefault(); return sayQuick("That key didn't count: this question had only just come up. Press it again."); }
+    // As for a tap: a key pressed while the question had only just come up was meant for the one before. Enter and the space bar press the
+    // choice the keyboard is on, and the card has just put it there
+    const press = (k === "enter" || k === " ") && e.target.closest?.("[data-opt]");
+    if ((press || t && (S.last || S.undo)) && !onBoard() && performance.now() - came < READ) { e.preventDefault(); return sayQuick("That key didn't count: this question had only just come up. Press it again."); }
     if (t) { e.preventDefault(); choose(q, t); } else if (k === "n" && answered(q)) { e.preventDefault(); openNote(q); }
   });
 
