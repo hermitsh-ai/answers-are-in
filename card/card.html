@@ -30,6 +30,8 @@ h2:focus { outline: 0; } h2:focus-visible { text-decoration: underline; text-dec
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Room for whatever the chat app draws over the card's edges, and a ceiling when it gives one */
 #app { padding: var(--safe-top, 0px) var(--safe-right, 0px) var(--safe-bottom, 0px) var(--safe-left, 0px); }
+/* In the chat no scroll bar comes and goes in the frame: it takes width, and at some widths the narrower card is the shorter one. Then the card told two heights in turn, for ever */
+html[data-mode="inline"] { scrollbar-width: none; } html[data-mode="inline"]::-webkit-scrollbar { display: none; }
 /* In the chat a scroll over the card is the chat's. The card scrolls by itself only where the chat app names a height and offers no full screen */
 html[data-mode="inline"][style*="--max-h"]:not(.fits) #app { max-height: var(--max-h); overflow-y: auto; }
 
