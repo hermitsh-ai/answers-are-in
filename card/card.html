@@ -494,7 +494,11 @@ html[data-mode="fullscreen"] .in { max-width: var(--wide); margin: 0 auto; } htm
   // where it stood on the card, and, if the card got shorter and slid under the finger, where it stood on the screen. In full screen the card sees itself
   // slide; in the chat it is the page around it, and there a scroll of the person's own is told apart. What they scrolled themself is never held against them
   const SECOND = 1000; let past = [], drawing = false, swept = -SECOND, felt = null, slid = -SECOND, stood = 0;
-  for (const how of ["wheel", "touchmove"]) addEventListener(how, () => { swept = performance.now(); felt = null; }, { passive: true });
+  // A finger moves a little while it taps: a scroll begins ten pixels from where it came down, measured on the screen, since the card goes with it
+  let downAt = null; const ownScroll = () => { swept = performance.now(); felt = null; };
+  addEventListener("wheel", ownScroll, { passive: true });
+  addEventListener("touchstart", e => { const p = e.touches[0]; downAt = p ? { x: p.screenX, y: p.screenY } : null; }, { passive: true });
+  addEventListener("touchmove", e => { const p = e.touches[0]; if (!downAt || !p || Math.hypot(p.screenX - downAt.x, p.screenY - downAt.y) > 10) ownScroll(); }, { passive: true });
   const nameOf = b => [b.dataset.act, b.dataset.q, b.dataset.opt, b.dataset.g].join("|"), pinned = b => S.mode === "fullscreen" && !!b.closest(".hd, .in:not(.sent) > .ft");
   function remember() {
     if (drawing) return; stood = app.scrollTop; const now = performance.now(), full = S.mode === "fullscreen", edge = (what, side, none) => (full ? app.querySelector(what)?.getBoundingClientRect()[side] : null) ?? none, from = edge(".hd", "bottom", -1e9), to = edge(".in:not(.sent) > .ft", "top", 1e9);
