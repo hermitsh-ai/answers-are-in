@@ -742,6 +742,25 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   // Sent again: the first line is still the one Claude is told to know answers by, the second is always the same words, and what was already done is asked for
   assert.ok(card.includes('`Answers are in: ${JSON.stringify(S.spec?.title || "your questions")}`, ...(S.sentAt ? [AGAIN] : []), ""]') && card.includes('const AGAIN = "These take the place of the answers sent before from this card. Before you go on, tell me what you have already done from the earlier ones.";') && (card.match(/\bAGAIN\b/g) || []).length === 2, "a second message says it is one, in fixed words");
   assert.ok(card.includes("You already sent answers${at ? `, on ${esc(at)}` : \"\"}. Sent again, the message tells Claude to go by the new ones, and to say first what it has already done.</p>"), "and the card says when answers went");
+  // Everything that is kept, by name, read from the code. A new name here turns this red: the privacy page has to say it first, then this list. One that
+  // is gone turns it red too
+  {
+    const NOTE = "what is kept has changed: name it on the privacy page first, then here", plainly = s => s.replace(/<[^>]+>/g, "").replace(/&rsquo;/g, "’").replace(/&ldquo;/g, "“").replace(/&rdquo;/g, "”").replace(/\s+/g, " ");
+    const pages = ["card/card.html", "card/preview.html", "card/preview-data.js", ...readdirSync(new URL("../site/", import.meta.url)).filter(f => f.endsWith(".html")).map(f => "site/" + f)], inBrowser = [];
+    for (const f of pages) {
+      const page = file("../" + f); assert.doesNotMatch(page, /indexedDB|document\.cookie|cookieStore|caches\.open|navigator\.storage|openDatabase/, f + ": " + NOTE);
+      for (const m of page.matchAll(/(localStorage|sessionStorage)\.setItem\(([\w()]+), (JSON\.stringify\(\{([^}]*)\}\)|\w+)\)/g)) inBrowser.push([f, m[1], m[2], m[4] ? [...m[4].matchAll(/(\w+):/g)].map(x => x[1]).join() : m[3]].join(" "));
+      assert.equal((page.match(/setItem|(?:local|session)Storage\s*\[/g) || []).length, inBrowser.filter(x => x.startsWith(f + " ")).length, f + ": " + NOTE);
+    }
+    // The answers, which of them were Claude's picks, whether and when they were sent, and when the card was last touched; and on the sample page the run
+    assert.deepEqual(inBrowser, ["card/card.html localStorage keyOf() a,p,s,t,at", "card/preview.html sessionStorage CALL n"], NOTE);
+    assert.ok(card.includes('return "answers-are-in:" + (h >>> 0).toString(36);') && file("../card/preview.html").includes('const CALL = "answers-preview-call";'), NOTE);
+    const code = readdirSync(new URL("./", import.meta.url)).filter(f => /\.m?js$/.test(f) && !/^(test|local)\.mjs$/.test(f)).map(f => file(f)).join("\n").replace(/^\s*\/\/.*$/gm, "");
+    assert.deepEqual([...code.matchAll(/INSERT INTO (\w+) \(([^)]*)\)/g)].map(m => m[1] + ": " + m[2]), ["feedback: app, kind, text, contact, at"], NOTE);
+    assert.deepEqual([...code.matchAll(/writeDataPoint\(\{ blobs: (.*?), doubles/g)].map(m => m[1]), ["label === undefined ? [step, from] : [step, from, label]"], NOTE);
+    assert.doesNotMatch(code, /CREATE TABLE|ALTER TABLE|INSERT OR|REPLACE INTO|\.put\(|setAlarm|storage\.sql/i, NOTE);
+    const privacy = plainly(file("../site/privacy.html")); for (const says of ["the card keeps your answers, and when you sent them, in your browser’s storage","the kind of feedback, your words, a reply address if you give one, and the time","which hermitsh app it is about, a running number, and whether hermitsh has read it","The sample on this site does the same, and its tab remembers when you started it, until you close the tab.","Each count is the name of the step and the time"]) assert.ok(privacy.includes(says), "the privacy page says: " + says);
+  }
   // Whoever asked is named wherever there are several, escaped: over a question's marks, over the board's lanes and in the record
   assert.ok(card.includes('<span class="nm" aria-hidden="true">${esc(names[k])}</span>') && card.includes('<h3 class="lane-h"><span>${esc(t)}</span>') && card.includes('(g.length > 1 ? `<p class="label grp">${esc(t)}</p>` : "")'), "grouped by who asked, the name escaped");
   // After the picks the card leads to the question that is the person's own, and only then to the list. An answer leads to the next one still open,
