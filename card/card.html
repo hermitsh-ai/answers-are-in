@@ -30,8 +30,8 @@ h2:focus { outline: 0; } h2:focus-visible { text-decoration: underline; text-dec
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Room for whatever the chat app draws over the card's edges, and a ceiling when it gives one */
 #app { padding: var(--safe-top, 0px) var(--safe-right, 0px) var(--safe-bottom, 0px) var(--safe-left, 0px); }
-/* In the chat a scroll over the card is the chat's. "contain" would hold it here even where the card has nothing to scroll (tools/scroll.mjs) */
-html[data-mode="inline"] #app { max-height: var(--max-h, none); overflow-y: auto; }
+/* In the chat a scroll over the card is the chat's. The card scrolls by itself only where the chat app names a height and offers no full screen */
+html[data-mode="inline"][style*="--max-h"]:not(.fits) #app { max-height: var(--max-h); overflow-y: auto; }
 
 /* The title, whose the answers are so far, and the button that does most of it */
 .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; padding: 0.5rem 12px; border-bottom: 1px solid var(--text); background: var(--paper); }
