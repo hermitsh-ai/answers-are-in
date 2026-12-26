@@ -704,7 +704,9 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   // Only with Send itself: where the chat app gives too little height, the card shows its first questions and no Send
   { const both = ".short .ft, .short .small, .short .said, .short .copy { display: none; }"; assert.equal(card.split(both).length, 2); assert.doesNotMatch(card.replace(both, ""), /\.(yes-first|small)[^{}]*\{[^}]*(display:\s*none|visibility:\s*hidden)/, "no rule hides it, but the one that hides Send with it"); }
   assert.ok(card.includes('end: one(spec?.end).slice(0, 400)') && card.includes('const endLine = () => esc(S.spec?.end || "");'), "Claude's closing line is one cleaned line of 400 characters at most, escaped; without one the card adds none");
-  assert.ok(CARD_URI.endsWith("card-0.6.0.html") && card.includes('version: "0.6.0"'), "the card's version moves");
+  assert.ok(CARD_URI.endsWith("card-0.6.1.html") && card.includes('version: "0.6.1"'), "the card's version moves");
+  // A scroll over the card in the chat moves the chat; only in full screen does the card keep it. tools/scroll.mjs tries it with a wheel and a finger
+  { const rules = m => card.split('html[data-mode="' + m + '"] #app {').slice(1).map(s => s.slice(0, s.indexOf("}"))), chat = rules("inline"), full = rules("fullscreen"); assert.ok(chat.some(r => r.includes("overflow-y: auto")) && !chat.some(r => /overscroll-behavior|touch-action/.test(r)) && full.some(r => r.includes("overscroll-behavior: contain")), "the card in the chat lets a scroll through"); }
   // One sheet: every question with its choices in sight, in the chat and in full screen. Nothing moves on by itself and nothing is hidden, but
   // for answers that stand on one line until they are pressed. tools/sheet.mjs shows all of what follows in a real browser, with real presses
   for (const page of [card, file("../card/preview.html"), file("../site/landing.html")]) for (const [, js] of page.matchAll(/<script(?![^>]*(?:src=|json))[^>]*>([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => new Function(js), "every script on the card and its pages can be read");
