@@ -162,7 +162,7 @@ The description above is word for word what was submitted. These changes are owe
   | 3 | `3-dark-note-7.png` | `directory/next-edit/3-dark-note-7.png` | 1646 × 1687 | The dark card, with a note being written |
   | 4 | `4-postmark-record-2.png` | `directory/next-edit/4-postmark-record-2.png` | 1646 × 1738 | After sending: the postmark, and the dated record to keep |
 
-- **When card 0.6.0 is live, the pictures:** `docs/img/sheet-1-light.png` and `docs/img/sheet-picks-1-light.png` (1408 wide), at new addresses. The card in the pictures above is then no longer the one people get.
+- **When card 0.6.0 is live, the pictures:** `docs/img/sheet-1-light.png` and `docs/img/sheet-picks-1-light.png` (1472 wide), at new addresses. The card in the pictures above is then no longer the one people get.
 
 ## Screenshots
 

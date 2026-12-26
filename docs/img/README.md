@@ -10,7 +10,7 @@ Show each picture at about its real size, so the card never looks blown up: it i
 
 **sheet-1-light.png, sheet-1-dark.png** (1472 wide), and on a phone **sheet-1-phone-light.png, sheet-1-phone-dark.png** (1029 wide): The card about a new booking site, each question with its choices beside it and Claude's picks marked. On a computer all seven, two of them answered by hand; on a phone the first two. A button uses Claude's picks for the rest.
 
-**sheet-picks-1-light.png, sheet-picks-1-dark.png** (1472 wide): The same card after using Claude's picks: each answer on one line, with whose it is. One question without a pick is still open, and the button says Send 8, leave 1 open.
+**sheet-picks-1-light.png, sheet-picks-1-dark.png** (1472 wide): The same card after using Claude's picks: each answer on one line, with whose it is. One question without a pick is still open, and the button says Send 5, leave 1 open.
 
 **social-11.png**, also `site/og-10.png` (1280 by 640): Everything your Claude chat needs from you, on one card. Beside it, the card. It says that the questions are made up, because people see it with no page around it.
 

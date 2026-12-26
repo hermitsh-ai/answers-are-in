@@ -707,14 +707,15 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(CARD_URI.endsWith("card-0.6.0.html") && card.includes('version: "0.6.0"'), "the card's version moves");
   // One sheet: every question with its choices in sight, in the chat and in full screen. Nothing moves on by itself and nothing is hidden, but
   // for answers that stand on one line until they are pressed. tools/sheet.mjs shows all of what follows in a real browser, with real presses
+  for (const page of [card, file("../card/preview.html"), file("../site/landing.html")]) for (const [, js] of page.matchAll(/<script(?![^>]*(?:src=|json))[^>]*>([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => new Function(js), "every script on the card and its pages can be read");
   assert.ok(!/setTimeout\(\(\) => (settled|onward|step)|S\.step|onward/.test(card), "nothing moves on by itself");
   assert.ok(card.includes('data-act="unfold" data-q="${id}" aria-expanded="false" aria-labelledby="t-${id} f-${id}"') && card.includes('<span class="was">${whose(q)}${today') && card.includes("<u>Change</u></button></div>") && card.includes('whose = q => S.picked[q.id] ? "Claude’s pick" : "Your answer"'), "a line that opens says so, and whose answer it is, before anything is sent");
   { const record = card.slice(card.indexOf("  const row = q =>"), card.indexOf("\n", card.indexOf("  const row = q =>"))); assert.ok(record.includes('class="r"') && !/<button|data-act|Change/.test(record), "the record's lines are not buttons and offer nothing"); }
   assert.ok(card.includes('return l > 1 ? `Use Claude’s ${l} picks` : ""') && card.includes('<i class="pk"><span class="sr">, </span>Claude’s pick</i>'), "Claude's picks are called what Claude is told they are called, and each says whose it is");
-  // Taps: the second half of a double tap is left out where what stands there has just changed, and so is one on Send or the picks' button
-  // that has only just come to its place, or changed its words. By a clock nobody can set back; a key press is exempt
+  // Taps: the second half of a double tap is left out where what stands there has just changed, and for a second so is any tap where another button
+  // stood, or after the card has scrolled by itself. By a clock nobody can set back; a key press is exempt. tools/presses.mjs tries it on every button there is
   assert.ok(card.includes("const DOUBLE = 450, NEAR = 24, LIST = 600;") && card.includes("last.showing !== now.showing && Math.hypot(now.x - last.x, now.y - last.y) < NEAR") && card.includes("    if (twice) return;"), "a double tap is one tap");
-  assert.ok(card.includes(`const tooEarly = e => !!(e.detail && (performance.now() - moved < LIST || e.target.closest('[data-act="send"]') && performance.now() - since < LIST));`) && card.includes('const show = (el, block = "center") => { if (el) moved = performance.now();') && card.includes("noteSpots(); sized();\n  }") && card.includes("if (now !== spot) { spot = now; since = performance.now(); }") && card.includes("\"That tap didn’t count: the card had only just changed. Check it, then tap again.\""), "a quick correction can't send");
+  assert.ok(card.includes("const early = now - flipped < SECOND || now - moved < SECOND && !pinned(b) || stoodOther(e, b) || !!kept && now - kept.at < SECOND && Math.hypot(kept.x - here.x, kept.y - here.y) < NEAR;") && card.includes('const show = (el, block = "center") => { if (el) moved = performance.now();') && card.includes("const SECOND = 1000; let past = [], drawing = false;") && card.includes("now - p.at < SECOND && p.l.some(w => w.n !== n && w.pin === pin && x >= w.l && x <= w.r && y >= w.t && y <= w.b)") && (card.match(/\bremember\(\);/g) || []).length === 7 && card.includes("\"That tap didn’t count: the card had only just changed. Check it, then tap again.\""), "a quick correction can't send");
   // An answer pressed again is taken back, but later than any double tap; the picks leave alone a question with a note begun on it
   assert.ok(card.includes("const BACK = 800;") && card.includes("now - given.at < BACK") && card.includes("!answered(q) && !filled(ans(q.id).note) && q.o.some(o => o.pick)"), "taking back, and what the picks leave alone");
   // The boxes say when they are nearly full and when they are: nothing typed is cut without a word
@@ -752,7 +753,7 @@ for (const p of ["/", "/llms.txt", "/preview", "/privacy", "/help", "/feedback"]
   assert.ok(card.includes('${many && x.t ? `<div class="g"><h3>${headed(x.t)}</h3>') && (card.match(/\$\{sheetOf\((ask|row)\)\}/g) || []).length === 2, "grouped by who asked, the name escaped");
   // Every change can be taken back, the picks without the person's own answers. Ctrl+Enter never sends, it goes to Send.
   // A key held down is one press, and one pressed as the card puts the keyboard on Send, or on a choice, does nothing and says so
-  assert.ok(card.includes("S.took.includes(q.id) && S.picked[q.id]") && card.includes("const finish = () => { if (!any()) return go(firstOpen()); if (app.querySelector(\".short\")) return void setMode(\"fullscreen\").then(() => S.mode === \"fullscreen\" && finish()); const b = app.querySelector('.ft [data-act=\"send\"]'); putKeys(b);") && card.includes('if (e.repeat && (typing ? k === "enter" && (mod || !e.shiftKey && q && !q.free) : !k.startsWith("arrow"))) { if (k === "enter") stopHere(); return; }') && card.includes("e.target === put.on && performance.now() - put.at < (onSend ? LIST : DOUBLE)") && (card.match(/\bsend\(\)/g) || []).length === 2, "undo, and the keys that send");
+  assert.ok(card.includes("S.took.includes(q.id) && S.picked[q.id]") && card.includes("const finish = () => { if (!any()) return go(firstOpen()); if (app.querySelector(\".short\")) return void setMode(\"fullscreen\").then(() => S.mode === \"fullscreen\" && finish()); const b = app.querySelector('.ft [data-act=\"seen\"]:not([hidden])') || app.querySelector('.ft [data-act=\"send\"]'); putKeys(b);") && card.includes("else if (act === \"send\") { if (!unseen().length) send(); }") && card.includes('if (e.repeat && (typing ? k === "enter" && (mod || !e.shiftKey && q && !q.free) : !k.startsWith("arrow"))) { if (k === "enter") stopHere(); return; }') && card.includes("e.target === put.on && performance.now() - put.at < (/^[1-9pt]$/.test(k) ? LIST : SECOND)") && (card.match(/\bsend\(\)/g) || []).length === 2, "undo, and the keys that send");
   assert.ok(card.includes('if (e.target.matches?.("textarea")) { if (k === "enter"') && card.indexOf('if (e.target.matches?.("textarea")) { if (k === "enter"') < card.indexOf('if (k === "z"'), "a letter typed in a box is never a shortcut");
   // Nothing on the card moves by itself, so there is nothing to stop for people who ask for less
   assert.ok(!/animation|transition|@keyframes/.test(card.slice(0, card.indexOf("</style>"))) && (card.match(/[^-]behavior: /g) || []).length === 1 && card.includes('behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"'), "motion stops for people who ask for less");
@@ -1019,7 +1020,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-10.p
   assert.ok(body.includes("On a Team or Enterprise plan, an owner adds it for the organization, then each person connects it. An owner also removes it.") && body.includes("<li><b>Not in the phone app yet?</b> Sign out of the app and in again.</li>") && body.includes("Use your phone&rsquo;s browser, not the Claude app.") && body.includes('On a Team or Enterprise plan, <a href="#plans">an owner adds it first</a>.') && body.includes("Could you add Answers Are In to our Claude organization?"), "/help: plans, with a message for an owner, the phone app, and the phone line for any reader");
   for (const text of [body, file("../README.md"), ...readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".md")).map(f => file("../docs/" + f))]) assert.doesNotMatch(text, /Settings, then Connectors|only an owner can add one/, "the old way to the connectors, or the old plan line");
   assert.ok(body.includes("If Claude asks to use it, tap Allow once. The choice is yours each time.") && !/Always allow|can.t add a custom connector/.test(body), "/help: the wording check's permission line, and no claim about the Claude app");
-  assert.ok(body.includes('<p><a href="/help">Help</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a></p>\n<p>© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'), "/help: the footer");
+  assert.ok(body.includes('<p><a href="/help">Help</a> · <a href="/privacy">Privacy</a> · <a href="https://hermitsh.ai/terms">Terms</a></p>\n<p>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p>'), "/help: the footer");
   assert.doesNotMatch(body, /keeps nothing|no logs|no tracking|<img/i, "/help shortens nothing the wording check settled, and shows no picture");
   // Linked in plain view from the main page, by its button, and in its footer
   const front = await (await get("/")).text();
@@ -1180,7 +1181,7 @@ for (const tag of ["<meta property=\"og:image\" content=\"https://x.test/og-10.p
     // One sentence for all of hermitsh's pages, beside "not made or endorsed by Anthropic"
     "Claude is an AI you chat with, made by Anthropic. You need a Claude account; a free one is enough.",
     "It counts toward your plan&rsquo;s limits. At a company, an owner adds it first: <a href=\"/for-your-company\">what to send them</a>.",
-    "© 2026 Woods LLC. An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p></footer>",
+    "<p>An independent app. Not made or endorsed by Anthropic. Claude is Anthropic&rsquo;s.</p></footer>",
   ]) assert.ok(front.includes(bit), "the main page: " + bit.slice(0, 60));
   for (const link of ["/help", "/privacy", "/preview", "https://hermitsh.ai/terms", "/feedback", "https://github.com/hermitsh-ai/answers-are-in"]) assert.ok(front.includes(`<a href="${link}">`), "the main page links " + link);
   assert.doesNotMatch(front, /choose Always allow|can.t add|keeps nothing|no logs|no tracking/i, "the main page says nothing the wording check replaced");
@@ -1275,7 +1276,9 @@ for (const p of ["/", "/help"]) {
     "The counts hold nothing about who you are; Cloudflare’s request log, above, does.": "The counts hold nothing about who you are; Cloudflare’s own request log, below, does.",
     "All of it, in detail: privacy.": "It stores nothing from your questions or answers.",
     "Source and full instructions · Send feedback · Privacy · Terms · MIT licence": "HelpThe card in a chatPrivacyTermsFeedbackSource",
-    "More from hermitsh: Bridge · SHrimp · Quest · Mese · hermitsh.ai": "HelpThe card in a chatPrivacyTermsFeedbackSource"
+    "More from hermitsh: Bridge · SHrimp · Quest · Mese · hermitsh.ai": "HelpThe card in a chatPrivacyTermsFeedbackSource",
+    // hermitsh signs as hermitsh. The licence, the terms and the privacy pages say who that is
+    "© 2026 Woods LLC": ""
   };
   const before = JSON.parse(file("old-landing-sentences.json")).sentences;
   for (const k of Object.keys(replacedOnLanding)) assert.ok(before.includes(k), "not a sentence of the old landing page: " + k);
