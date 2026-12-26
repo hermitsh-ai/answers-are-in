@@ -12,6 +12,10 @@
 // 4. Twice is once: every button is pressed a second time 90, 300 or 500 milliseconds after the first, with the finger and with Enter. The second press
 //    neither sends nor gives nor takes back an answer.
 //
+// 5. Nobody is refused for being quick: every question answered in its turn, one every half second, each press where its choice stands by then. All of
+//    them count, on a new card and on one where half was answered before. Only where an answer moved the next choice does the next press take a second:
+//    it has to be found again. "swift" tries this rule alone.
+//
 // One, four, eight and forty questions; 320, 390 and 1280 wide; in the chat and in full screen. It says at the end what it has pressed.
 // card=<file> tries another card, such as an older one with a known fault; only=few-390-full,one-1280 some settings: all of them take a while, and
 // a PC that is shared wants its browsers back in between.
@@ -25,7 +29,7 @@ import { browser } from "./browser.mjs";
 // The new one is tried as well: it must do nothing but show
 const NAMED = [{ was: /^Use Claude’s # picks$/, now: /^(Answer the # open|Answer the last one|See # more picks?|Go to Send)$/, why: "the head's button, once the picks are used: it only scrolls" }];
 
-const quick = process.argv.includes("quick"), TABS = 4, only = process.argv.find(a => a.startsWith("only="))?.slice(5).split(",");
+const quick = process.argv.includes("quick"), swift = process.argv.includes("swift"), TABS = 4, only = process.argv.find(a => a.startsWith("only="))?.slice(5).split(",");
 const ROOT = new URL("../", import.meta.url), sleep = ms => new Promise(r => setTimeout(r, ms)), read = p => readFileSync(new URL(p, ROOT), "utf8");
 const sample = {}; new Function("window", read("card/preview-data.js"))(sample);
 const o = (...l) => l.map((t, i) => ({ t, ...(i === 1 ? { pick: 1 } : {}) }));
@@ -56,7 +60,7 @@ window.T = (() => {
   const key = () => { let h = 0; const k = p.get("id"); for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return "answers-are-in:" + (h >>> 0).toString(36); };
   const bare = l => l.map(({ e, ...x }) => x), find = k => all(false).find(x => x.k === k)?.e;
   return { mode: () => mode, busy: () => away > 0, list: seen => bare(all(seen)), later: ms => { f.contentWindow.__on += ms; return true; }, press: k => { const e = find(k); if (!e || e.disabled) return false; e.click(); return true; },
-    bring: k => { const e = find(k); if (!e) return null; e.scrollIntoView({ block: "center" }); return true; }, spot: k => bare(all(true)).find(x => x.k === k) || null,
+    place: k => { const e = find(k), a = doc().querySelector("#app"); return e ? Math.round(e.getBoundingClientRect().top - a.getBoundingClientRect().top + a.scrollTop) : null; }, bring: k => { const e = find(k); if (!e) return null; e.scrollIntoView({ block: "center" }); return true; }, spot: k => bare(all(true)).find(x => x.k === k) || null,
     look: async () => { const a = doc().querySelector("#app"), full = mode === "fullscreen", s = full ? a : document.scrollingElement; for (let y = 0; y < s.scrollHeight; y += 180) { s.scrollTop = y; await new Promise(r => setTimeout(r, 45)); } s.scrollTop = 0; return true; },
     state: () => { let d = {}; try { d = JSON.parse(localStorage.getItem(key()) || "{}"); } catch {} const a = {}; for (const [q, x] of Object.entries(d.a || {})) { const v = JSON.stringify([x.choice || "", x.choices || []]); if (v !== '["",[]]') a[q] = v; } return { sent: sent.length, a, p: Object.keys(d.p || {}).filter(q => d.p[q]).sort() }; },
     focus: k => { const e = find(k); f.contentWindow.focus(); e?.focus({ preventScroll: true }); return !!e && doc().activeElement === e; } };
@@ -71,7 +75,7 @@ let port; for (let i = 0; i < 150 && !port; i++) { try { port = Number(readFileS
 const rng = seed => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const diff = (a, b) => ({ sent: b.sent - a.sent, q: [...new Set([...Object.keys(a.a), ...Object.keys(b.a)])].filter(q => a.a[q] !== b.a[q]).sort() });
 const kindOf = d => (d.sent ? "sends" : d.q.length ? "answers" : "shows");
-let nth = 0, tries = 0; const count = { finger: 0, enter: 0, steps: 0 }; const pressed = new Set(), met = new Set(), named = new Set(), keyed = new Set(), faults = [];
+let nth = 0, tries = 0; const count = { finger: 0, enter: 0, steps: 0, quick: 0, moved: 0 }; const pressed = new Set(), met = new Set(), named = new Set(), keyed = new Set(), faults = [];
 
 async function tab() {
   const b = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(), ws = new WebSocket(b.webSocketDebuggerUrl); await new Promise(r => ws.addEventListener("open", r, { once: true }));
@@ -104,12 +108,12 @@ async function check(t, c, seed) {
   const kind = async (path, x) => { const key = x.at + " / " + x.w; if (!kinds.has(key)) kinds.set(key, kindOf(await effect(path, x.k))); return kinds.get(key); };
   const step = async (path, k) => { await t.go(c, path); await t.call("bring", k); await sleep(60); await t.call("later", 5000); const p = await t.call("spot", k); if (!p || p.off) return null; const was = (await t.call("list", true)).filter(x => !x.off), before = await t.call("state"), mode = await t.call("mode"), at = performance.now(); await t.press((p.l + p.r) / 2, (p.t + p.b) / 2); return { p, was, before, mode, at }; };
   // What it meets outside the questions and hasn't pressed yet: the way there is kept, and gone afterwards
-  const often = new Map(), mine = new Set(), left = new Map(), meet = (l, path) => { for (const x of l) { met.add(x.w); if (!mine.has(x.w) && !left.has(x.w)) left.set(x.w, [...path]); } }, states = await ways(t, c, rand, meet);
+  const often = new Map(), mine = new Set(), left = new Map(), meet = (l, path) => { for (const x of l) { met.add(x.w); if (!mine.has(x.w) && !left.has(x.w)) left.set(x.w, [...path]); } }, states = swift ? [] : await ways(t, c, rand, meet);
   for (let more = 0; states.length || [...left.keys()].some(w => !mine.has(w)) && more < 4;) { if (!states.length) { more++; const w = [...left.keys()].find(w => !mine.has(w)); states.push(left.get(w)); left.delete(w); } const path = states.shift();
     try { await t.go(c, path); } catch (e) { if (!more) throw e; continue; } const l = (await t.call("list", false)).filter(x => !x.off), free = l.filter(x => !x.at || x.at.startsWith("part")), qs = [...new Set(l.filter(x => !free.includes(x)).map(x => x.at))], some = qs.sort(() => rand() - 0.5).slice(0, c.s === "few" ? 2 : 1); meet(free, path);
     for (const x of [...free, ...l.filter(x => some.includes(x.at))]) {
-      // Each kind three times, in three different states: a button outside the questions is its own kind, inside them it is a choice, or what every question has
-      const kindred = free.includes(x) ? x.w : x.role || (/^[^,:]{1,12}[,:]/.test(x.w) ? x.w.split(/[,:]/)[0] : "a line"); if ((often.get(kindred) || 0) >= (quick ? 2 : 3)) continue; often.set(kindred, (often.get(kindred) || 0) + 1);
+      // Each kind three times (with forty questions twice), each in another state: a button outside the questions is its own kind, inside them it is a choice, or what every question has
+      const kindred = free.includes(x) ? x.w : x.role || (/^[^,:]{1,12}[,:]/.test(x.w) ? x.w.split(/[,:]/)[0] : "a line"); if ((often.get(kindred) || 0) >= (quick || c.s === "many" ? 2 : 3)) continue; often.set(kindred, (often.get(kindred) || 0) + 1);
       const s = await step(path, x.k); if (!s) continue; count.steps++; if (free.includes(x)) { pressed.add(x.w); mine.add(x.w); } await sleep(Math.max(0, 230 - (performance.now() - s.at)));
       const is = (await t.call("list", true)).filter(y => !y.off), over = []; meet(is.filter(y => !y.at || y.at.startsWith("part")), [...path, x.k]); for (const w of s.was) { const cx = (w.l + w.r) / 2, cy = (w.t + w.b) / 2, g = is.find(y => cx > y.l && cx < y.r && cy > y.t && cy < y.b); if (g && g.k !== w.k) over.push({ w, g, x: cx, y: cy }); }
       // 4: twice is once, with the finger and with Enter
@@ -130,11 +134,16 @@ async function check(t, c, seed) {
       const s = await step(path, x.k); if (!s) break; const cx = (s.p.l + s.p.r) / 2, cy = (s.p.t + s.p.b) / 2; for (let i = 1; i < (gap < 500 ? 7 : 6); i++) { await sleep(Math.max(0, i * gap - (performance.now() - s.at))); await t.press(cx, cy); } await sleep(200); const d = diff(s.before, await t.call("state"));
       if (d.sent > (own.sent ? 1 : 0)) fault(`"${x.w}" pressed every ${gap} ms sends ${d.sent > 1 ? d.sent + " times" : ""}`, path); if (gap < 1000 && !own.sent && d.q.some(q => !own.q.includes(q))) fault(`"${x.w}" pressed every ${gap} ms answers ${d.q.filter(q => !own.q.includes(q))}`, path); } }
   }
+  // 5: quick and right
+  for (const half of [false, true]) { await t.go(c, []); await t.call("later", 5000); const l = (await t.call("list", false)).filter(x => x.role && !x.off), qs = [...new Set(l.map(x => x.at))]; if (half) { for (const q of qs.filter((_, i) => i % 2)) { await t.call("later", 5000); await t.call("press", l.filter(x => x.at === q)[1].k); await sleep(35); } await t.call("later", 5000); } let at = performance.now(); const want = {};
+    let next = null; for (const [i, q] of qs.entries()) { const which = q => l.filter(y => y.at === q)[half ? 0 : qs.indexOf(q) % 2], x = which(q), held = next; await t.call("bring", x.k); const p = await t.call("spot", x.k), place = await t.call("place", x.k); if (!p) { fault(`quick and right: "${x.w}" isn't in sight`, [q]); continue; }
+      const moved = held !== null && Math.abs(held - place) > 2; await sleep(Math.max(0, (moved ? 1050 : 500) - (performance.now() - at))); next = qs[i + 1] ? await t.call("place", which(qs[i + 1]).k) : null; at = performance.now(); await t.press((p.l + p.r) / 2, (p.t + p.b) / 2); count.quick++; want[q] = 1; if (moved) count.moved++; }
+    await sleep(200); const got = (await t.call("state")).a, lost = Object.keys(want).filter(q => !got[q] || half && qs.indexOf(q) % 2 && got[q] === undefined); if (lost.length) fault(`quick and right, and still refused${half ? ", half answered before" : ""}: ${lost.join(", ")}`, []); }
   for (const f of found) faults.push(f); console.log(found.length ? found.map(f => `FAIL  ${f.x}${f.path ? "\n        after: " + f.path : ""}`).join("\n") : `ok    ${name}`);
 }
 
 const some = quick && !only, SIZES = some ? [[390, 664]] : [[390, 664], [1280, 640], [320, 568]], list = []; for (const [w, h] of SIZES) for (const s of some || w === 320 ? ["few", "eight"] : ["one", "few", "eight", "many"]) for (const full of [false, true]) list.push({ s, w, h, full });
 const jobs = list.map((c, i) => [c, 1000 + i]).filter(([c]) => !only || only.includes(`${c.s}-${c.w}${c.full ? "-full" : ""}`)); let broke = 0; if (!jobs.length) { console.log("FAIL  nothing to try: " + only); process.exit(1); }
 await Promise.all(Array.from({ length: Math.min(TABS, jobs.length) }, async () => { const t = await tab(); for (let j; j = jobs.shift();) try { await check(t, ...j); } catch (e) { broke++; console.log(`FAIL  ${j[0].s}, ${j[0].w} wide${j[0].full ? ", full screen" : ""}: ${e.stack || e}`); } }));
-const missed = [...met].filter(w => !pressed.has(w)); console.log(`\n${count.steps} steps tried, each once and twice, with the finger and with Enter: ${count.finger} presses with the finger, ${count.enter} with Enter; the card opened ${tries} times. Outside the questions it pressed: ${[...pressed].sort().join("; ")}${missed.length ? `\nMet and never pressed: ${missed.join("; ")}` : ""}`); console.log("With Enter: " + [...keyed].sort().join("; ")); for (const n of named) console.log("named: " + n);
+const missed = [...met].filter(w => !pressed.has(w)); console.log(`\n${count.steps} steps tried, each once and twice, with the finger and with Enter: ${count.finger} presses with the finger, ${count.enter} with Enter; the card opened ${tries} times. ${count.quick} answers given quickly (${count.moved} of them after something had moved) and none refused, unless it says so above. Outside the questions it pressed: ${[...pressed].sort().join("; ")}${missed.length ? `\nMet and never pressed: ${missed.join("; ")}` : ""}`); console.log("With Enter: " + [...keyed].sort().join("; ")); for (const n of named) console.log("named: " + n);
 console.log(faults.length || broke ? `${faults.length + broke} faults` : "ok: no press meets what it wasn't meant for"); process.exit(faults.length || broke ? 1 : 0);

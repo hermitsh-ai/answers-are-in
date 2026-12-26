@@ -439,7 +439,7 @@ html[data-mode="fullscreen"] .in { max-width: var(--wide); margin: 0 auto; } htm
     // In full screen Send stays grey until every pick used has been in sight. The way there is a button of its own, at the left: one button that first showed the next pick and then sent was pressed once too often
     const wait = unseen().length, seen = app.querySelector('[data-act="seen"]'), off = !any() || wait > 0; if (seen) { if (!wait && document.activeElement === seen) app.querySelector("h2")?.focus({ preventScroll: true }); seen.hidden = !wait; if (wait) seen.textContent = `Show me ${wait === 1 ? "the pick" : `the ${wait} picks`} not seen yet`; }
     for (const send of app.querySelectorAll('[data-act="send"]')) { send.disabled = S.sending || off; send.classList.toggle("none", off); send.textContent = sendLabel(); }
-    fitIn(); sized();
+    fitIn(); sized(); if (S.mode === "fullscreen" && Math.abs(app.scrollTop - stood) > 2) slid = performance.now();
   }
   // A chat app may give the card less height than it needs, and cut off the rest; on a phone a swipe moves the chat and never the card. Then the
   // card shows its first questions and one button to all of them in full screen, where it scrolls. Nothing is sent from here: the rest hasn't been seen
@@ -490,16 +490,27 @@ html[data-mode="fullscreen"] .in { max-width: var(--wide); margin: 0 auto; } htm
   // Answers changed, so text offered for copying is out of date: take it away
   function stale() { if (!S.said && !S.copyText) return; S.said = S.copyText = ""; app.querySelector(".copy")?.remove(); const s = app.querySelector(".said"); if (s) s.textContent = ""; }
 
-  // Where every button stands, noted just before anything changes. For a second after that, a press where another button stood was meant for that one.
-  // In full screen the head and the foot stay where they are on the screen, and the questions scroll under them: the two are kept apart
-  const SECOND = 1000; let past = [], drawing = false;
-  const nameOf = b => [b.dataset.act, b.dataset.q, b.dataset.opt, b.dataset.g].join("|"), pinned = b => S.mode === "fullscreen" && !!b.closest(".hd, .ft"), down = pin => (pin ? 0 : app.scrollTop);
+  // Where every button stands, noted just before anything changes. For a second after that, a press where another button stood was meant for that one:
+  // where it stood on the card, and, if the card got shorter and slid under the finger, where it stood on the screen. In full screen the card sees itself
+  // slide; in the chat it is the page around it, and there a scroll of the person's own is told apart. What they scrolled themself is never held against them
+  const SECOND = 1000; let past = [], drawing = false, swept = -SECOND, felt = null, slid = -SECOND, stood = 0;
+  for (const how of ["wheel", "touchmove"]) addEventListener(how, () => { swept = performance.now(); felt = null; }, { passive: true });
+  const nameOf = b => [b.dataset.act, b.dataset.q, b.dataset.opt, b.dataset.g].join("|"), pinned = b => S.mode === "fullscreen" && !!b.closest(".hd, .in:not(.sent) > .ft");
   function remember() {
-    if (drawing) return; const now = performance.now(); past = past.filter(p => now - p.at < SECOND);
-    past.push({ at: now, l: [...app.querySelectorAll("button")].filter(b => b.offsetWidth && !b.classList.contains("gone")).map(b => { const r = b.getBoundingClientRect(), pin = pinned(b); return { n: nameOf(b), pin, l: r.left, r: r.right, t: r.top + down(pin), b: r.bottom + down(pin) }; }) });
+    if (drawing) return; stood = app.scrollTop; const now = performance.now(), full = S.mode === "fullscreen", edge = (what, side, none) => (full ? app.querySelector(what)?.getBoundingClientRect()[side] : null) ?? none, from = edge(".hd", "bottom", -1e9), to = edge(".in:not(.sent) > .ft", "top", 1e9);
+    past = past.filter(p => now - p.at < SECOND);
+    past.push({ at: now, top: app.scrollTop, high: app.scrollHeight, by: felt, l: [...app.querySelectorAll("button")].filter(b => b.offsetWidth && !b.classList.contains("gone")).map(b => { const { left: l, right: r, top: t, bottom: b_ } = b.getBoundingClientRect(), pin = pinned(b), mid = (t + b_) / 2; return { n: nameOf(b), pin, seen: pin || mid > from && mid < to, l, r, t, b: b_ }; }) });
     if (past.length > 12) past.splice(1, 1);
   }
-  const stoodOther = (e, b) => { const now = performance.now(), n = nameOf(b), pin = pinned(b), x = e.clientX, y = e.clientY + down(pin); return past.some(p => now - p.at < SECOND && p.l.some(w => w.n !== n && w.pin === pin && x >= w.l && x <= w.r && y >= w.t && y <= w.b)); };
+  function stoodOther(e, b) {
+    const now = performance.now(), n = nameOf(b), pin = pinned(b), x = e.clientX, y = e.clientY, there = (w, x, y) => w.n !== n && x >= w.l && x <= w.r && y >= w.t && y <= w.b;
+    return past.some(p => {
+      if (now - p.at >= SECOND) return false;
+      if (p.l.some(w => w.pin === pin && there(w, x, pin ? y : y + app.scrollTop - p.top))) return true;
+      const on = S.mode === "fullscreen" ? (slid >= p.at ? [x, y] : null) : swept < p.at && p.by && p.high > app.scrollHeight + 2 ? [p.by.x + e.screenX - p.by.sx, p.by.y + e.screenY - p.by.sy] : null;
+      return !!on && p.l.some(w => w.seen && there(w, ...on));
+    });
+  }
 
   // Asked for its height and given less, for two seconds: that is all there is
   let looked = null;
@@ -673,7 +684,7 @@ html[data-mode="fullscreen"] .in { max-width: var(--wide); margin: 0 auto; } htm
       S.copyText = body;
     }
     S.sending = false; const top = app.scrollTop;
-    render(); app.scrollTop = S.sent ? 0 : top; keep();
+    render(); if (S.sent) flipped = performance.now(); app.scrollTop = S.sent ? 0 : top; keep();
     if (S.copyText) { const t = app.querySelector(".copybox"); t?.focus(); t?.select(); }
     else if (open) { const el = app.querySelector(S.sent ? "h2" : '.ft [data-act="send"]'); el?.focus({ preventScroll: S.mode !== "inline" }); put = { on: el, at: performance.now() }; }
   }
@@ -724,7 +735,7 @@ html[data-mode="fullscreen"] .in { max-width: var(--wide); margin: 0 auto; } htm
   });
 
   app.addEventListener("click", e => {
-    remember(); const twice = second(e), b = e.target.closest("[data-opt], [data-act]"), brief = !b && e.target.closest(".brief"); if (brief) return go(S.all.find(q => q.id === brief.dataset.at)); if (!b || b.disabled) return;
+    felt = e.detail ? { x: e.clientX, y: e.clientY, sx: e.screenX, sy: e.screenY } : null; remember(); const twice = second(e), b = e.target.closest("[data-opt], [data-act]"), brief = !b && e.target.closest(".brief"); if (brief) return go(S.all.find(q => q.id === brief.dataset.at)); if (!b || b.disabled) return;
     if (tooEarly(e, b)) { const by = b.closest(".ft") || b.closest("[data-at]")?.lastElementChild; if (by) sayQuick(by, "That tap didn’t count: the card had only just changed. Check it, then tap again."); return; }
     if (twice) return;
     const q = S.all.find(x => x.id === b.dataset.q), act = b.dataset.act;
@@ -741,7 +752,7 @@ html[data-mode="fullscreen"] .in { max-width: var(--wide); margin: 0 auto; } htm
     else if (act === "send") { if (!unseen().length) send(); }
     else if (act === "copy") copy();
     else if (act === "copy-record") copyRecord();
-    else if (act === "reopen") { S.sent = false; S.said = S.copyText = ""; foldAll(); render(); keep(); app.querySelector("h2")?.focus(); }
+    else if (act === "reopen") { S.sent = false; S.said = S.copyText = ""; foldAll(); render(); flipped = performance.now(); keep(); app.querySelector("h2")?.focus(); }
     else if (act === "full") setMode("fullscreen");
     else if (act === "inline") setMode("inline");
   });
