@@ -506,12 +506,14 @@ html[data-mode="fullscreen"] .in { max-width: var(--wide); margin: 0 auto; } htm
     past.push({ at: now, top: app.scrollTop, high: app.scrollHeight, by: felt, l: [...app.querySelectorAll("button")].filter(b => b.offsetWidth && !b.classList.contains("gone")).map(b => { const { left: l, right: r, top: t, bottom: b_ } = b.getBoundingClientRect(), pin = pinned(b), mid = (t + b_) / 2; return { n: nameOf(b), pin, seen: pin || mid > from && mid < to, l, r, t, b: b_ }; }) });
     if (past.length > 12) past.splice(1, 1);
   }
+  // When the card gets shorter, the chat can slide it down under the finger, by that much at most. Further than that, or up, is a scroll of the person's own that began beside the card, where it isn't felt
+  const byChat = (p, e) => { const shorter = p.high - app.scrollHeight, down = e.screenY - e.clientY - (p.by.sy - p.by.y); return shorter > 2 && down > -12 && down < shorter + 12; };
   function stoodOther(e, b) {
     const now = performance.now(), n = nameOf(b), pin = pinned(b), x = e.clientX, y = e.clientY, there = (w, x, y) => w.n !== n && x >= w.l && x <= w.r && y >= w.t && y <= w.b;
     return past.some(p => {
       if (now - p.at >= SECOND) return false;
       if (p.l.some(w => w.pin === pin && there(w, x, pin ? y : y + app.scrollTop - p.top))) return true;
-      const on = S.mode === "fullscreen" ? (slid >= p.at ? [x, y] : null) : swept < p.at && p.by && p.high > app.scrollHeight + 2 ? [p.by.x + e.screenX - p.by.sx, p.by.y + e.screenY - p.by.sy] : null;
+      const on = S.mode === "fullscreen" ? (slid >= p.at ? [x, y] : null) : swept < p.at && p.by && byChat(p, e) ? [p.by.x + e.screenX - p.by.sx, p.by.y + e.screenY - p.by.sy] : null;
       return !!on && p.l.some(w => w.seen && there(w, ...on));
     });
   }
